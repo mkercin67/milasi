@@ -1782,5 +1782,37 @@
     "testFile": "tests/layout/m7d_acceptance.test.ts",
     "testName": "PAC5: building the sheet layout of each page takes well under 15 ms (design gate)",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B215",
+    "description": "M7d-5: Hoffstetter Serenade acceptance (SE1).",
+    "codeLocation": "tests/fixtures/hoffstetterSerenadeMm0to8.ts",
+    "testFile": "tests/layout/serenade_acceptance.test.ts",
+    "testName": "SE1: a flute part, a 960-tick pick-up and eight full 4/4 measures, no key signature",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B216",
+    "description": "M7d-5: Hoffstetter Serenade acceptance (SE2).",
+    "codeLocation": "tests/fixtures/hoffstetterSerenadeMm0to8.ts",
+    "testFile": "tests/layout/serenade_acceptance.test.ts",
+    "testName": "SE2: the notes match the edition",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B217",
+    "description": "M7d-5: Hoffstetter Serenade acceptance (SE3).",
+    "codeLocation": "tests/fixtures/hoffstetterSerenadeMm0to8.ts",
+    "testFile": "tests/layout/serenade_acceptance.test.ts",
+    "testName": "SE3: 16 slurs and one diminuendo from B4 to C5 in m. 6",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B218",
+    "description": "M7d-5: Hoffstetter Serenade acceptance (SE4).",
+    "codeLocation": "tests/fixtures/hoffstetterSerenadeMm0to8.ts",
+    "testFile": "tests/layout/serenade_acceptance.test.ts",
+    "testName": "SE4: finite layout, JSON round trip equal, playback 16.5 s at 120 with 48 notes, one A4 page",
+    "status": "DONE"
   }
 ]

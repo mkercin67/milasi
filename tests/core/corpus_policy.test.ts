@@ -40,6 +40,7 @@ describe('Corpus & Intellectual Property Policy Enforcement (docs/CORPUS_POLICY.
       path.resolve('tests/fixtures/schubertD547Mm1to5.ts'),
       path.resolve('tests/fixtures/breidenbachMeditationMm13to21.ts'),
       path.resolve('tests/fixtures/breidenbachMeditationMm148to153.ts'),
+      path.resolve('tests/fixtures/hoffstetterSerenadeMm0to8.ts'),
     ];
 
     const requiredMetadataTags = [

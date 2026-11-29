@@ -17,6 +17,7 @@ import { buildBachBwv140KeyboardMm1to6, buildBachBwv140Mm1to6 } from '../fixture
 import { buildBeethovenOp18No1Mm1to8 } from '../fixtures/beethovenOp18No1Mm1to8';
 import { buildBreidenbachMeditationMm13to21 } from '../fixtures/breidenbachMeditationMm13to21';
 import { buildBreidenbachMeditationMm148to153 } from '../fixtures/breidenbachMeditationMm148to153';
+import { buildHoffstetterSerenadeMm0to8 } from '../fixtures/hoffstetterSerenadeMm0to8';
 import { buildBwv772Mm1to7 } from '../fixtures/bwv772Mm1to7';
 import { buildK545Mm1to7 } from '../fixtures/mozartK545Mm1to7';
 import { buildSchubertD547Mm1to5 } from '../fixtures/schubertD547Mm1to5';
@@ -99,6 +100,7 @@ describe('M7d-5 acceptance: pagination', () => {
       buildBwv772Mm1to7(),
       buildBreidenbachMeditationMm13to21(),
       buildBreidenbachMeditationMm148to153(),
+      buildHoffstetterSerenadeMm0to8(),
     ];
     for (const fx of fixtures) {
       checkPagination(fx);
