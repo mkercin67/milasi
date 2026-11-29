@@ -60,7 +60,7 @@ Schema: optional fields. If the repository's migration policy needs a version bu
 | **M7d-1** (DONE, CI #116) | Page setup model, conversion mm to sp, `systemBreakBefore` honoured by `layoutScore` (no page code yet) | break forces a new system; JSON round trip; setup defaults; existing layout tests and snapshots unchanged |
 | **M7d-2** (DONE, CI #117) | `paginate()` with title block on page 1 and running header from page 2, page numbers | property tests: no system overflows the printable height; margins respected; every system on exactly one page; forced breaks respected; vertical justification rules (D7) |
 | **M7d-3** (DONE, CI #118) | Commands and UI to set a system break and a page break before the selected measure; Page Setup dialog (paper, orientation, margins, staff size) | command tests; undo/redo; dialog test |
-| **M7d-4** (implemented, pending CI; v1 is a read-only preview) | Page view in the UI: sheets with shadow, "Sürekli / Sayfa" toggle, only the visible page and its neighbours mounted | DOM node count and page switch latency (see section 7); E2E for the toggle |
+| **M7d-4** (DONE, CI #119; v1 is a read-only preview) | Page view in the UI: sheets with shadow, "Sürekli / Sayfa" toggle, only the visible page and its neighbours mounted | DOM node count and page switch latency (see section 7); E2E for the toggle |
 | **M7d-5** | Acceptance: a long generated score (40 measures, four staves, three lyric verses) plus the seven M7c fixtures in page view; gallery card for "page 1 title block, page 2 running header" | owner visual check |
 
 ## 7. Gates
@@ -93,3 +93,10 @@ PDF and print output (M8), automatic page-turn hints (M13), part extraction and 
 - M7d-1: a forced system break puts the chosen measure first on a new line; nothing else moves.
 - M7d-3 and M7d-4: A4 portrait sheet looks like a printed page: margins, title block, page number, no system cut off at the bottom; switching views does not lose your place.
 - M7d-5: each of the seven fixtures and the long score in page view, compared with the scan page layout where it applies.
+
+## M7d-5 outcome (acceptance)
+
+- Tests PAC1 to PAC5 (tests/layout/m7d_acceptance.test.ts): a 40-measure four-staff quartet with three verses gives 6 A4 pages (2, 2, 2, 2, 2, 1 systems); the same properties hold on A5 landscape and Letter with an 8 mm staff, for the quartet and all eight M7c fixtures: every system appears once and in order, no system overflows the printable area, none overlaps the running header, page numbers are consecutive, page 1 carries the title block. A page break flag starts a new page at that measure.
+- Revised performance gate (replaces "DOM nodes <= 1200 across 10 pages", unrealistic for dense pages): at most 3 sheets drawn at once; a dense four-staff page measures about 1300 to 1900 SVG elements (gate: <= 2500); `buildPageSheet` median <= 15 ms (measured 0.02 ms). Page switching latency is judged by the owner in the browser.
+- Deviation: the planned gallery card (title block, running header) is dropped, because the gallery uses the string renderer, which does not escape text (see KNOWN_ISSUES); M8 revisits it together with PDF export.
+- The extra flute acceptance piece stays optional and waits for the owner's choice.

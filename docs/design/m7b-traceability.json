@@ -1742,5 +1742,45 @@
     "testFile": "tests/ui/m7d_page_view.test.tsx",
     "testName": "PV6: without a handler the selector is absent (old callers keep their toolbar)",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B210",
+    "description": "M7d-5: pagination acceptance (PAC1).",
+    "codeLocation": "src/layout/paginate.ts",
+    "testFile": "tests/layout/m7d_acceptance.test.ts",
+    "testName": "PAC1: a 40-measure string quartet with three verses runs to six A4 pages (2, 2, 2, 2, 2, 1 systems)",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B211",
+    "description": "M7d-5: pagination acceptance (PAC2).",
+    "codeLocation": "src/layout/paginate.ts",
+    "testFile": "tests/layout/m7d_acceptance.test.ts",
+    "testName": "PAC2: the same quartet keeps every property on A5 landscape and on Letter with a larger staff",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B212",
+    "description": "M7d-5: pagination acceptance (PAC3).",
+    "codeLocation": "src/layout/paginate.ts",
+    "testFile": "tests/layout/m7d_acceptance.test.ts",
+    "testName": "PAC3: every M7c acceptance fixture paginates on A4, A5 landscape and Letter",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B213",
+    "description": "M7d-5: pagination acceptance (PAC4).",
+    "codeLocation": "src/layout/paginate.ts",
+    "testFile": "tests/layout/m7d_acceptance.test.ts",
+    "testName": "PAC4: a page break in the quartet moves that measure to the top of a new page and adds one page at most",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B214",
+    "description": "M7d-5: pagination acceptance (PAC5).",
+    "codeLocation": "src/layout/paginate.ts",
+    "testFile": "tests/layout/m7d_acceptance.test.ts",
+    "testName": "PAC5: building the sheet layout of each page takes well under 15 ms (design gate)",
+    "status": "DONE"
   }
 ]

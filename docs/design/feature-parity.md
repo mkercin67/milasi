@@ -77,7 +77,8 @@ motivated the row, so priorities follow use, not feature lists.
 | Feature | Status | Needed by |
 |---|---|---|
 | Browser print | UNVERIFIED: no print code found in `src/`; treat as GAP until M8 | all |
-| PDF export, paper sizes (A4, A5), margins, page layout | PLANNED M7d, M8 | printing and teaching |
+| Paper sizes (A4, A5, Letter, custom), margins, staff size, landscape; system and page breaks; paged view "Sayfa" with title block, running header, page numbers | DONE v1 (M7d, read-only view; settings in the page setup dialog) | printing and teaching |
+| PDF export, print CSS | PLANNED M8 | printing and teaching |
 | MusicXML import and export | PLANNED M9 | exchange with MuseScore and Finale |
 | MIDI export, audio export (WAV or MP3) | GAP | students |
 | Playback: metrical, with dynamics | DONE | all |
