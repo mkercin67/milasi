@@ -177,10 +177,20 @@ describe('M9-3: MusicXML export of marks', () => {
     expect(textContent(findChild(findChild(findChild(a5, 'defaults') as XmlElement, 'page-layout') as XmlElement, 'page-width') as XmlElement)).toBe('1200');
   });
 
-  it('XK8: credits: title, subtitle, composer and arranger when they are set', () => {
+  it('XK8: credits: title, subtitle, composer and arranger when they are set, each with a position and justification', () => {
     const score = setScoreMetadata({ title: 'Serenade', composer: 'R. Hoffstetter', subtitle: 'flute', arranger: 'M. K.' }).apply(buildHoffstetterSerenadeMm0to8());
     const credits = findChildren(xml(score), 'credit').map((c) => `${textContent(findChild(c, 'credit-type') as XmlElement)}:${textContent(findChild(c, 'credit-words') as XmlElement)}`);
     expect(credits).toEqual(['title:Serenade', 'subtitle:flute', 'composer:R. Hoffstetter', 'arranger:M. K.']);
+    // every credit has a position and a justification, so programs do not draw them on top of each other
+    const words = findChildren(xml(score), 'credit').map((c) => findChild(c, 'credit-words') as XmlElement);
+    expect(words.map((w) => w.attrs.justify)).toEqual(['center', 'center', 'right', 'right']);
+    expect(words[0].attrs['default-x']).toBe('600');
+    expect(words[0].attrs['default-y']).toBe('1611.43');
+    expect(words[2].attrs['default-x']).toBe('1114.29');
+    const ys = words.map((w) => Number(w.attrs['default-y']));
+    expect(ys[0]).toBeGreaterThan(ys[1]);
+    expect(ys[1]).toBeGreaterThan(ys[2]);
+    expect(ys[2]).toBeGreaterThan(ys[3]);
     expect(findChildren(xml(buildK545Mm1to7()), 'credit').length).toBeGreaterThanOrEqual(1);
   });
 });
