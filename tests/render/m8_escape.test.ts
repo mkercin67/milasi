@@ -11,7 +11,7 @@ import { escapeXml, renderSvgToString } from '../../src/render/renderSvg';
 const HOSTILE = `<script>alert(1)</script> & "q" 'a' <img src=x onerror=alert(2)>`;
 
 describe('M8-1: SVG string escaping', () => {
-  it('ES1: escapeXml turns & < > " \' into entities and leaves other text alone', () => {
+  it('ES1: escapeXml turns the five XML special characters into entities and leaves other text alone', () => {
     expect(escapeXml(`a & b < c > d "e" 'f'`)).toBe('a &amp; b &lt; c &gt; d &quot;e&quot; &#39;f&#39;');
     expect(escapeXml('Méditation ♭ ünï')).toBe('Méditation ♭ ünï');
   });

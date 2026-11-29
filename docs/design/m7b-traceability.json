@@ -1820,7 +1820,7 @@
     "description": "M8-1: SVG string escaping (ES1).",
     "codeLocation": "src/render/renderSvg.ts",
     "testFile": "tests/render/m8_escape.test.ts",
-    "testName": "ES1: escapeXml turns & < > \" ' into entities and leaves other text alone",
+    "testName": "ES1: escapeXml turns the five XML special characters into entities and leaves other text alone",
     "status": "DONE"
   },
   {
