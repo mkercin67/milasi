@@ -411,7 +411,8 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
   currentUsedWidth = currentHeader.headerWidth;
 
   // M7d-1: a measure with systemBreakBefore always starts a system (a break only shortens a system).
-  const forcedBreakBefore = new Set(score.measures.filter((m) => m.systemBreakBefore).map((m) => m.id));
+  // M7d-2: a page break starts a system too.
+  const forcedBreakBefore = new Set(score.measures.filter((m) => m.systemBreakBefore || m.pageBreakBefore).map((m) => m.id));
 
   for (let mIdx = 0; mIdx < measureChunks.length; mIdx++) {
     const chunk = measureChunks[mIdx];
@@ -851,6 +852,7 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
       height: 6 + systemExtra,
       staves: staffContainers,
       items: [...systemItems],
+      measureIds: plan.measures.map((m) => m.measureDefId),
     });
   }
 

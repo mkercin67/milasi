@@ -79,6 +79,8 @@ export interface LayoutSystem {
   height: number;
   staves: LayoutStaff[];
   items: LayoutItem[];
+  /** Measure definitions placed in this system, in order (M7d-2; used by pagination). */
+  measureIds?: string[];
 }
 
 /** Complete layout output representing positioned elements ready for rendering. */

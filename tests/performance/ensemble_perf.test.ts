@@ -9,6 +9,7 @@ import { pasteLyrics } from '../../src/core/notationCommands';
 import { createEmptyScore, createNote, createPitch } from '../../src/core/factory';
 import type { Score } from '../../src/core/model';
 import { layoutScore } from '../../src/layout/layoutScore';
+import { paginate } from '../../src/layout/paginate';
 
 const quarter = (octave = 4) => createNote({ pitches: [createPitch('C', octave)], baseType: 'quarter' });
 
@@ -85,5 +86,29 @@ describe('M7c-6 ensemble performance', () => {
     // gates here are looser than EP-PERF; the design gate (p95 <= 30 ms) is checked in isolation, see m7c-9-acceptance.md.
     expect(median).toBeLessThanOrEqual(35);
     expect(p95).toBeLessThanOrEqual(90);
+  });
+  it('EP-PERF3: paginating the 50-measure quartet with three lyric verses costs a few milliseconds (M7d-2 gate: <= 5 ms in isolation)', () => {
+    let score = filledQuartet();
+    const text = Array.from({ length: 200 }, (_, i) => `w${i}`).join(' ');
+    for (const p of score.parts) {
+      for (const st of p.staves) {
+        const first = st.measures[score.measures[0].id].voices[0].events[0].id;
+        for (const verse of [1, 2, 3]) score = pasteLyrics(first, text, undefined, verse).apply(score);
+      }
+    }
+    const layout = layoutScore(score, { width: 100 });
+    for (let i = 0; i < 3; i++) paginate(layout, score);
+    const times: number[] = [];
+    for (let i = 0; i < 30; i++) {
+      const t0 = performance.now();
+      const pages = paginate(layout, score);
+      times.push(performance.now() - t0);
+      expect(pages.length).toBeGreaterThan(0);
+    }
+    times.sort((a, b) => a - b);
+    const median = times[Math.floor(times.length / 2)];
+    console.log(`[PERF] paginate 50-measure quartet with 3 verses: median ${median.toFixed(3)} ms`);
+    // Loose under the parallel suite; the design gate (<= 5 ms) is read from the isolated run.
+    expect(median).toBeLessThanOrEqual(15);
   });
 });

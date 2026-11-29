@@ -97,6 +97,8 @@ export interface MeasureDef {
   volta?: VoltaDef;
   /** A new system must start with this measure (M7d). A break only ever shortens a system. */
   systemBreakBefore?: boolean;
+  /** A new page must start with this measure (M7d). Only the paged view and print use it. */
+  pageBreakBefore?: boolean;
 }
 
 /** Supported clef sign symbols. */

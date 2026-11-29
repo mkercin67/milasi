@@ -1486,5 +1486,93 @@
     "testFile": "tests/layout/m7d_system_break.test.ts",
     "testName": "SB5: the layout is unchanged when no measure has a break (same result as before M7d)",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B178",
+    "description": "M7d-2: Pagination: one page with title block.",
+    "codeLocation": "src/layout/paginate.ts",
+    "testFile": "tests/layout/m7d_paginate.test.ts",
+    "testName": "PA1: a short score is one page with the title block; the first system sits below it",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B179",
+    "description": "M7d-2: Pagination: every system once, in order.",
+    "codeLocation": "src/layout/paginate.ts",
+    "testFile": "tests/layout/m7d_paginate.test.ts",
+    "testName": "PA2: a long score fills several pages; every system is on exactly one page, in order",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B180",
+    "description": "M7d-2: Pagination: property, no overflow.",
+    "codeLocation": "src/layout/paginate.ts",
+    "testFile": "tests/layout/m7d_paginate.test.ts",
+    "testName": "PA3: no system crosses the printable height or the header of its page",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B181",
+    "description": "M7d-2: Pagination: page numbers and running header.",
+    "codeLocation": "src/layout/paginate.ts",
+    "testFile": "tests/layout/m7d_paginate.test.ts",
+    "testName": "PA4: page numbers run 1, 2, 3 ...; pages after the first have a running header with the score title",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B182",
+    "description": "M7d-2: Pagination: forced page break.",
+    "codeLocation": "src/layout/paginate.ts",
+    "testFile": "tests/layout/m7d_paginate.test.ts",
+    "testName": "PA5: a pageBreakBefore starts a new page at that measure, and the page before it is not stretched",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B183",
+    "description": "M7d-2: Pagination: vertical justification rule.",
+    "codeLocation": "src/layout/paginate.ts",
+    "testFile": "tests/layout/m7d_paginate.test.ts",
+    "testName": "PA6: a full page that ends because the next system does not fit is stretched; the last page never is",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B184",
+    "description": "M7d-2: Pagination: oversize system.",
+    "codeLocation": "src/layout/paginate.ts",
+    "testFile": "tests/layout/m7d_paginate.test.ts",
+    "testName": "PA7: a system taller than the printable area is placed alone on its page and flagged, not looped on",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B185",
+    "description": "M7d-2: Pagination: layout width from the page.",
+    "codeLocation": "src/layout/paginate.ts",
+    "testFile": "tests/layout/m7d_paginate.test.ts",
+    "testName": "PA8: the layout width for a score is the printable width of its page (102.857 sp for A4 portrait)",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B186",
+    "description": "M7d-2: Layout: measureIds per system.",
+    "codeLocation": "src/layout/layoutScore.ts",
+    "testFile": "tests/layout/m7d_paginate.test.ts",
+    "testName": "PA9: layoutScore lists the measures of each system, every measure once, in order",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B187",
+    "description": "M7d-2: Layout: page break breaks the system.",
+    "codeLocation": "src/layout/layoutScore.ts",
+    "testFile": "tests/layout/m7d_paginate.test.ts",
+    "testName": "PA10: a page break also breaks the system, even in the middle of a line",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B188",
+    "description": "M7d-2 gate: pagination cost on the 50-measure four-staff score with three verses.",
+    "codeLocation": "src/layout/paginate.ts",
+    "testFile": "tests/performance/ensemble_perf.test.ts",
+    "testName": "EP-PERF3: paginating the 50-measure quartet with three lyric verses costs a few milliseconds (M7d-2 gate: <= 5 ms in isolation)",
+    "status": "DONE"
   }
 ]
