@@ -29,6 +29,7 @@ import { durationTicks, measureTicks } from '../../core/time';
 import { newId } from '../../core/factory';
 import { Command, changePitch } from '../../core/commands';
 import { clefAtPosition } from '../../core/clef';
+import { staffKeySig } from '../../core/transposition';
 import { findStaff, firstStaff } from '../../core/staffLookup';
 
 /** Triplet entry: three notes in the time of two (M7c-2b). */
@@ -133,7 +134,7 @@ export function useEditorInput({
       }
 
       const clef = clefAtPosition(score, activeCursor.staffId, activeCursor.measureId, activeCursor.tick);
-      const keySig = mDef.keySig;
+      const keySig = staffKeySig(score, activeCursor.staffId, activeCursor.measureId);
 
       const refPitch =
         lastEnteredPitchRef.current ?? getLastNotePitchBeforeCursor(score, activeCursor);
@@ -200,7 +201,7 @@ export function useEditorInput({
         triggerRejectedError(errorMsg);
         return;
       }
-      const pitch = chordPitchAbove(topPitch(target.pitches), letter, mDef.keySig);
+      const pitch = chordPitchAbove(topPitch(target.pitches), letter, staffKeySig(score, cursor.staffId, cursor.measureId));
       onNoteEntered?.(pitch);
       executeCommand(changePitch(target.id, [...target.pitches, pitch]));
       setSelectedEventId(target.id);

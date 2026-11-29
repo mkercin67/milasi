@@ -2630,5 +2630,53 @@
     "testFile": "tests/layout/m9b_transposed_key.test.ts",
     "testName": "KL5: a written B-flat needs an accidental on the clarinet staff (written key C) but not on a concert staff in B-flat major",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B321",
+    "description": "M9b-3: note entry takes the written key of the staff (IK1).",
+    "codeLocation": "src/core/transposition.ts",
+    "testFile": "tests/core/m9b_input_key.test.ts",
+    "testName": "IK1: staffKeySig is the written key of the staff: none for the B-flat clarinet, two flats for a concert staff",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B322",
+    "description": "M9b-3: note entry takes the written key of the staff (IK2).",
+    "codeLocation": "src/core/transposition.ts",
+    "testFile": "tests/core/m9b_input_key.test.ts",
+    "testName": "IK2: an unknown staff or measure falls back to the concert key of the first measure",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B323",
+    "description": "M9b-3: note entry takes the written key of the staff (IK3).",
+    "codeLocation": "src/ui/editor/useEditorInput.ts",
+    "testFile": "tests/core/m9b_input_key.test.ts",
+    "testName": "IK3: a typed B is natural on the clarinet staff and flat on a concert staff in B-flat major",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B324",
+    "description": "M9b-3: note entry takes the written key of the staff (IK4).",
+    "codeLocation": "src/core/transposition.ts",
+    "testFile": "tests/core/m9b_input_key.test.ts",
+    "testName": "IK4: a key change in the middle is followed: the second measure of the clarinet takes the new written key",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B325",
+    "description": "M9b-3: note entry takes the written key of the staff (IK5).",
+    "codeLocation": "src/ui/editor/graceEntry.ts",
+    "testFile": "tests/core/m9b_input_key.test.ts",
+    "testName": "IK5: a grace note typed on the clarinet staff uses the written key (F is natural in written C, sharp in written D)",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B326",
+    "description": "M9b-3: note entry takes the written key of the staff (IK6).",
+    "codeLocation": "src/core/notationCommands.ts",
+    "testFile": "tests/core/m9b_input_key.test.ts",
+    "testName": "IK6: resetting an accidental goes back to the written key of the staff",
+    "status": "DONE"
   }
 ]

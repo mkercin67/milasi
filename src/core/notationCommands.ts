@@ -19,6 +19,7 @@ import {
 } from './model';
 import { Command } from './commandTypes';
 import { newId } from './factory';
+import { writtenKeySig } from './transposition';
 import { eventsInRange, Selection } from './selection';
 
 export function toggleTie(eventId: string, pitchIndex: number = 0): Command {
@@ -180,7 +181,7 @@ export function resetAccidentalToKeySig(eventId: string, pitchIndex: number = 0)
                   if (ev.id === eventId && ev.kind === 'note') {
                     const p = ev.pitches[pitchIndex];
                     if (p) {
-                      const keySig = mDef.keySig;
+                      const keySig = writtenKeySig(part, mDef);
                       let defaultAlter = 0;
                       if (keySig > 0 && SHARPS_ORDER.slice(0, keySig).includes(p.step)) {
                         defaultAlter = 1;

@@ -14,6 +14,7 @@ import { computeCursorPosition } from '../../layout/cursor';
 import { GhostNoteData } from './types';
 import { durationTicks } from '../../core/time';
 import { clefAtPosition } from '../../core/clef';
+import { staffKeySig } from '../../core/transposition';
 
 export function useGhostNote(
   score: Score,
@@ -90,7 +91,7 @@ export function useGhostNote(
       durationTicks(activeDuration)
     );
     const mDef = score.measures.find((m) => m.id === targetCursor?.measureId) ?? score.measures[0];
-    const keySig = mDef?.keySig ?? 0;
+    const keySig = staffKeySig(score, staffId, targetCursor?.measureId);
     // The clef in force at the hovered place (M7c-5: a clef change inside the staff counts)
     const clef = clefAtPosition(score, staffId, targetCursor?.measureId ?? mDef?.id, targetCursor?.tick ?? 0);
 
@@ -162,7 +163,7 @@ export function useGhostNote(
       durationTicks(activeDuration)
     );
     const mDef = score.measures.find((m) => m.id === clickedCursor?.measureId) ?? score.measures[0];
-    const keySig = mDef?.keySig ?? 0;
+    const keySig = staffKeySig(score, staffId, clickedCursor?.measureId);
     const clef = clefAtPosition(score, staffId, clickedCursor?.measureId ?? mDef?.id, clickedCursor?.tick ?? 0);
     const clickedPitch = yToStaffPosition(clef, sysRelY, keySig);
 

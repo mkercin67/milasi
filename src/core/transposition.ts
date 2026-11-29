@@ -4,7 +4,7 @@
  * signature a transposing staff shows. This is the only place that applies a part's interval to a key.
  * See docs/design/transposing-instruments.md.
  */
-import type { MeasureDef, Part, Transposition } from './model';
+import type { Id, MeasureDef, Part, Score, Transposition } from './model';
 
 const mod = (a: number, n: number): number => ((a % n) + n) % n;
 
@@ -90,4 +90,16 @@ export function staffMeasureDef(t: Transposition | undefined, m: MeasureDef): Me
     byKey.set(written, d);
   }
   return d;
+}
+
+/**
+ * The key signature a staff shows at a measure: its part's written key. Every note-entry path (typed, clicked,
+ * ghost note, drag, grace) must take its key from here, never from `MeasureDef.keySig` directly (that is the concert key).
+ * A missing staff or measure falls back to the first measure and the concert key.
+ */
+export function staffKeySig(score: Score, staffId: Id | undefined | null, measureId?: Id | null): number {
+  const measure = score.measures.find((m) => m.id === measureId) ?? score.measures[0];
+  if (!measure) return 0;
+  const part = score.parts.find((p) => p.staves.some((s) => s.id === staffId));
+  return part ? writtenKeySig(part, measure) : measure.keySig;
 }

@@ -409,7 +409,7 @@ export function appendMeasure(): Command {
       return produce(score, (draft) => {
         const lastMDef = draft.measures[draft.measures.length - 1];
         const timeSig = lastMDef ? { ...lastMDef.timeSig } : { num: 4, den: 4 };
-        const keySig = lastMDef ? lastMDef.keySig : 0;
+        const keySig = lastMDef ? lastMDef.keySig : 0; // concert-key-ok: a new measure copies the concert key
         const hadFinal = lastMDef?.endBarline === 'final';
         if (hadFinal && lastMDef) {
           lastMDef.endBarline = 'single';

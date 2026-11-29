@@ -18,7 +18,6 @@ export const MUSICXML_MIME: Record<MusicXmlFormat, string> = {
 /** The file name without extension: the title with characters that file systems refuse removed. */
 export function exportBaseName(score: Score): string {
   const cleaned = score.meta.title
-    // eslint-disable-next-line no-control-regex
     .replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ')
     .trim()
     .replace(/\s+/g, '_')

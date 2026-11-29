@@ -25,6 +25,8 @@ import { useScoreMarquee } from './useScoreMarquee';
 import { useGhostNote } from './useGhostNote';
 import { firstStaff } from '../../core/staffLookup';
 import { clefOfEvent as coreClefOfEvent } from '../../core/clef';
+import { findEventContext } from '../../core/selection';
+import { staffKeySig } from '../../core/transposition';
 
 /** Clef of the staff that holds the event (pitch maths of a drag must use it, not staff 0's). */
 function clefOfEvent(score: Score, eventId: string): Clef {
@@ -373,8 +375,7 @@ export function useScoreInteractions({
 
     if (dragMode === 'select' && isNote && startStepPositions.length > 0) {
       const clef = clefOfEvent(score, eventId);
-      const mDef = score.measures.find((m) => m.id === measureId) ?? score.measures[0];
-      const keySig = mDef?.keySig ?? 0;
+      const keySig = staffKeySig(score, findEventContext(score, eventId)?.staffId, measureId);
 
       const deltaYSpaces = deltaPxY / staffSpacePx;
       const stepDelta = Math.round(-deltaYSpaces * 2);
