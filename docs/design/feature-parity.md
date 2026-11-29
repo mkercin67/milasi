@@ -24,7 +24,7 @@ motivated the row, so priorities follow use, not feature lists.
 | C clefs (soprano, mezzo-soprano, alto, tenor, baritone), octave clefs (8vb/8va), F-clef lines 3 and 5, French violin | DONE v1 (M7c-4): toolbar "Anahtar" dialog changes the whole staff; pitches stay, only the written position changes. Key signature positions on C clefs are UNVERIFIED until compared with an IMSLP alto and tenor example; soprano, mezzo and baritone-C derive from the alto table and may touch a ledger line | viola, cello, tenor |
 | Clef change inside a staff | DONE v1 (M7c-5): "Anahtar" dialog with scope whole staff or from the selected note; small clef in a bar, before the barline and as warning clef at a system end; entry by mouse, keyboard and grace notes uses the clef in force. Not carried by copy and paste; a beam is not broken by a change | K. 545 |
 | Key and time change mid-score | DONE (scope: from here / whole score) | all |
-| Transposing instruments (written vs sounding pitch) | GAP | clarinet, horn, band parts |
+| Transposing instruments (written vs sounding pitch): clarinet in B-flat and A, trumpet in B-flat first, later horn, alto sax | GAP, owner decision 29.11.2026: IN ROADMAP (own milestone after M9 MusicXML, design note first; part extraction in a separate milestone) | clarinet, trumpet, band parts |
 
 ## 3. Articulation, dynamics, expression
 | Feature | Status | Needed by |
