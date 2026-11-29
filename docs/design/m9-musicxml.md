@@ -1,6 +1,6 @@
 # M9 — MusicXML export and import (design note, DRAFT for owner approval)
 
-Status: APPROVED by the owner on 29.11.2026 (D1 to D13 as proposed; MiLaSi keeps its own JSON as the working save, MusicXML, ABC and MIDI are exchange formats). M9-1 implemented (pending CI).
+Status: APPROVED by the owner on 29.11.2026 (D1 to D13 as proposed; MiLaSi keeps its own JSON as the working save, MusicXML, ABC and MIDI are exchange formats). M9-1 DONE (CI #131). M9-2 implemented (pending CI).
 M8 (print and PDF) is closed (CI #128). Mapping table of schema v7 to MusicXML: `multi-staff-and-pages.md` section 10.2 (this note extends it).
 
 ## 1. Where we are
@@ -62,3 +62,14 @@ Transposing instruments (own milestone after M9), part extraction, multi-measure
 | D13 | Scans | Audiveris `.omr` project files are not an exchange format (a zip with the image and internal data), so they are not read. Audiveris exports MusicXML, so scan to MiLaSi goes through the MusicXML import. Files made from scans stay reference only (CORPUS_POLICY). |
 
 Plan additions: M9-7 ABC import, M9-8 ABC export, M9-9 MIDI export; M9-6 acceptance moves after them.
+
+## 8. Export mapping as built in M9-2
+
+- Voices: `<voice>` = 4 * (staff index, from 0) + voiceIndex, `<staff>` only when a part has more than one staff; `<backup>` rewinds to the start of the measure between voice blocks. The import (M9-5) reads it back as staff = floor((voice - 1) / 4), voiceIndex = ((voice - 1) mod 4) + 1 when `<staff>` is absent, and uses `<staff>` when present.
+- Measure numbers: a first measure shorter than its time signature is number 0 with `implicit="yes"`; every later measure is numbered by position.
+- Tempo: `<metronome>` shows what the score shows; `<sound tempo>` is bpm times beat unit, quarter notes per minute, the same as the playback. Written in the first part only.
+- Barlines are written in every part. A repeat end takes the light-heavy style over the end barline; an ending (volta) number is the volta number, `stop` when the last measure of the volta has a repeat end, otherwise `discontinue`.
+- Breaks: `<print new-page="yes">` wins over `new-system` on the same measure; written in every part.
+- Tuplets: `<time-modification>` on each note and a bracket per group of `actual` equal notes; a run of mixed note values is one bracket (limit of v1).
+- Part groups are written in M9-2 (not M9-3): brace, bracket, none; `group-barline` yes, no or Mensurstrich.
+- Still to come in M9-3: slurs, articulations, dynamics, hairpins, fermatas, ornaments, phrase marks, grace notes, lyrics, page setup.

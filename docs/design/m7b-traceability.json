@@ -1966,5 +1966,101 @@
     "testFile": "tests/io/m9_xml.test.ts",
     "testName": "XM9: a flat, unindented write has no layout whitespace; a large tree round-trips fast",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B238",
+    "description": "M9-2: MusicXML export core (XE1).",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m9_export_core.test.ts",
+    "testName": "XE1: the document has the declaration, the 4.0 DOCTYPE, title, composer and one score-part per part",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B239",
+    "description": "M9-2: MusicXML export core (XE2).",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m9_export_core.test.ts",
+    "testName": "XE2: divisions are 960, key and time are written once, and a two-staff part has staves, two clefs and backups",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B240",
+    "description": "M9-2: MusicXML export core (XE3).",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m9_export_core.test.ts",
+    "testName": "XE3: in every measure of every fixture the written durations fill the measure exactly (notes minus backups)",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B241",
+    "description": "M9-2: MusicXML export core (XE4).",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m9_export_core.test.ts",
+    "testName": "XE4: every pitch is written: the number of notes in the XML equals the number of pitches and rests of the score",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B242",
+    "description": "M9-2: MusicXML export core (XE5).",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m9_export_core.test.ts",
+    "testName": "XE5: chords: the second and later pitches carry the chord flag and the same duration; alter and octave are right",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B243",
+    "description": "M9-2: MusicXML export core (XE6).",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m9_export_core.test.ts",
+    "testName": "XE6: ties: every tie start has a matching stop on the next note of the same pitch, also across the barline",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B244",
+    "description": "M9-2: MusicXML export core (XE7).",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m9_export_core.test.ts",
+    "testName": "XE7: clef changes: the tenor clef of Méditation m. 17 is written as a clef in the attributes of that measure",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B245",
+    "description": "M9-2: MusicXML export core (XE8).",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m9_export_core.test.ts",
+    "testName": "XE8: time and key: cut time symbol and two sharps (Schubert), a change of metre writes a new time element (Méditation)",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B246",
+    "description": "M9-2: MusicXML export core (XE9).",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m9_export_core.test.ts",
+    "testName": "XE9: a pick-up measure is numbered 0 and implicit, the next one is numbered 1",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B247",
+    "description": "M9-2: MusicXML export core (XE10).",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m9_export_core.test.ts",
+    "testName": "XE10: tempo (metronome and sound), repeats, endings, final barline and breaks",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B248",
+    "description": "M9-2: MusicXML export core (XE11).",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m9_export_core.test.ts",
+    "testName": "XE11: part groups: every part has a score-part and every group start has a matching stop",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B249",
+    "description": "M9-2: MusicXML export core (XE12).",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m9_export_core.test.ts",
+    "testName": "XE12: triplets: time-modification 3 in the time of 2 on every note, one bracket per group of three",
+    "status": "DONE"
   }
 ]
