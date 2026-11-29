@@ -144,4 +144,4 @@ Status (M9-8): implemented as designed in `src/io/abc/export.ts` (decisions 1 an
 
 Decisions I need: (1) mixer settings are not applied; (2) repeats are played out in the file; (3) the GM program table of C3.
 
-Status (M9-9): implemented as designed in `src/io/midi/export.ts` (decisions 1 to 3 approved 29.11.2026). Format 1, 960 ticks, repeats played out, no mixer. M9 is complete after the owner's check of the exported files in other programs (M9-6).
+Status (M9-9): implemented as designed in `src/playback/midiExport.ts` (decisions 1 to 3 approved 29.11.2026). Format 1, 960 ticks, repeats played out, no mixer. M9 is complete after the owner's check of the exported files in other programs (M9-6).

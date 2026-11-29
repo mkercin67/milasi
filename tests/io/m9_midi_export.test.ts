@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Score } from '../../src/core/model';
 import { importAbc } from '../../src/io/abc/import';
-import { exportMidi, gmProgram } from '../../src/io/midi/export';
+import { exportMidi, gmProgram } from '../../src/playback/midiExport';
 import { buildSchedule } from '../../src/playback/schedule';
 import { buildBreidenbachMeditationMm13to21 } from '../fixtures/breidenbachMeditationMm13to21';
 import { buildHoffstetterSerenadeMm0to8 } from '../fixtures/hoffstetterSerenadeMm0to8';

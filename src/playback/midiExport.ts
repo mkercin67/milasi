@@ -4,10 +4,10 @@
  * (repeats played out, ties joined, dynamics as velocity); seconds are turned back into ticks through the measures and
  * their tempo. See docs/design/m9-musicxml.md section 14.
  */
-import type { MeasureDef, Part, Score } from '../../core/model';
-import { measureTicks, PPQ } from '../../core/time';
-import { timbreFamily } from '../../playback/mixer';
-import { buildSchedule } from '../../playback/schedule';
+import type { MeasureDef, Part, Score } from '../core/model';
+import { measureTicks, PPQ } from '../core/time';
+import { timbreFamily } from './mixer';
+import { buildSchedule } from './schedule';
 
 const DEFAULT_TEMPO = { bpm: 120, beatUnit: 1 };
 

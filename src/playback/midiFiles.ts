@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import type { Score } from '../../core/model';
-import { exportBaseName } from '../musicxml/files';
+import type { Score } from '../core/model';
+import { exportBaseName } from '../io/musicxml/files';
 
 export const MIDI_MIME = 'audio/midi';
 
