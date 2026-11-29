@@ -1894,5 +1894,77 @@
     "testFile": "tests/ui/m8_print_acceptance.test.tsx",
     "testName": "PRA2: a score without page setup prints on A4 portrait, one with A5 landscape on 210 x 148 mm",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B229",
+    "description": "M9-1: XML writer and parser (XM1).",
+    "codeLocation": "src/io/xml/xml.ts",
+    "testFile": "tests/io/m9_xml.test.ts",
+    "testName": "XM1: write then parse gives the same tree, with nesting, attributes and empty elements",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B230",
+    "description": "M9-1: XML writer and parser (XM2).",
+    "codeLocation": "src/io/xml/xml.ts",
+    "testFile": "tests/io/m9_xml.test.ts",
+    "testName": "XM2: text and attribute values are escaped on write and come back unchanged",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B231",
+    "description": "M9-1: XML writer and parser (XM3).",
+    "codeLocation": "src/io/xml/xml.ts",
+    "testFile": "tests/io/m9_xml.test.ts",
+    "testName": "XM3: a MusicXML header with declaration, DOCTYPE and comment is read without being followed",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B232",
+    "description": "M9-1: XML writer and parser (XM4).",
+    "codeLocation": "src/io/xml/xml.ts",
+    "testFile": "tests/io/m9_xml.test.ts",
+    "testName": "XM4: predefined entities, numeric references and CDATA are decoded; whitespace between elements is dropped",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B233",
+    "description": "M9-1: XML writer and parser (XM5).",
+    "codeLocation": "src/io/xml/xml.ts",
+    "testFile": "tests/io/m9_xml.test.ts",
+    "testName": "XM5: entity declarations, undefined entities and illegal character references are refused",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B234",
+    "description": "M9-1: XML writer and parser (XM6).",
+    "codeLocation": "src/io/xml/xml.ts",
+    "testFile": "tests/io/m9_xml.test.ts",
+    "testName": "XM6: limits: depth, size, elements and attributes",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B235",
+    "description": "M9-1: XML writer and parser (XM7).",
+    "codeLocation": "src/io/xml/xml.ts",
+    "testFile": "tests/io/m9_xml.test.ts",
+    "testName": "XM7: broken documents give an XmlError with the position",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B236",
+    "description": "M9-1: XML writer and parser (XM8).",
+    "codeLocation": "src/io/xml/xml.ts",
+    "testFile": "tests/io/m9_xml.test.ts",
+    "testName": "XM8: the writer refuses invalid names and drops characters XML cannot carry",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B237",
+    "description": "M9-1: XML writer and parser (XM9).",
+    "codeLocation": "src/io/xml/xml.ts",
+    "testFile": "tests/io/m9_xml.test.ts",
+    "testName": "XM9: a flat, unindented write has no layout whitespace; a large tree round-trips fast",
+    "status": "DONE"
   }
 ]
