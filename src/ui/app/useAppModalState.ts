@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { useCallback, useState } from 'react';
-import { BarlineType, BeamGroupingMode, Score } from '../../core/model';
+import { BarlineType, BeamGroupingMode, PageSetup, Score } from '../../core/model';
 import {
   setBeamGrouping,
   setEndBarline,
   setKeySignature,
+  setPageBreak,
+  setPageSetup,
   setPickup,
   setRepeatEnd,
   setRepeatStart,
   setScoreMetadata,
+  setSystemBreak,
   setTempo,
   setTimeSignature,
   Command,
@@ -41,6 +44,7 @@ export function useAppModalState({
 }: UseAppModalStateParams) {
   const [isNewModalOpen, setIsNewModalOpen] = useState<boolean>(false);
   const [isScoreInfoOpen, setIsScoreInfoOpen] = useState<boolean>(false);
+  const [isPageSetupOpen, setIsPageSetupOpen] = useState<boolean>(false);
   const [scoreTitleInput, setScoreTitleInput] = useState<string>(score.meta.title || '');
   const [scoreSubtitleInput, setScoreSubtitleInput] = useState<string>(score.meta.subtitle || '');
   const [scoreComposerInput, setScoreComposerInput] = useState<string>(score.meta.composer || '');
@@ -278,6 +282,30 @@ export function useAppModalState({
     }
   }, [executeCommand, score.measures, selectedEventInfo?.measureId]);
 
+  const handleToggleSystemBreak = useCallback(() => {
+    const targetMeasure =
+      score.measures.find((m) => m.id === selectedEventInfo?.measureId) ?? score.measures[0];
+    if (targetMeasure) {
+      executeCommand(setSystemBreak(targetMeasure.id, !targetMeasure.systemBreakBefore));
+    }
+  }, [executeCommand, score.measures, selectedEventInfo?.measureId]);
+
+  const handleTogglePageBreak = useCallback(() => {
+    const targetMeasure =
+      score.measures.find((m) => m.id === selectedEventInfo?.measureId) ?? score.measures[0];
+    if (targetMeasure) {
+      executeCommand(setPageBreak(targetMeasure.id, !targetMeasure.pageBreakBefore));
+    }
+  }, [executeCommand, score.measures, selectedEventInfo?.measureId]);
+
+  const handleSavePageSetup = useCallback(
+    (setup: PageSetup) => {
+      executeCommand(setPageSetup(setup));
+      setIsPageSetupOpen(false);
+    },
+    [executeCommand]
+  );
+
   const handleToggleRepeatEnd = useCallback(() => {
     const targetMeasure =
       score.measures.find((m) => m.id === selectedEventInfo?.measureId) ?? score.measures[0];
@@ -300,6 +328,11 @@ export function useAppModalState({
     setIsNewModalOpen,
     isScoreInfoOpen,
     setIsScoreInfoOpen,
+    isPageSetupOpen,
+    setIsPageSetupOpen,
+    handleSavePageSetup,
+    handleToggleSystemBreak,
+    handleTogglePageBreak,
     scoreTitleInput,
     setScoreTitleInput,
     scoreSubtitleInput,

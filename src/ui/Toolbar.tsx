@@ -99,6 +99,11 @@ export interface ToolbarProps {
   onToggleRepeatStart?: () => void;
   isRepeatEnd?: boolean;
   onToggleRepeatEnd?: () => void;
+  onOpenPageSetup?: () => void;
+  isSystemBreak?: boolean;
+  onToggleSystemBreak?: () => void;
+  isPageBreak?: boolean;
+  onTogglePageBreak?: () => void;
   showNoteNames?: boolean;
   onToggleNoteNames?: () => void;
   onClearLyrics?: () => void;
@@ -175,6 +180,11 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   onToggleRepeatStart,
   isRepeatEnd = false,
   onToggleRepeatEnd,
+  onOpenPageSetup,
+  isSystemBreak,
+  onToggleSystemBreak,
+  isPageBreak,
+  onTogglePageBreak,
   showNoteNames,
   onToggleNoteNames,
   onClearLyrics,
@@ -220,6 +230,11 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         onToggleRepeatStart={onToggleRepeatStart}
         isRepeatEnd={isRepeatEnd}
         onToggleRepeatEnd={onToggleRepeatEnd}
+        onOpenPageSetup={onOpenPageSetup}
+        isSystemBreak={isSystemBreak}
+        onToggleSystemBreak={onToggleSystemBreak}
+        isPageBreak={isPageBreak}
+        onTogglePageBreak={onTogglePageBreak}
         onInsertMeasure={onInsertMeasure}
         onDeleteMeasure={onDeleteMeasure}
         canUndo={canUndo}

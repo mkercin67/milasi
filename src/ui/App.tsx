@@ -31,6 +31,7 @@ import { useAppValidation } from './app/useAppValidation';
 import { useAppTestHooks } from './app/useAppTestHooks';
 import { TwoVoiceTipBanner } from './TwoVoiceTipBanner';
 import { findStaff, firstStaff, staffPosition } from '../core/staffLookup';
+import { defaultPageSetup } from '../core/pageSetup';
 
 declare global {
   interface Window {
@@ -375,6 +376,8 @@ const EditorShell: React.FC = () => {
 
   const activeMeasureId = cursor?.measureId ?? score.measures[0]?.id;
   const activeStaffMeasure = (findStaff(score, cursor?.staffId) ?? firstStaff(score))?.measures[activeMeasureId];
+  const pageSetupInForce = useMemo(() => score.pageSetup ?? defaultPageSetup(), [score.pageSetup]);
+
   const voicesWithContent = useMemo(() => {
     if (!activeStaffMeasure) return [];
     const res: number[] = [];
@@ -514,6 +517,15 @@ const EditorShell: React.FC = () => {
           (score.measures.find((m) => m.id === selectedEventInfo?.measureId) ?? score.measures[0])?.repeatEnd
         )}
         onToggleRepeatEnd={modalState.handleToggleRepeatEnd}
+        onOpenPageSetup={() => modalState.setIsPageSetupOpen(true)}
+        isSystemBreak={Boolean(
+          (score.measures.find((m) => m.id === selectedEventInfo?.measureId) ?? score.measures[0])?.systemBreakBefore
+        )}
+        onToggleSystemBreak={modalState.handleToggleSystemBreak}
+        isPageBreak={Boolean(
+          (score.measures.find((m) => m.id === selectedEventInfo?.measureId) ?? score.measures[0])?.pageBreakBefore
+        )}
+        onTogglePageBreak={modalState.handleTogglePageBreak}
         showNoteNames={Boolean(score.layoutSettings?.showNoteNames)}
         onToggleNoteNames={handleToggleNoteNames}
         onClearLyrics={handleClearLyrics}
@@ -605,6 +617,10 @@ const EditorShell: React.FC = () => {
         setIsNewModalOpen={modalState.setIsNewModalOpen}
         isScoreInfoOpen={modalState.isScoreInfoOpen}
         setIsScoreInfoOpen={modalState.setIsScoreInfoOpen}
+        isPageSetupOpen={modalState.isPageSetupOpen}
+        setIsPageSetupOpen={modalState.setIsPageSetupOpen}
+        pageSetup={pageSetupInForce}
+        handleSavePageSetup={modalState.handleSavePageSetup}
         scoreTitleInput={modalState.scoreTitleInput}
         setScoreTitleInput={modalState.setScoreTitleInput}
         scoreSubtitleInput={modalState.scoreSubtitleInput}

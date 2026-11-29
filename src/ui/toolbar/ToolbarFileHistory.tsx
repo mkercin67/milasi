@@ -19,6 +19,11 @@ export interface ToolbarFileHistoryProps {
   onToggleRepeatStart?: () => void;
   isRepeatEnd?: boolean;
   onToggleRepeatEnd?: () => void;
+  onOpenPageSetup?: () => void;
+  isSystemBreak?: boolean;
+  onToggleSystemBreak?: () => void;
+  isPageBreak?: boolean;
+  onTogglePageBreak?: () => void;
   onInsertMeasure?: () => void;
   onDeleteMeasure?: () => void;
   canUndo: boolean;
@@ -49,6 +54,11 @@ export const ToolbarFileHistory: React.FC<ToolbarFileHistoryProps> = ({
   onToggleRepeatStart,
   isRepeatEnd = false,
   onToggleRepeatEnd,
+  onOpenPageSetup,
+  isSystemBreak = false,
+  onToggleSystemBreak,
+  isPageBreak = false,
+  onTogglePageBreak,
   onInsertMeasure,
   onDeleteMeasure,
   canUndo,
@@ -359,6 +369,74 @@ export const ToolbarFileHistory: React.FC<ToolbarFileHistoryProps> = ({
             }}
           >
             :| {t('toolbar.repeatEnd')}
+          </button>
+        )}
+
+        {onToggleSystemBreak && (
+          <button
+            type="button"
+            data-testid="btn-system-break"
+            aria-pressed={isSystemBreak}
+            onClick={handleButtonClick(onToggleSystemBreak)}
+            onMouseDown={(e) => e.preventDefault()}
+            title={t('toolbar.systemBreak.tooltip')}
+            style={{
+              padding: '0.4rem 0.6rem',
+              fontSize: '0.85rem',
+              fontWeight: 600,
+              color: isSystemBreak ? '#1d4ed8' : '#334155',
+              backgroundColor: isSystemBreak ? '#dbeafe' : '#f1f5f9',
+              border: isSystemBreak ? '1px solid #93c5fd' : '1px solid #cbd5e1',
+              borderRadius: '6px',
+              cursor: 'pointer',
+            }}
+          >
+            {t('toolbar.systemBreak')}
+          </button>
+        )}
+
+        {onTogglePageBreak && (
+          <button
+            type="button"
+            data-testid="btn-page-break"
+            aria-pressed={isPageBreak}
+            onClick={handleButtonClick(onTogglePageBreak)}
+            onMouseDown={(e) => e.preventDefault()}
+            title={t('toolbar.pageBreak.tooltip')}
+            style={{
+              padding: '0.4rem 0.6rem',
+              fontSize: '0.85rem',
+              fontWeight: 600,
+              color: isPageBreak ? '#1d4ed8' : '#334155',
+              backgroundColor: isPageBreak ? '#dbeafe' : '#f1f5f9',
+              border: isPageBreak ? '1px solid #93c5fd' : '1px solid #cbd5e1',
+              borderRadius: '6px',
+              cursor: 'pointer',
+            }}
+          >
+            {t('toolbar.pageBreak')}
+          </button>
+        )}
+
+        {onOpenPageSetup && (
+          <button
+            type="button"
+            data-testid="btn-page-setup"
+            onClick={handleButtonClick(onOpenPageSetup)}
+            onMouseDown={(e) => e.preventDefault()}
+            title={t('toolbar.pageSetup')}
+            style={{
+              padding: '0.4rem 0.6rem',
+              fontSize: '0.85rem',
+              fontWeight: 600,
+              color: '#334155',
+              backgroundColor: '#f1f5f9',
+              border: '1px solid #cbd5e1',
+              borderRadius: '6px',
+              cursor: 'pointer',
+            }}
+          >
+            {t('toolbar.pageSetup')}
           </button>
         )}
       </div>

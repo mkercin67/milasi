@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import React from 'react';
-import { BarlineType, BeamGroupingMode, Score } from '../../core/model';
+import { BarlineType, BeamGroupingMode, PageSetup, Score } from '../../core/model';
 import { NewScoreConfig, NewScoreModal } from '../NewScoreModal';
 import { Diagnostics, PerfSample } from '../Diagnostics';
 import { ScoreInfoModal } from './modals/ScoreInfoModal';
+import { PageSetupModal } from './modals/PageSetupModal';
 import { ClefModal } from './modals/ClefModal';
 import { PartsModal } from './modals/PartsModal';
 import type { Command } from '../../core/commandTypes';
@@ -33,6 +34,10 @@ export interface AppModalsProps {
   // Score Info
   isScoreInfoOpen: boolean;
   setIsScoreInfoOpen: (open: boolean) => void;
+  isPageSetupOpen: boolean;
+  setIsPageSetupOpen: (open: boolean) => void;
+  pageSetup: PageSetup;
+  handleSavePageSetup: (setup: PageSetup) => void;
   scoreTitleInput: string;
   setScoreTitleInput: (val: string) => void;
   scoreSubtitleInput: string;
@@ -140,6 +145,10 @@ export const AppModals: React.FC<AppModalsProps> = ({
   setIsNewModalOpen,
   isScoreInfoOpen,
   setIsScoreInfoOpen,
+  isPageSetupOpen,
+  setIsPageSetupOpen,
+  pageSetup,
+  handleSavePageSetup,
   scoreTitleInput,
   setScoreTitleInput,
   scoreSubtitleInput,
@@ -251,6 +260,13 @@ export const AppModals: React.FC<AppModalsProps> = ({
         beamGrouping={scoreBeamGroupingInput}
         setBeamGrouping={setScoreBeamGroupingInput}
         onSave={handleSaveScoreInfo}
+      />
+
+      <PageSetupModal
+        isOpen={isPageSetupOpen}
+        onClose={() => setIsPageSetupOpen(false)}
+        setup={pageSetup}
+        onSave={handleSavePageSetup}
       />
 
       <PartsModal

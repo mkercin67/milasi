@@ -4,11 +4,12 @@
  */
 
 import { produce } from 'immer';
-import { BarlineType, BeamGroupingMode, Clef, ClefChange, Id, MeasureDef, Score, Staff, TimeSigDisplay, VoltaDef } from './model';
+import { BarlineType, BeamGroupingMode, Clef, ClefChange, Id, MeasureDef, PageSetup, Score, Staff, TimeSigDisplay, VoltaDef } from './model';
 import { clefAt, isValidClef, sameClef } from './clef';
 import { Command } from './commandTypes';
 import { createMeasure, createRest, inheritTimeSigDisplay, newId } from './factory';
 import { fillMeasureWithRests, measureTicks } from './time';
+import { defaultPageSetup, pageSetupProblems } from './pageSetup';
 
 /**
  * Creates a command that updates the score title, subtitle, composer, and arranger metadata.
@@ -466,6 +467,73 @@ export function setRepeatStart(measureId: Id, repeatStart: boolean): Command {
       });
     },
   };
+}
+
+/** Sets or clears "a new system starts with this measure" (M7d-3). The first measure never needs one. */
+export function setSystemBreak(measureId: Id, on: boolean): Command {
+  return {
+    name: 'Set System Break',
+    apply(score: Score): Score {
+      const m = score.measures.find((meas) => meas.id === measureId);
+      if (!m || Boolean(m.systemBreakBefore) === on) return score;
+      return produce(score, (draft) => {
+        const d = draft.measures.find((meas) => meas.id === measureId);
+        if (!d) return;
+        if (on) d.systemBreakBefore = true;
+        else delete d.systemBreakBefore;
+      });
+    },
+  };
+}
+
+/** Sets or clears "a new page starts with this measure" (M7d-3). */
+export function setPageBreak(measureId: Id, on: boolean): Command {
+  return {
+    name: 'Set Page Break',
+    apply(score: Score): Score {
+      const m = score.measures.find((meas) => meas.id === measureId);
+      if (!m || Boolean(m.pageBreakBefore) === on) return score;
+      return produce(score, (draft) => {
+        const d = draft.measures.find((meas) => meas.id === measureId);
+        if (!d) return;
+        if (on) d.pageBreakBefore = true;
+        else delete d.pageBreakBefore;
+      });
+    },
+  };
+}
+
+/**
+ * Sets the page setup of the score (M7d-3). A setup equal to the defaults removes the field, so a score that was never
+ * changed stays free of it; a setup that cannot make a page leaves the score untouched.
+ */
+export function setPageSetup(setup: PageSetup): Command {
+  return {
+    name: 'Set Page Setup',
+    apply(score: Score): Score {
+      if (pageSetupProblems(setup).length > 0) return score;
+      const isDefault = JSON.stringify(normalizedPageSetup(setup)) === JSON.stringify(normalizedPageSetup(defaultPageSetup()));
+      if (isDefault && score.pageSetup === undefined) return score;
+      return produce(score, (draft) => {
+        if (isDefault) delete draft.pageSetup;
+        else draft.pageSetup = normalizedPageSetup(setup);
+      });
+    },
+  };
+}
+
+function normalizedPageSetup(setup: PageSetup): PageSetup {
+  const base: PageSetup = {
+    paper: setup.paper,
+    orientation: setup.orientation,
+    marginsMm: { ...setup.marginsMm },
+    staffHeightMm: setup.staffHeightMm,
+  };
+  if (setup.paper === 'custom') {
+    base.widthMm = setup.widthMm;
+    base.heightMm = setup.heightMm;
+  }
+  return base;
 }
 
 /** Sets or clears the end repeat marking on a measure. */

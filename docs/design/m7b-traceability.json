@@ -1574,5 +1574,77 @@
     "testFile": "tests/performance/ensemble_perf.test.ts",
     "testName": "EP-PERF3: paginating the 50-measure quartet with three lyric verses costs a few milliseconds (M7d-2 gate: <= 5 ms in isolation)",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B189",
+    "description": "M7d-3: system break command.",
+    "codeLocation": "src/core/structureCommands.ts",
+    "testFile": "tests/core/m7d_break_commands.test.ts",
+    "testName": "BC1: setSystemBreak sets and clears the flag; setting what is already there returns the same score",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B190",
+    "description": "M7d-3: page break command.",
+    "codeLocation": "src/core/structureCommands.ts",
+    "testFile": "tests/core/m7d_break_commands.test.ts",
+    "testName": "BC2: setPageBreak sets and clears the flag on its own, independent of the system break",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B191",
+    "description": "M7d-3: page setup command.",
+    "codeLocation": "src/core/structureCommands.ts",
+    "testFile": "tests/core/m7d_break_commands.test.ts",
+    "testName": "BC3: setPageSetup stores a changed setup, removes the field when it equals the defaults, rejects an invalid one",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B192",
+    "description": "M7d-3: custom size normalisation.",
+    "codeLocation": "src/core/structureCommands.ts",
+    "testFile": "tests/core/m7d_break_commands.test.ts",
+    "testName": "BC4: a custom size keeps its width and height; other papers drop stale custom numbers",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B193",
+    "description": "M7d-3: break visible in layout.",
+    "codeLocation": "src/layout/layoutScore.ts",
+    "testFile": "tests/core/m7d_break_commands.test.ts",
+    "testName": "BC5: the system break command changes the layout: measure 4 of 8 starts the second system",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B194",
+    "description": "M7d-3: Page Setup dialog defaults.",
+    "codeLocation": "src/ui/app/modals/PageSetupModal.tsx",
+    "testFile": "tests/ui/m7d_page_setup_ui.test.tsx",
+    "testName": "PU1: the dialog is absent when closed and shows A4, 15 mm margins and 7 mm staff height when open",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B195",
+    "description": "M7d-3: custom paper fields.",
+    "codeLocation": "src/ui/app/modals/PageSetupModal.tsx",
+    "testFile": "tests/ui/m7d_page_setup_ui.test.tsx",
+    "testName": "PU2: a custom paper shows the width and height fields",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B196",
+    "description": "M7d-3: invalid setup blocked.",
+    "codeLocation": "src/ui/app/modals/PageSetupModal.tsx",
+    "testFile": "tests/ui/m7d_page_setup_ui.test.tsx",
+    "testName": "PU3: a setup that cannot make a page shows the message and disables Apply",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B197",
+    "description": "M7d-3: toolbar buttons.",
+    "codeLocation": "src/ui/toolbar/ToolbarFileHistory.tsx",
+    "testFile": "tests/ui/m7d_page_setup_ui.test.tsx",
+    "testName": "PU4: the toolbar has Satır Sonu, Sayfa Sonu and Sayfa Ayarı; the break buttons show their state",
+    "status": "DONE"
   }
 ]
