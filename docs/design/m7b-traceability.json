@@ -2182,5 +2182,109 @@
     "testFile": "tests/ui/m9_export_ui.test.tsx",
     "testName": "EU2: the toolbar has a Dışa aktar button only when a handler is given",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B265",
+    "description": "M9-5: MusicXML import (XI1).",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m9_import.test.ts",
+    "testName": "XI1: every fixture survives export then import with the same notes, marks, measures, groups and page",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B266",
+    "description": "M9-5: MusicXML import (XI2).",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m9_import.test.ts",
+    "testName": "XI2: an imported fixture passes the model validation",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B267",
+    "description": "M9-5: MusicXML import (XI3).",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m9_import.test.ts",
+    "testName": "XI3: a file that is not XML, not partwise or without parts is refused with a clear error",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B268",
+    "description": "M9-5: MusicXML import (XI4).",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m9_import.test.ts",
+    "testName": "XI4: a DOCTYPE with an entity is never followed",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B269",
+    "description": "M9-5: MusicXML import (XI5).",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m9_import.test.ts",
+    "testName": "XI5: unsupported items are counted in the report and the music still arrives",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B270",
+    "description": "M9-5: MusicXML import (XI6).",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m9_import.test.ts",
+    "testName": "XI6: a short measure is padded with rests and a long one gets its real length",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B271",
+    "description": "M9-5: MusicXML import (XI7).",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m9_import.test.ts",
+    "testName": "XI7: overlapping notes of one voice are dropped and reported",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B272",
+    "description": "M9-5: MusicXML import (XI8).",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m9_import.test.ts",
+    "testName": "XI8: an odd duration becomes tied notes and is reported",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B273",
+    "description": "M9-5: MusicXML import (XI9).",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m9_import.test.ts",
+    "testName": "XI9: a score without a page layout still imports and has no page setup",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B274",
+    "description": "M9-5: MusicXML import (XI10).",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m9_import.test.ts",
+    "testName": "XI10: a compressed .mxl and a plain .musicxml are both read by their content",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B275",
+    "description": "M9-5: MusicXML import (XI11).",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m9_import.test.ts",
+    "testName": "XI11: a broken compressed file is refused with a clear error",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B276",
+    "description": "M9-5: MusicXML import (IU1).",
+    "codeLocation": "src/ui/app/modals/ImportReportModal.tsx",
+    "testFile": "tests/ui/m9_import_ui.test.tsx",
+    "testName": "IU1: the report dialog is empty without issues",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B277",
+    "description": "M9-5: MusicXML import (IU2).",
+    "codeLocation": "src/ui/app/modals/ImportReportModal.tsx",
+    "testFile": "tests/ui/m9_import_ui.test.tsx",
+    "testName": "IU2: each issue is listed in the chosen language with its count and first place",
+    "status": "DONE"
   }
 ]

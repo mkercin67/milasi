@@ -90,3 +90,12 @@ Plan additions: M9-7 ABC import, M9-8 ABC export, M9-9 MIDI export; M9-6 accepta
 - File names: the title with `\ / : * ? " < > |` and control characters removed, spaces to underscores, at most 80 characters, `adsiz` when empty.
 - UI: toolbar "Dışa aktar" opens a dialog with "Sıkıştırılmış MusicXML (.mxl)" (first, MuseScore's default) and "MusicXML (.musicxml)"; the file is offered as a download. Later formats (ABC, MIDI) become more rows of the same dialog.
 - Checked outside the tests: Python's `zipfile` reads the `.mxl` (compress type 8) and the XML parses; Sonata facile (8 measures) exports to 29 KB as `.musicxml` and 2 KB as `.mxl`. A DTD validation is not possible offline: the owner opens the files in MuseScore.
+
+## 11. Import (M9-5)
+
+- `src/io/musicxml/import.ts`: `importMusicXml(text)` and `importMusicXmlBytes(bytes)` (content decides: `PK` = ZIP, root file from `META-INF/container.xml`, else the first `.xml`/`.musicxml`; UTF-8 or UTF-16 text). Result: `{ score, issues }`. Only partwise scores; timewise, non-XML and part-less files are refused with `MusicXmlImportError`.
+- The mapping is the export mapping read backwards (section 9): divisions to ticks, backup/forward cursor, chords, grace notes attach to the next note, tuplets by `time-modification`, ties from `tie`/`tied`, slurs by number within one staff, dynamics and wedges resolved to the nearest note, key and time from the first part, tempo from `metronome` or `sound`, repeats and endings 1 and 2, page layout (A4/A5/Letter recognised within 1.5 mm), part groups, credits.
+- Never silently dropped: everything MiLaSi cannot hold is counted per code (chord symbols, figured bass, text expressions, rehearsal marks, technical marks, unpitched notes, cue notes, more than four voices, cross-staff slurs, odd durations, overlaps, ...) with the first place (part:measure). Courtesy accidentals are not imported (MiLaSi decides them itself).
+- UI: the existing "Aç" button accepts `.sfscore`, `.musicxml`, `.xml` and `.mxl`; when the report is not empty, a dialog lists the items (`import.issue.<code>` in tr and en).
+- Tests: round trip of all five fixtures compares notes, rhythm, marks, lyrics, clefs, measures, groups, page and meta by position, not by id; hostile and odd inputs; `.mxl` and `.musicxml` by content.
+- Still to check by the owner: files written by MuseScore, Finale and Sibelius (the MuseScore re-export of Sonata facile is the first candidate; it stays local in `tests/private`).

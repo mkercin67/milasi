@@ -34,6 +34,7 @@ import { findStaff, firstStaff, staffPosition } from '../core/staffLookup';
 import { defaultPageSetup } from '../core/pageSetup';
 import { PrintJob } from './PrintJob';
 import { downloadFile } from './app/downloadFile';
+import { ImportReportModal } from './app/modals/ImportReportModal';
 import { ExportModal, type ExportChoice } from './app/modals/ExportModal';
 import { MUSICXML_MIME, musicXmlFileBytes, musicXmlFileName } from '../io/musicxml/files';
 import { PageView } from './PageView';
@@ -172,6 +173,8 @@ const EditorShell: React.FC = () => {
     historyVersions,
     handleSelectHistoryVersion,
     statusToast,
+    importIssues,
+    setImportIssues,
     setStatusToast,
     fileInputRef,
     handleSave,
@@ -414,7 +417,7 @@ const EditorShell: React.FC = () => {
       <input
         ref={fileInputRef}
         type="file"
-        accept=".sfscore,application/json"
+        accept=".sfscore,.musicxml,.xml,.mxl,application/json"
         style={{ display: 'none' }}
         onChange={handleFileChange}
       />
@@ -558,6 +561,7 @@ const EditorShell: React.FC = () => {
         }}
       >
         {isPrinting && <PrintJob score={score} onDone={() => setIsPrinting(false)} />}
+        <ImportReportModal issues={importIssues} onClose={() => setImportIssues(null)} />
         <ExportModal
           isOpen={isExportOpen}
           onClose={() => setIsExportOpen(false)}

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Score } from '../../core/model';
 import { deserializeScore, serializeScore } from '../../io/json';
+import { importMusicXmlBytes, type ImportIssue } from '../../io/musicxml/import';
 import { validateScore } from '../../core/validate';
 import { AutosaveRecord, loadAutosave, loadAutosaveHistory, saveAutosave } from '../../io/storage';
 import { useI18n } from '../i18n';
@@ -115,6 +116,7 @@ export function useAppStorage({
   const [isRestorePromptOpen, setIsRestorePromptOpen] = useState<boolean>(false);
   const [restoreData, setRestoreData] = useState<{ score: Score; savedAt: number } | null>(null);
   const [historyVersions, setHistoryVersions] = useState<AutosaveRecord[]>([]);
+  const [importIssues, setImportIssues] = useState<ImportIssue[] | null>(null);
   const [statusToast, setStatusToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -242,11 +244,19 @@ export function useAppStorage({
       const file = e.target.files?.[0];
       if (!file) return;
       try {
-        const text = await file.text();
-        const loaded = deserializeScore(text);
-        resetScore(loaded);
-        markClean();
-        setStatusToast({ message: t('status.saveSuccess'), type: 'success' });
+        if (/\.(musicxml|xml|mxl)$/i.test(file.name)) {
+          const imported = await importMusicXmlBytes(new Uint8Array(await file.arrayBuffer()));
+          resetScore(imported.score);
+          markClean();
+          setImportIssues(imported.issues.length > 0 ? imported.issues : null);
+          setStatusToast({ message: t('status.saveSuccess'), type: 'success' });
+        } else {
+          const text = await file.text();
+          const loaded = deserializeScore(text);
+          resetScore(loaded);
+          markClean();
+          setStatusToast({ message: t('status.saveSuccess'), type: 'success' });
+        }
       } catch (err: unknown) {
         console.error('File load failed:', err);
         const message = err instanceof Error ? err.message : 'Geçersiz dosya';
@@ -267,6 +277,8 @@ export function useAppStorage({
 
   return {
     fileInputRef,
+    importIssues,
+    setImportIssues,
     statusToast,
     setStatusToast,
     isUnsavedPromptOpen,
