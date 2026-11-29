@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { addPart } from '../../src/core/ensembleCommands';
 import { PART_PRESETS } from '../../src/core/ensemble';
 import { createEmptyScore } from '../../src/core/factory';
-import { concertKeyFifths, isTransposing, keyShiftFifths, soundingOffsetSemitones, transposeKeyFifths, writtenKeySig } from '../../src/core/transposition';
+import { concertKeyFifths, isTransposing, keyShiftFifths, soundingOffsetSemitones, staffMeasureDef, transposeKeyFifths, writtenKeySig } from '../../src/core/transposition';
 import { validateScore } from '../../src/core/validate';
 import { deserializeScore, serializeScore } from '../../src/io/json';
 
@@ -60,6 +60,20 @@ describe('M9b-1: transposition helpers', () => {
   it('TR5: the written key of a measure for a part uses the part transposition', () => {
     expect(writtenKeySig({ transposition: BB }, { keySig: -2 })).toBe(0);
     expect(writtenKeySig({}, { keySig: -2 })).toBe(-2);
+  });
+});
+
+describe('M9b-2: the measure definition of a staff', () => {
+  it('TR9: a concert staff gets the same definition object, a transposing staff a stable copy with the written key', () => {
+    const m = { id: 'm1', timeSig: { num: 4, den: 4 }, keySig: -2 };
+    expect(staffMeasureDef(undefined, m)).toBe(m);
+    expect(staffMeasureDef({ diatonic: 0, chromatic: 0, octaveChange: 1 }, m)).toBe(m);
+    const d = staffMeasureDef(BB, m);
+    expect(d).not.toBe(m);
+    expect(d.keySig).toBe(0);
+    expect(d.id).toBe('m1');
+    expect(staffMeasureDef(BB, m)).toBe(d);
+    expect(m.keySig).toBe(-2);
   });
 });
 

@@ -43,6 +43,7 @@ import { layoutSingleMeasure } from './measureLayout';
 import { applyVisualOverrides } from './overrideLayout';
 import { generateSingleSystemBeams, generateSystemBeams, SystemPlan } from './systemBeams';
 import { allStaves, firstStaff } from '../core/staffLookup';
+import { staffMeasureDef } from '../core/transposition';
 
 export * from './layoutPrimitives';
 export * from './headerLayout';
@@ -92,6 +93,9 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
   const staffCount = Math.max(1, staves.length);
   const multiStaff = staffCount > 1;
   const partOfStaff = score.parts.flatMap((p) => p.staves.map(() => p.id));
+  /** A transposing part shows its own written key signature (M9b): its measure definitions carry that key. */
+  const staffTransposition = score.parts.flatMap((p) => p.staves.map(() => p.transposition));
+  const defOf = (k: number, m: Score['measures'][number]): Score['measures'][number] => staffMeasureDef(staffTransposition[k], m);
   const staffOffsets: number[] = [];
   for (let k = 0; k < staffCount; k++) {
     if (k === 0) {
@@ -194,11 +198,11 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
     const first = staves.map((st, k) =>
       layoutSingleMeasure(
         st.measures[mDefIn.id],
-        mDefIn,
+        defOf(k, mDefIn),
         measureStartClef(st, mDefIn.id),
         isFirstMeasureIn,
         isLastMeasureIn,
-        prevMDefIn,
+        prevMDefIn && defOf(k, prevMDefIn),
         undefined,
         scopeOf(k),
         beamGrouping,
@@ -227,11 +231,11 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
       if (noop) return ch;
       return layoutSingleMeasure(
         staves[k].measures[mDefIn.id],
-        mDefIn,
+        defOf(k, mDefIn),
         measureStartClef(staves[k], mDefIn.id),
         isFirstMeasureIn,
         isLastMeasureIn,
-        prevMDefIn,
+        prevMDefIn && defOf(k, prevMDefIn),
         alignment,
         scopeOf(k),
         beamGrouping,
@@ -256,11 +260,11 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
     measureChunks.push(
       layoutSingleMeasure(
         staffMeasure,
-        mDef,
+        defOf(0, mDef),
         staff ? measureStartClef(staff, mDef.id) : clef,
         isFirstMeasure,
         isLastMeasure,
-        prevMDef,
+        prevMDef && defOf(0, prevMDef),
         undefined,
         undefined,
         beamGrouping,
@@ -338,7 +342,8 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
     items.push(...clefLayout.items);
     startX += clefLayout.width;
 
-    const keySigToUse = score.measures[firstMIdx]?.keySig ?? 0;
+    const firstDef = score.measures[firstMIdx];
+    const keySigToUse = firstDef ? defOf(0, firstDef).keySig : 0;
     const keySigLayout = createKeySigItems(startX, keySigToUse, headerClef);
     items.push(...keySigLayout.items);
     startX += keySigLayout.width;
@@ -350,7 +355,7 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
       for (let k = 1; k < staffCount; k++) {
         const stClef = measureStartClef(staves[k], score.measures[firstMIdx]?.id ?? '');
         const cl = createClefItems(afterBarlineX, stClef);
-        const ks = createKeySigItems(afterBarlineX + cl.width, keySigToUse, stClef);
+        const ks = createKeySigItems(afterBarlineX + cl.width, firstDef ? defOf(k, firstDef).keySig : 0, stClef);
         for (const it of [...cl.items, ...ks.items]) {
           items.push({ ...it, id: `s${k}-${it.id}`, y: it.y + staffOffsets[k], staffId: staves[k].id });
         }

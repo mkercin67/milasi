@@ -2582,5 +2582,53 @@
     "testFile": "tests/core/m9b_transposition.test.ts",
     "testName": "TR8: the transposition survives saving and loading",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B315",
+    "description": "M9b-2: written key signature per staff (TR9).",
+    "codeLocation": "src/core/transposition.ts",
+    "testFile": "tests/core/m9b_transposition.test.ts",
+    "testName": "TR9: a concert staff gets the same definition object, a transposing staff a stable copy with the written key",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B316",
+    "description": "M9b-2: written key signature per staff (KL1).",
+    "codeLocation": "src/layout/layoutScore.ts",
+    "testFile": "tests/layout/m9b_transposed_key.test.ts",
+    "testName": "KL1: concert B-flat major shows two flats on a concert staff and none on a B-flat clarinet staff",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B317",
+    "description": "M9b-2: written key signature per staff (KL2).",
+    "codeLocation": "src/layout/layoutScore.ts",
+    "testFile": "tests/layout/m9b_transposed_key.test.ts",
+    "testName": "KL2: concert C major shows two sharps on the B-flat clarinet staff and nothing on the others",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B318",
+    "description": "M9b-2: written key signature per staff (KL3).",
+    "codeLocation": "src/layout/layoutScore.ts",
+    "testFile": "tests/layout/m9b_transposed_key.test.ts",
+    "testName": "KL3: the concert key of the measure is untouched by the layout",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B319",
+    "description": "M9b-2: written key signature per staff (KL4).",
+    "codeLocation": "src/layout/layoutScore.ts",
+    "testFile": "tests/layout/m9b_transposed_key.test.ts",
+    "testName": "KL4: a key change in the middle is drawn for the staff in its written key",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B320",
+    "description": "M9b-2: written key signature per staff (KL5).",
+    "codeLocation": "src/layout/layoutScore.ts",
+    "testFile": "tests/layout/m9b_transposed_key.test.ts",
+    "testName": "KL5: a written B-flat needs an accidental on the clarinet staff (written key C) but not on a concert staff in B-flat major",
+    "status": "DONE"
   }
 ]

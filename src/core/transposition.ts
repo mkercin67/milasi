@@ -67,3 +67,27 @@ export function transpositionProblems(t: Transposition): string[] {
   if (t.octaveChange !== undefined && (!Number.isInteger(t.octaveChange) || Math.abs(t.octaveChange) > 3)) out.push('octaveChange');
   return out;
 }
+
+const derivedDefs = new WeakMap<MeasureDef, Map<number, MeasureDef>>();
+
+/**
+ * The measure definition a staff of this transposition is laid out and edited against: the same object when the key
+ * does not change (concert pitch or a transposition without a key shift), otherwise a stable copy whose `keySig` is the
+ * written key. Everything but `keySig` is shared with the concert definition.
+ */
+export function staffMeasureDef(t: Transposition | undefined, m: MeasureDef): MeasureDef {
+  if (!isTransposing(t)) return m;
+  const written = transposeKeyFifths(m.keySig, t);
+  if (written === m.keySig) return m;
+  let byKey = derivedDefs.get(m);
+  if (!byKey) {
+    byKey = new Map();
+    derivedDefs.set(m, byKey);
+  }
+  let d = byKey.get(written);
+  if (!d) {
+    d = { ...m, keySig: written };
+    byKey.set(written, d);
+  }
+  return d;
+}
