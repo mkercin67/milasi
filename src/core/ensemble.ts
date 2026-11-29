@@ -4,7 +4,7 @@
  * names and group layout. Pure data plus small helpers; the commands live in ensembleCommands.ts.
  */
 
-import type { Clef, StaffGroup } from './model';
+import type { Clef, StaffGroup, Transposition } from './model';
 
 /** One instrument a part can be created from. `clefs` has one entry per staff. */
 export interface PartPreset {
@@ -14,6 +14,8 @@ export interface PartPreset {
   /** Key into INSTRUMENT_CATALOGUE (or a free string for voices). */
   instrument: string;
   clefs: Clef[];
+  /** Written to sounding pitch; absent for concert-pitch instruments. */
+  transposition?: Transposition;
 }
 
 const TREBLE: Clef = { sign: 'G', line: 2 };
@@ -38,6 +40,12 @@ export const PART_PRESETS: Record<string, PartPreset> = {
   bass: { id: 'bass', name: 'Bass', shortName: 'B.', instrument: 'bass', clefs: [BASS] },
   voice: { id: 'voice', name: 'Voice', shortName: 'Vo.', instrument: 'voice', clefs: [TREBLE] },
   piano: { id: 'piano', name: 'Piano', shortName: 'Pno.', instrument: 'piano', clefs: [TREBLE, BASS] },
+  clarinetBb: { id: 'clarinetBb', name: 'Clarinet in B\u266d', shortName: 'Cl.', instrument: 'clarinet', clefs: [TREBLE], transposition: { diatonic: -1, chromatic: -2 } },
+  clarinetA: { id: 'clarinetA', name: 'Clarinet in A', shortName: 'Cl.', instrument: 'clarinet', clefs: [TREBLE], transposition: { diatonic: -2, chromatic: -3 } },
+  trumpetBb: { id: 'trumpetBb', name: 'Trumpet in B\u266d', shortName: 'Tpt.', instrument: 'trumpet', clefs: [TREBLE], transposition: { diatonic: -1, chromatic: -2 } },
+  hornF: { id: 'hornF', name: 'Horn in F', shortName: 'Hn.', instrument: 'horn', clefs: [TREBLE], transposition: { diatonic: -4, chromatic: -7 } },
+  altoSax: { id: 'altoSax', name: 'Alto Saxophone', shortName: 'A. Sax.', instrument: 'alto-sax', clefs: [TREBLE], transposition: { diatonic: -5, chromatic: -9 } },
+  tenorSax: { id: 'tenorSax', name: 'Tenor Saxophone', shortName: 'T. Sax.', instrument: 'tenor-sax', clefs: [TREBLE], transposition: { diatonic: -1, chromatic: -2, octaveChange: -1 } },
 };
 
 export type EnsembleTemplateId = 'solo' | 'piano' | 'satb' | 'stringQuartet' | 'voicePiano';

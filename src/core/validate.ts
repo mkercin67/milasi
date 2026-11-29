@@ -6,6 +6,7 @@
  * such as verifying voice durations against measure time signatures.
  */
 
+import { transpositionProblems } from './transposition';
 import {
   ALLOWED_ARTICULATIONS,
   ALLOWED_DYNAMICS,
@@ -170,6 +171,20 @@ export function validateScore(score: Score): ValidationProblem[] {
         message: `More than 15 non-percussion parts (${nonPercParts.length}) share MIDI channels`,
         severity: 'warning',
       });
+    }
+  }
+
+  for (const part of Array.isArray(score.parts) ? score.parts : []) {
+    if (part.transposition !== undefined) {
+      const bad = transpositionProblems(part.transposition);
+      if (bad.length > 0) {
+        problems.push({
+          code: 'invalid-transposition',
+          message: `Part ${part.id} has an invalid transposition (${bad.join(', ')})`,
+          severity: 'error',
+          partId: part.id,
+        });
+      }
     }
   }
 

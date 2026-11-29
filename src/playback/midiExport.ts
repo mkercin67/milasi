@@ -14,12 +14,12 @@ const DEFAULT_TEMPO = { bpm: 120, beatUnit: 1 };
 /** General MIDI programs by instrument name; see the design note. */
 const PROGRAMS: Array<[string, number]> = [
   ['harpsichord', 6], ['piano', 0], ['organ', 19], ['guitar', 24], ['violin', 40], ['viola', 41], ['cello', 42], ['double bass', 43], ['contrabass', 43],
-  ['harp', 46], ['voice', 52], ['trumpet', 56], ['oboe', 68], ['bassoon', 70], ['clarinet', 71], ['flute', 73],
+  ['harp', 46], ['voice', 52], ['trumpet', 56], ['horn', 60], ['alto sax', 65], ['tenor sax', 66], ['oboe', 68], ['bassoon', 70], ['clarinet', 71], ['flute', 73],
 ];
 const FAMILY_PROGRAM = { keyboard: 0, strings: 48, winds: 73, voice: 52, other: 0 } as const;
 
 export function gmProgram(part: Pick<Part, 'instrument' | 'name'>): number {
-  const inst = part.instrument.trim().toLowerCase();
+  const inst = part.instrument.trim().toLowerCase().replace(/-/g, ' ');
   const name = part.name.trim().toLowerCase();
   const exact = PROGRAMS.find(([k]) => k === inst);
   if (exact) return exact[1];

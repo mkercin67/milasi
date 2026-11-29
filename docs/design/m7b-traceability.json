@@ -2518,5 +2518,69 @@
     "testFile": "tests/ui/m9_export_ui.test.tsx",
     "testName": "EU4: the dialog also offers MIDI with a hint that repeats are played out, in both languages",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B307",
+    "description": "M9b-1: transposing instruments, core (TR1).",
+    "codeLocation": "src/core/transposition.ts",
+    "testFile": "tests/core/m9b_transposition.test.ts",
+    "testName": "TR1: the key signature moves by the right number of fifths for each instrument",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B308",
+    "description": "M9b-1: transposing instruments, core (TR2).",
+    "codeLocation": "src/core/transposition.ts",
+    "testFile": "tests/core/m9b_transposition.test.ts",
+    "testName": "TR2: concert B-flat major (two flats) is written in C major for a B-flat clarinet, and concert A major in C for an A clarinet",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B309",
+    "description": "M9b-1: transposing instruments, core (TR3).",
+    "codeLocation": "src/core/transposition.ts",
+    "testFile": "tests/core/m9b_transposition.test.ts",
+    "testName": "TR3: a key that would need more than seven signs is respelled and the inverse brings the concert key back (or its enharmonic twin)",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B310",
+    "description": "M9b-1: transposing instruments, core (TR4).",
+    "codeLocation": "src/core/transposition.ts",
+    "testFile": "tests/core/m9b_transposition.test.ts",
+    "testName": "TR4: the sounding offset is the chromatic interval plus the octave change",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B311",
+    "description": "M9b-1: transposing instruments, core (TR5).",
+    "codeLocation": "src/core/transposition.ts",
+    "testFile": "tests/core/m9b_transposition.test.ts",
+    "testName": "TR5: the written key of a measure for a part uses the part transposition",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B312",
+    "description": "M9b-1: transposing instruments, core (TR6).",
+    "codeLocation": "src/core/transposition.ts",
+    "testFile": "tests/core/m9b_transposition.test.ts",
+    "testName": "TR6: the transposing presets carry their interval and a new part gets its own copy",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B313",
+    "description": "M9b-1: transposing instruments, core (TR7).",
+    "codeLocation": "src/core/transposition.ts",
+    "testFile": "tests/core/m9b_transposition.test.ts",
+    "testName": "TR7: an invalid transposition is a validation error and a good one is not",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B314",
+    "description": "M9b-1: transposing instruments, core (TR8).",
+    "codeLocation": "src/core/transposition.ts",
+    "testFile": "tests/core/m9b_transposition.test.ts",
+    "testName": "TR8: the transposition survives saving and loading",
+    "status": "DONE"
   }
 ]

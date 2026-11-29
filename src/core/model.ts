@@ -114,6 +114,16 @@ export interface Clef {
 }
 
 /** A single instrument or musical part consisting of one or more staves. */
+/**
+ * How a part sounds against how it is written (the MusicXML meaning of `<transpose>`: written to sounding).
+ * B-flat clarinet: diatonic -1, chromatic -2. Absent on a Part = concert pitch.
+ */
+export interface Transposition {
+  diatonic: number;
+  chromatic: number;
+  octaveChange?: number;
+}
+
 export interface Part {
   id: Id;
   name: string;
@@ -121,6 +131,8 @@ export interface Part {
   instrument: string;
   midiChannel: number; // 0..15 (mandatory in Schema v7)
   shortName: string; // e.g. "Vln.", "Pno." (mandatory in Schema v7)
+  /** Notes are stored as written; this is the interval to the sounding pitch (absent: concert pitch). */
+  transposition?: Transposition;
 }
 
 /** A musical slur connecting two events in the same staff. */

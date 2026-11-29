@@ -36,6 +36,7 @@ function buildPart(score: Score, presetId: string, usedChannels: number[]): Part
     instrument: preset.instrument,
     midiChannel: nextFreeChannel(usedChannels),
     staves: preset.clefs.map((c) => emptyStaffFor(score, c)),
+    ...(preset.transposition ? { transposition: { ...preset.transposition } } : {}),
   };
 }
 

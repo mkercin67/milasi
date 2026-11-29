@@ -23,6 +23,8 @@ export const INSTRUMENT_CATALOGUE: Record<string, InstrumentDefinition> = {
   clarinet: { id: 'clarinet', name: 'Clarinet', shortName: 'Cl.', isPercussion: false, clef: { sign: 'G', line: 2 } },
   bassoon: { id: 'bassoon', name: 'Bassoon', shortName: 'Bsn.', isPercussion: false, clef: { sign: 'F', line: 4 } },
   trumpet: { id: 'trumpet', name: 'Trumpet', shortName: 'Tpt.', isPercussion: false, clef: { sign: 'G', line: 2 } },
+  'alto-sax': { id: 'alto-sax', name: 'Alto Saxophone', shortName: 'A. Sax.', isPercussion: false, clef: { sign: 'G', line: 2 } },
+  'tenor-sax': { id: 'tenor-sax', name: 'Tenor Saxophone', shortName: 'T. Sax.', isPercussion: false, clef: { sign: 'G', line: 2 } },
   horn: { id: 'horn', name: 'French Horn', shortName: 'Hn.', isPercussion: false, clef: { sign: 'G', line: 2 } },
   trombone: { id: 'trombone', name: 'Trombone', shortName: 'Tbn.', isPercussion: false, clef: { sign: 'F', line: 4 } },
   tuba: { id: 'tuba', name: 'Tuba', shortName: 'Tba.', isPercussion: false, clef: { sign: 'F', line: 4 } },

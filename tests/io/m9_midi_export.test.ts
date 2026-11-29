@@ -138,7 +138,9 @@ describe('M9-9: MIDI export', () => {
     expect(programs.map((e) => e?.a)).toEqual([73, 0]);
     expect(new Set(programs.map((e) => e?.ch)).size).toBe(2);
     expect(gmProgram({ instrument: 'violin', name: 'x' })).toBe(40);
-    expect(gmProgram({ instrument: 'default', name: 'Alto Sax' })).toBe(0);
+    expect(gmProgram({ instrument: 'default', name: 'Alto Sax' })).toBe(65);
+    expect(gmProgram({ instrument: 'alto-sax', name: 'x' })).toBe(65);
+    expect(gmProgram({ instrument: 'default', name: 'Tuba' })).toBe(0);
   });
 
   it('MI7: dynamics become velocity on the playback scale', () => {

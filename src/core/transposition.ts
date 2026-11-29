@@ -1,0 +1,69 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+/**
+ * Transposing instruments (M9b). Notes are stored as written; these helpers give the sounding pitch and the key
+ * signature a transposing staff shows. This is the only place that applies a part's interval to a key.
+ * See docs/design/transposing-instruments.md.
+ */
+import type { MeasureDef, Part, Transposition } from './model';
+
+const mod = (a: number, n: number): number => ((a % n) + n) % n;
+
+/** True when the part sounds at another pitch than it is written. */
+export function isTransposing(t: Transposition | undefined): t is Transposition {
+  return t !== undefined && (t.diatonic !== 0 || t.chromatic !== 0 || (t.octaveChange ?? 0) !== 0);
+}
+
+/** Semitones to add to a written pitch to get the sounding pitch (octave change included). */
+export function soundingOffsetSemitones(t: Transposition | undefined): number {
+  return t ? t.chromatic + 12 * (t.octaveChange ?? 0) : 0;
+}
+
+/**
+ * How many fifths the key signature moves from concert to written: the written pitch is above the sounding one by
+ * (-diatonic steps, -chromatic semitones). The fifths count is the one that matches both the semitones (7 f = c mod 12)
+ * and the steps (4 f = s mod 7); the smallest one wins.
+ */
+export function keyShiftFifths(t: Transposition | undefined): number {
+  if (!t) return 0;
+  const s = mod(-t.diatonic, 7);
+  const c = mod(-t.chromatic, 12);
+  let best = 0;
+  let found = false;
+  for (let f = -12; f <= 12; f++) {
+    if (mod(7 * f, 12) === c && mod(4 * f, 7) === s && (!found || Math.abs(f) < Math.abs(best))) {
+      best = f;
+      found = true;
+    }
+  }
+  return found ? best : 0;
+}
+
+/** The key signature (fifths) a staff of this transposition shows for a concert key; beyond seven signs it is respelled. */
+export function transposeKeyFifths(concertFifths: number, t: Transposition | undefined): number {
+  let f = concertFifths + keyShiftFifths(t);
+  if (f > 7) f -= 12;
+  else if (f < -7) f += 12;
+  return f;
+}
+
+/** The written key signature of a measure for a part. */
+export function writtenKeySig(part: Pick<Part, 'transposition'>, measure: Pick<MeasureDef, 'keySig'>): number {
+  return transposeKeyFifths(measure.keySig, part.transposition);
+}
+
+/** The concert key for a key written for this transposition (the inverse of transposeKeyFifths). */
+export function concertKeyFifths(writtenFifths: number, t: Transposition | undefined): number {
+  let f = writtenFifths - keyShiftFifths(t);
+  if (f > 7) f -= 12;
+  else if (f < -7) f += 12;
+  return f;
+}
+
+/** Problems of a transposition value; empty when it is usable. */
+export function transpositionProblems(t: Transposition): string[] {
+  const out: string[] = [];
+  if (!Number.isInteger(t.diatonic) || Math.abs(t.diatonic) > 48) out.push('diatonic');
+  if (!Number.isInteger(t.chromatic) || Math.abs(t.chromatic) > 48) out.push('chromatic');
+  if (t.octaveChange !== undefined && (!Number.isInteger(t.octaveChange) || Math.abs(t.octaveChange) > 3)) out.push('octaveChange');
+  return out;
+}
