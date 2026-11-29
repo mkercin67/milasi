@@ -34,6 +34,7 @@ import { findStaff, firstStaff, staffPosition } from '../core/staffLookup';
 import { defaultPageSetup } from '../core/pageSetup';
 import { PrintJob } from './PrintJob';
 import { downloadFile } from './app/downloadFile';
+import { ABC_MIME, abcFileBytes, abcFileName } from '../io/abc/files';
 import { ImportReportModal } from './app/modals/ImportReportModal';
 import { ExportModal, type ExportChoice } from './app/modals/ExportModal';
 import { MUSICXML_MIME, musicXmlFileBytes, musicXmlFileName } from '../io/musicxml/files';
@@ -567,6 +568,10 @@ const EditorShell: React.FC = () => {
           onClose={() => setIsExportOpen(false)}
           onChoose={(choice: ExportChoice) => {
             setIsExportOpen(false);
+            if (choice === 'abc') {
+              downloadFile(abcFileBytes(score), abcFileName(score), ABC_MIME);
+              return;
+            }
             void musicXmlFileBytes(score, choice)
               .then((bytes) => downloadFile(bytes, musicXmlFileName(score, choice), MUSICXML_MIME[choice]))
               .catch((err: unknown) => {

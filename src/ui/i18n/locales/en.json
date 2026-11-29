@@ -390,5 +390,7 @@
   "import.issue.abc-lyrics-too-long": "A lyric line has more syllables than the line has notes; the rest was left out",
   "import.issue.abc-measure-count-differs": "The voices have different numbers of measures; missing measures were filled with rests",
   "import.issue.abc-measure-overfull": "Some measures hold more music than their time signature; they keep their real length",
-  "import.issue.abc-measure-short": "Some measures hold less music than their time signature; they were filled with rests"
+  "import.issue.abc-measure-short": "Some measures hold less music than their time signature; they were filled with rests",
+  "dialog.export.abc": "ABC (.abc)",
+  "dialog.export.abc.hint": "Text format for folk tunes (abcjs, EasyABC, MuseScore). Not written: layout changes, mixer settings, note names, caesura."
 }

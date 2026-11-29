@@ -117,3 +117,18 @@ Samples: `Kuşköy Zeybeği` (2/4, L:1/16, Gm, triplets, trills, segno, repeats,
 Decisions I need: (1) chord symbols are reported and dropped now, and come back when a chord-symbol milestone exists; (2) `%%MIDI program` is ignored; (3) each `V:` is its own part with one staff.
 
 Status (M9-7): implemented as designed in `src/io/abc/import.ts` (decisions 1 to 3 approved 29.11.2026). The "Aç" button reads `.abc`; the `.txt` rule of A8 was left out (a plain text file is not guessed to be ABC). Both owner samples (Kuşköy Zeybeği: 19 measures read, 6 triplets per block, trills, repeats; the two-voice file: two parts with their clefs, `Z` rests, lyrics) were checked locally and stay in `tests/private`.
+
+## 13. ABC export (M9-8), design for approval
+
+- B1 One `.abc` file (UTF-8, no BOM) with one tune: `X:1`, `T:` title, `T:` subtitle, `C:` composer, `Z:` arranger, `M:`, `L:`, `Q:`, `K:`, then one `V:` per part (and per staff of a multi-staff part as `<id>` and `<id>b`, with `clef=` and `name=`/`snm=`), body per voice in blocks of measures.
+- B2 `L:` is the shortest note value used in the score that divides the others evenly (1/8 or 1/16 in practice); lengths are written as multipliers and fractions of it. Tuplets are written `(p:q:r`. Tempo `Q:1/4=76` from the first measure; later tempo changes as inline `[Q:...]`.
+- B3 Pitches: `C` = C4, `c` = C5, `'` and `,` for octaves; every accidental that differs from the key signature is written, and again after a bar when the bar before changed it (ABC resets accidentals at the bar line); naturals as `=`.
+- B4 Notes: chords `[CEG]`, ties `-` (per pitch inside chords), slurs `( )` from the slur list, grace notes `{...}` and `{/...}`, rests `z`; a measure that is one whole-measure rest is `Z`.
+- B5 Bars: `|`, `||`, `|]`, `|:` `:|` `::`, endings `[1` `[2`. Pick-up measure written as is (short first bar). Metre and key changes at a bar start as inline `[M:..]` `[K:..]`; clef changes as `[K:clef=bass]`-style inline `[V:..]`-less `[K: clef=..]`.
+- B6 Marks: `.` staccato, `!tenuto!`, `!accent!`, `!marcato!`, `!trill!`, `!mordent!`, `!uppermordent!`, `!turn!`, `!fermata!`, `!breath!`, dynamics `!p!` ..., hairpins `!crescendo(!` `!crescendo)!` and `!diminuendo(!` `!diminuendo)!`. Lyrics: one `w:` line per verse under each music line, with `-` and `_`.
+- B7 Not written: more than one voice per staff (voices 2 to 4 are written as extra `V:` lines `<id>.2` and so on, reported in the export dialog as a note), overrides, mixer, note-name layer, caesura (no ABC decoration), courtesy accidentals. The export dialog shows these as a short notice.
+- B8 UI: one more row in the "Dışa aktar" dialog: "ABC (.abc)" with the hint "Text format for folk tunes; opens in abcjs, EasyABC, MuseScore". Round trip test: export then import (M9-7) of the fixtures must keep notes, rhythm, ties, slurs, ornaments, dynamics, lyrics, repeats, key and metre.
+
+Decision I need: (1) extra voices become extra `V:` lines (not `&` overlays, which are rarely read); (2) multi-staff parts are written as two `V:` lines.
+
+Status (M9-8): implemented as designed in `src/io/abc/export.ts` (decisions 1 and 2 approved 29.11.2026). `V:` ids are `P1`, `P1b` (second staff), `P1v2` (second voice). Blocks of four measures per voice, a new block at every change of metre or key; beams follow the beat. The ABC import got one change for it: `[K:clef=bass]` changes the clef from that point (and leaves the key alone). Round trip of the five fixtures through export and import keeps notes, rhythm, ties, marks, lyrics, slurs, hairpins, repeats, key and metre.

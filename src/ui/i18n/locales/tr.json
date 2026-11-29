@@ -390,5 +390,7 @@
   "import.issue.abc-lyrics-too-long": "Bir söz satırında dizenin notalarından fazla hece var; fazlası alınmadı",
   "import.issue.abc-measure-count-differs": "Seslerin ölçü sayıları farklı; eksik ölçüler es ile dolduruldu",
   "import.issue.abc-measure-overfull": "Bazı ölçüler vuruş sayısından fazla müzik içeriyor; gerçek uzunluklarında bırakıldı",
-  "import.issue.abc-measure-short": "Bazı ölçüler vuruş sayısından az müzik içeriyor; es ile dolduruldu"
+  "import.issue.abc-measure-short": "Bazı ölçüler vuruş sayısından az müzik içeriyor; es ile dolduruldu",
+  "dialog.export.abc": "ABC (.abc)",
+  "dialog.export.abc.hint": "Halk ezgileri için metin biçimi (abcjs, EasyABC, MuseScore). Yazılmaz: yerleşim düzeltmeleri, mikser ayarları, nota adları, sezür."
 }

@@ -46,4 +46,12 @@ describe('M9-4: export dialog', () => {
     expect(toolbar(true)).toContain('Dışa aktar');
     expect(toolbar(false)).not.toContain('btn-export');
   });
+
+  it('EU3: the dialog also offers ABC with a hint on what is not written, in both languages', () => {
+    const tr = modal('tr', true);
+    expect(tr).toContain('data-testid="export-abc"');
+    expect(tr).toContain('ABC (.abc)');
+    expect(tr).toContain('Yazılmaz');
+    expect(modal('en', true)).toContain('Not written');
+  });
 });

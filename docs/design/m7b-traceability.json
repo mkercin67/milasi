@@ -2390,5 +2390,61 @@
     "testFile": "tests/io/m9_abc_import.test.ts",
     "testName": "AB13: hostile input ends quickly and still gives a valid score",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B291",
+    "description": "M9-8: ABC export (AX1).",
+    "codeLocation": "src/io/abc/export.ts",
+    "testFile": "tests/io/m9_abc_export.test.ts",
+    "testName": "AX1: the header has title, composer, metre, unit length, key, one V: per staff, and the body follows",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B292",
+    "description": "M9-8: ABC export (AX2).",
+    "codeLocation": "src/io/abc/export.ts",
+    "testFile": "tests/io/m9_abc_export.test.ts",
+    "testName": "AX2: every fixture survives export then import: notes, rhythm, ties, marks, lyrics, slurs, hairpins and measure data",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B293",
+    "description": "M9-8: ABC export (AX3).",
+    "codeLocation": "src/io/abc/export.ts",
+    "testFile": "tests/io/m9_abc_export.test.ts",
+    "testName": "AX3: a rich tune is stable: import, export, import gives the same events",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B294",
+    "description": "M9-8: ABC export (AX4).",
+    "codeLocation": "src/io/abc/export.ts",
+    "testFile": "tests/io/m9_abc_export.test.ts",
+    "testName": "AX4: accidentals follow the ABC bar rule: written when they differ, repeated after the bar line",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B295",
+    "description": "M9-8: ABC export (AX5).",
+    "codeLocation": "src/io/abc/export.ts",
+    "testFile": "tests/io/m9_abc_export.test.ts",
+    "testName": "AX5: a pick-up measure, a metre change and a clef change come back",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B296",
+    "description": "M9-8: ABC export (AX6).",
+    "codeLocation": "src/io/abc/export.ts",
+    "testFile": "tests/io/m9_abc_export.test.ts",
+    "testName": "AX6: a title with quotes, line breaks and Turkish letters stays on one line and survives",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B297",
+    "description": "M9-8: ABC export (EU3).",
+    "codeLocation": "src/ui/app/modals/ExportModal.tsx",
+    "testFile": "tests/ui/m9_export_ui.test.tsx",
+    "testName": "EU3: the dialog also offers ABC with a hint on what is not written, in both languages",
+    "status": "DONE"
   }
 ]

@@ -82,12 +82,13 @@ interface VoiceState {
   pendingEnding?: number;
   pendingTempo?: MeasureDef['tempo'];
   mul: Frac;
+  clefChanges: Array<{ bar: number; tick: number; clef: Clef }>;
 }
 
 const freshPending = (): Pending => ({ articulations: [] });
 const gcd = (a: number, b: number): number => (b === 0 ? Math.abs(a) : gcd(b, a % b));
 
-function keyFifths(text: string, rep: Reporter): { fifths: number; clef?: string } {
+function keyFifths(text: string, rep: Reporter): { fifths: number | undefined; clef?: string } {
   const tokens = text.trim().split(/\s+/).filter((t) => t !== '');
   let clef: string | undefined;
   const plain: string[] = [];
@@ -97,6 +98,7 @@ function keyFifths(text: string, rep: Reporter): { fifths: number; clef?: string
     else if (/^(exp|\^|_|=)/i.test(t) && plain.length > 0) rep.add('abc-key-accidentals');
     else plain.push(t);
   }
+  if (plain.length === 0 && clef) return { fifths: undefined, clef };
   const head = plain[0] ?? 'C';
   if (/^(none|hp|hp\.?)$/i.test(head)) return { fifths: 0, clef };
   const m = /^([A-G])([#b]?)([A-Za-z]*)$/.exec(head);
@@ -159,7 +161,7 @@ function parseTempo(text: string): MeasureDef['tempo'] | undefined {
 function newVoice(id: string, name: string, shortName: string, clef: Clef): VoiceState {
   return {
     id, name, shortName, clef, measures: [], cur: [], curTicks: 0, acc: new Map(), tupLeft: 0, pendingSlurs: 0, slurStack: [], slurs: [], hairpins: [],
-    graces: [], pending: freshPending(), lineNotes: [], bar: 0, verse: 0, pendingRepeatStart: false, mul: [1, 1],
+    graces: [], pending: freshPending(), lineNotes: [], bar: 0, verse: 0, pendingRepeatStart: false, mul: [1, 1], clefChanges: [],
   };
 }
 
@@ -272,8 +274,13 @@ function applyField(c: Ctx, letter: string, value: string, where: string): void 
     else rep.add('abc-tempo-unknown', where, value.trim());
   } else if (letter === 'K') {
     const k = keyFifths(value, rep);
-    c.key = k.fifths;
-    if (k.clef) c.cur.clef = clefFrom(k.clef, rep);
+    if (k.fifths !== undefined) c.key = k.fifths;
+    if (k.clef) {
+      const clef = clefFrom(k.clef, rep);
+      const v = c.cur;
+      if (v.measures.length === 0 && v.cur.length === 0) v.clef = clef;
+      else v.clefChanges.push({ bar: v.measures.length, tick: v.curTicks, clef });
+    }
   } else if (letter === 'V' || letter === 'T' || letter === 'C' || letter === 'X') {
     // handled by the caller
   } else if (letter === 'r' || letter === 'I' || letter === 'N' || letter === 'H') {
@@ -786,7 +793,8 @@ export function importAbc(input: string): ImportResult {
   const used: number[] = [];
   voices.forEach((v, vi) => {
     const slurs: Slur[] = v.slurs.map(([a, b]) => ({ id: newId(), startEventId: a, endEventId: b }) as Slur);
-    const staff = { id: newId(), clef: v.clef, measures: {}, slurs, ...(v.hairpins.length > 0 ? { hairpins: v.hairpins } : {}) } as unknown as Staff;
+    const changes = v.clefChanges.filter((x) => x.bar < count && x.tick < lengths[x.bar]).map((x) => ({ measureId: measures[x.bar].id, tick: x.tick, clef: x.clef }));
+    const staff = { id: newId(), clef: v.clef, measures: {}, slurs, ...(v.hairpins.length > 0 ? { hairpins: v.hairpins } : {}), ...(changes.length > 0 ? { clefChanges: changes } : {}) } as unknown as Staff;
     for (let i = 0; i < count; i++) {
       const rm = v.measures[i];
       const len = lengths[i];
