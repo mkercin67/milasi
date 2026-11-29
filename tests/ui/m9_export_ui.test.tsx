@@ -54,4 +54,12 @@ describe('M9-4: export dialog', () => {
     expect(tr).toContain('Yazılmaz');
     expect(modal('en', true)).toContain('Not written');
   });
+
+  it('EU4: the dialog also offers MIDI with a hint that repeats are played out, in both languages', () => {
+    const tr = modal('tr', true);
+    expect(tr).toContain('data-testid="export-midi"');
+    expect(tr).toContain('MIDI (.mid)');
+    expect(tr).toContain('Tekrarlar açılarak');
+    expect(modal('en', true)).toContain('Repeats are played out');
+  });
 });

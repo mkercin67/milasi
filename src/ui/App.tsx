@@ -35,6 +35,8 @@ import { defaultPageSetup } from '../core/pageSetup';
 import { PrintJob } from './PrintJob';
 import { downloadFile } from './app/downloadFile';
 import { ABC_MIME, abcFileBytes, abcFileName } from '../io/abc/files';
+import { exportMidi } from '../io/midi/export';
+import { MIDI_MIME, midiFileName } from '../io/midi/files';
 import { ImportReportModal } from './app/modals/ImportReportModal';
 import { ExportModal, type ExportChoice } from './app/modals/ExportModal';
 import { MUSICXML_MIME, musicXmlFileBytes, musicXmlFileName } from '../io/musicxml/files';
@@ -568,6 +570,10 @@ const EditorShell: React.FC = () => {
           onClose={() => setIsExportOpen(false)}
           onChoose={(choice: ExportChoice) => {
             setIsExportOpen(false);
+            if (choice === 'midi') {
+              downloadFile(exportMidi(score), midiFileName(score), MIDI_MIME);
+              return;
+            }
             if (choice === 'abc') {
               downloadFile(abcFileBytes(score), abcFileName(score), ABC_MIME);
               return;

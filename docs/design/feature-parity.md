@@ -83,7 +83,7 @@ motivated the row, so priorities follow use, not feature lists.
 | MusicXML import (.musicxml, .xml, .mxl) | DONE v1 (M9-5, "Aç" button with import report dialog); owner check with MuseScore files pending | exchange with MuseScore and Finale |
 | ABC import | DONE v1 (M9-7, "Aç" button reads .abc, report dialog); owner check pending | folk tunes, every application |
 | ABC export | DONE v1 (M9-8, "Dışa aktar" dialog); owner check pending | folk tunes, every application |
-| MIDI export | PLANNED M9-9 | folk tunes, every application |
+| MIDI export (.mid) | DONE v1 (M9-9, "Dışa aktar" dialog); owner check pending | every application |
 | MIDI export, audio export (WAV or MP3) | GAP | students |
 | Playback: metrical, with dynamics | DONE | all |
 | Playback: fermata pause, ornaments, repeats | PLANNED M11 | all |

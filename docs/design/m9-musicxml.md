@@ -132,3 +132,16 @@ Status (M9-7): implemented as designed in `src/io/abc/import.ts` (decisions 1 to
 Decision I need: (1) extra voices become extra `V:` lines (not `&` overlays, which are rarely read); (2) multi-staff parts are written as two `V:` lines.
 
 Status (M9-8): implemented as designed in `src/io/abc/export.ts` (decisions 1 and 2 approved 29.11.2026). `V:` ids are `P1`, `P1b` (second staff), `P1v2` (second voice). Blocks of four measures per voice, a new block at every change of metre or key; beams follow the beat. The ABC import got one change for it: `[K:clef=bass]` changes the clef from that point (and leaves the key alone). Round trip of the five fixtures through export and import keeps notes, rhythm, ties, marks, lyrics, slurs, hairpins, repeats, key and metre.
+
+## 14. MIDI export (M9-9), design for approval
+
+- C1 Standard MIDI File, format 1, 960 ticks per quarter (the same grid as the score). Track 0: track name (title), copyright-free text only, a time signature at every change of metre, a key signature at every change of key, a tempo at every change of tempo (µs per quarter from `bpm * beatUnit`). One track per part: track name = part name, program change, notes on the part's MIDI channel (channel 10 stays for percussion, as the part model already guarantees).
+- C2 The notes come from the same schedule the playback uses (`buildSchedule`): repeats and endings are played out as heard, ties are one long note, grace notes take time from the main note, staccato is shorter, dynamics give velocity (pp 32 up to ff 127 on the same scale as playback). Seconds are turned back into ticks through the measures and their tempo, so notes land on exact ticks. Mixer mute, solo and volume are not applied (the file is the music, not this session's mix).
+- C3 Programs (General MIDI): a small table by instrument name (piano 0, harpsichord 6, organ 19, guitar 24, violin 40, viola 41, cello 42, contrabass 43, harp 46, voice 52, trumpet 56, oboe 68, bassoon 70, clarinet 71, flute 73); an unknown instrument gets 0 for keyboards and "other", 48 for strings, 73 for winds, 52 for voice (the existing timbre families).
+- C4 Not written: lyrics, markings with no sound (fermata length is not stretched, as in playback), pedal, trills and other ornaments (playback does not play them either), pitch bends (no microtones yet; the koma milestone will add them).
+- C5 UI: one more row "MIDI (.mid)" in the "Dışa aktar" dialog, hint: "Plays in any program; notes only (no layout, lyrics or marks)".
+- C6 Tests: parse the bytes with a small reader in the test (header, tracks, running status, meta events, delta times) and check: note count equals the schedule, a quarter note is 960 ticks, tempo and time signature events, repeats expanded, tied notes are one note, channel and program per part, end-of-track present, every track ends correctly. No third-party library (own writer, about 150 lines).
+
+Decisions I need: (1) mixer settings are not applied; (2) repeats are played out in the file; (3) the GM program table of C3.
+
+Status (M9-9): implemented as designed in `src/io/midi/export.ts` (decisions 1 to 3 approved 29.11.2026). Format 1, 960 ticks, repeats played out, no mixer. M9 is complete after the owner's check of the exported files in other programs (M9-6).

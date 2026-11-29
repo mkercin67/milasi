@@ -2446,5 +2446,77 @@
     "testFile": "tests/ui/m9_export_ui.test.tsx",
     "testName": "EU3: the dialog also offers ABC with a hint on what is not written, in both languages",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B298",
+    "description": "M9-9: MIDI export (MI1).",
+    "codeLocation": "src/io/midi/export.ts",
+    "testFile": "tests/io/m9_midi_export.test.ts",
+    "testName": "MI1: header, one track per part plus the tempo track, and every track ends with end-of-track",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B299",
+    "description": "M9-9: MIDI export (MI2).",
+    "codeLocation": "src/io/midi/export.ts",
+    "testFile": "tests/io/m9_midi_export.test.ts",
+    "testName": "MI2: a quarter note is 960 ticks, with the right pitches, tempo, metre and key",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B300",
+    "description": "M9-9: MIDI export (MI3).",
+    "codeLocation": "src/io/midi/export.ts",
+    "testFile": "tests/io/m9_midi_export.test.ts",
+    "testName": "MI3: repeats are played out in the file",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B301",
+    "description": "M9-9: MIDI export (MI4).",
+    "codeLocation": "src/io/midi/export.ts",
+    "testFile": "tests/io/m9_midi_export.test.ts",
+    "testName": "MI4: a tied note is one long note",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B302",
+    "description": "M9-9: MIDI export (MI5).",
+    "codeLocation": "src/io/midi/export.ts",
+    "testFile": "tests/io/m9_midi_export.test.ts",
+    "testName": "MI5: a tempo change and a metre change appear as events at the right tick",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B303",
+    "description": "M9-9: MIDI export (MI6).",
+    "codeLocation": "src/io/midi/export.ts",
+    "testFile": "tests/io/m9_midi_export.test.ts",
+    "testName": "MI6: every part has its own channel and a General MIDI program",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B304",
+    "description": "M9-9: MIDI export (MI7).",
+    "codeLocation": "src/io/midi/export.ts",
+    "testFile": "tests/io/m9_midi_export.test.ts",
+    "testName": "MI7: dynamics become velocity on the playback scale",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B305",
+    "description": "M9-9: MIDI export (MI8).",
+    "codeLocation": "src/io/midi/export.ts",
+    "testFile": "tests/io/m9_midi_export.test.ts",
+    "testName": "MI8: the note count equals the playback schedule, and every note-on has its note-off",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B306",
+    "description": "M9-9: MIDI export (EU4).",
+    "codeLocation": "src/ui/app/modals/ExportModal.tsx",
+    "testFile": "tests/ui/m9_export_ui.test.tsx",
+    "testName": "EU4: the dialog also offers MIDI with a hint that repeats are played out, in both languages",
+    "status": "DONE"
   }
 ]
