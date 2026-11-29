@@ -553,15 +553,48 @@ function defaultsElement(score: Score): XmlElement | undefined {
   );
 }
 
-/** Title, subtitle, composer and arranger as credits, so other programs draw the same title block. */
+/**
+ * Title, subtitle, composer and arranger as credits, so other programs draw the same title block. Every credit has a
+ * position in tenths (from the bottom left of the page) and a justification; without them programs pile the texts
+ * on top of each other.
+ */
 function creditElements(score: Score): XmlElement[] {
-  const credit = (type: string, text: string | undefined): XmlElement | undefined =>
-    text ? el('credit', { page: 1 }, leaf('credit-type', type), leaf('credit-words', text)) : undefined;
+  const setup = score.pageSetup ?? defaultPageSetup();
+  const size = paperSizeMm(setup);
+  if (!size) return [];
+  const tenths = (mm: number): number => round2((mm * 40) / setup.staffHeightMm);
+  const width = tenths(size.widthMm);
+  const top = tenths(size.heightMm) - tenths(setup.marginsMm.top);
+  const right = width - tenths(setup.marginsMm.right);
+  const credit = (
+    type: string,
+    text: string | undefined,
+    x: number,
+    y: number,
+    justify: 'left' | 'center' | 'right',
+    fontSize: number,
+    bold = false
+  ): XmlElement | undefined =>
+    text
+      ? el(
+          'credit',
+          { page: 1 },
+          leaf('credit-type', type),
+          leaf('credit-words', text, {
+            'default-x': round2(x),
+            'default-y': round2(y),
+            justify,
+            valign: 'top',
+            'font-size': fontSize,
+            'font-weight': bold ? 'bold' : undefined,
+          })
+        )
+      : undefined;
   return [
-    credit('title', score.meta.title),
-    credit('subtitle', score.meta.subtitle),
-    credit('composer', score.meta.composer),
-    credit('arranger', score.meta.arranger),
+    credit('title', score.meta.title, width / 2, top, 'center', 24, true),
+    credit('subtitle', score.meta.subtitle, width / 2, top - 40, 'center', 14),
+    credit('composer', score.meta.composer, right, top - 70, 'right', 12),
+    credit('arranger', score.meta.arranger, right, top - 90, 'right', 12),
   ].filter((c): c is XmlElement => c !== undefined);
 }
 

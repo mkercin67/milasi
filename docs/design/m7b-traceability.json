@@ -2124,7 +2124,7 @@
     "description": "M9-3: MusicXML export of marks (XK8).",
     "codeLocation": "src/io/musicxml/export.ts",
     "testFile": "tests/io/m9_export_marks.test.ts",
-    "testName": "XK8: credits: title, subtitle, composer and arranger when they are set",
+    "testName": "XK8: credits: title, subtitle, composer and arranger when they are set, each with a position and justification",
     "status": "DONE"
   },
   {
