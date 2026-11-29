@@ -1,6 +1,6 @@
 # M9 — MusicXML export and import (design note, DRAFT for owner approval)
 
-Status: APPROVED by the owner on 29.11.2026 (D1 to D13 as proposed; MiLaSi keeps its own JSON as the working save, MusicXML, ABC and MIDI are exchange formats). M9-1 DONE (CI #131). M9-2 DONE (CI #132). M9-3 implemented (pending CI).
+Status: APPROVED by the owner on 29.11.2026 (D1 to D13 as proposed; MiLaSi keeps its own JSON as the working save, MusicXML, ABC and MIDI are exchange formats). M9-1 DONE (CI #131). M9-2 DONE (CI #132). M9-3 DONE (CI #133). M9-4 implemented (pending CI).
 M8 (print and PDF) is closed (CI #128). Mapping table of schema v7 to MusicXML: `multi-staff-and-pages.md` section 10.2 (this note extends it).
 
 ## 1. Where we are
@@ -82,3 +82,11 @@ Plan additions: M9-7 ABC import, M9-8 ABC export, M9-9 MIDI export; M9-6 accepta
 - Lyrics: `<lyric number=verse>` with syllabic single, begin, middle or end from the trailing hyphen of the stored text (the hyphen and the underscore are not written into the text); a trailing underscore starts a melisma, written as `extend` start, continue on notes without a syllable, and stop on the last of them; a rest ends it.
 - Page setup: `<defaults>` with scaling (millimetres per 40 tenths = the staff height) and page layout in tenths. Title, subtitle, composer and arranger are also written as credits so other programs draw the same title block.
 - Not exported (by design, see D12): manual layout overrides, mixer settings, note-name layer, ids.
+
+## 10. Files and UI (M9-4)
+
+- `src/io/zip.ts`: own ZIP reader and writer (deflate through `CompressionStream`, stored where the platform has none; fixed time stamps so the same score gives the same bytes). The reader refuses truncated or damaged archives, encrypted entries, unknown methods, wrong checksums, and entries above the limits (256 entries, 64 MB per entry, 128 MB in total, checked while unpacking).
+- `.mxl` = `META-INF/container.xml` first, then `<title>.musicxml`; the container names the root file with media type `application/vnd.recordare.musicxml+xml`.
+- File names: the title with `\ / : * ? " < > |` and control characters removed, spaces to underscores, at most 80 characters, `adsiz` when empty.
+- UI: toolbar "Dışa aktar" opens a dialog with "Sıkıştırılmış MusicXML (.mxl)" (first, MuseScore's default) and "MusicXML (.musicxml)"; the file is offered as a download. Later formats (ABC, MIDI) become more rows of the same dialog.
+- Checked outside the tests: Python's `zipfile` reads the `.mxl` (compress type 8) and the XML parses; Sonata facile (8 measures) exports to 29 KB as `.musicxml` and 2 KB as `.mxl`. A DTD validation is not possible offline: the owner opens the files in MuseScore.

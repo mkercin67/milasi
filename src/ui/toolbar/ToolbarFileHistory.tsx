@@ -21,6 +21,7 @@ export interface ToolbarFileHistoryProps {
   onToggleRepeatEnd?: () => void;
   onOpenPageSetup?: () => void;
   onPrint?: () => void;
+  onOpenExport?: () => void;
   isSystemBreak?: boolean;
   onToggleSystemBreak?: () => void;
   isPageBreak?: boolean;
@@ -57,6 +58,7 @@ export const ToolbarFileHistory: React.FC<ToolbarFileHistoryProps> = ({
   onToggleRepeatEnd,
   onOpenPageSetup,
   onPrint,
+  onOpenExport,
   isSystemBreak = false,
   onToggleSystemBreak,
   isPageBreak = false,
@@ -461,6 +463,28 @@ export const ToolbarFileHistory: React.FC<ToolbarFileHistoryProps> = ({
             }}
           >
             {t('toolbar.print')}
+          </button>
+        )}
+
+        {onOpenExport && (
+          <button
+            type="button"
+            data-testid="btn-export"
+            onClick={handleButtonClick(onOpenExport)}
+            onMouseDown={(e) => e.preventDefault()}
+            title={t('toolbar.export')}
+            style={{
+              padding: '0.4rem 0.6rem',
+              fontSize: '0.85rem',
+              fontWeight: 600,
+              color: '#334155',
+              backgroundColor: '#f1f5f9',
+              border: '1px solid #cbd5e1',
+              borderRadius: '6px',
+              cursor: 'pointer',
+            }}
+          >
+            {t('toolbar.export')}
           </button>
         )}
       </div>

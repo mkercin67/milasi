@@ -33,6 +33,9 @@ import { TwoVoiceTipBanner } from './TwoVoiceTipBanner';
 import { findStaff, firstStaff, staffPosition } from '../core/staffLookup';
 import { defaultPageSetup } from '../core/pageSetup';
 import { PrintJob } from './PrintJob';
+import { downloadFile } from './app/downloadFile';
+import { ExportModal, type ExportChoice } from './app/modals/ExportModal';
+import { MUSICXML_MIME, musicXmlFileBytes, musicXmlFileName } from '../io/musicxml/files';
 import { PageView } from './PageView';
 import type { ViewMode } from './toolbar/ToolbarSettings';
 
@@ -381,6 +384,7 @@ const EditorShell: React.FC = () => {
   const activeStaffMeasure = (findStaff(score, cursor?.staffId) ?? firstStaff(score))?.measures[activeMeasureId];
   const [viewMode, setViewMode] = useState<ViewMode>('continuous');
   const [isPrinting, setIsPrinting] = useState(false);
+  const [isExportOpen, setIsExportOpen] = useState(false);
   const pageSetupInForce = useMemo(() => score.pageSetup ?? defaultPageSetup(), [score.pageSetup]);
 
   const voicesWithContent = useMemo(() => {
@@ -524,6 +528,7 @@ const EditorShell: React.FC = () => {
         onToggleRepeatEnd={modalState.handleToggleRepeatEnd}
         onOpenPageSetup={() => modalState.setIsPageSetupOpen(true)}
         onPrint={() => setIsPrinting(true)}
+        onOpenExport={() => setIsExportOpen(true)}
         viewMode={viewMode}
         onChangeViewMode={setViewMode}
         isSystemBreak={Boolean(
@@ -553,6 +558,18 @@ const EditorShell: React.FC = () => {
         }}
       >
         {isPrinting && <PrintJob score={score} onDone={() => setIsPrinting(false)} />}
+        <ExportModal
+          isOpen={isExportOpen}
+          onClose={() => setIsExportOpen(false)}
+          onChoose={(choice: ExportChoice) => {
+            setIsExportOpen(false);
+            void musicXmlFileBytes(score, choice)
+              .then((bytes) => downloadFile(bytes, musicXmlFileName(score, choice), MUSICXML_MIME[choice]))
+              .catch((err: unknown) => {
+                console.error('Export failed:', err);
+              });
+          }}
+        />
         {viewMode === 'page' ? (
           <PageView score={score} />
         ) : (

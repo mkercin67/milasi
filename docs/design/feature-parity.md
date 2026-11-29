@@ -79,7 +79,9 @@ motivated the row, so priorities follow use, not feature lists.
 | Browser print | DONE v1 (M8-2): toolbar "Yazdır" prints all pages of the page layout on the score's paper; owner checked on A5 landscape, 29.11.2026 | all |
 | Paper sizes (A4, A5, Letter, custom), margins, staff size, landscape; system and page breaks; paged view "Sayfa" with title block, running header, page numbers | DONE v1 (M7d, read-only view; settings in the page setup dialog) | printing and teaching |
 | PDF export | DONE v1 (M8-3): "save as PDF" in the browser print dialog (no library); a button that writes the file itself is not planned | printing and teaching |
-| MusicXML import and export | PLANNED M9 | exchange with MuseScore and Finale |
+| MusicXML export (.musicxml, .mxl) | DONE v1 (M9-2 to M9-4, toolbar "Dışa aktar"); owner check in MuseScore pending | exchange with MuseScore and Finale |
+| MusicXML import | PLANNED M9-5 | exchange with MuseScore and Finale |
+| ABC import and export, MIDI export | PLANNED M9-7 to M9-9 | folk tunes, every application |
 | MIDI export, audio export (WAV or MP3) | GAP | students |
 | Playback: metrical, with dynamics | DONE | all |
 | Playback: fermata pause, ornaments, repeats | PLANNED M11 | all |

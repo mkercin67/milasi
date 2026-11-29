@@ -2126,5 +2126,61 @@
     "testFile": "tests/io/m9_export_marks.test.ts",
     "testName": "XK8: credits: title, subtitle, composer and arranger when they are set",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B258",
+    "description": "M9-4: MusicXML files and export dialog (ZP1).",
+    "codeLocation": "src/io/zip.ts",
+    "testFile": "tests/io/m9_zip.test.ts",
+    "testName": "ZP1: crc32 of 123456789 is the standard check value CBF43926",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B259",
+    "description": "M9-4: MusicXML files and export dialog (ZP2).",
+    "codeLocation": "src/io/zip.ts",
+    "testFile": "tests/io/m9_zip.test.ts",
+    "testName": "ZP2: write then read gives the same names and bytes, for small, large, empty and non-ASCII entries",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B260",
+    "description": "M9-4: MusicXML files and export dialog (ZP3).",
+    "codeLocation": "src/io/zip.ts",
+    "testFile": "tests/io/m9_zip.test.ts",
+    "testName": "ZP3: damaged or hostile archives are refused: no end record, cut off, bad checksum, too large, too many entries",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B261",
+    "description": "M9-4: MusicXML files and export dialog (ZP4).",
+    "codeLocation": "src/io/zip.ts",
+    "testFile": "tests/io/m9_zip.test.ts",
+    "testName": "ZP4: an .mxl file has the container first, which names the score file, and the score inside is the exported XML",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B262",
+    "description": "M9-4: MusicXML files and export dialog (ZP5).",
+    "codeLocation": "src/io/zip.ts",
+    "testFile": "tests/io/m9_zip.test.ts",
+    "testName": "ZP5: a .musicxml file is the UTF-8 XML text; file names come from the title without characters files cannot have",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B263",
+    "description": "M9-4: MusicXML files and export dialog (EU1).",
+    "codeLocation": "src/ui/app/modals/ExportModal.tsx",
+    "testFile": "tests/ui/m9_export_ui.test.tsx",
+    "testName": "EU1: the dialog lists compressed and plain MusicXML in both languages and is empty when closed",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B264",
+    "description": "M9-4: MusicXML files and export dialog (EU2).",
+    "codeLocation": "src/ui/app/modals/ExportModal.tsx",
+    "testFile": "tests/ui/m9_export_ui.test.tsx",
+    "testName": "EU2: the toolbar has a Dışa aktar button only when a handler is given",
+    "status": "DONE"
   }
 ]

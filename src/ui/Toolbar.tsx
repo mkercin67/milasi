@@ -101,6 +101,7 @@ export interface ToolbarProps {
   onToggleRepeatEnd?: () => void;
   onOpenPageSetup?: () => void;
   onPrint?: () => void;
+  onOpenExport?: () => void;
   viewMode?: ViewMode;
   onChangeViewMode?: (mode: ViewMode) => void;
   isSystemBreak?: boolean;
@@ -185,6 +186,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   onToggleRepeatEnd,
   onOpenPageSetup,
   onPrint,
+  onOpenExport,
   viewMode,
   onChangeViewMode,
   isSystemBreak,
@@ -238,6 +240,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         onToggleRepeatEnd={onToggleRepeatEnd}
         onOpenPageSetup={onOpenPageSetup}
         onPrint={onPrint}
+        onOpenExport={onOpenExport}
         isSystemBreak={isSystemBreak}
         onToggleSystemBreak={onToggleSystemBreak}
         isPageBreak={isPageBreak}
