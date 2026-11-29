@@ -50,10 +50,12 @@ describe('M8-2: print', () => {
     expect(printPageRule({ ...defaultPageSetup(), paper: 'custom' })).toBeUndefined();
   });
 
-  it('PR2: while printing everything but the print sheets is hidden, and each sheet ends a page', () => {
+  it('PR2: while printing everything but the print sheets is hidden, each sheet ends a page and the page is not cut to window height', () => {
     expect(PRINT_CHROME_CSS).toContain('body > *:not(.print-root) { display: none !important; }');
     expect(PRINT_CHROME_CSS).toContain('break-after: page');
     expect(PRINT_CHROME_CSS).toContain('.print-root { display: none; }');
+    // the window-high, overflow-hidden page of the app must not cut the print after the first page
+    expect(PRINT_CHROME_CSS).toContain('html, body { width: auto !important; height: auto !important; overflow: visible !important; }');
   });
 
   it('PR3: one print sheet per page, sized in millimetres, with the @page rule and without the page view hint', () => {

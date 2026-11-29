@@ -16,6 +16,9 @@ export function printPageRule(setup: PageSetup): string | undefined {
 export const PRINT_CHROME_CSS = [
   '.print-root { display: none; }',
   '@media print {',
+  // index.html fixes html, body and #root to the window height with overflow hidden; on paper that would cut
+  // everything after the first page.
+  '  html, body { width: auto !important; height: auto !important; overflow: visible !important; }',
   '  body > *:not(.print-root) { display: none !important; }',
   '  .print-root { display: block; color: #000; background: #fff; }',
   '  .print-sheet { position: relative; overflow: hidden; break-after: page; page-break-after: always; }',

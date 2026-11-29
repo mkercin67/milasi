@@ -1852,7 +1852,7 @@
     "description": "M8-2: print (PR2).",
     "codeLocation": "src/layout/printCss.ts",
     "testFile": "tests/ui/m8_print.test.tsx",
-    "testName": "PR2: while printing everything but the print sheets is hidden, and each sheet ends a page",
+    "testName": "PR2: while printing everything but the print sheets is hidden, each sheet ends a page and the page is not cut to window height",
     "status": "DONE"
   },
   {
