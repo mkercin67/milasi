@@ -59,7 +59,7 @@ export class MusicXmlImportError extends Error {
   }
 }
 
-class Reporter {
+export class Reporter {
   readonly byCode = new Map<string, ImportIssue>();
   add(code: string, where?: string, detail?: string): void {
     const found = this.byCode.get(code);
@@ -86,9 +86,9 @@ const STEPS = new Set(['C', 'D', 'E', 'F', 'G', 'A', 'B']);
 const MAX_GRACES = 4;
 const MAX_VERSES = 8;
 
-type Tuplet = { actual: number; normal: number };
+export type Tuplet = { actual: number; normal: number };
 
-function rhythmFor(ticks: number, typeText: string, dots: number, tuplet: Tuplet | undefined): { baseType: BaseDurationType; dots: number; tuplet?: Tuplet } | undefined {
+export function rhythmFor(ticks: number, typeText: string, dots: number, tuplet: Tuplet | undefined): { baseType: BaseDurationType; dots: number; tuplet?: Tuplet } | undefined {
   const known = BASE_TYPES[typeText];
   if (known && dots <= 2 && durationTicks(known, dots, tuplet) === ticks) return { baseType: known, dots, tuplet };
   const tries: Array<Tuplet | undefined> = tuplet ? [tuplet, undefined] : [undefined];
@@ -476,7 +476,7 @@ function readPart(part: XmlElement, partNo: number, rep: Reporter, wantInfo: boo
   return raw;
 }
 
-function restEvent(ticks: number, wholeMeasure: boolean): RestEvent[] {
+export function restEvent(ticks: number, wholeMeasure: boolean): RestEvent[] {
   if (wholeMeasure) return [{ kind: 'rest', id: newId(), baseType: 'whole', dots: 0, duration: ticks, wholeMeasure: true } as RestEvent];
   return decomposeTicksToRests(ticks).map((d) => ({ kind: 'rest' as const, id: newId(), baseType: d.baseType, dots: d.dots, duration: d.duration }) as RestEvent);
 }

@@ -81,7 +81,8 @@ motivated the row, so priorities follow use, not feature lists.
 | PDF export | DONE v1 (M8-3): "save as PDF" in the browser print dialog (no library); a button that writes the file itself is not planned | printing and teaching |
 | MusicXML export (.musicxml, .mxl) | DONE v1 (M9-2 to M9-4, toolbar "Dışa aktar"); owner check in MuseScore pending | exchange with MuseScore and Finale |
 | MusicXML import (.musicxml, .xml, .mxl) | DONE v1 (M9-5, "Aç" button with import report dialog); owner check with MuseScore files pending | exchange with MuseScore and Finale |
-| ABC import and export, MIDI export | PLANNED M9-7 to M9-9 | folk tunes, every application |
+| ABC import | DONE v1 (M9-7, "Aç" button reads .abc, report dialog); owner check pending | folk tunes, every application |
+| ABC export, MIDI export | PLANNED M9-8, M9-9 | folk tunes, every application |
 | MIDI export, audio export (WAV or MP3) | GAP | students |
 | Playback: metrical, with dynamics | DONE | all |
 | Playback: fermata pause, ornaments, repeats | PLANNED M11 | all |

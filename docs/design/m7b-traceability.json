@@ -2286,5 +2286,109 @@
     "testFile": "tests/ui/m9_import_ui.test.tsx",
     "testName": "IU2: each issue is listed in the chosen language with its count and first place",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B278",
+    "description": "M9-7: ABC import (AB1).",
+    "codeLocation": "src/io/abc/import.ts",
+    "testFile": "tests/io/m9_abc_import.test.ts",
+    "testName": "AB1: title, subtitle, composer, key, metre and tempo are read from the header",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B279",
+    "description": "M9-7: ABC import (AB2).",
+    "codeLocation": "src/io/abc/import.ts",
+    "testFile": "tests/io/m9_abc_import.test.ts",
+    "testName": "AB2: pitches, octaves, bar-long accidentals and the key signature",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B280",
+    "description": "M9-7: ABC import (AB3).",
+    "codeLocation": "src/io/abc/import.ts",
+    "testFile": "tests/io/m9_abc_import.test.ts",
+    "testName": "AB3: lengths, fractions and broken rhythm are exact in ticks",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B281",
+    "description": "M9-7: ABC import (AB4).",
+    "codeLocation": "src/io/abc/import.ts",
+    "testFile": "tests/io/m9_abc_import.test.ts",
+    "testName": "AB4: rests, chords, ties and slurs",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B282",
+    "description": "M9-7: ABC import (AB5).",
+    "codeLocation": "src/io/abc/import.ts",
+    "testFile": "tests/io/m9_abc_import.test.ts",
+    "testName": "AB5: a triplet gets the tuplet ratio and its real duration",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B283",
+    "description": "M9-7: ABC import (AB6).",
+    "codeLocation": "src/io/abc/import.ts",
+    "testFile": "tests/io/m9_abc_import.test.ts",
+    "testName": "AB6: repeats, first and second endings and the final bar",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B284",
+    "description": "M9-7: ABC import (AB7).",
+    "codeLocation": "src/io/abc/import.ts",
+    "testFile": "tests/io/m9_abc_import.test.ts",
+    "testName": "AB7: an underfull first bar is a pick-up measure",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B285",
+    "description": "M9-7: ABC import (AB8).",
+    "codeLocation": "src/io/abc/import.ts",
+    "testFile": "tests/io/m9_abc_import.test.ts",
+    "testName": "AB8: ornaments, staccato, fermata, dynamics and a crescendo",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B286",
+    "description": "M9-7: ABC import (AB9).",
+    "codeLocation": "src/io/abc/import.ts",
+    "testFile": "tests/io/m9_abc_import.test.ts",
+    "testName": "AB9: voices become parts, Z is whole-measure rests and w: gives lyrics",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B287",
+    "description": "M9-7: ABC import (AB10).",
+    "codeLocation": "src/io/abc/import.ts",
+    "testFile": "tests/io/m9_abc_import.test.ts",
+    "testName": "AB10: grace notes attach to the next note",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B288",
+    "description": "M9-7: ABC import (AB11).",
+    "codeLocation": "src/io/abc/import.ts",
+    "testFile": "tests/io/m9_abc_import.test.ts",
+    "testName": "AB11: chord symbols, directives and further tunes are reported and the music still arrives",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B289",
+    "description": "M9-7: ABC import (AB12).",
+    "codeLocation": "src/io/abc/import.ts",
+    "testFile": "tests/io/m9_abc_import.test.ts",
+    "testName": "AB12: text that is not ABC, or has no notes, is refused",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B290",
+    "description": "M9-7: ABC import (AB13).",
+    "codeLocation": "src/io/abc/import.ts",
+    "testFile": "tests/io/m9_abc_import.test.ts",
+    "testName": "AB13: hostile input ends quickly and still gives a valid score",
+    "status": "DONE"
   }
 ]

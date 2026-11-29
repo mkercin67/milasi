@@ -417,7 +417,7 @@ const EditorShell: React.FC = () => {
       <input
         ref={fileInputRef}
         type="file"
-        accept=".sfscore,.musicxml,.xml,.mxl,application/json"
+        accept=".sfscore,.musicxml,.xml,.mxl,.abc,application/json"
         style={{ display: 'none' }}
         onChange={handleFileChange}
       />

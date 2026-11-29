@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Score } from '../../core/model';
 import { deserializeScore, serializeScore } from '../../io/json';
+import { importAbc } from '../../io/abc/import';
 import { importMusicXmlBytes, type ImportIssue } from '../../io/musicxml/import';
 import { validateScore } from '../../core/validate';
 import { AutosaveRecord, loadAutosave, loadAutosaveHistory, saveAutosave } from '../../io/storage';
@@ -246,6 +247,12 @@ export function useAppStorage({
       try {
         if (/\.(musicxml|xml|mxl)$/i.test(file.name)) {
           const imported = await importMusicXmlBytes(new Uint8Array(await file.arrayBuffer()));
+          resetScore(imported.score);
+          markClean();
+          setImportIssues(imported.issues.length > 0 ? imported.issues : null);
+          setStatusToast({ message: t('status.saveSuccess'), type: 'success' });
+        } else if (/\.abc$/i.test(file.name)) {
+          const imported = importAbc(await file.text());
           resetScore(imported.score);
           markClean();
           setImportIssues(imported.issues.length > 0 ? imported.issues : null);
