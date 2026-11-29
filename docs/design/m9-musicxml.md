@@ -1,6 +1,6 @@
 # M9 — MusicXML export and import (design note, DRAFT for owner approval)
 
-Status: DRAFT, 29.11.2026. No code is written before the owner approves D1 to D9 and answers Q1 to Q3.
+Status: DRAFT, 29.11.2026, updated after the owner's first answers (section 7). No code is written before the owner approves D1 to D11 and the open point in section 7.
 M8 (print and PDF) is closed (CI #128). Mapping table of schema v7 to MusicXML: `multi-staff-and-pages.md` section 10.2 (this note extends it).
 
 ## 1. Where we are
@@ -42,8 +42,23 @@ A score made in MiLaSi opens in MuseScore (and other programs) with the same not
 
 Transposing instruments (own milestone after M9), part extraction, multi-measure rests, text expressions and rehearsal marks (M10), figured bass and pedal (M12), quarter-tone accidentals (M13), and any editing of MusicXML beyond read and write.
 
-## 6. Questions for the owner
+## 6. Questions for the owner (answered, see section 7)
 
 - **Q1** Is export first the right order for you? Proposal: yes (D1).
 - **Q2** Which programs do you and Melis's teacher use or want to exchange files with (MuseScore, Finale, Sibelius, Dorico, a web service)? The note is written for all of them; the answer decides which one I ask you to test with. Proposal: MuseScore Studio for the owner check, since it is free.
 - **Q3** Is the compressed `.mxl` format needed in the first version, or is plain `.musicxml` enough? Proposal: add `.mxl` in M9-4 as planned, because MuseScore saves it by default.
+
+## 7. Owner answers (29.11.2026) and what they change
+
+- Q2 answered: the goal is file exchange with all popular applications. MusicXML covers MuseScore, Finale, Sibelius, Dorico, Notion, Noteflight, Flat and most others; the tune formats and MIDI cover the rest (D10, D11 below).
+- Q3 answered by the same goal: `.mxl` is included (D2 stays).
+- Open point, the owner's idea "no format of our own, use `.xml`": see D12. Proposal: MusicXML is the exchange format, the project's own JSON stays the working save.
+
+| # | Decision | Proposal |
+|---|----------|----------|
+| D10 | ABC notation (`.abc`) | Import in M9-7, export in M9-8, after MusicXML. ABC is a text format popular for folk tunes (the owner's two samples: Kuşköy Zeybeği, 2/4, L:1/16, trills, segno, triplets, repeats, MIDI program; and a two-voice lead sheet with chord symbols and `Z` multi-measure rests). Subset first: header fields, key, metre, tempo, notes, rests, chords, ties, slurs, tuplets, repeats and endings, ornaments `!trill!`, voices `V:`, lyrics `w:`. Unsupported items (chord symbols until a chord-symbol feature exists, `%%` directives) go to the import report. |
+| D11 | MIDI (`.mid`) | Export of the playback as a standard MIDI file (GAP in feature-parity) as M9-9, small and useful for every application. MIDI import is not planned (it has no notation). |
+| D12 | File extensions and the project format | Export writes `.musicxml` (the standard extension since MusicXML 4.0) and `.mxl`; import accepts `.musicxml`, `.xml` and `.mxl`, and recognises the content, not the name. `.xml` is not used for export: it is a generic extension, so the operating system cannot associate it with a music program. The project's JSON (`.sfscore`) stays the format of "Kaydet" and autosave because MusicXML cannot hold everything MiLaSi holds: manual layout overrides, per-part mixer settings (channel, mute, solo), note-name layer settings, ids for undo, and later koma/makam accidentals. Every notation program does the same (MuseScore `.mscz`, Finale `.musx`, Sibelius `.sib`). |
+| D13 | Scans | Audiveris `.omr` project files are not an exchange format (a zip with the image and internal data), so they are not read. Audiveris exports MusicXML, so scan to MiLaSi goes through the MusicXML import. Files made from scans stay reference only (CORPUS_POLICY). |
+
+Plan additions: M9-7 ABC import, M9-8 ABC export, M9-9 MIDI export; M9-6 acceptance moves after them.
