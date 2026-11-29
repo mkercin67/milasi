@@ -59,7 +59,8 @@ export function pageLayoutOptions(score: Score): LayoutOptions {
   return { width: geometryOf(score).printableWidthSp };
 }
 
-function geometryOf(score: Score): PageGeometry {
+/** Page geometry of the score's page setup (the defaults when the setup is missing or cannot make a page). */
+export function geometryOf(score: Score): PageGeometry {
   const g = pageGeometry(resolvePageSetup(score));
   if (g) return g;
   const fallback = pageGeometry(defaultPageSetup());

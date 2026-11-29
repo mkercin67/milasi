@@ -297,5 +297,10 @@
   "dialog.pageSetup.margin.right": "Right margin (mm)",
   "dialog.pageSetup.staffHeight": "Staff height (mm)",
   "dialog.pageSetup.invalid": "These values cannot make a page: staff height 3 to 12 mm, margins 0 to 100 mm and at least 20 staff spaces of printable area.",
-  "dialog.pageSetup.save": "Apply"
+  "dialog.pageSetup.save": "Apply",
+  "toolbar.view": "View",
+  "toolbar.viewContinuous": "Continuous",
+  "toolbar.viewPage": "Page",
+  "pageView.readOnlyHint": "The page view is a preview for now: switch back to the continuous view to edit.",
+  "pageView.pageLabel": "Page {n} of {total}"
 }

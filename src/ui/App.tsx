@@ -32,6 +32,8 @@ import { useAppTestHooks } from './app/useAppTestHooks';
 import { TwoVoiceTipBanner } from './TwoVoiceTipBanner';
 import { findStaff, firstStaff, staffPosition } from '../core/staffLookup';
 import { defaultPageSetup } from '../core/pageSetup';
+import { PageView } from './PageView';
+import type { ViewMode } from './toolbar/ToolbarSettings';
 
 declare global {
   interface Window {
@@ -376,6 +378,7 @@ const EditorShell: React.FC = () => {
 
   const activeMeasureId = cursor?.measureId ?? score.measures[0]?.id;
   const activeStaffMeasure = (findStaff(score, cursor?.staffId) ?? firstStaff(score))?.measures[activeMeasureId];
+  const [viewMode, setViewMode] = useState<ViewMode>('continuous');
   const pageSetupInForce = useMemo(() => score.pageSetup ?? defaultPageSetup(), [score.pageSetup]);
 
   const voicesWithContent = useMemo(() => {
@@ -518,6 +521,8 @@ const EditorShell: React.FC = () => {
         )}
         onToggleRepeatEnd={modalState.handleToggleRepeatEnd}
         onOpenPageSetup={() => modalState.setIsPageSetupOpen(true)}
+        viewMode={viewMode}
+        onChangeViewMode={setViewMode}
         isSystemBreak={Boolean(
           (score.measures.find((m) => m.id === selectedEventInfo?.measureId) ?? score.measures[0])?.systemBreakBefore
         )}
@@ -544,6 +549,9 @@ const EditorShell: React.FC = () => {
           }
         }}
       >
+        {viewMode === 'page' ? (
+          <PageView score={score} />
+        ) : (
         <ScoreView
           score={score}
           selectedEventId={selectedEventId}
@@ -571,6 +579,7 @@ const EditorShell: React.FC = () => {
           onHoverInfo={setHoverInfo}
           onDragStatus={setDragStatus}
         />
+        )}
       </ErrorBoundary>
 
       {mode === 'lyrics' && (

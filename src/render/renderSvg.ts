@@ -37,6 +37,11 @@ export interface RenderSvgOptions {
   score?: Score;
   /** When true, scales the SVG responsively to 100% width of its container using viewBox. */
   responsive?: boolean;
+  /**
+   * Fixed view box in staff spaces (x, y, width, height) instead of the bounding box of the layout. Used by the
+   * page view (M7d-4) so a page is exactly the paper size. Honoured by `renderSvg` (the DOM version) only.
+   */
+  viewBox?: { x: number; y: number; width: number; height: number };
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -58,10 +63,11 @@ export function renderSvg(
   const margin = options.viewBoxMargin ?? 1.5;
 
   const bbox = computeLayoutBoundingBox(layout, margin);
-  const minXPx = Math.floor(bbox.minX * staffSpacePx);
-  const minYPx = Math.floor(bbox.minY * staffSpacePx);
-  const totalWidthPx = Math.ceil(bbox.width * staffSpacePx);
-  const totalHeightPx = Math.ceil(bbox.height * staffSpacePx);
+  const fixed = options.viewBox;
+  const minXPx = fixed ? Math.round(fixed.x * staffSpacePx) : Math.floor(bbox.minX * staffSpacePx);
+  const minYPx = fixed ? Math.round(fixed.y * staffSpacePx) : Math.floor(bbox.minY * staffSpacePx);
+  const totalWidthPx = fixed ? Math.round(fixed.width * staffSpacePx) : Math.ceil(bbox.width * staffSpacePx);
+  const totalHeightPx = fixed ? Math.round(fixed.height * staffSpacePx) : Math.ceil(bbox.height * staffSpacePx);
 
   if (typeof document === 'undefined') {
     throw new Error('renderSvg requires a DOM environment (document is undefined).');

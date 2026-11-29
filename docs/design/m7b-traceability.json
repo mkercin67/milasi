@@ -1646,5 +1646,101 @@
     "testFile": "tests/ui/m7d_page_setup_ui.test.tsx",
     "testName": "PU4: the toolbar has Satır Sonu, Sayfa Sonu and Sayfa Ayarı; the break buttons show their state",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B198",
+    "description": "M7d-4: page sheet (PS1).",
+    "codeLocation": "src/layout/pageSheet.ts",
+    "testFile": "tests/layout/m7d_page_sheet.test.ts",
+    "testName": "PS1: the view box is the paper: A4 portrait 120 x 169.71 sp, starting at minus the margins",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B199",
+    "description": "M7d-4: page sheet (PS2).",
+    "codeLocation": "src/layout/pageSheet.ts",
+    "testFile": "tests/layout/m7d_page_sheet.test.ts",
+    "testName": "PS2: on page 1 the title block stays where the layout put it (same absolute height), and there is no running header",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B200",
+    "description": "M7d-4: page sheet (PS3).",
+    "codeLocation": "src/layout/pageSheet.ts",
+    "testFile": "tests/layout/m7d_page_sheet.test.ts",
+    "testName": "PS3: page 2 has a running header with the title on the left and the page number on the right",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B201",
+    "description": "M7d-4: page sheet (PS4).",
+    "codeLocation": "src/layout/pageSheet.ts",
+    "testFile": "tests/layout/m7d_page_sheet.test.ts",
+    "testName": "PS4: a middle page holds its own systems plus the last system of the page before and the first of the page after, both outside the sheet",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B202",
+    "description": "M7d-4: page sheet (PS5).",
+    "codeLocation": "src/layout/pageSheet.ts",
+    "testFile": "tests/layout/m7d_page_sheet.test.ts",
+    "testName": "PS5: the first page has no neighbour before it and the last page none after it",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B203",
+    "description": "M7d-4: page sheet (PS6).",
+    "codeLocation": "src/layout/pageSheet.ts",
+    "testFile": "tests/layout/m7d_page_sheet.test.ts",
+    "testName": "PS6: building a sheet does not change the layout it was built from",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B204",
+    "description": "M7d-4: page view (PV1).",
+    "codeLocation": "src/ui/PageView.tsx",
+    "testFile": "tests/ui/m7d_page_view.test.tsx",
+    "testName": "PV1: one sheet per page, each the size of the paper at 10 px per staff space (A4: 1200 x 1697 px)",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B205",
+    "description": "M7d-4: page view (PV2).",
+    "codeLocation": "src/ui/PageView.tsx",
+    "testFile": "tests/ui/m7d_page_view.test.tsx",
+    "testName": "PV2: only the sheets near the visible part are marked as drawn (the first page at the start)",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B206",
+    "description": "M7d-4: page view (PV3).",
+    "codeLocation": "src/ui/PageView.tsx",
+    "testFile": "tests/ui/m7d_page_view.test.tsx",
+    "testName": "PV3: the read-only hint is shown in both languages",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B207",
+    "description": "M7d-4: page view (PV4).",
+    "codeLocation": "src/ui/PageView.tsx",
+    "testFile": "tests/ui/m7d_page_view.test.tsx",
+    "testName": "PV4: visiblePageIndexes keeps a window of one screen above and two below the visible part",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B208",
+    "description": "M7d-4: page view (PV5).",
+    "codeLocation": "src/ui/PageView.tsx",
+    "testFile": "tests/ui/m7d_page_view.test.tsx",
+    "testName": "PV5: the toolbar has a view selector with Sürekli and Sayfa, set to the current view",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B209",
+    "description": "M7d-4: page view (PV6).",
+    "codeLocation": "src/ui/PageView.tsx",
+    "testFile": "tests/ui/m7d_page_view.test.tsx",
+    "testName": "PV6: without a handler the selector is absent (old callers keep their toolbar)",
+    "status": "DONE"
   }
 ]

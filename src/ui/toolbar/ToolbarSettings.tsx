@@ -2,11 +2,48 @@
 import React from 'react';
 import { Language, NoteNameStyle, useI18n } from '../i18n';
 
-export const ToolbarSettings: React.FC = () => {
+export type ViewMode = 'continuous' | 'page';
+
+export interface ToolbarSettingsProps {
+  viewMode?: ViewMode;
+  onChangeViewMode?: (mode: ViewMode) => void;
+}
+
+export const ToolbarSettings: React.FC<ToolbarSettingsProps> = ({ viewMode = 'continuous', onChangeViewMode }) => {
   const { t, language, setLanguage, noteNameStyle, setNoteNameStyle, zoom, setZoom } = useI18n();
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+      {onChangeViewMode && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+          <label htmlFor="view-select" style={{ fontSize: '0.825rem', color: '#64748b' }}>
+            {t('toolbar.view')}:
+          </label>
+          <select
+            id="view-select"
+            data-testid="view-select"
+            value={viewMode}
+            onChange={(e) => {
+              const val = e.target.value === 'page' ? 'page' : 'continuous';
+              e.target.blur();
+              onChangeViewMode(val);
+            }}
+            style={{
+              padding: '0.35rem 0.6rem',
+              fontSize: '0.825rem',
+              borderRadius: '6px',
+              border: '1px solid #cbd5e1',
+              backgroundColor: '#ffffff',
+              color: '#334155',
+              cursor: 'pointer',
+            }}
+          >
+            <option value="continuous">{t('toolbar.viewContinuous')}</option>
+            <option value="page">{t('toolbar.viewPage')}</option>
+          </select>
+        </div>
+      )}
+
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
         <label htmlFor="zoom-select" style={{ fontSize: '0.825rem', color: '#64748b' }}>
           {t('toolbar.zoom')}:

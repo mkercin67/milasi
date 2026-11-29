@@ -59,8 +59,8 @@ Schema: optional fields. If the repository's migration policy needs a version bu
 |---|---|---|
 | **M7d-1** (DONE, CI #116) | Page setup model, conversion mm to sp, `systemBreakBefore` honoured by `layoutScore` (no page code yet) | break forces a new system; JSON round trip; setup defaults; existing layout tests and snapshots unchanged |
 | **M7d-2** (DONE, CI #117) | `paginate()` with title block on page 1 and running header from page 2, page numbers | property tests: no system overflows the printable height; margins respected; every system on exactly one page; forced breaks respected; vertical justification rules (D7) |
-| **M7d-3** (implemented, pending CI) | Commands and UI to set a system break and a page break before the selected measure; Page Setup dialog (paper, orientation, margins, staff size) | command tests; undo/redo; dialog test |
-| **M7d-4** | Page view in the UI: sheets with shadow, "Sürekli / Sayfa" toggle, only the visible page and its neighbours mounted | DOM node count and page switch latency (see section 7); E2E for the toggle |
+| **M7d-3** (DONE, CI #118) | Commands and UI to set a system break and a page break before the selected measure; Page Setup dialog (paper, orientation, margins, staff size) | command tests; undo/redo; dialog test |
+| **M7d-4** (implemented, pending CI; v1 is a read-only preview) | Page view in the UI: sheets with shadow, "Sürekli / Sayfa" toggle, only the visible page and its neighbours mounted | DOM node count and page switch latency (see section 7); E2E for the toggle |
 | **M7d-5** | Acceptance: a long generated score (40 measures, four staves, three lyric verses) plus the seven M7c fixtures in page view; gallery card for "page 1 title block, page 2 running header" | owner visual check |
 
 ## 7. Gates

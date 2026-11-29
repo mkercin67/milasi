@@ -297,5 +297,10 @@
   "dialog.pageSetup.margin.right": "Sağ boşluk (mm)",
   "dialog.pageSetup.staffHeight": "Porte yüksekliği (mm)",
   "dialog.pageSetup.invalid": "Bu değerlerle sayfa oluşmuyor: porte 3–12 mm, boşluklar 0–100 mm ve yazdırılabilir alan en az 20 aralık olmalı.",
-  "dialog.pageSetup.save": "Uygula"
+  "dialog.pageSetup.save": "Uygula",
+  "toolbar.view": "Görünüm",
+  "toolbar.viewContinuous": "Sürekli",
+  "toolbar.viewPage": "Sayfa",
+  "pageView.readOnlyHint": "Sayfa görünümü şimdilik yalnızca önizleme: düzenlemek için Sürekli görünüme dön.",
+  "pageView.pageLabel": "Sayfa {n} / {total}"
 }

@@ -22,7 +22,7 @@ import type { MixerState } from '../playback/mixer';
 import { ToolbarModePalette } from './toolbar/ToolbarModePalette';
 import { ToolbarVoiceSelector } from './toolbar/ToolbarVoiceSelector';
 import { ToolbarNotations } from './toolbar/ToolbarNotations';
-import { ToolbarSettings } from './toolbar/ToolbarSettings';
+import { ToolbarSettings, type ViewMode } from './toolbar/ToolbarSettings';
 
 export interface ToolbarProps {
   canUndo: boolean;
@@ -100,6 +100,8 @@ export interface ToolbarProps {
   isRepeatEnd?: boolean;
   onToggleRepeatEnd?: () => void;
   onOpenPageSetup?: () => void;
+  viewMode?: ViewMode;
+  onChangeViewMode?: (mode: ViewMode) => void;
   isSystemBreak?: boolean;
   onToggleSystemBreak?: () => void;
   isPageBreak?: boolean;
@@ -181,6 +183,8 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   isRepeatEnd = false,
   onToggleRepeatEnd,
   onOpenPageSetup,
+  viewMode,
+  onChangeViewMode,
   isSystemBreak,
   onToggleSystemBreak,
   isPageBreak,
@@ -318,7 +322,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         />
       </div>
 
-      <ToolbarSettings />
+      <ToolbarSettings viewMode={viewMode} onChangeViewMode={onChangeViewMode} />
     </header>
   );
 };
