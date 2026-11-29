@@ -281,6 +281,7 @@
   "toolbar.pageSetup": "Sayfa Ayarı",
   "toolbar.systemBreak": "Satır Sonu",
   "toolbar.pageBreak": "Sayfa Sonu",
+  "toolbar.print": "Yazdır",
   "toolbar.systemBreak.tooltip": "Seçili ölçüden önce yeni satır başlat",
   "toolbar.pageBreak.tooltip": "Seçili ölçüden önce yeni sayfa başlat",
   "dialog.pageSetup.title": "Sayfa Ayarı",

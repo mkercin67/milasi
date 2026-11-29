@@ -42,6 +42,11 @@ export interface RenderSvgOptions {
    * page view (M7d-4) so a page is exactly the paper size. Honoured by `renderSvg` (the DOM version) only.
    */
   viewBox?: { x: number; y: number; width: number; height: number };
+  /**
+   * Output for paper (M8): no click targets, no editing overlays. Colours are decided by the container
+   * (`color: #000`), so everything prints black on white.
+   */
+  forPrint?: boolean;
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -177,7 +182,7 @@ export function renderSvg(
 
     // Render hit areas with ~0.5 staff space margin for easy clicking
     const margin = 0.5;
-    for (const [eventId, box] of eventBoxes.entries()) {
+    for (const [eventId, box] of options.forPrint ? [] : eventBoxes.entries()) {
       const hitX = (box.minX - margin) * staffSpacePx;
       const hitY = (sys.y + box.minY - margin) * staffSpacePx;
       const hitW = (box.maxX - box.minX + 2 * margin) * staffSpacePx;
@@ -531,7 +536,7 @@ export function renderSvgToString(
     }
 
     const margin = 0.5;
-    for (const [eventId, box] of eventBoxes.entries()) {
+    for (const [eventId, box] of options.forPrint ? [] : eventBoxes.entries()) {
       const hitX = (box.minX - margin) * staffSpacePx;
       const hitY = (sys.y + box.minY - margin) * staffSpacePx;
       const hitW = (box.maxX - box.minX + 2 * margin) * staffSpacePx;

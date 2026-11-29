@@ -1838,5 +1838,45 @@
     "testFile": "tests/render/m8_escape.test.ts",
     "testName": "ES3: an ordinary title is written as it is (no double escaping)",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B222",
+    "description": "M8-2: print (PR1).",
+    "codeLocation": "src/layout/printCss.ts",
+    "testFile": "tests/ui/m8_print.test.tsx",
+    "testName": "PR1: the @page rule has the paper size after orientation, margin 0; an incomplete custom size has none",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B223",
+    "description": "M8-2: print (PR2).",
+    "codeLocation": "src/layout/printCss.ts",
+    "testFile": "tests/ui/m8_print.test.tsx",
+    "testName": "PR2: while printing everything but the print sheets is hidden, and each sheet ends a page",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B224",
+    "description": "M8-2: print (PR3).",
+    "codeLocation": "src/ui/PrintJob.tsx",
+    "testFile": "tests/ui/m8_print.test.tsx",
+    "testName": "PR3: one print sheet per page, sized in millimetres, with the @page rule and without the page view hint",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B225",
+    "description": "M8-2: print (PR4).",
+    "codeLocation": "src/render/renderSvg.ts",
+    "testFile": "tests/ui/m8_print.test.tsx",
+    "testName": "PR4: forPrint leaves out the click targets of the string renderer, the normal output keeps them",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B226",
+    "description": "M8-2: print (PR5).",
+    "codeLocation": "src/ui/toolbar/ToolbarFileHistory.tsx",
+    "testFile": "tests/ui/m8_print.test.tsx",
+    "testName": "PR5: the toolbar has a Yazdır button only when a handler is given",
+    "status": "DONE"
   }
 ]

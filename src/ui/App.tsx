@@ -32,6 +32,7 @@ import { useAppTestHooks } from './app/useAppTestHooks';
 import { TwoVoiceTipBanner } from './TwoVoiceTipBanner';
 import { findStaff, firstStaff, staffPosition } from '../core/staffLookup';
 import { defaultPageSetup } from '../core/pageSetup';
+import { PrintJob } from './PrintJob';
 import { PageView } from './PageView';
 import type { ViewMode } from './toolbar/ToolbarSettings';
 
@@ -379,6 +380,7 @@ const EditorShell: React.FC = () => {
   const activeMeasureId = cursor?.measureId ?? score.measures[0]?.id;
   const activeStaffMeasure = (findStaff(score, cursor?.staffId) ?? firstStaff(score))?.measures[activeMeasureId];
   const [viewMode, setViewMode] = useState<ViewMode>('continuous');
+  const [isPrinting, setIsPrinting] = useState(false);
   const pageSetupInForce = useMemo(() => score.pageSetup ?? defaultPageSetup(), [score.pageSetup]);
 
   const voicesWithContent = useMemo(() => {
@@ -521,6 +523,7 @@ const EditorShell: React.FC = () => {
         )}
         onToggleRepeatEnd={modalState.handleToggleRepeatEnd}
         onOpenPageSetup={() => modalState.setIsPageSetupOpen(true)}
+        onPrint={() => setIsPrinting(true)}
         viewMode={viewMode}
         onChangeViewMode={setViewMode}
         isSystemBreak={Boolean(
@@ -549,6 +552,7 @@ const EditorShell: React.FC = () => {
           }
         }}
       >
+        {isPrinting && <PrintJob score={score} onDone={() => setIsPrinting(false)} />}
         {viewMode === 'page' ? (
           <PageView score={score} />
         ) : (

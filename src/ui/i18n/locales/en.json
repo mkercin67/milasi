@@ -281,6 +281,7 @@
   "toolbar.pageSetup": "Page Setup",
   "toolbar.systemBreak": "System Break",
   "toolbar.pageBreak": "Page Break",
+  "toolbar.print": "Print",
   "toolbar.systemBreak.tooltip": "Start a new system before the selected measure",
   "toolbar.pageBreak.tooltip": "Start a new page before the selected measure",
   "dialog.pageSetup.title": "Page Setup",

@@ -1,6 +1,6 @@
 # M8 — Print and PDF (design note, DRAFT for owner approval)
 
-Status: APPROVED by the owner on 29.11.2026 (D1 to D8 and the first proposal of Q1 to Q3: browser print and "save as PDF", title block and running header printed, page range later). M8-1 DONE (pending CI).
+Status: APPROVED by the owner on 29.11.2026 (D1 to D8 and the first proposal of Q1 to Q3: browser print and "save as PDF", title block and running header printed, page range later). M8-1 DONE (CI #125). M8-2 implemented (pending CI and owner check).
 Builds on `m7d-pages.md` (pages are derived by `paginate`, one sheet per page by `buildPageSheet`).
 
 ## 1. Where we are
