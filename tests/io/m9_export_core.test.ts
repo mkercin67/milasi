@@ -58,7 +58,7 @@ describe('M9-2: MusicXML export core', () => {
       parts(root).forEach((part) => {
         measuresOf(part).forEach((m, i) => {
           const sum = notesOf(m)
-            .filter((n) => !findChild(n, 'chord'))
+            .filter((n) => !findChild(n, 'chord') && !findChild(n, 'grace'))
             .reduce((t, n) => t + num(findChild(n, 'duration')), 0);
           const back = findChildren(m, 'backup').reduce((t, b) => t + num(findChild(b, 'duration')), 0);
           const blocks = findChildren(m, 'backup').length + 1;
@@ -69,14 +69,14 @@ describe('M9-2: MusicXML export core', () => {
     }
   });
 
-  it('XE4: every pitch is written: the number of notes in the XML equals the number of pitches and rests of the score', () => {
+  it('XE4: every pitch is written: the number of notes in the XML equals the number of pitches, grace notes and rests of the score', () => {
     for (const score of [buildK545Mm1to7(), buildSchubertD547Mm1to5(), buildBreidenbachMeditationMm13to21()]) {
       let expected = 0;
       for (const p of score.parts)
         for (const st of p.staves)
           for (const sm of Object.values(st.measures))
             for (const v of sm.voices)
-              for (const ev of v.events) expected += ev.kind === 'note' ? ev.pitches.length : 1;
+              for (const ev of v.events) expected += ev.kind === 'note' ? ev.pitches.length + (ev.graces?.length ?? 0) : 1;
       expect(allNotes(roundTrip(score))).toHaveLength(expected);
     }
   });

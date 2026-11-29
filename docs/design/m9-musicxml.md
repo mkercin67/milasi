@@ -1,6 +1,6 @@
 # M9 — MusicXML export and import (design note, DRAFT for owner approval)
 
-Status: APPROVED by the owner on 29.11.2026 (D1 to D13 as proposed; MiLaSi keeps its own JSON as the working save, MusicXML, ABC and MIDI are exchange formats). M9-1 DONE (CI #131). M9-2 implemented (pending CI).
+Status: APPROVED by the owner on 29.11.2026 (D1 to D13 as proposed; MiLaSi keeps its own JSON as the working save, MusicXML, ABC and MIDI are exchange formats). M9-1 DONE (CI #131). M9-2 DONE (CI #132). M9-3 implemented (pending CI).
 M8 (print and PDF) is closed (CI #128). Mapping table of schema v7 to MusicXML: `multi-staff-and-pages.md` section 10.2 (this note extends it).
 
 ## 1. Where we are
@@ -72,4 +72,13 @@ Plan additions: M9-7 ABC import, M9-8 ABC export, M9-9 MIDI export; M9-6 accepta
 - Breaks: `<print new-page="yes">` wins over `new-system` on the same measure; written in every part.
 - Tuplets: `<time-modification>` on each note and a bracket per group of `actual` equal notes; a run of mixed note values is one bracket (limit of v1).
 - Part groups are written in M9-2 (not M9-3): brace, bracket, none; `group-barline` yes, no or Mensurstrich.
-- Still to come in M9-3: slurs, articulations, dynamics, hairpins, fermatas, ornaments, phrase marks, grace notes, lyrics, page setup.
+
+## 9. Export mapping of marks (M9-3)
+
+- Slurs: `<slur type="start|stop" number>` in the notations of the first pitch of the event; numbers are the lowest free one of the part (stop before start on the same event); `placement` from the model.
+- Articulations: staccato, tenuto, accent; marcato is `<strong-accent>`. Breath mark and caesura are written in `<articulations>` too. Ornaments: `trill-mark`, `mordent`, `inverted-mordent`, `turn`. Fermata: `upright` for above, `inverted` for below (also on rests).
+- Dynamics and hairpins are `<direction>` elements (placement below, with voice and staff) before the note; a hairpin stop is written after the end event, so the hairpin ends with that note.
+- Grace notes: `<grace/>` (with `slash="yes"` for an acciaccatura), pitch, type, no duration, before the main note.
+- Lyrics: `<lyric number=verse>` with syllabic single, begin, middle or end from the trailing hyphen of the stored text (the hyphen and the underscore are not written into the text); a trailing underscore starts a melisma, written as `extend` start, continue on notes without a syllable, and stop on the last of them; a rest ends it.
+- Page setup: `<defaults>` with scaling (millimetres per 40 tenths = the staff height) and page layout in tenths. Title, subtitle, composer and arranger are also written as credits so other programs draw the same title block.
+- Not exported (by design, see D12): manual layout overrides, mixer settings, note-name layer, ids.

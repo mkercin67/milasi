@@ -1996,7 +1996,7 @@
     "description": "M9-2: MusicXML export core (XE4).",
     "codeLocation": "src/io/musicxml/export.ts",
     "testFile": "tests/io/m9_export_core.test.ts",
-    "testName": "XE4: every pitch is written: the number of notes in the XML equals the number of pitches and rests of the score",
+    "testName": "XE4: every pitch is written: the number of notes in the XML equals the number of pitches, grace notes and rests of the score",
     "status": "DONE"
   },
   {
@@ -2061,6 +2061,70 @@
     "codeLocation": "src/io/musicxml/export.ts",
     "testFile": "tests/io/m9_export_core.test.ts",
     "testName": "XE12: triplets: time-modification 3 in the time of 2 on every note, one bracket per group of three",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B250",
+    "description": "M9-3: MusicXML export of marks (XK1).",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m9_export_marks.test.ts",
+    "testName": "XK1: slurs: as many starts as stops, from the model, and no number is open twice at once",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B251",
+    "description": "M9-3: MusicXML export of marks (XK2).",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m9_export_marks.test.ts",
+    "testName": "XK2: dynamics and articulations: written once per mark, in a direction before the note and in notations",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B252",
+    "description": "M9-3: MusicXML export of marks (XK3).",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m9_export_marks.test.ts",
+    "testName": "XK3: hairpins: a wedge start and a stop with the same number, the stop after the start, types from the model",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B253",
+    "description": "M9-3: MusicXML export of marks (XK4).",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m9_export_marks.test.ts",
+    "testName": "XK4: fermata, ornament and phrase marks: upright for above, inverted for below, trill-mark, breath-mark and caesura",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B254",
+    "description": "M9-3: MusicXML export of marks (XK5).",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m9_export_marks.test.ts",
+    "testName": "XK5: grace notes: a grace element with no duration before the main note, slash for an acciaccatura",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B255",
+    "description": "M9-3: MusicXML export of marks (XK6).",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m9_export_marks.test.ts",
+    "testName": "XK6: lyrics: verse numbers, syllabic single, begin, middle and end, and a melisma written as extend start and stop",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B256",
+    "description": "M9-3: MusicXML export of marks (XK7).",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m9_export_marks.test.ts",
+    "testName": "XK7: the page layout and scaling are written in tenths of the staff height; A4 at 7 mm is 1200 x 1697.14",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B257",
+    "description": "M9-3: MusicXML export of marks (XK8).",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m9_export_marks.test.ts",
+    "testName": "XK8: credits: title, subtitle, composer and arranger when they are set",
     "status": "DONE"
   }
 ]

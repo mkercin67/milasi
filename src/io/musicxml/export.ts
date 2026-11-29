@@ -8,7 +8,9 @@
  *  - A pick-up measure is numbered 0 and marked `implicit="yes"`.
  *  - Pitches are written at sounding (concert) pitch.
  */
-import type { Clef, MeasureDef, NoteEvent, Part, Pitch, RestEvent, Score, ScoreEvent, Staff, StaffGroup, Voice } from '../../core/model';
+import type { Clef, GraceNote, Hairpin, MeasureDef, NoteEvent, Part, Pitch, RestEvent, Score, ScoreEvent, Slur, Staff, StaffGroup, Voice } from '../../core/model';
+import { MAX_LYRIC_VERSES } from '../../core/model';
+import { defaultPageSetup, paperSizeMm } from '../../core/pageSetup';
 import { measureTicks, PPQ } from '../../core/time';
 import { el, leaf, type XmlElement, writeXml } from '../xml/xml';
 
@@ -92,9 +94,123 @@ function tupletBrackets(events: ScoreEvent[]): Map<number, 'start' | 'stop'> {
   return marks;
 }
 
+/** A melisma line of a verse that is still running: the lyric element it started in and the last continuation. */
+interface Melisma {
+  lyric: XmlElement;
+  start: XmlElement;
+  lastContinue?: XmlElement;
+}
+
+interface LyricState {
+  /** The previous syllable of this verse ended with a hyphen, so the next one continues the word. */
+  prevHyphen: boolean;
+  melisma?: Melisma;
+}
+
 interface PartState {
   /** Pitch keys tied to the next note, per staff index and voice index, carried across measures. */
   tied: Map<string, Set<string>>;
+  /** Open slurs and wedges of the part with the number each one was given. */
+  slurs: Map<string, number>;
+  wedges: Map<string, number>;
+  /** Lyric state per staff, voice and verse. */
+  lyrics: Map<string, LyricState>;
+}
+
+function lowestFree(used: Iterable<number>): number {
+  const taken = new Set(used);
+  let n = 1;
+  while (taken.has(n)) n++;
+  return n;
+}
+
+const ARTICULATION_ELEMENTS: Record<string, string> = {
+  staccato: 'staccato',
+  tenuto: 'tenuto',
+  accent: 'accent',
+  marcato: 'strong-accent',
+};
+
+const ORNAMENT_ELEMENTS: Record<string, string> = {
+  trill: 'trill-mark',
+  mordent: 'mordent',
+  invertedMordent: 'inverted-mordent',
+  turn: 'turn',
+};
+
+/** Ornament, articulations (with breath mark and caesura) and fermata of an event, as `<notations>` children. */
+function eventNotations(ev: ScoreEvent): XmlElement[] {
+  const out: XmlElement[] = [];
+  if (ev.kind === 'note' && ev.ornament && ORNAMENT_ELEMENTS[ev.ornament]) out.push(el('ornaments', {}, el(ORNAMENT_ELEMENTS[ev.ornament])));
+  const artic: XmlElement[] = [];
+  if (ev.kind === 'note') for (const a of ev.articulations) if (ARTICULATION_ELEMENTS[a]) artic.push(el(ARTICULATION_ELEMENTS[a]));
+  if (ev.phraseMark === 'breath') artic.push(el('breath-mark'));
+  if (ev.phraseMark === 'caesura') artic.push(el('caesura'));
+  if (artic.length > 0) out.push(el('articulations', {}, ...artic));
+  if (ev.fermata) out.push(el('fermata', { type: ev.fermata === 'above' ? 'upright' : 'inverted' }));
+  return out;
+}
+
+function directionElement(type: XmlElement, placement: string, voiceNumber: number, staffNumber: number | undefined): XmlElement {
+  return el('direction', { placement }, el('direction-type', {}, type), leaf('voice', voiceNumber), staffNumber ? leaf('staff', staffNumber) : undefined);
+}
+
+function graceElements(graces: GraceNote[], voiceNumber: number, staffNumber: number | undefined): XmlElement[] {
+  return graces.map((g) =>
+    el(
+      'note',
+      {},
+      el('grace', { slash: g.kind === 'acciaccatura' ? 'yes' : undefined }),
+      el('pitch', {}, leaf('step', g.pitch.step), g.pitch.alter !== 0 ? leaf('alter', g.pitch.alter) : undefined, leaf('octave', g.pitch.octave)),
+      leaf('voice', voiceNumber),
+      leaf('type', g.baseType),
+      staffNumber ? leaf('staff', staffNumber) : undefined
+    )
+  );
+}
+
+function closeMelisma(st: LyricState): void {
+  const m = st.melisma;
+  if (!m) return;
+  if (m.lastContinue) m.lastContinue.attrs.type = 'stop';
+  else m.lyric.children = m.lyric.children.filter((c) => c !== m.start);
+  st.melisma = undefined;
+}
+
+/** The `<lyric>` elements of one note, one per verse that has a syllable or a running melisma. */
+function lyricElements(ev: NoteEvent, keyPrefix: string, lyrics: Map<string, LyricState>): XmlElement[] {
+  const out: XmlElement[] = [];
+  for (let verse = 1; verse <= MAX_LYRIC_VERSES; verse++) {
+    const key = `${keyPrefix}:${verse}`;
+    const st = lyrics.get(key) ?? { prevHyphen: false };
+    const syl = ev.lyrics?.find((l) => l.verse === verse && l.text.replace(/[-_]+$/, '').length > 0);
+    if (syl) {
+      closeMelisma(st);
+      const clean = syl.text.replace(/[-_]+$/, '');
+      const hyphen = syl.text.endsWith('-');
+      const extender = syl.text.endsWith('_');
+      const syllabic = st.prevHyphen ? (hyphen ? 'middle' : 'end') : hyphen ? 'begin' : 'single';
+      const start = extender ? el('extend', { type: 'start' }) : undefined;
+      const lyric = el('lyric', { number: verse }, leaf('syllabic', syllabic), leaf('text', clean), start);
+      if (start) st.melisma = { lyric, start };
+      st.prevHyphen = hyphen;
+      out.push(lyric);
+    } else if (st.melisma) {
+      const cont = el('extend', { type: 'continue' });
+      out.push(el('lyric', { number: verse }, cont));
+      st.melisma.lastContinue = cont;
+    }
+    lyrics.set(key, st);
+  }
+  return out;
+}
+
+/** A rest ends every running melisma of its voice. */
+function breakMelismas(keyPrefix: string, lyrics: Map<string, LyricState>): void {
+  for (let verse = 1; verse <= MAX_LYRIC_VERSES; verse++) {
+    const st = lyrics.get(`${keyPrefix}:${verse}`);
+    if (st) closeMelisma(st);
+  }
 }
 
 function noteElements(
@@ -102,7 +218,9 @@ function noteElements(
   voiceNumber: number,
   staffNumber: number | undefined,
   tuplet: 'start' | 'stop' | undefined,
-  incomingTies: Set<string>
+  incomingTies: Set<string>,
+  firstNotations: XmlElement[],
+  lyricEls: XmlElement[]
 ): { elements: XmlElement[]; outgoing: Set<string> } {
   const out: XmlElement[] = [];
   const outgoing = new Set<string>();
@@ -115,7 +233,9 @@ function noteElements(
     const notations: XmlElement[] = [];
     if (tieStop) notations.push(el('tied', { type: 'stop' }));
     if (tieStart) notations.push(el('tied', { type: 'start' }));
+    if (k === 0) notations.push(...firstNotations.filter((n) => n.name === 'slur'));
     if (k === 0 && tuplet) notations.push(el('tuplet', { type: tuplet, number: 1, bracket: 'yes' }));
+    if (k === 0) notations.push(...firstNotations.filter((n) => n.name !== 'slur'));
     out.push(
       el(
         'note',
@@ -133,7 +253,8 @@ function noteElements(
           ? el('time-modification', {}, leaf('actual-notes', ev.tuplet.actual), leaf('normal-notes', ev.tuplet.normal), leaf('normal-type', ev.baseType))
           : undefined,
         staffNumber ? leaf('staff', staffNumber) : undefined,
-        notations.length > 0 ? el('notations', {}, ...notations) : undefined
+        notations.length > 0 ? el('notations', {}, ...notations) : undefined,
+        ...(k === 0 ? lyricEls : [])
       )
     );
   });
@@ -144,8 +265,10 @@ function restElement(
   ev: RestEvent,
   voiceNumber: number,
   staffNumber: number | undefined,
-  tuplet: 'start' | 'stop' | undefined
+  tuplet: 'start' | 'stop' | undefined,
+  firstNotations: XmlElement[]
 ): XmlElement {
+  const notations = [...(tuplet ? [el('tuplet', { type: tuplet, number: 1, bracket: 'yes' })] : []), ...firstNotations];
   return el(
     'note',
     {},
@@ -158,7 +281,7 @@ function restElement(
       ? el('time-modification', {}, leaf('actual-notes', ev.tuplet.actual), leaf('normal-notes', ev.tuplet.normal), leaf('normal-type', ev.baseType))
       : undefined,
     staffNumber ? leaf('staff', staffNumber) : undefined,
-    tuplet ? el('notations', {}, el('tuplet', { type: tuplet, number: 1, bracket: 'yes' })) : undefined
+    notations.length > 0 ? el('notations', {}, ...notations) : undefined
   );
 }
 
@@ -219,9 +342,25 @@ function barlineElements(score: Score, index: number): XmlElement[] {
   return out;
 }
 
+/** Slurs and hairpins of a staff indexed by the event they start and end on. */
+function spanIndex(slurs: Slur[], hairpins: Hairpin[]) {
+  const group = <T extends { startEventId: string; endEventId: string }>(items: T[], key: 'startEventId' | 'endEventId'): Map<string, T[]> => {
+    const map = new Map<string, T[]>();
+    for (const it of items) map.set(it[key], [...(map.get(it[key]) ?? []), it]);
+    return map;
+  };
+  return {
+    slurStart: group(slurs, 'startEventId'),
+    slurEnd: group(slurs, 'endEventId'),
+    hairpinStart: group(hairpins, 'startEventId'),
+    hairpinEnd: group(hairpins, 'endEventId'),
+  };
+}
+
 function partElement(score: Score, part: Part, partIndex: number): XmlElement {
   const staffCount = part.staves.length;
-  const state: PartState = { tied: new Map() };
+  const state: PartState = { tied: new Map(), slurs: new Map(), wedges: new Map(), lyrics: new Map() };
+  const staffMarks = part.staves.map((st) => spanIndex(st.slurs ?? [], st.hairpins ?? []));
   const measures: XmlElement[] = [];
   const first = score.measures[0];
   const hasPickupFirst = first !== undefined && first.actualTicks !== undefined && first.actualTicks < measureTicks(first.timeSig);
@@ -280,14 +419,49 @@ function partElement(score: Score, part: Part, partIndex: number): XmlElement {
               changeIdx++;
             }
           }
+          const marks = staffMarks[si];
           const bracket = brackets.get(ei);
+          const lyricKey = `${si}:${voice.voiceIndex}`;
+          // slurs: stops first, so a number can be used again on the same event
+          const spanNotations: XmlElement[] = [];
+          for (const sl of marks.slurEnd.get(ev.id) ?? []) {
+            const n = state.slurs.get(sl.id);
+            if (n !== undefined) {
+              spanNotations.push(el('slur', { type: 'stop', number: n }));
+              state.slurs.delete(sl.id);
+            }
+          }
+          for (const sl of marks.slurStart.get(ev.id) ?? []) {
+            const n = lowestFree(state.slurs.values());
+            state.slurs.set(sl.id, n);
+            spanNotations.push(el('slur', { type: 'start', number: n, placement: sl.placement }));
+          }
+          const firstNotations = [...spanNotations, ...eventNotations(ev)];
+          // directions that come before the note: dynamic and the start of a hairpin
+          if (ev.kind === 'note' && ev.dynamic) {
+            children.push(directionElement(el('dynamics', {}, el(ev.dynamic)), 'below', voiceNumber, staffNumber));
+          }
+          for (const h of marks.hairpinStart.get(ev.id) ?? []) {
+            const n = lowestFree(state.wedges.values());
+            state.wedges.set(h.id, n);
+            children.push(directionElement(el('wedge', { type: h.type, number: n }), 'below', voiceNumber, staffNumber));
+          }
           if (ev.kind === 'note') {
-            const r = noteElements(ev, voiceNumber, staffNumber, bracket, incoming);
+            if (ev.graces && ev.graces.length > 0) children.push(...graceElements(ev.graces, voiceNumber, staffNumber));
+            const r = noteElements(ev, voiceNumber, staffNumber, bracket, incoming, firstNotations, lyricElements(ev, `${partIndex}:${lyricKey}`, state.lyrics));
             children.push(...r.elements);
             incoming = r.outgoing;
           } else {
-            children.push(restElement(ev, voiceNumber, staffNumber, bracket));
+            breakMelismas(`${partIndex}:${lyricKey}`, state.lyrics);
+            children.push(restElement(ev, voiceNumber, staffNumber, bracket, firstNotations));
             incoming = new Set<string>();
+          }
+          for (const h of marks.hairpinEnd.get(ev.id) ?? []) {
+            const n = state.wedges.get(h.id);
+            if (n !== undefined) {
+              children.push(directionElement(el('wedge', { type: 'stop', number: n }), 'below', voiceNumber, staffNumber));
+              state.wedges.delete(h.id);
+            }
           }
           cursor += ev.duration;
         });
@@ -305,6 +479,7 @@ function partElement(score: Score, part: Part, partIndex: number): XmlElement {
     measures.push(el('measure', { number, implicit: isPickup ? 'yes' : undefined }, ...children));
   });
 
+  for (const st of state.lyrics.values()) closeMelisma(st);
   return el('part', { id: `P${partIndex + 1}` }, ...measures);
 }
 
@@ -348,6 +523,48 @@ function partListElements(score: Score): XmlElement[] {
   return out;
 }
 
+const round2 = (x: number): number => Number(x.toFixed(2));
+
+/** `<defaults>`: scaling (staff height) and the page layout in tenths (a tenth is a fortieth of the staff height). */
+function defaultsElement(score: Score): XmlElement | undefined {
+  const setup = score.pageSetup ?? defaultPageSetup();
+  const size = paperSizeMm(setup);
+  if (!size) return undefined;
+  const tenths = (mm: number): number => round2((mm * 40) / setup.staffHeightMm);
+  const m = setup.marginsMm;
+  return el(
+    'defaults',
+    {},
+    el('scaling', {}, leaf('millimeters', setup.staffHeightMm), leaf('tenths', 40)),
+    el(
+      'page-layout',
+      {},
+      leaf('page-height', tenths(size.heightMm)),
+      leaf('page-width', tenths(size.widthMm)),
+      el(
+        'page-margins',
+        { type: 'both' },
+        leaf('left-margin', tenths(m.left)),
+        leaf('right-margin', tenths(m.right)),
+        leaf('top-margin', tenths(m.top)),
+        leaf('bottom-margin', tenths(m.bottom))
+      )
+    )
+  );
+}
+
+/** Title, subtitle, composer and arranger as credits, so other programs draw the same title block. */
+function creditElements(score: Score): XmlElement[] {
+  const credit = (type: string, text: string | undefined): XmlElement | undefined =>
+    text ? el('credit', { page: 1 }, leaf('credit-type', type), leaf('credit-words', text)) : undefined;
+  return [
+    credit('title', score.meta.title),
+    credit('subtitle', score.meta.subtitle),
+    credit('composer', score.meta.composer),
+    credit('arranger', score.meta.arranger),
+  ].filter((c): c is XmlElement => c !== undefined);
+}
+
 /** The MusicXML document of a score as an element tree. */
 export function scoreToMusicXml(score: Score): XmlElement {
   const identification = el(
@@ -362,6 +579,8 @@ export function scoreToMusicXml(score: Score): XmlElement {
     { version: '4.0' },
     el('work', {}, leaf('work-title', score.meta.title)),
     identification,
+    defaultsElement(score),
+    ...creditElements(score),
     el('part-list', {}, ...partListElements(score)),
     ...score.parts.map((p, i) => partElement(score, p, i))
   );
