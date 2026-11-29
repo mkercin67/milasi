@@ -2678,5 +2678,29 @@
     "testFile": "tests/core/m9b_input_key.test.ts",
     "testName": "IK6: resetting an accidental goes back to the written key of the staff",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B327",
+    "description": "M9b-4: playback and MIDI sound the transposed pitch (SP1).",
+    "codeLocation": "src/playback/schedule.ts",
+    "testFile": "tests/playback/m9b_sounding.test.ts",
+    "testName": "SP1: a written C5 sounds as B-flat4 on a B-flat clarinet, C5 on a flute and B-flat3 on a tenor sax",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B328",
+    "description": "M9b-4: playback and MIDI sound the transposed pitch (SP2).",
+    "codeLocation": "src/playback/schedule.ts",
+    "testFile": "tests/playback/m9b_sounding.test.ts",
+    "testName": "SP2: grace notes of a transposing part are shifted too",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B329",
+    "description": "M9b-4: playback and MIDI sound the transposed pitch (SP3).",
+    "codeLocation": "src/playback/schedule.ts",
+    "testFile": "tests/playback/m9b_sounding.test.ts",
+    "testName": "SP3: the MIDI file carries the sounding key of the clarinet part",
+    "status": "DONE"
   }
 ]

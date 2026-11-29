@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { PPQ, measureTicks } from '../core/time';
 import { Pitch, Score } from '../core/model';
+import { soundingOffsetSemitones } from '../core/transposition';
 import { pitchToMidi } from './pitch';
 import { expandRepeats } from './repeats';
 import {
@@ -125,6 +126,8 @@ export function buildSchedule(
 
   // 2. Process each part, staff, and voice
   for (const part of score.parts) {
+    /** Notes are written pitch; a transposing instrument sounds at another pitch (M9b-4). */
+    const soundingShift = soundingOffsetSemitones(part.transposition);
     for (const staff of part.staves) {
       // Collect event IDs under slurs on this staff for legato playback
       const slurredEventIds = new Set<string>();
@@ -286,10 +289,11 @@ export function buildSchedule(
                   for (let gIdx = 0; gIdx < ev.graces.length; gIdx++) {
                     const gSeconds = lengths[gIdx] * secondsPerTick;
                     const { midi: gMidi, detuneCents: gDetune } = pitchToMidi(ev.graces[gIdx].pitch);
+                    const gSounding = gMidi + soundingShift;
                     scheduledNotes.push({
                       eventId: ev.id,
                       partId: part.id,
-                      midi: gMidi,
+                      midi: gSounding,
                       detuneCents: gDetune,
                       startSeconds: graceStart,
                       durationSeconds: gSeconds,
@@ -302,7 +306,8 @@ export function buildSchedule(
                 }
 
                 for (const pitch of ev.pitches) {
-                  const { midi, detuneCents } = pitchToMidi(pitch);
+                  const { midi: written, detuneCents } = pitchToMidi(pitch);
+                  const midi = written + soundingShift;
                   const scheduled: ScheduledNote = {
                     eventId: ev.tiedToNext ? [ev.id] : ev.id,
                     partId: part.id,
