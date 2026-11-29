@@ -1,6 +1,6 @@
 # M8 — Print and PDF (design note, DRAFT for owner approval)
 
-Status: APPROVED by the owner on 29.11.2026 (D1 to D8 and the first proposal of Q1 to Q3: browser print and "save as PDF", title block and running header printed, page range later). M8-1 DONE (CI #125). M8-2 implemented (pending CI and owner check).
+Status: APPROVED by the owner on 29.11.2026 (D1 to D8 and the first proposal of Q1 to Q3: browser print and "save as PDF", title block and running header printed, page range later). M8-1 DONE (CI #125). M8-2 DONE (CI #127; the owner printed the 3-page Sonata facile on A5 landscape; a first version cut the print at window height, fixed). M8-3 and M8-4: see section 6.
 Builds on `m7d-pages.md` (pages are derived by `paginate`, one sheet per page by `buildPageSheet`).
 
 ## 1. Where we are
@@ -40,3 +40,10 @@ The owner (or Melis) presses "Yazdır" and gets exactly the pages of the page vi
 - **Q1** Is the browser's own "save as PDF" enough (no library), or do you want a button that writes a PDF file by itself, which needs a new dependency such as pdf-lib and an extra design step? Proposal: browser print first.
 - **Q2** Should the title block and running header be part of the print by default? Proposal: yes, as in the page view.
 - **Q3** Do you want a "page range" in the print dialog now? Proposal: later; the browser dialog already lets you choose pages.
+
+## 6. Outcome of M8-3 and M8-4
+
+- M8-3 (PDF): the "Yazdır" button opens the browser print dialog; choosing "PDF olarak kaydet" as the destination writes the PDF. User note: in the dialog set margins to "None" and, if the browser offers it, tick "Background graphics"; the paper size is taken from the score's page setup. No library was added.
+- Bug found by the owner and fixed (CI #127): `index.html` fixes `html, body, #root` to window height with `overflow: hidden`, which cut every print after the first page. The print CSS now overrides it (test PR2).
+- M8-4 acceptance: PRA1 and PRA2 (tests/ui/m8_print_acceptance.test.tsx): print sheets equal the pages of the page view in number and order for nine fixtures on A4 and A5 landscape; the paper size and the `@page` rule follow the page setup.
+- Not covered (browser behaviour, checked by the owner by eye): the actual paper output.

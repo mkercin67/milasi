@@ -1878,5 +1878,21 @@
     "testFile": "tests/ui/m8_print.test.tsx",
     "testName": "PR5: the toolbar has a Yazdır button only when a handler is given",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B227",
+    "description": "M8-4: print acceptance (PRA1).",
+    "codeLocation": "src/ui/PrintJob.tsx",
+    "testFile": "tests/ui/m8_print_acceptance.test.tsx",
+    "testName": "PRA1: for every fixture, on A4 and on A5 landscape, the print sheets are the pages of the page view in number and order",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B228",
+    "description": "M8-4: print acceptance (PRA2).",
+    "codeLocation": "src/ui/PrintJob.tsx",
+    "testFile": "tests/ui/m8_print_acceptance.test.tsx",
+    "testName": "PRA2: a score without page setup prints on A4 portrait, one with A5 landscape on 210 x 148 mm",
+    "status": "DONE"
   }
 ]
