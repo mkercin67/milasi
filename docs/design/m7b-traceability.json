@@ -1814,5 +1814,29 @@
     "testFile": "tests/layout/serenade_acceptance.test.ts",
     "testName": "SE4: finite layout, JSON round trip equal, playback 16.5 s at 120 with 48 notes, one A4 page",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B219",
+    "description": "M8-1: SVG string escaping (ES1).",
+    "codeLocation": "src/render/renderSvg.ts",
+    "testFile": "tests/render/m8_escape.test.ts",
+    "testName": "ES1: escapeXml turns & < > \" ' into entities and leaves other text alone",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B220",
+    "description": "M8-1: SVG string escaping (ES2).",
+    "codeLocation": "src/render/renderSvg.ts",
+    "testFile": "tests/render/m8_escape.test.ts",
+    "testName": "ES2: a hostile title and composer never produce markup in the SVG string",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B221",
+    "description": "M8-1: SVG string escaping (ES3).",
+    "codeLocation": "src/render/renderSvg.ts",
+    "testFile": "tests/render/m8_escape.test.ts",
+    "testName": "ES3: an ordinary title is written as it is (no double escaping)",
+    "status": "DONE"
   }
 ]

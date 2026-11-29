@@ -392,6 +392,19 @@ function renderItemToSvgElement(
 }
 
 /**
+ * Escapes a value for use in XML text and in double or single quoted attributes. Every string that can come from a
+ * score file (titles, lyrics, ids, font names) goes through this before it is written into the SVG markup.
+ */
+export function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/**
  * Serializes a LayoutResult into an SVG markup string.
  * Works in both browser and plain Node environments without DOM.
  *
@@ -403,6 +416,7 @@ export function renderSvgToString(
   layout: LayoutResult,
   options: RenderSvgOptions = {}
 ): string {
+  const esc = escapeXml;
   const staffSpacePx = options.staffSpacePx ?? 10;
   const color = options.color ?? 'currentColor';
   const useTextFallback = options.useTextFallback ?? false;
@@ -479,40 +493,40 @@ export function renderSvgToString(
 
       const pxX = item.x * staffSpacePx;
       const pxY = (sys.y + item.y) * staffSpacePx;
-      const eventAttr = item.eventId ? ` data-event-id="${item.eventId}"` : '';
+      const eventAttr = item.eventId ? ` data-event-id="${esc(item.eventId)}"` : '';
 
       if (item.kind === 'beam' && item.points && item.points.length > 0) {
         const d =
           item.points
             .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x * staffSpacePx} ${(sys.y + p.y) * staffSpacePx}`)
             .join(' ') + ' Z';
-        const bgAttr = item.beamGroupId ? ` data-beam-group="${item.beamGroupId}"` : '';
+        const bgAttr = item.beamGroupId ? ` data-beam-group="${esc(item.beamGroupId)}"` : '';
         const evIdsAttr =
           item.eventIds && item.eventIds.length > 0
-            ? ` data-event-ids="${item.eventIds.join(',')}"`
+            ? ` data-event-ids="${esc(item.eventIds.join(','))}"`
             : '';
         const lvlAttr = item.level !== undefined ? ` data-beam-level="${item.level}"` : '';
-        elementsXml += `    <path data-id="${item.id}"${bgAttr}${evIdsAttr}${lvlAttr} class="scoreforge-beam" d="${d}" fill="currentColor" stroke="none" />\n`;
+        elementsXml += `    <path data-id="${esc(item.id)}"${bgAttr}${evIdsAttr}${lvlAttr} class="scoreforge-beam" d="${d}" fill="currentColor" stroke="none" />\n`;
       } else if (item.kind === 'line') {
         const pxX2 = (item.x2 ?? item.x) * staffSpacePx;
         const pxY2 = (sys.y + (item.y2 ?? item.y)) * staffSpacePx;
         const strokeWidth = (item.thickness ?? 0.13) * staffSpacePx;
-        elementsXml += `    <line data-id="${item.id}"${eventAttr} x1="${pxX}" y1="${pxY}" x2="${pxX2}" y2="${pxY2}" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="butt" />\n`;
+        elementsXml += `    <line data-id="${esc(item.id)}"${eventAttr} x1="${pxX}" y1="${pxY}" x2="${pxX2}" y2="${pxY2}" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="butt" />\n`;
       } else if (item.kind === 'glyph' && item.glyph) {
         if (useTextFallback) {
           const char = getGlyphChar(item.glyph);
-          elementsXml += `    <text data-id="${item.id}"${eventAttr} x="${pxX}" y="${pxY}" class="scoreforge-glyph" font-size="${fontSize}px" fill="currentColor">${char}</text>\n`;
+          elementsXml += `    <text data-id="${esc(item.id)}"${eventAttr} x="${pxX}" y="${pxY}" class="scoreforge-glyph" font-size="${fontSize}px" fill="currentColor">${char}</text>\n`;
         } else {
-          elementsXml += `    <use data-id="${item.id}"${eventAttr} href="#glyph-${item.glyph}" transform="translate(${pxX}, ${pxY}) scale(${glyphScaleAttr(item, scale)})" fill="currentColor" />\n`;
+          elementsXml += `    <use data-id="${esc(item.id)}"${eventAttr} href="#glyph-${item.glyph}" transform="translate(${pxX}, ${pxY}) scale(${glyphScaleAttr(item, scale)})" fill="currentColor" />\n`;
         }
       } else if (item.kind === 'text' && item.text) {
-        const anchorAttr = item.textAnchor ? ` text-anchor="${item.textAnchor}"` : '';
-        const fontAttr = item.fontFamily ? ` font-family="${item.fontFamily.replace(/"/g, '&quot;')}"` : '';
+        const anchorAttr = item.textAnchor ? ` text-anchor="${esc(item.textAnchor)}"` : '';
+        const fontAttr = item.fontFamily ? ` font-family="${esc(item.fontFamily)}"` : '';
         const sz = item.fontSize ? item.fontSize * staffSpacePx : staffSpacePx * 1.5;
         const sizeAttr = ` font-size="${sz}px"`;
-        const weightAttr = item.fontWeight ? ` font-weight="${item.fontWeight}"` : '';
-        const styleAttr = item.fontStyle ? ` font-style="${item.fontStyle}"` : '';
-        elementsXml += `    <text data-id="${item.id}"${eventAttr} x="${pxX}" y="${pxY}" fill="currentColor"${anchorAttr}${fontAttr}${sizeAttr}${weightAttr}${styleAttr}>${item.text}</text>\n`;
+        const weightAttr = item.fontWeight ? ` font-weight="${esc(String(item.fontWeight))}"` : '';
+        const styleAttr = item.fontStyle ? ` font-style="${esc(item.fontStyle)}"` : '';
+        elementsXml += `    <text data-id="${esc(item.id)}"${eventAttr} x="${pxX}" y="${pxY}" fill="currentColor"${anchorAttr}${fontAttr}${sizeAttr}${weightAttr}${styleAttr}>${esc(item.text)}</text>\n`;
       }
     }
 
@@ -522,7 +536,7 @@ export function renderSvgToString(
       const hitY = (sys.y + box.minY - margin) * staffSpacePx;
       const hitW = (box.maxX - box.minX + 2 * margin) * staffSpacePx;
       const hitH = (box.maxY - box.minY + 2 * margin) * staffSpacePx;
-      elementsXml += `    <rect class="event-hit-area" data-event-id="${eventId}" x="${hitX}" y="${hitY}" width="${Math.max(1, hitW)}" height="${Math.max(1, hitH)}" fill="transparent" pointer-events="all" style="cursor: pointer;" />\n`;
+      elementsXml += `    <rect class="event-hit-area" data-event-id="${esc(eventId)}" x="${hitX}" y="${hitY}" width="${Math.max(1, hitW)}" height="${Math.max(1, hitH)}" fill="transparent" pointer-events="all" style="cursor: pointer;" />\n`;
     }
 
     elementsXml += `  </g>\n`;
@@ -539,12 +553,12 @@ export function renderSvgToString(
   for (const t of ties) {
     const sys = layout.systems[t.systemIndex];
     const sysY = sys ? sys.y : 0;
-    elementsXml += `  <path data-tie-id="${t.id}" class="score-tie notranslate" d="${t.d}" transform="translate(0, ${sysY * staffSpacePx}) scale(${staffSpacePx})" fill="currentColor" stroke="none" pointer-events="none" />\n`;
+    elementsXml += `  <path data-tie-id="${esc(t.id)}" class="score-tie notranslate" d="${t.d}" transform="translate(0, ${sysY * staffSpacePx}) scale(${staffSpacePx})" fill="currentColor" stroke="none" pointer-events="none" />\n`;
   }
   for (const s of slurs) {
     const sys = layout.systems[s.systemIndex];
     const sysY = sys ? sys.y : 0;
-    elementsXml += `  <path data-slur-id="${s.slurId}" class="score-slur notranslate" d="${s.d}" transform="translate(0, ${sysY * staffSpacePx}) scale(${staffSpacePx})" fill="currentColor" stroke="none" pointer-events="none" />\n`;
+    elementsXml += `  <path data-slur-id="${esc(s.slurId)}" class="score-slur notranslate" d="${s.d}" transform="translate(0, ${sysY * staffSpacePx}) scale(${staffSpacePx})" fill="currentColor" stroke="none" pointer-events="none" />\n`;
   }
   for (const item of dynamics) {
     const sysIdx = item.systemIndex ?? 0;
@@ -552,12 +566,12 @@ export function renderSvgToString(
     const sysY = sys ? sys.y : 0;
     const pxX = item.x * staffSpacePx;
     const pxY = (sysY + item.y) * staffSpacePx;
-    const eventAttr = item.eventId ? ` data-event-id="${item.eventId}"` : '';
-    const typeAttr = item.type ? ` data-dynamic-type="${item.type}"` : '';
+    const eventAttr = item.eventId ? ` data-event-id="${esc(item.eventId)}"` : '';
+    const typeAttr = item.type ? ` data-dynamic-type="${esc(item.type)}"` : '';
     if (useTextFallback && item.glyph) {
-      elementsXml += `  <g class="score-dynamic notranslate"${eventAttr} data-dynamic-id="${item.id}"${typeAttr} pointer-events="none">\n    <text x="${pxX}" y="${pxY}" font-size="${fontSize}px" font-family="Bravura, BravuraText, sans-serif" text-anchor="start" dominant-baseline="alphabetic" fill="currentColor">${getGlyphChar(item.glyph)}</text>\n  </g>\n`;
+      elementsXml += `  <g class="score-dynamic notranslate"${eventAttr} data-dynamic-id="${esc(item.id)}"${typeAttr} pointer-events="none">\n    <text x="${pxX}" y="${pxY}" font-size="${fontSize}px" font-family="Bravura, BravuraText, sans-serif" text-anchor="start" dominant-baseline="alphabetic" fill="currentColor">${getGlyphChar(item.glyph)}</text>\n  </g>\n`;
     } else if (item.glyph) {
-      elementsXml += `  <g class="score-dynamic notranslate"${eventAttr} data-dynamic-id="${item.id}"${typeAttr} pointer-events="none">\n    <use href="#glyph-${item.glyph}" transform="translate(${pxX}, ${pxY}) scale(${scale})" fill="currentColor" />\n  </g>\n`;
+      elementsXml += `  <g class="score-dynamic notranslate"${eventAttr} data-dynamic-id="${esc(item.id)}"${typeAttr} pointer-events="none">\n    <use href="#glyph-${item.glyph}" transform="translate(${pxX}, ${pxY}) scale(${scale})" fill="currentColor" />\n  </g>\n`;
     }
   }
   for (const item of articulations) {
@@ -566,12 +580,12 @@ export function renderSvgToString(
     const sysY = sys ? sys.y : 0;
     const pxX = item.x * staffSpacePx;
     const pxY = (sysY + item.y) * staffSpacePx;
-    const eventAttr = item.eventId ? ` data-event-id="${item.eventId}"` : '';
-    const typeAttr = item.type ? ` data-articulation-type="${item.type}"` : '';
+    const eventAttr = item.eventId ? ` data-event-id="${esc(item.eventId)}"` : '';
+    const typeAttr = item.type ? ` data-articulation-type="${esc(item.type)}"` : '';
     if (useTextFallback && item.glyph) {
-      elementsXml += `  <g class="score-articulation notranslate"${eventAttr} data-articulation-id="${item.id}"${typeAttr} pointer-events="none">\n    <text x="${pxX}" y="${pxY}" font-size="${fontSize}px" font-family="Bravura, BravuraText, sans-serif" text-anchor="start" dominant-baseline="alphabetic" fill="currentColor">${getGlyphChar(item.glyph)}</text>\n  </g>\n`;
+      elementsXml += `  <g class="score-articulation notranslate"${eventAttr} data-articulation-id="${esc(item.id)}"${typeAttr} pointer-events="none">\n    <text x="${pxX}" y="${pxY}" font-size="${fontSize}px" font-family="Bravura, BravuraText, sans-serif" text-anchor="start" dominant-baseline="alphabetic" fill="currentColor">${getGlyphChar(item.glyph)}</text>\n  </g>\n`;
     } else if (item.glyph) {
-      elementsXml += `  <g class="score-articulation notranslate"${eventAttr} data-articulation-id="${item.id}"${typeAttr} pointer-events="none">\n    <use href="#glyph-${item.glyph}" transform="translate(${pxX}, ${pxY}) scale(${scale})" fill="currentColor" />\n  </g>\n`;
+      elementsXml += `  <g class="score-articulation notranslate"${eventAttr} data-articulation-id="${esc(item.id)}"${typeAttr} pointer-events="none">\n    <use href="#glyph-${item.glyph}" transform="translate(${pxX}, ${pxY}) scale(${scale})" fill="currentColor" />\n  </g>\n`;
     }
   }
 

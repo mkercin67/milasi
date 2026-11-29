@@ -68,5 +68,5 @@ This document lists known constraints and architectural trade-offs in the curren
 - The page view is a **read-only preview**: no selection, cursor, playback marker or editing on the sheets; switch to the continuous view to edit. Editing keys still reach the score while the page view is open.
 - Switching views does not keep the scroll position.
 - Page numbers are printed from page 2 (right side of the running header); page 1 has none.
-- `renderSvgToString` (used by the regression gallery and meant for export in M8) writes text items unescaped into the SVG string. Never inject a string made from user content (title, lyrics) with `innerHTML`. The page view uses the DOM renderer (`renderSvg`) for this reason. M8 must escape text in the string renderer and refresh the gallery snapshots.
+- FIXED in M8-1 (29.11.2026): `renderSvgToString` now escapes every text, id and font value it writes (`escapeXml`, tests ES1 to ES3). The page view still uses the DOM renderer; keep avoiding `innerHTML` for user content. Gallery snapshots of cases with `&` or quotes in text are refreshed by the owner's next test run.
 
