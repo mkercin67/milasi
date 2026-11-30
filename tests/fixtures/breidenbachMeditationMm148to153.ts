@@ -12,11 +12,12 @@
  * License: CC0-1.0
  *
  * Token grammar: see markedMeasures.ts. Sounding pitches, E flat major (three flats), 4/4.
- * Not entered (docs/review/m7c-9-meditation-gaps.md): the down-bow signs, the rehearsal mark P.
+ * M10: the down-bow signs on C2 in mm. 148 and 149 and the rehearsal mark P at m. 150 are entered.
  */
-import { setClefChange, setKeySignature, setScoreMetadata, toggleArticulation } from '../../src/core/commands';
+import { setClefChange, setKeySignature, setRehearsal, setScoreMetadata, toggleArticulation } from '../../src/core/commands';
 import { createEmptyScore } from '../../src/core/factory';
 import type { Score } from '../../src/core/model';
+import { toggleBowing } from '../../src/core/notationCommands';
 import { applyMarks, fillStaffEvents } from './markedMeasures';
 
 export const MEDITATION_MM148_153: readonly string[] = [
@@ -43,6 +44,8 @@ export function buildBreidenbachMeditationMm148to153(): Score {
   for (const [m, i] of [[0, 0], [0, 2], [1, 0], [1, 2]] as const) {
     score = toggleArticulation(ev(m, i), 'accent').apply(score);
   }
+  for (const m of [0, 1]) score = toggleBowing(ev(m, 0), 'down').apply(score);
+  score = setRehearsal(score.measures[2].id, 'P').apply(score);
   score = setClefChange(score.parts[0].staves[0].id, score.measures[2].id, 1920, { sign: 'C', line: 4 }).apply(score);
   return setScoreMetadata({ title: 'Méditation (mm. 148-153)', composer: 'K. Breidenbach' }).apply(score);
 }

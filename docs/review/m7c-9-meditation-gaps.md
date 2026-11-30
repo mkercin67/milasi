@@ -11,7 +11,7 @@ to the tenor clef at m. 17, f, sixths in slurred eighth pairs, and the metres 4/
 ## Known differences (not entered)
 | Item | Edition | Program |
 |---|---|---|
-| Rehearsal mark A at m. 17 | boxed letter above the staff | not supported (candidate for M10) |
+| Rehearsal mark A at m. 17 | boxed letter above the staff | entered (M10) |
 | Slanted slide / fall mark after the last quarter of m. 21 | printed | not supported |
 | Courtesy flat signs at mm. 13 and 15 | printed in brackets | not supported |
 | Tenor clef | printed as a courtesy clef at the end of m. 16 | drawn at the start of m. 17 |
@@ -30,8 +30,8 @@ Tenor clef (C on line 4) from the third beat of m. 150, so the whole notes of mm
 
 | Item | Edition | Program |
 |---|---|---|
-| Down-bow signs above C2 in mm. 148 and 149 | printed | not supported (no bowing marks yet; candidate for M10) |
-| Rehearsal mark P at m. 150 | boxed letter above the staff | not supported (M10) |
+| Down-bow signs above C2 in mm. 148 and 149 | printed | entered (M10) |
+| Rehearsal mark P at m. 150 | boxed letter above the staff | entered (M10) |
 | Accent on the C4 half note of m. 149 | printed | entered |
 | Time signature 4/4 at m. 148 | none (continues from m. 141) | drawn at the start of the excerpt |
 | Clef change in m. 150 | drawn before the notes of the third beat | drawn by the program at tick 1920 (to be compared on screen) |

@@ -13,6 +13,7 @@ import { buildBreidenbachMeditationMm13to21 } from '../tests/fixtures/breidenbac
 import { buildBreidenbachMeditationMm148to153 } from '../tests/fixtures/breidenbachMeditationMm148to153.ts';
 import { buildHoffstetterSerenadeMm0to8 } from '../tests/fixtures/hoffstetterSerenadeMm0to8.ts';
 import { buildClarinetPianoPhrase } from '../tests/fixtures/clarinetPianoOriginal.ts';
+import { buildTextMarksPhrase } from '../tests/fixtures/textMarksOriginal.ts';
 import { serializeScore } from '../src/io/json.ts';
 import { exportMusicXml } from '../src/io/musicxml/export.ts';
 import { exportMidi } from '../src/playback/midiExport.ts';
@@ -28,6 +29,7 @@ const files = {
   'meditation_mm148-153.sfscore': buildBreidenbachMeditationMm148to153(),
   'serenade_mm0-8.sfscore': buildHoffstetterSerenadeMm0to8(),
   'clarinet_piano_phrase.sfscore': buildClarinetPianoPhrase(),
+  'text_marks_phrase.sfscore': buildTextMarksPhrase(),
 };
 for (const [name, score] of Object.entries(files)) {
   const out = `tests/private/${name}`;
@@ -40,4 +42,14 @@ const phrase = buildClarinetPianoPhrase();
 writeFileSync('tests/private/clarinet_piano_phrase.musicxml', exportMusicXml(phrase), 'utf8');
 writeFileSync('tests/private/clarinet_piano_phrase.mid', exportMidi(phrase));
 console.log('Wrote tests/private/clarinet_piano_phrase.musicxml and .mid');
+
+// M10 acceptance: the Meditation excerpts and the marks phrase as MusicXML, to open in MuseScore and compare.
+for (const [name, score] of [
+  ['meditation_mm13-21', buildBreidenbachMeditationMm13to21()],
+  ['meditation_mm148-153', buildBreidenbachMeditationMm148to153()],
+  ['text_marks_phrase', buildTextMarksPhrase()],
+]) {
+  writeFileSync(`tests/private/${name}.musicxml`, exportMusicXml(score), 'utf8');
+}
+console.log('Wrote tests/private/meditation_*.musicxml and text_marks_phrase.musicxml');
 console.log('Open it in the program with the Open button.');

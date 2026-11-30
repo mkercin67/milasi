@@ -11,10 +11,10 @@
  * License: CC0-1.0
  *
  * Token grammar: see markedMeasures.ts (chords with "+", lowest pitch first). Sounding pitches. E flat major (three flats).
- * Not entered (docs/review/m7c-9-meditation-gaps.md): the rehearsal mark A, the courtesy (flat) signs, the clef sign
- * the edition prints before the barline.
+ * M10: the rehearsal mark A at m. 17 is entered. Not entered (docs/review/m7c-9-meditation-gaps.md): the courtesy (flat)
+ * signs, the clef sign the edition prints before the barline.
  */
-import { setClefChange, setKeySignature, setScoreMetadata, setTimeSignature } from '../../src/core/commands';
+import { setClefChange, setKeySignature, setRehearsal, setScoreMetadata, setTimeSignature } from '../../src/core/commands';
 import { createEmptyScore } from '../../src/core/factory';
 import type { Score } from '../../src/core/model';
 import { applyMarks, fillStaffEvents } from './markedMeasures';
@@ -46,6 +46,7 @@ export function buildBreidenbachMeditationMm13to21(): Score {
   score = setTimeSignature(score.measures[6].id, { num: 4, den: 4 }, 'from-here').apply(score);
   score = setTimeSignature(score.measures[7].id, { num: 2, den: 4 }, 'from-here').apply(score);
   score = setTimeSignature(score.measures[8].id, { num: 4, den: 4 }, 'from-here').apply(score);
+  score = setRehearsal(score.measures[4].id, 'A').apply(score);
   score = setClefChange(score.parts[0].staves[0].id, score.measures[4].id, 0, { sign: 'C', line: 4 }).apply(score);
   return setScoreMetadata({ title: 'Méditation (mm. 13-21)', composer: 'K. Breidenbach' }).apply(score);
 }

@@ -3094,5 +3094,37 @@
     "testFile": "tests/io/m10_abc.test.ts",
     "testName": "AX5: export then import keeps texts, sides and bowing; the rehearsal mark comes back as a text above the first note; a marked measure rest stays a rest",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B379",
+    "description": "M10-6 the Meditation excerpts have the rehearsal marks A (m. 17) and P (m. 150) and the down-bow",
+    "codeLocation": "tests/fixtures/textMarksOriginal.ts, Meditation fixtures",
+    "testFile": "tests/io/m10_acceptance.test.ts",
+    "testName": "AC1: the Meditation excerpts have the rehearsal marks A (m. 17) and P (m. 150) and the down-bows on C2 in mm. 148 and 149",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B380",
+    "description": "M10-6 the layout draws the rehearsal boxes, the bows and the texts, and the print renderer (page",
+    "codeLocation": "tests/fixtures/textMarksOriginal.ts, Meditation fixtures",
+    "testFile": "tests/io/m10_acceptance.test.ts",
+    "testName": "AC2: the layout draws the rehearsal boxes, the bows and the texts, and the print renderer (page view, PDF) draws them too",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B381",
+    "description": "M10-6 all three fixtures survive MusicXML export and import with the same texts, bowing and rehe",
+    "codeLocation": "tests/fixtures/textMarksOriginal.ts, Meditation fixtures",
+    "testFile": "tests/io/m10_acceptance.test.ts",
+    "testName": "AC3: all three fixtures survive MusicXML export and import with the same texts, bowing and rehearsal marks",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B382",
+    "description": "M10-6 the marks phrase keeps its texts and bowing through ABC; the rehearsal marks come back as ",
+    "codeLocation": "tests/fixtures/textMarksOriginal.ts, Meditation fixtures",
+    "testFile": "tests/io/m10_acceptance.test.ts",
+    "testName": "AC4: the marks phrase keeps its texts and bowing through ABC; the rehearsal marks come back as texts above their first note",
+    "status": "DONE"
   }
 ]
