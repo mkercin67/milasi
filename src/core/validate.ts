@@ -7,12 +7,16 @@
  */
 
 import { transpositionProblems } from './transposition';
+import { isValidRehearsalText, textMarksAreValid } from './textMarks';
 import {
   ALLOWED_ARTICULATIONS,
   ALLOWED_DYNAMICS,
   Id,
   isValidLyricVerse,
   MAX_GRACE_NOTES,
+  MAX_REHEARSAL_LENGTH,
+  MAX_TEXT_MARK_LENGTH,
+  MAX_TEXT_MARKS,
   MeasureDef,
   NoteEvent,
   Pitch,
@@ -237,6 +241,14 @@ export function validateScore(score: Score): ValidationProblem[] {
         measureId: mDef.id,
       });
     }
+    if (mDef.rehearsal !== undefined && !isValidRehearsalText(mDef.rehearsal)) {
+      problems.push({
+        code: 'invalid-rehearsal',
+        message: `Measure ${mDef.id} has an invalid rehearsal mark (1 to ${MAX_REHEARSAL_LENGTH} characters, one line)`,
+        severity: 'error',
+        measureId: mDef.id,
+      });
+    }
     measureMap.set(mDef.id, mDef);
   }
 
@@ -435,6 +447,34 @@ export function validateScore(score: Score): ValidationProblem[] {
               problems.push({
                 code: 'invalid-phrase-mark',
                 message: `Event ${ev.id} has unsupported phraseMark: ${String(ev.phraseMark)}`,
+                severity: 'error',
+                partId: part.id,
+                staffId: staff.id,
+                measureId,
+                voiceId: voice.id,
+                eventId: ev.id,
+              });
+            }
+
+            // Text marks and bowing (M10)
+            const texts = (ev as { texts?: unknown }).texts;
+            if (texts !== undefined && !textMarksAreValid(texts)) {
+              problems.push({
+                code: 'invalid-text-mark',
+                message: `Event ${ev.id} has invalid text marks (at most ${MAX_TEXT_MARKS}, 1 to ${MAX_TEXT_MARK_LENGTH} characters, one line, known style and placement)`,
+                severity: 'error',
+                partId: part.id,
+                staffId: staff.id,
+                measureId,
+                voiceId: voice.id,
+                eventId: ev.id,
+              });
+            }
+            const bow = (ev as { bowing?: unknown }).bowing;
+            if (bow !== undefined && (ev.kind !== 'note' || (bow !== 'down' && bow !== 'up'))) {
+              problems.push({
+                code: 'invalid-bowing',
+                message: `Event ${ev.id} has unsupported bowing: ${String(bow)}`,
                 severity: 'error',
                 partId: part.id,
                 staffId: staff.id,

@@ -10,6 +10,7 @@ import { Command } from './commandTypes';
 import { createMeasure, createRest, inheritTimeSigDisplay, newId } from './factory';
 import { fillMeasureWithRests, measureTicks } from './time';
 import { defaultPageSetup, pageSetupProblems } from './pageSetup';
+import { normalizeRehearsal } from './textMarks';
 
 /**
  * Creates a command that updates the score title, subtitle, composer, and arranger metadata.
@@ -569,6 +570,22 @@ export function setVolta(measureId: Id, volta: VoltaDef | undefined): Command {
             delete m.volta;
           }
         }
+      });
+    },
+  };
+}
+
+/** Sets or removes the rehearsal mark of a measure (M10). Text that is empty after cleaning removes it. */
+export function setRehearsal(measureId: Id, text: string | undefined): Command {
+  return {
+    name: 'Set Rehearsal Mark',
+    apply(score: Score): Score {
+      const clean = normalizeRehearsal(text);
+      return produce(score, (draft) => {
+        const m = draft.measures.find((meas) => meas.id === measureId);
+        if (!m) return;
+        if (clean) m.rehearsal = clean;
+        else delete m.rehearsal;
       });
     },
   };

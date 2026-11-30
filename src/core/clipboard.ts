@@ -305,6 +305,8 @@ export function pasteEvents(
           if (origEv.fermata) ne.fermata = origEv.fermata;
           if (origEv.phraseMark) ne.phraseMark = origEv.phraseMark;
           if (origEv.showAccidental) ne.showAccidental = true;
+          if (origEv.bowing) ne.bowing = origEv.bowing;
+          if (origEv.texts?.length) ne.texts = origEv.texts.map((t) => ({ ...t })); // M10
         }
       } else {
         newEv = createRest({
@@ -312,6 +314,7 @@ export function pasteEvents(
           duration: split.ticks,
           dots: 0,
         });
+        if (sIdx === 0 && origEv.texts?.length) newEv.texts = origEv.texts.map((t) => ({ ...t })); // M10
       }
 
       if (placedEventIds) {

@@ -90,6 +90,8 @@ export interface MeasureDef {
     /** When true and tempoText is set, only the text is drawn (no metronome mark). BPM still drives playback. */
     hideMetronome?: boolean;
   };
+  /** Rehearsal mark (a letter or a section name) drawn in a box above the top staff at the start of this measure (M10). */
+  rehearsal?: string;
   actualTicks?: number; // Optional custom duration in ticks (e.g. pickup/anacrusis measures)
   endBarline?: BarlineType;
   repeatStart?: boolean;
@@ -238,9 +240,29 @@ export interface GraceNote {
 /** Mark drawn after an event: breath mark (comma) or caesura. */
 export type PhraseMark = 'breath' | 'caesura';
 
+/** How a text mark is set: italic expression (dolce), italic technique (pizz., arco) or upright plain text (M10). */
+export type TextMarkStyle = 'expression' | 'technique' | 'plain';
+
+/** A text above or below the staff, tied to a note or rest (M10); ignored by playback. */
+export interface TextMark {
+  text: string;
+  style: TextMarkStyle;
+  placement: 'above' | 'below';
+}
+
+export const TEXT_MARK_STYLES: readonly TextMarkStyle[] = ['expression', 'technique', 'plain'];
+export const MAX_TEXT_MARKS = 4;
+export const MAX_TEXT_MARK_LENGTH = 64;
+export const MAX_REHEARSAL_LENGTH = 24;
+
+/** Bow direction sign on a note (M10). */
+export type BowingType = 'down' | 'up';
+
 /** Base attributes shared by notes and rests. */
 export interface BaseEvent {
   id: Id;
+  /** Text marks on this event (M10), at most MAX_TEXT_MARKS; drawn in the given order. */
+  texts?: TextMark[];
   /** Fermata on this event (M7c-2); drawn above or below, ignored by playback. */
   fermata?: FermataPlacement;
   /** Breath mark or caesura drawn after this event (M7c-2); ignored by playback. */
@@ -270,6 +292,8 @@ export interface NoteEvent extends BaseEvent {
   lyrics?: LyricSyllable[]; // Syllables by verse (Milestone 6d)
   /** Ornament sign drawn above this note (M7c-3); ignored by playback. */
   ornament?: OrnamentType;
+  /** Down-bow or up-bow sign on this note (M10); ignored by playback. */
+  bowing?: BowingType;
   /** Grace notes played before this note (M7c-3b), in written order; at most MAX_GRACE_NOTES. */
   graces?: GraceNote[];
   /** Print the accidental of every pitch even when the key and the bar do not require it (courtesy / cautionary accidental). */

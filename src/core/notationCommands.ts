@@ -8,6 +8,7 @@ import {
   FermataPlacement,
   GraceNote,
   HairpinType,
+  BowingType,
   Id,
   isValidLyricVerse,
   MAX_GRACE_NOTES,
@@ -16,9 +17,12 @@ import {
   Pitch,
   PhraseMark,
   Score,
+  ScoreEvent,
+  TextMark,
 } from './model';
 import { Command } from './commandTypes';
 import { newId } from './factory';
+import { normalizeTextMarks } from './textMarks';
 import { writtenKeySig } from './transposition';
 import { eventsInRange, Selection } from './selection';
 
@@ -856,6 +860,68 @@ export function autoSolfege(targetMeasureIdOrScoreId?: Id): Command {
             }
           }
         }
+      });
+    },
+  };
+}
+
+/** Applies `change` to every event of the score that has one of the given ids. */
+function forEachTargetEvent(draft: Score, ids: ReadonlySet<string>, change: (ev: ScoreEvent) => void): void {
+  for (const part of draft.parts) {
+    for (const staff of part.staves) {
+      for (const sm of Object.values(staff.measures)) {
+        for (const v of sm.voices) {
+          for (const ev of v.events) if (ids.has(ev.id)) change(ev);
+        }
+      }
+    }
+  }
+}
+
+/**
+ * Sets the text marks of one note or rest (M10). The marks are cleaned (one line, at most 64 characters, at most four,
+ * unknown style or placement read as expression and above); an empty result removes them.
+ */
+export function setTextMarks(eventId: Id, marks: ReadonlyArray<Partial<TextMark>>): Command {
+  return {
+    name: 'Set Text Marks',
+    apply(score: Score): Score {
+      const clean = normalizeTextMarks(marks);
+      return produce(score, (draft) => {
+        forEachTargetEvent(draft, new Set([eventId]), (ev) => {
+          if (clean) ev.texts = clean.map((m) => ({ ...m }));
+          else delete ev.texts;
+        });
+      });
+    },
+  };
+}
+
+/**
+ * Toggles a down-bow or up-bow sign on the target notes (M10): when every target note already has this sign it is
+ * removed, otherwise every target note gets it (replacing the other direction). Rests are ignored.
+ */
+export function toggleBowing(target: string | Selection, bowing: BowingType): Command {
+  return {
+    name: `Toggle Bowing ${bowing}`,
+    apply(score: Score): Score {
+      const ids = new Set(getTargetEventIds(score, target));
+      if (ids.size === 0) return score;
+      let notes = 0;
+      let withSign = 0;
+      forEachTargetEvent(score, ids, (ev) => {
+        if (ev.kind !== 'note') return;
+        notes++;
+        if (ev.bowing === bowing) withSign++;
+      });
+      if (notes === 0) return score;
+      const remove = withSign === notes;
+      return produce(score, (draft) => {
+        forEachTargetEvent(draft, ids, (ev) => {
+          if (ev.kind !== 'note') return;
+          if (remove) delete ev.bowing;
+          else ev.bowing = bowing;
+        });
       });
     },
   };

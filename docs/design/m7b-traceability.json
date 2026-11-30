@@ -2830,5 +2830,61 @@
     "testFile": "tests/layout/m9b_spacing.test.ts",
     "testName": "NS2: a bar of sixteen sixteenth notes is under half as wide as the old 4 sp per sixteenth (64 sp)",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B346",
+    "description": "M10-1: text marks, rehearsal marks and bowing in the core (TM1).",
+    "codeLocation": "src/core/textMarks.ts",
+    "testFile": "tests/core/m10_text_marks.test.ts",
+    "testName": "TM1: text is cleaned to one line, cut at 64 characters, at most four marks, unknown style and placement fall back",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B347",
+    "description": "M10-1: text marks, rehearsal marks and bowing in the core (TM2).",
+    "codeLocation": "src/core/notationCommands.ts",
+    "testFile": "tests/core/m10_text_marks.test.ts",
+    "testName": "TM2: setTextMarks sets, replaces and removes the marks of a note or a rest and leaves the old score alone",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B348",
+    "description": "M10-1: text marks, rehearsal marks and bowing in the core (TM3).",
+    "codeLocation": "src/core/notationCommands.ts",
+    "testFile": "tests/core/m10_text_marks.test.ts",
+    "testName": "TM3: toggleBowing sets a down-bow, removes it on the second call, replaces it by an up-bow and skips rests",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B349",
+    "description": "M10-1: text marks, rehearsal marks and bowing in the core (TM4).",
+    "codeLocation": "src/core/notationCommands.ts",
+    "testFile": "tests/core/m10_text_marks.test.ts",
+    "testName": "TM4: on a range, notes without the sign get it first; when all have it, it is removed from all",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B350",
+    "description": "M10-1: text marks, rehearsal marks and bowing in the core (TM5).",
+    "codeLocation": "src/core/structureCommands.ts",
+    "testFile": "tests/core/m10_text_marks.test.ts",
+    "testName": "TM5: setRehearsal sets, cleans, replaces and removes the mark of a measure, an unknown measure changes nothing",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B351",
+    "description": "M10-1: text marks, rehearsal marks and bowing in the core (TM6).",
+    "codeLocation": "src/core/validate.ts",
+    "testFile": "tests/core/m10_text_marks.test.ts",
+    "testName": "TM6: the validator rejects bad text marks, bad bowing and bad rehearsal marks",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B352",
+    "description": "M10-1: text marks, rehearsal marks and bowing in the core (TM7).",
+    "codeLocation": "src/core/clipboard.ts",
+    "testFile": "tests/core/m10_text_marks.test.ts",
+    "testName": "TM7: pasted notes and rests keep their text marks and bowing; the rehearsal mark stays at its measure",
+    "status": "DONE"
   }
 ]
