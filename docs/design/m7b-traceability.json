@@ -2958,5 +2958,45 @@
     "testFile": "tests/layout/m10_marks_layout.test.ts",
     "testName": "ML9: in a grand staff a mark above the lower staff widens the gap between the staves",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B362",
+    "description": "M10-3 the next rehearsal mark follows the last one: letters, Z to AA, numbers, A when there is n",
+    "codeLocation": "src/core/textMarks.ts nextRehearsalSuggestion",
+    "testFile": "tests/ui/m10_text_marks_ui.test.tsx",
+    "testName": "TX1: the next rehearsal mark follows the last one: letters, Z to AA, numbers, A when there is none or a name",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B363",
+    "description": "M10-3 the text form adds, replaces and stops at four marks; an empty form changes nothing",
+    "codeLocation": "src/core/textMarks.ts applyTextMarkForm",
+    "testFile": "tests/ui/m10_text_marks_ui.test.tsx",
+    "testName": "TX2: the text form adds, replaces and stops at four marks; an empty form changes nothing",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B364",
+    "description": "M10-3 the text dialog lists the marks with edit and remove buttons, the common expressions and t",
+    "codeLocation": "src/ui/app/modals/TextMarkModal.tsx",
+    "testFile": "tests/ui/m10_text_marks_ui.test.tsx",
+    "testName": "TX3: the text dialog lists the marks with edit and remove buttons, the common expressions and the form, in both languages",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B365",
+    "description": "M10-3 the rehearsal dialog offers Remove only when the measure has a mark and names the measure",
+    "codeLocation": "src/ui/app/modals/RehearsalModal.tsx",
+    "testFile": "tests/ui/m10_text_marks_ui.test.tsx",
+    "testName": "TX4: the rehearsal dialog offers Remove only when the measure has a mark and names the measure",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B366",
+    "description": "M10-3 the toolbar has the Text, Rehearsal and bow buttons; Text is disabled without a selection;",
+    "codeLocation": "src/ui/toolbar/ToolbarNotations.tsx",
+    "testFile": "tests/ui/m10_text_marks_ui.test.tsx",
+    "testName": "TX5: the toolbar has the Text, Rehearsal and bow buttons; Text is disabled without a selection; the active bow is pressed",
+    "status": "DONE"
   }
 ]

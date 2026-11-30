@@ -5,6 +5,7 @@ import {
   DynamicType,
   HairpinType,
   Score,
+  BowingType,
   OrnamentType,
   PhraseMark,
   ScoreEvent,
@@ -21,6 +22,7 @@ import {
   setOverride,
   toggleArticulation,
   togglePhraseMark,
+  toggleBowing,
   toggleOrnament,
   toggleSlur,
   toggleHairpin,
@@ -125,6 +127,14 @@ export function useEditorNotations({
     (ornament: OrnamentType) => {
       const target = targetSelection();
       if (target) executeCommand(toggleOrnament(target, ornament));
+    },
+    [executeCommand, targetSelection]
+  );
+
+  const applyBowing = useCallback(
+    (bowing: BowingType) => {
+      const target = targetSelection();
+      if (target) executeCommand(toggleBowing(target, bowing));
     },
     [executeCommand, targetSelection]
   );
@@ -258,6 +268,7 @@ export function useEditorNotations({
     applyCourtesyAccidental,
     applyFermata,
     applyOrnament,
+    applyBowing,
     applyPhraseMark,
     clearNotations,
     applyEventOverride,

@@ -284,6 +284,7 @@ export function useEditor(initialScore?: Score) {
     applyCourtesyAccidental: notationsHook.applyCourtesyAccidental,
     applyPhraseMark: notationsHook.applyPhraseMark,
     applyOrnament: notationsHook.applyOrnament,
+    applyBowing: notationsHook.applyBowing,
     graceEntry: graceHook.graceEntry,
     toggleGraceEntry: graceHook.toggleGraceEntry,
     clearGraces: graceHook.clearGraces,

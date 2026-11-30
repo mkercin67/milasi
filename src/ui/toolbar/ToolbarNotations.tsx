@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import React from 'react';
-import { ArticulationType, DynamicType, GraceKind, HairpinType, OrnamentType, PhraseMark } from '../../core/model';
+import { ArticulationType, BowingType, DynamicType, GraceKind, HairpinType, OrnamentType, PhraseMark } from '../../core/model';
 import { useI18n } from '../i18n';
 
 export interface ToolbarNotationsProps {
@@ -17,6 +17,13 @@ export interface ToolbarNotationsProps {
   onToggleCourtesyAccidental?: () => void;
   onTogglePhraseMark?: (mark: PhraseMark) => void;
   onToggleOrnament?: (ornament: OrnamentType) => void;
+  onToggleBowing?: (bowing: BowingType) => void;
+  activeBowing?: BowingType;
+  onOpenTextMark?: () => void;
+  canOpenTextMark?: boolean;
+  hasTextMarks?: boolean;
+  onOpenRehearsal?: () => void;
+  hasRehearsal?: boolean;
   graceEntry?: GraceKind | null;
   onToggleGraceEntry?: (kind: GraceKind) => void;
   onClearGraces?: () => void;
@@ -65,6 +72,12 @@ const MARK_BUTTON_STYLE: React.CSSProperties = {
   cursor: 'pointer',
 };
 
+const ACTIVE_MARK_STYLE: React.CSSProperties = {
+  backgroundColor: '#dbeafe',
+  color: '#1d4ed8',
+  border: '1px solid #93c5fd',
+};
+
 export const ToolbarNotations: React.FC<ToolbarNotationsProps> = ({
   activeDynamic = null,
   onSelectDynamic,
@@ -79,6 +92,13 @@ export const ToolbarNotations: React.FC<ToolbarNotationsProps> = ({
   onToggleCourtesyAccidental,
   onTogglePhraseMark,
   onToggleOrnament,
+  onToggleBowing,
+  activeBowing,
+  onOpenTextMark,
+  canOpenTextMark = true,
+  hasTextMarks = false,
+  onOpenRehearsal,
+  hasRehearsal = false,
   graceEntry = null,
   onToggleGraceEntry,
   onClearGraces,
@@ -320,6 +340,51 @@ export const ToolbarNotations: React.FC<ToolbarNotationsProps> = ({
           >
             {o.symbol ? `${o.symbol} ` : ''}
             {t(`toolbar.ornament.${o.key}`)}
+          </button>
+        ))}
+
+      {/* Text marks, rehearsal mark and bowing (M10-3) */}
+      {onOpenTextMark && (
+        <button
+          type="button"
+          data-testid="btn-text-mark"
+          aria-pressed={hasTextMarks}
+          disabled={!canOpenTextMark}
+          onClick={handleButtonClick(onOpenTextMark)}
+          onMouseDown={(e) => e.preventDefault()}
+          title={t('toolbar.textMarkTitle')}
+          style={{ ...MARK_BUTTON_STYLE, ...(hasTextMarks ? ACTIVE_MARK_STYLE : {}), ...(canOpenTextMark ? {} : { opacity: 0.45, cursor: 'default' }) }}
+        >
+          <i style={{ fontFamily: 'serif', marginRight: '0.25rem' }}>T</i>
+          {t('toolbar.textMark')}
+        </button>
+      )}
+      {onOpenRehearsal && (
+        <button
+          type="button"
+          data-testid="btn-rehearsal"
+          aria-pressed={hasRehearsal}
+          onClick={handleButtonClick(onOpenRehearsal)}
+          onMouseDown={(e) => e.preventDefault()}
+          title={t('toolbar.rehearsalTitle')}
+          style={{ ...MARK_BUTTON_STYLE, ...(hasRehearsal ? ACTIVE_MARK_STYLE : {}) }}
+        >
+          ▭ {t('toolbar.rehearsal')}
+        </button>
+      )}
+      {onToggleBowing &&
+        (['down', 'up'] as const).map((b) => (
+          <button
+            key={b}
+            type="button"
+            data-testid={`btn-bowing-${b}`}
+            aria-pressed={activeBowing === b}
+            onClick={handleButtonClick(() => onToggleBowing(b))}
+            onMouseDown={(e) => e.preventDefault()}
+            title={t(`toolbar.bowing.${b}Title`)}
+            style={{ ...MARK_BUTTON_STYLE, ...(activeBowing === b ? ACTIVE_MARK_STYLE : {}) }}
+          >
+            {t(`toolbar.bowing.${b}`)}
           </button>
         ))}
 

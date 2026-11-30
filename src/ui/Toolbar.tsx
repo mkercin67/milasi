@@ -11,6 +11,7 @@ import {
   DynamicType,
   GraceKind,
   HairpinType,
+  BowingType,
   OrnamentType,
   PhraseMark,
 } from '../core/model';
@@ -84,6 +85,13 @@ export interface ToolbarProps {
   onToggleCourtesyAccidental?: () => void;
   onTogglePhraseMark?: (mark: PhraseMark) => void;
   onToggleOrnament?: (ornament: OrnamentType) => void;
+  onToggleBowing?: (bowing: BowingType) => void;
+  activeBowing?: BowingType;
+  onOpenTextMark?: () => void;
+  canOpenTextMark?: boolean;
+  hasTextMarks?: boolean;
+  onOpenRehearsal?: () => void;
+  hasRehearsal?: boolean;
   graceEntry?: GraceKind | null;
   onToggleGraceEntry?: (kind: GraceKind) => void;
   onClearGraces?: () => void;
@@ -170,6 +178,13 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   onToggleCourtesyAccidental,
   onTogglePhraseMark,
   onToggleOrnament,
+  onToggleBowing,
+  activeBowing,
+  onOpenTextMark,
+  canOpenTextMark,
+  hasTextMarks,
+  onOpenRehearsal,
+  hasRehearsal,
   graceEntry,
   onToggleGraceEntry,
   onClearGraces,
@@ -317,6 +332,13 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           onToggleCourtesyAccidental={onToggleCourtesyAccidental}
           onTogglePhraseMark={onTogglePhraseMark}
           onToggleOrnament={onToggleOrnament}
+          onToggleBowing={onToggleBowing}
+          activeBowing={activeBowing}
+          onOpenTextMark={onOpenTextMark}
+          canOpenTextMark={canOpenTextMark}
+          hasTextMarks={hasTextMarks}
+          onOpenRehearsal={onOpenRehearsal}
+          hasRehearsal={hasRehearsal}
           graceEntry={graceEntry}
           onToggleGraceEntry={onToggleGraceEntry}
           onClearGraces={onClearGraces}

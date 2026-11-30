@@ -25,6 +25,9 @@ import { useAppPlayback } from './app/useAppPlayback';
 import { useAppStorage } from './app/useAppStorage';
 import { useAppKeyboard } from './app/useAppKeyboard';
 import { useAppModalState } from './app/useAppModalState';
+import { useAppTextMarks } from './app/useAppTextMarks';
+import { RehearsalModal } from './app/modals/RehearsalModal';
+import { TextMarkModal } from './app/modals/TextMarkModal';
 import { useAppLyrics } from './app/useAppLyrics';
 import { useAppVerificationStates } from './app/useAppVerificationStates';
 import { useAppValidation } from './app/useAppValidation';
@@ -149,6 +152,7 @@ const EditorShell: React.FC = () => {
     applyCourtesyAccidental,
     applyPhraseMark,
     applyOrnament,
+    applyBowing,
     graceEntry,
     toggleGraceEntry,
     clearGraces,
@@ -227,6 +231,9 @@ const EditorShell: React.FC = () => {
     deleteCurrentMeasure,
     confirmDeleteMeasure,
   });
+
+  // Text marks and rehearsal marks (M10-3)
+  const textMarkState = useAppTextMarks({ score, selectedEventInfo, executeCommand });
 
   // Verification states (?state=...)
   useAppVerificationStates({
@@ -522,6 +529,13 @@ const EditorShell: React.FC = () => {
         onToggleCourtesyAccidental={applyCourtesyAccidental}
         onTogglePhraseMark={applyPhraseMark}
         onToggleOrnament={applyOrnament}
+        onToggleBowing={applyBowing}
+        activeBowing={selectedEventInfo?.event.kind === 'note' ? selectedEventInfo.event.bowing : undefined}
+        onOpenTextMark={textMarkState.handleOpenTextMark}
+        canOpenTextMark={Boolean(selectedEventInfo)}
+        hasTextMarks={Boolean(selectedEventInfo?.event.texts?.length)}
+        onOpenRehearsal={textMarkState.handleOpenRehearsal}
+        hasRehearsal={Boolean(textMarkState.rehearsalMeasure?.rehearsal)}
         graceEntry={graceEntry}
         onToggleGraceEntry={toggleGraceEntry}
         onClearGraces={clearGraces}
@@ -659,6 +673,35 @@ const EditorShell: React.FC = () => {
         warningCount={warningCount}
         voiceIndex={cursor?.voiceIndex ?? 1}
         staffInfo={staffPosition(score, cursor?.staffId)}
+      />
+
+      <TextMarkModal
+        isOpen={textMarkState.isTextMarkOpen}
+        onClose={() => textMarkState.setIsTextMarkOpen(false)}
+        marks={textMarkState.textMarks}
+        editIndex={textMarkState.textEditIndex}
+        text={textMarkState.textInput}
+        setText={textMarkState.setTextInput}
+        style={textMarkState.textStyle}
+        setStyle={textMarkState.setTextStyle}
+        placement={textMarkState.textPlacement}
+        setPlacement={textMarkState.setTextPlacement}
+        onPickExpression={textMarkState.handlePickExpression}
+        onSubmitForm={textMarkState.handleSubmitTextForm}
+        onEditMark={textMarkState.handleEditTextMark}
+        onRemoveMark={textMarkState.handleRemoveTextMark}
+        onApply={textMarkState.handleApplyTextMark}
+      />
+
+      <RehearsalModal
+        isOpen={textMarkState.isRehearsalOpen}
+        onClose={() => textMarkState.setIsRehearsalOpen(false)}
+        measureNumber={Math.max(1, score.measures.findIndex((m) => m.id === textMarkState.rehearsalMeasure?.id) + 1)}
+        text={textMarkState.rehearsalText}
+        setText={textMarkState.setRehearsalText}
+        hasMark={Boolean(textMarkState.rehearsalMeasure?.rehearsal)}
+        onApply={textMarkState.handleApplyRehearsal}
+        onRemove={textMarkState.handleRemoveRehearsal}
       />
 
       <AppModals

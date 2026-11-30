@@ -71,3 +71,45 @@ export function normalizeTextMarks(marks: ReadonlyArray<Partial<TextMark>> | und
   }
   return out.length > 0 ? out : undefined;
 }
+
+/** Expressions offered by the text dialog (M10-3); `style` is what the dialog sets when one is picked. */
+export const COMMON_TEXT_EXPRESSIONS: ReadonlyArray<{ text: string; style: TextMarkStyle }> = [
+  { text: 'dolce', style: 'expression' },
+  { text: 'espr.', style: 'expression' },
+  { text: 'cantabile', style: 'expression' },
+  { text: 'legato', style: 'expression' },
+  { text: 'pizz.', style: 'technique' },
+  { text: 'arco', style: 'technique' },
+  { text: 'rit.', style: 'expression' },
+  { text: 'a tempo', style: 'expression' },
+  { text: 'poco a poco cresc.', style: 'expression' },
+  { text: 'poco a poco dim.', style: 'expression' },
+];
+
+/**
+ * The rehearsal mark the dialog suggests for an empty box: the one after the last mark of the score
+ * (A to B, Z to AA, 3 to 4); 'A' when the score has none or the last one is a name.
+ */
+export function nextRehearsalSuggestion(measures: ReadonlyArray<{ rehearsal?: string }>): string {
+  let last: string | undefined;
+  for (const m of measures) if (m.rehearsal) last = m.rehearsal;
+  if (last === undefined) return 'A';
+  if (/^[A-Z]$/.test(last)) return last === 'Z' ? 'AA' : String.fromCharCode(last.charCodeAt(0) + 1);
+  if (/^\d{1,6}$/.test(last)) return String(Number(last) + 1);
+  return 'A';
+}
+
+/**
+ * The text dialog's draft after its form is submitted: the entered mark replaces the one at `editIndex`, or is
+ * appended (when fewer than MAX_TEXT_MARKS exist). An empty form leaves the draft as it is.
+ */
+export function applyTextMarkForm(
+  marks: ReadonlyArray<TextMark>,
+  editIndex: number | null,
+  form: { text: string; style: TextMarkStyle; placement: 'above' | 'below' }
+): TextMark[] {
+  const entered = normalizeTextMarks([form]);
+  if (!entered) return [...marks];
+  if (editIndex !== null && editIndex >= 0 && editIndex < marks.length) return marks.map((m, i) => (i === editIndex ? entered[0] : m));
+  return marks.length < MAX_TEXT_MARKS ? [...marks, entered[0]] : [...marks];
+}
