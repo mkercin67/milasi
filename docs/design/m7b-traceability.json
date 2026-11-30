@@ -3054,5 +3054,45 @@
     "testFile": "tests/io/m10_musicxml.test.ts",
     "testName": "MX7: down-bow and up-bow import as bowing; other technical marks are still reported",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B374",
+    "description": "M10-5 annotations with ^ and _ become text marks of the next note or rest; a known expression ke",
+    "codeLocation": "src/io/abc/export.ts, src/io/abc/import.ts",
+    "testFile": "tests/io/m10_abc.test.ts",
+    "testName": "AX1: annotations with ^ and _ become text marks of the next note or rest; a known expression keeps its style; chord symbols stay reported",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B375",
+    "description": "M10-5 !downbow! !upbow! and the shortcuts v and u become bowing",
+    "codeLocation": "src/io/abc/export.ts, src/io/abc/import.ts",
+    "testFile": "tests/io/m10_abc.test.ts",
+    "testName": "AX2: !downbow! !upbow! and the shortcuts v and u become bowing",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B376",
+    "description": "M10-5 more than four texts on a note and texts over 64 characters are reported",
+    "codeLocation": "src/io/abc/export.ts, src/io/abc/import.ts",
+    "testFile": "tests/io/m10_abc.test.ts",
+    "testName": "AX3: more than four texts on a note and texts over 64 characters are reported",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B377",
+    "description": "M10-5 the export writes annotations, bow decorations and the rehearsal mark above the first even",
+    "codeLocation": "src/io/abc/export.ts, src/io/abc/import.ts",
+    "testFile": "tests/io/m10_abc.test.ts",
+    "testName": "AX4: the export writes annotations, bow decorations and the rehearsal mark above the first event of its measure",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B378",
+    "description": "M10-5 export then import keeps texts, sides and bowing; the rehearsal mark comes back as a text ",
+    "codeLocation": "src/io/abc/export.ts, src/io/abc/import.ts",
+    "testFile": "tests/io/m10_abc.test.ts",
+    "testName": "AX5: export then import keeps texts, sides and bowing; the rehearsal mark comes back as a text above the first note; a marked measure rest stays a rest",
+    "status": "DONE"
   }
 ]

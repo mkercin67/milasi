@@ -101,12 +101,18 @@ function pitchStr(p: Pitch, key: number, mem: Map<string, number>): string {
 
 const GRACE_TICKS: Record<GraceNote['baseType'], number> = { eighth: 480, '16th': 240, '32nd': 120 };
 
+/** `"^text"` (above) and `"_text"` (below) annotations of the text marks (M10); ABC has no style, so only the text and the side travel. */
+function annotations(texts: ReadonlyArray<{ text: string; placement: 'above' | 'below' }>): string {
+  return texts.map((t) => `"${t.placement === 'below' ? '_' : '^'}${t.text.replace(/"/g, "'")}"`).join('');
+}
+
 function decorations(e: ScoreEvent, hairStart: string[], hairEnd: string[]): string {
   let s = '';
   for (const h of hairEnd) s += `!${h})!`;
   for (const h of hairStart) s += `!${h}(!`;
   if (e.kind === 'note') {
     if (e.dynamic) s += `!${e.dynamic}!`;
+    if (e.bowing) s += e.bowing === 'down' ? '!downbow!' : '!upbow!';
     if (e.ornament) s += e.ornament === 'trill' ? '!trill!' : e.ornament === 'mordent' ? '!mordent!' : e.ornament === 'invertedMordent' ? '!uppermordent!' : '!turn!';
   }
   if (e.fermata) s += e.fermata === 'below' ? '!invertedfermata!' : '!fermata!';
@@ -154,9 +160,12 @@ interface VoiceCtx {
   hairEnds: Map<string, string[]>;
 }
 
-function writeMeasure(events: ScoreEvent[] | undefined, m: MeasureDef, length: number, key: number, vc: VoiceCtx, clefsAt: Array<{ tick: number; clef: Clef }>): string {
-  if (!events || events.length === 0) return 'Z';
-  if (events.length === 1 && events[0].kind === 'rest' && events[0].wholeMeasure && length === measureTicks(m.timeSig)) return 'Z';
+function writeMeasure(events: ScoreEvent[] | undefined, m: MeasureDef, length: number, key: number, vc: VoiceCtx, clefsAt: Array<{ tick: number; clef: Clef }>, writeRehearsal: boolean): string {
+  // The rehearsal mark (ABC has no boxed mark) is an annotation above the first event of the measure (M10).
+  const rehearsal = writeRehearsal && m.rehearsal ? annotations([{ text: m.rehearsal, placement: 'above' }]) : '';
+  // A measure rest with marks is written as a rest, not as Z, so the marks have a note to stand on.
+  if (!events || events.length === 0) return rehearsal ? `${rehearsal}z${lenStr(length, vc.unit)}` : 'Z';
+  if (events.length === 1 && events[0].kind === 'rest' && events[0].wholeMeasure && length === measureTicks(m.timeSig) && !rehearsal && !events[0].texts?.length) return 'Z';
   const mem = new Map<string, number>();
   const markers = tupletMarkers(events);
   const beat = m.timeSig.den === 8 && m.timeSig.num % 3 === 0 ? 1440 : 3840 / m.timeSig.den;
@@ -169,6 +178,8 @@ function writeMeasure(events: ScoreEvent[] | undefined, m: MeasureDef, length: n
     while (pendingClefs.length > 0 && pendingClefs[0].tick <= pos) token += `[K:clef=${clefName(pendingClefs.shift()!.clef)}]`;
     token += markers.get(idx) ?? '';
     token += '('.repeat(vc.slurStarts.get(e.id) ?? 0);
+    if (idx === 0) token += rehearsal;
+    token += annotations(e.texts ?? []);
     token += decorations(e, vc.hairStarts.get(e.id) ?? [], vc.hairEnds.get(e.id) ?? []);
     const len = lenStr(written(e), vc.unit);
     if (e.kind === 'rest') token += `z${len}`;
@@ -310,7 +321,7 @@ export function exportAbc(score: Score): string {
           if (si === 0 && m.tempo && m.tempo !== prev.tempo) body += `[Q:${tempoOf(m.tempo)}]`;
         }
         if (m.volta && score.measures[i - 1]?.volta?.number !== m.volta.number) body += `[${m.volta.number} `;
-        body += writeMeasure(evs, m, length, m.keySig, vc, clefs);
+        body += writeMeasure(evs, m, length, m.keySig, vc, clefs, si === 0);
         text += (i > from ? ' ' : '') + body + ' ' + barAfter(i);
       }
       lines.push(text);

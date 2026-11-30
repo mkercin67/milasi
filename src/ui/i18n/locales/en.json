@@ -365,7 +365,7 @@
   "import.issue.zero-duration": "Notes without a duration were left out",
   "import.issue.abc-chord-symbol": "Chord symbols are not supported yet and were left out",
   "import.issue.abc-directive": "Directives that start with %% (such as %%MIDI) were ignored",
-  "import.issue.abc-decoration-unsupported": "Decorations MiLaSi does not have (segno, coda, roll, bowing, ...) were left out",
+  "import.issue.abc-decoration-unsupported": "Decorations MiLaSi does not have (segno, coda, roll, ...) were left out",
   "import.issue.abc-multiple-tunes": "The file holds more than one tune; only the first was imported",
   "import.issue.abc-field-ignored": "Some information fields (words, parts, notes, ...) were ignored",
   "import.issue.abc-char-ignored": "Characters that could not be understood were skipped",
@@ -394,7 +394,7 @@
   "import.issue.abc-measure-overfull": "Some measures hold more music than their time signature; they keep their real length",
   "import.issue.abc-measure-short": "Some measures hold less music than their time signature; they were filled with rests",
   "dialog.export.abc": "ABC (.abc)",
-  "dialog.export.abc.hint": "Text format for folk tunes (abcjs, EasyABC, MuseScore). Not written: layout changes, mixer settings, note names, caesura.",
+  "dialog.export.abc.hint": "Text format for folk tunes (abcjs, EasyABC, MuseScore). Text marks are written as annotations above or below the note and rehearsal marks as text above the first note (ABC has no box, and no italic or upright style). Not written: layout changes, mixer settings, note names, caesura.",
   "dialog.export.midi": "MIDI (.mid)",
   "dialog.export.midi.hint": "Plays in any program; notes only (no layout, lyrics or marks). Repeats are played out.",
   "toolbar.textMark": "Text",
@@ -427,5 +427,7 @@
   "dialog.rehearsal.hint": "A letter, a number or a short name; drawn in a box above the top staff.",
   "dialog.rehearsal.apply": "Apply",
   "dialog.rehearsal.remove": "Remove",
-  "import.issue.text-shortened": "A text or rehearsal mark was longer than MiLaSi allows and was shortened"
+  "import.issue.text-shortened": "A text or rehearsal mark was longer than MiLaSi allows and was shortened",
+  "import.issue.abc-text-shortened": "A text was longer than 64 characters and was shortened",
+  "import.issue.abc-text-limit": "A note can hold four texts; the extra ones were left out"
 }

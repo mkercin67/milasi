@@ -4,7 +4,9 @@
  * What MiLaSi cannot hold (chord symbols, segno, directives, ...) is counted in the report, never dropped silently.
  * See docs/design/m9-musicxml.md section 12.
  */
-import type { Clef, GraceNote, Hairpin, Id, MeasureDef, NoteEvent, Part, PitchStep, Score, ScoreEvent, Slur, Staff, TimeSigDisplay, Voice } from '../../core/model';
+import type { BowingType, Clef, GraceNote, Hairpin, Id, MeasureDef, NoteEvent, Part, PitchStep, Score, ScoreEvent, Slur, Staff, TextMark, TimeSigDisplay, Voice } from '../../core/model';
+import { MAX_TEXT_MARK_LENGTH, MAX_TEXT_MARKS } from '../../core/model';
+import { COMMON_TEXT_EXPRESSIONS, normalizeTextMarks } from '../../core/textMarks';
 import { nextFreeChannel } from '../../core/ensemble';
 import { newId } from '../../core/factory';
 import { resolveShortName } from '../../core/instruments';
@@ -39,6 +41,8 @@ interface Pending {
   dynamic?: string;
   hairStart?: 'crescendo' | 'diminuendo';
   hairEnd?: boolean;
+  bowing?: BowingType;
+  texts: TextMark[];
 }
 
 interface RawMeasure {
@@ -85,7 +89,7 @@ interface VoiceState {
   clefChanges: Array<{ bar: number; tick: number; clef: Clef }>;
 }
 
-const freshPending = (): Pending => ({ articulations: [] });
+const freshPending = (): Pending => ({ articulations: [], texts: [] });
 const gcd = (a: number, b: number): number => (b === 0 ? Math.abs(a) : gcd(b, a % b));
 
 function keyFifths(text: string, rep: Reporter): { fifths: number | undefined; clef?: string } {
@@ -212,7 +216,7 @@ function addEvents(c: Ctx, v: VoiceState, pitches: Array<{ step: PitchStep; octa
   const pieces = r ? [{ baseType: r.baseType, dots: r.dots, duration: ticks, tuplet: r.tuplet }] : decomposeTicksToRests(ticks).map((d) => ({ baseType: d.baseType, dots: d.dots, duration: d.duration, tuplet: undefined as Tuplet | undefined }));
   if (!r) c.rep.add('abc-duration-tied', where);
   if (!pitches) {
-    for (const p of pieces) v.cur.push({ kind: 'rest', id: newId(), baseType: p.baseType, dots: p.dots, duration: p.duration, ...(p.tuplet ? { tuplet: p.tuplet } : {}), ...(v.pending.fermata ? { fermata: v.pending.fermata } : {}) } as ScoreEvent);
+    for (const p of pieces) v.cur.push({ kind: 'rest', id: newId(), baseType: p.baseType, dots: p.dots, duration: p.duration, ...(p.tuplet ? { tuplet: p.tuplet } : {}), ...(v.pending.fermata ? { fermata: v.pending.fermata } : {}), ...(v.pending.texts.length > 0 && p === pieces[0] ? { texts: v.pending.texts } : {}) } as ScoreEvent);
     v.curTicks += ticks;
     v.pending = freshPending();
     v.graces = [];
@@ -228,6 +232,8 @@ function addEvents(c: Ctx, v: VoiceState, pitches: Array<{ step: PitchStep; octa
       pitches: pitches.map((q) => ({ step: q.step, octave: q.octave, alter: q.alter, ...(tied && (i < pieces.length - 1 || q.tied) ? { tiedToNext: true } : {}) })),
       articulations: i === 0 ? pend.articulations : [],
       ...(i === 0 && pend.dynamic ? { dynamic: pend.dynamic } : {}),
+      ...(i === 0 && pend.bowing ? { bowing: pend.bowing } : {}),
+      ...(i === 0 && pend.texts.length > 0 ? { texts: pend.texts } : {}),
       ...(i === 0 && pend.ornament ? { ornament: pend.ornament } : {}),
       ...(i === 0 && pend.fermata ? { fermata: pend.fermata } : {}),
       ...(i === 0 && pend.phraseMark ? { phraseMark: pend.phraseMark } : {}),
@@ -345,6 +351,25 @@ function lyricsLine(c: Ctx, v: VoiceState, text: string): void {
   }
 }
 
+/**
+ * A quoted string before a note (M10): `"^text"` and `"_text"` (also `<`, `>` and `@`, placed above) are text marks of the next
+ * event; anything else is a chord symbol, which stays reported. A text that is a known expression keeps its style (pizz. is technique).
+ */
+function annotation(c: Ctx, v: VoiceState, body: string, where: string): void {
+  const lead = body[0];
+  if (lead !== '^' && lead !== '_' && lead !== '<' && lead !== '>' && lead !== '@') {
+    c.rep.add('abc-chord-symbol', where, body);
+    return;
+  }
+  const raw = body.slice(1);
+  const known = COMMON_TEXT_EXPRESSIONS.find((e) => e.text.toLowerCase() === raw.trim().toLowerCase());
+  const marks = normalizeTextMarks([{ text: raw, style: known?.style ?? 'expression', placement: lead === '_' ? 'below' : 'above' }]);
+  if (!marks) return;
+  if (Array.from(raw.trim()).length > MAX_TEXT_MARK_LENGTH) c.rep.add('abc-text-shortened', where, marks[0].text);
+  if (v.pending.texts.length >= MAX_TEXT_MARKS) c.rep.add('abc-text-limit', where, marks[0].text);
+  else v.pending.texts.push(marks[0]);
+}
+
 function decoration(c: Ctx, v: VoiceState, name: string, where: string): void {
   const p = v.pending;
   const n = name.toLowerCase();
@@ -359,6 +384,8 @@ function decoration(c: Ctx, v: VoiceState, name: string, where: string): void {
   else if (n === 'fermata') p.fermata = 'above';
   else if (n === 'invertedfermata') p.fermata = 'below';
   else if (n === 'breath') p.phraseMark = 'breath';
+  else if (n === 'downbow') p.bowing = 'down';
+  else if (n === 'upbow') p.bowing = 'up';
   else if (DYNAMICS[name]) {
     if (DYNAMICS[name] !== name) c.rep.add('abc-dynamic-mapped', where, name);
     p.dynamic = DYNAMICS[name];
@@ -444,7 +471,7 @@ function parseMusicLine(c: Ctx, v: VoiceState, s: string, where: string): void {
     else if (ch === '%') break;
     else if (ch === '"') {
       const end = s.indexOf('"', i + 1);
-      rep.add('abc-chord-symbol', where, s.slice(i + 1, end < 0 ? undefined : end));
+      annotation(c, v, s.slice(i + 1, end < 0 ? undefined : end), where);
       i = end < 0 ? s.length : end + 1;
     } else if (ch === '!' || (ch === '+' && /^\+[a-zA-Z()<>]+\+/.test(s.slice(i)))) {
       const end = s.indexOf(ch, i + 1);
@@ -461,7 +488,9 @@ function parseMusicLine(c: Ctx, v: VoiceState, s: string, where: string): void {
     else if (ch === 'P') { v.pending.ornament = 'invertedMordent'; i++; }
     else if (ch === 'H') { v.pending.fermata = 'above'; i++; }
     else if (ch === 'L') { v.pending.articulations.push('accent'); i++; }
-    else if (ch === '~' || ch === 'u' || ch === 'v' || ch === 'S' || ch === 'O') { rep.add('abc-decoration-unsupported', where, ch); i++; }
+    else if (ch === 'u') { v.pending.bowing = 'up'; i++; }
+    else if (ch === 'v') { v.pending.bowing = 'down'; i++; }
+    else if (ch === '~' || ch === 'S' || ch === 'O') { rep.add('abc-decoration-unsupported', where, ch); i++; }
     else if (ch === '{') {
       const end = s.indexOf('}', i);
       const inner = s.slice(i + 1, end < 0 ? s.length : end);
