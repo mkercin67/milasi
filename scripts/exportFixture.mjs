@@ -12,7 +12,10 @@ import { buildBwv772Mm1to7 } from '../tests/fixtures/bwv772Mm1to7.ts';
 import { buildBreidenbachMeditationMm13to21 } from '../tests/fixtures/breidenbachMeditationMm13to21.ts';
 import { buildBreidenbachMeditationMm148to153 } from '../tests/fixtures/breidenbachMeditationMm148to153.ts';
 import { buildHoffstetterSerenadeMm0to8 } from '../tests/fixtures/hoffstetterSerenadeMm0to8.ts';
+import { buildClarinetPianoPhrase } from '../tests/fixtures/clarinetPianoOriginal.ts';
 import { serializeScore } from '../src/io/json.ts';
+import { exportMusicXml } from '../src/io/musicxml/export.ts';
+import { exportMidi } from '../src/playback/midiExport.ts';
 
 mkdirSync('tests/private', { recursive: true });
 const files = {
@@ -24,10 +27,17 @@ const files = {
   'meditation_mm13-21.sfscore': buildBreidenbachMeditationMm13to21(),
   'meditation_mm148-153.sfscore': buildBreidenbachMeditationMm148to153(),
   'serenade_mm0-8.sfscore': buildHoffstetterSerenadeMm0to8(),
+  'clarinet_piano_phrase.sfscore': buildClarinetPianoPhrase(),
 };
 for (const [name, score] of Object.entries(files)) {
   const out = `tests/private/${name}`;
   writeFileSync(out, serializeScore(score, 2), 'utf8');
   console.log(`Wrote ${out}`);
 }
+
+// M9b acceptance: the clarinet + piano phrase also as MusicXML and MIDI, to open in MuseScore and a MIDI player.
+const phrase = buildClarinetPianoPhrase();
+writeFileSync('tests/private/clarinet_piano_phrase.musicxml', exportMusicXml(phrase), 'utf8');
+writeFileSync('tests/private/clarinet_piano_phrase.mid', exportMidi(phrase));
+console.log('Wrote tests/private/clarinet_piano_phrase.musicxml and .mid');
 console.log('Open it in the program with the Open button.');

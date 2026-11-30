@@ -2766,5 +2766,37 @@
     "testFile": "tests/ui/m9b_transposition_ui.test.tsx",
     "testName": "TU3: the entry preview sounds at the staff pitch: a written C5 previews as B-flat4 on the clarinet staff",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B338",
+    "description": "M9b-7: clarinet and piano acceptance (AC1).",
+    "codeLocation": "tests/fixtures/clarinetPianoOriginal.ts",
+    "testFile": "tests/io/m9b_acceptance.test.ts",
+    "testName": "AC1: the fixture is a valid score with the clarinet above the piano and the concert key in the measures",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B339",
+    "description": "M9b-7: clarinet and piano acceptance (AC2).",
+    "codeLocation": "tests/fixtures/clarinetPianoOriginal.ts",
+    "testFile": "tests/io/m9b_acceptance.test.ts",
+    "testName": "AC2: the layout shows no key signature on the clarinet staff and two flats on both piano staves",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B340",
+    "description": "M9b-7: clarinet and piano acceptance (AC3).",
+    "codeLocation": "tests/fixtures/clarinetPianoOriginal.ts",
+    "testFile": "tests/io/m9b_acceptance.test.ts",
+    "testName": "AC3: playback and the MIDI file sound the clarinet a major second lower than written",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B341",
+    "description": "M9b-7: clarinet and piano acceptance (AC4).",
+    "codeLocation": "tests/fixtures/clarinetPianoOriginal.ts",
+    "testFile": "tests/io/m9b_acceptance.test.ts",
+    "testName": "AC4: MusicXML writes the clarinet in C major with <transpose> and reads back the same score",
+    "status": "DONE"
   }
 ]
