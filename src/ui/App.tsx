@@ -31,6 +31,8 @@ import { useAppValidation } from './app/useAppValidation';
 import { useAppTestHooks } from './app/useAppTestHooks';
 import { TwoVoiceTipBanner } from './TwoVoiceTipBanner';
 import { findStaff, firstStaff, staffPosition } from '../core/staffLookup';
+import { findEventContext } from '../core/selection';
+import { staffSoundingOffset } from '../core/transposition';
 import { defaultPageSetup } from '../core/pageSetup';
 import { PrintJob } from './PrintJob';
 import { downloadFile } from './app/downloadFile';
@@ -368,6 +370,12 @@ const EditorShell: React.FC = () => {
     editorStateRef,
   });
 
+  // The entry preview sounds at the pitch of the staff being edited (a transposing staff sounds lower or higher, M9b-6).
+  React.useEffect(() => {
+    previewPlayer.soundingOffset = () =>
+      staffSoundingOffset(score, cursor?.staffId ?? (selectedEventId ? findEventContext(score, selectedEventId)?.staffId : undefined));
+  }, [previewPlayer, score, cursor, selectedEventId]);
+
   const handlePreviewPitches = React.useCallback((pitches: Pitch[]) => {
     previewPlayer.previewPitches(pitches);
   }, [previewPlayer]);
@@ -377,7 +385,7 @@ const EditorShell: React.FC = () => {
   }, []);
 
   const handleEnterPitchDirect = (pitch: Pitch, customCursor?: ScoreCursor) => {
-    previewPlayer.previewPitches([pitch]);
+    previewPlayer.previewPitches([pitch], customCursor ? staffSoundingOffset(score, customCursor.staffId) : undefined);
     enterPitchDirect(pitch, customCursor);
   };
 

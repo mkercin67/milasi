@@ -6,6 +6,7 @@
 import React, { useState } from 'react';
 import type { Command } from '../../../core/commandTypes';
 import { PART_PRESETS } from '../../../core/ensemble';
+import { soundingOffsetSemitones } from '../../../core/transposition';
 import { addPart, movePart, removeGroup, removePart, renamePart, setGroup } from '../../../core/ensembleCommands';
 import type { Part, Score, StaffGroup } from '../../../core/model';
 import { useI18n } from '../../i18n';
@@ -49,7 +50,9 @@ const PartRow: React.FC<PartRowProps> = ({ part, index, count, onCommand }) => {
   const commit = () => {
     if (name !== part.name || shortName !== part.shortName) onCommand(renamePart(part.id, name, shortName));
   };
+  const offset = soundingOffsetSemitones(part.transposition);
   return (
+    <>
     <div data-testid={`part-row-${index}`} style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
       <input
         aria-label={t('dialog.parts.name')}
@@ -98,6 +101,12 @@ const PartRow: React.FC<PartRowProps> = ({ part, index, count, onCommand }) => {
         ✕
       </button>
     </div>
+    {offset !== 0 && (
+      <div data-testid={`part-transposition-${index}`} style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '-0.2rem' }}>
+        {t(offset < 0 ? 'dialog.parts.soundsLower' : 'dialog.parts.soundsHigher', { count: Math.abs(offset) })}
+      </div>
+    )}
+    </>
   );
 };
 

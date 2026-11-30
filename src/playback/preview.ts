@@ -10,6 +10,8 @@ export class PreviewPlayer {
   private _lastTriggerTime: number = 0;
   private _throttleMs: number = 60;
   private _enabled: boolean = true;
+  /** Semitones the staff being edited sounds above its written pitch; set by the app from the cursor (M9b-6). */
+  soundingOffset: () => number = () => 0;
 
   constructor(private _engine: AudioEngine) {
     try {
@@ -39,7 +41,7 @@ export class PreviewPlayer {
    * Triggers a short (0.4s) preview of the given pitches, throttled to 1 call per 60 ms.
    * Completely asynchronous to never block keyboard handlers.
    */
-  previewPitches(pitches: Pitch[]): void {
+  previewPitches(pitches: Pitch[], offsetSemitones: number = this.soundingOffset()): void {
     if (!this._enabled || pitches.length === 0) return;
 
     const now = performance.now();
@@ -56,7 +58,7 @@ export class PreviewPlayer {
           const { midi, detuneCents } = pitchToMidi(pitch);
           this._engine.trigger(
             {
-              midi,
+              midi: midi + offsetSemitones,
               detuneCents,
               velocity: 0.7,
               durationSeconds: 0.4,

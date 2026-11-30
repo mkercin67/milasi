@@ -22,6 +22,7 @@ import {
 import { AutosaveRecord } from '../../io/storage';
 import { SelectedEventInfo } from './types';
 import { useI18n } from '../i18n';
+import { isTransposing } from '../../core/transposition';
 
 export interface AppModalsProps {
   score: Score;
@@ -295,6 +296,7 @@ export const AppModals: React.FC<AppModalsProps> = ({
         keySigScope={keySigScope}
         setKeySigScope={setKeySigScope}
         onApply={handleApplyKeySig}
+        hasTransposing={score.parts.some((p) => isTransposing(p.transposition))}
       />
 
       <TimeSigModal

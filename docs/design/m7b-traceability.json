@@ -2742,5 +2742,29 @@
     "testFile": "tests/io/m9b_musicxml.test.ts",
     "testName": "TX5: a transposition with an impossible interval is reported and the part is read as written",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B335",
+    "description": "M9b-6: transposition in the interface (TU1).",
+    "codeLocation": "src/ui/app/modals/PartsModal.tsx",
+    "testFile": "tests/ui/m9b_transposition_ui.test.tsx",
+    "testName": "TU1: the parts dialog tells how far a transposing part sounds from its written pitch, in both languages",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B336",
+    "description": "M9b-6: transposition in the interface (TU2).",
+    "codeLocation": "src/ui/app/modals/KeySigModal.tsx",
+    "testFile": "tests/ui/m9b_transposition_ui.test.tsx",
+    "testName": "TU2: the key dialog says the chosen key is the concert key only when a part transposes",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B337",
+    "description": "M9b-6: transposition in the interface (TU3).",
+    "codeLocation": "src/playback/preview.ts",
+    "testFile": "tests/ui/m9b_transposition_ui.test.tsx",
+    "testName": "TU3: the entry preview sounds at the staff pitch: a written C5 previews as B-flat4 on the clarinet staff",
+    "status": "DONE"
   }
 ]

@@ -10,6 +10,8 @@ export interface KeySigModalProps {
   keySigScope: 'from-here' | 'score';
   setKeySigScope: (val: 'from-here' | 'score') => void;
   onApply: () => void;
+  /** True when a part transposes: the chosen key is then the concert key (M9b-6). */
+  hasTransposing?: boolean;
 }
 
 export const KeySigModal: React.FC<KeySigModalProps> = ({
@@ -20,6 +22,7 @@ export const KeySigModal: React.FC<KeySigModalProps> = ({
   keySigScope,
   setKeySigScope,
   onApply,
+  hasTransposing = false,
 }) => {
   const { t } = useI18n();
   if (!isOpen) return null;
@@ -86,6 +89,11 @@ export const KeySigModal: React.FC<KeySigModalProps> = ({
             <option value="6">Fa# Majör / Re# Minör (6♯)</option>
             <option value="7">Do# Majör / La# Minör (7♯)</option>
           </select>
+          {hasTransposing && (
+            <span data-testid="keysig-concert-hint" style={{ fontSize: '0.78rem', color: '#64748b' }}>
+              {t('dialog.keySig.concertHint')}
+            </span>
+          )}
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
           <label style={{ fontSize: '0.85rem', color: '#475569', fontWeight: 500 }}>Kapsam</label>

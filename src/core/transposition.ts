@@ -103,3 +103,9 @@ export function staffKeySig(score: Score, staffId: Id | undefined | null, measur
   const part = score.parts.find((p) => p.staves.some((s) => s.id === staffId));
   return part ? writtenKeySig(part, measure) : measure.keySig;
 }
+
+/** The semitones a staff sounds above its written pitch (0 for an unknown staff or a concert instrument). */
+export function staffSoundingOffset(score: Score, staffId: Id | undefined | null): number {
+  const part = score.parts.find((p) => p.staves.some((s) => s.id === staffId));
+  return part ? soundingOffsetSemitones(part.transposition) : 0;
+}
