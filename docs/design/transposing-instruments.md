@@ -31,10 +31,10 @@ One helper in core, `staffKeySig(score, partId, measure)`, is the only place tha
 
 ## 4. Steps
 
-- T1 core: `Part.transposition`, schema 8 and migration, catalogue entries, interval helpers (`transposeKeyFifths`, `soundingMidi`), tests.
-- T2 layout: written key per staff, accidentals against the written key; gallery snapshot for a clarinet staff.
-- T3 input paths: typed, clicked, ghost, grace and keyboard notes use the staff key; the new check.
-- T4 playback and MIDI export.
+- T1 core (DONE): `Part.transposition` (no schema bump, like pageSetup), catalogue entries, interval helpers (`transposeKeyFifths`, `soundingOffsetSemitones`), tests.
+- T2 layout (DONE): written key per staff, accidentals against the written key.
+- T3 input paths (DONE): typed, clicked, ghost, grace, drag and reset-accidental use `staffKeySig`; `checkStaffKeyUsage` guards it.
+- T4 playback and MIDI export (DONE): `buildSchedule` adds the sounding offset. The entry preview sound still uses the written pitch (fixed in T6).
 - T5 MusicXML export and import.
 - T6 UI: parts dialog, new-score dialog, status display, i18n (Turkish and English), key dialog hint.
 - T7 acceptance: an original clarinet-and-piano fixture (our own phrase, B-flat major concert), exported to MusicXML and MIDI and read back; the owner checks it in MuseScore (key signature, written notes, sounding pitch).

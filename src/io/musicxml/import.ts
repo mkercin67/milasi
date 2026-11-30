@@ -26,10 +26,12 @@ import type {
   Staff,
   StaffGroup,
   TimeSigDisplay,
+  Transposition,
   Voice,
 } from '../../core/model';
 import { findInstrumentInCatalogue, resolveShortName } from '../../core/instruments';
 import { nextFreeChannel } from '../../core/ensemble';
+import { concertKeyFifths, isTransposing, transpositionProblems } from '../../core/transposition';
 import { newId } from '../../core/factory';
 import { pageSetupProblems } from '../../core/pageSetup';
 import { decomposeTicksToRests, durationTicks, measureTicks, PPQ } from '../../core/time';
@@ -161,6 +163,8 @@ interface RawPart {
   id: string;
   staffCount: number;
   measures: RawMeasure[];
+  /** From <transpose> (written to sounding); the key in this part is then a written key. */
+  transposition?: Transposition;
 }
 
 interface PartInfo {
@@ -330,17 +334,28 @@ function readPart(part: XmlElement, partNo: number, rep: Reporter, wantInfo: boo
       if (child.name === 'attributes') {
         const div = num(findChild(child, 'divisions'));
         if (div && div > 0) divisions = div;
-        if (findChild(child, 'transpose') && !transposeReported) {
-          transposeReported = true;
-          rep.add('transposing-part', where);
+        const transpose = findChild(child, 'transpose');
+        if (transpose && !raw.transposition && !transposeReported) {
+          const chromatic = num(findChild(transpose, 'chromatic')) ?? 0;
+          const diatonicRaw = num(findChild(transpose, 'diatonic'));
+          const octave = num(findChild(transpose, 'octave-change')) ?? 0;
+          const t: Transposition = {
+            diatonic: diatonicRaw ?? Math.round((chromatic * 7) / 12),
+            chromatic,
+            ...(octave !== 0 ? { octaveChange: octave } : {}),
+          };
+          if (transpositionProblems(t).length > 0) {
+            transposeReported = true;
+            rep.add('transposing-part', where);
+          } else if (isTransposing(t)) raw.transposition = t;
         }
         const staves = num(findChild(child, 'staves'));
         if (staves && staves > raw.staffCount) raw.staffCount = Math.min(Math.floor(staves), 8);
         const key = findChild(child, 'key');
-        if (key && wantInfo) {
+        if (key) {
           const fifths = num(findChild(key, 'fifths'));
           if (fifths !== undefined && Number.isInteger(fifths) && fifths >= -7 && fifths <= 7) rm.keySig = fifths;
-          else rep.add('key-unsupported', where);
+          else if (wantInfo) rep.add('key-unsupported', where);
         }
         const time = findChild(child, 'time');
         if (time && wantInfo) {
@@ -704,6 +719,8 @@ export function importMusicXml(text: string): ImportResult {
   if (rawParts.some((p) => p.measures.length !== measureCount)) rep.add('measure-count-differs');
 
   const lead = rawParts[0];
+  const keyPartFound = rawParts.findIndex((p) => !p.transposition);
+  const keyPart = keyPartFound >= 0 ? keyPartFound : 0;
   const measures: MeasureDef[] = [];
   const lengths: number[] = [];
   let key = 0;
@@ -711,7 +728,10 @@ export function importMusicXml(text: string): ImportResult {
   let timeDisplay: TimeSigDisplay | undefined;
   for (let i = 0; i < measureCount; i++) {
     const rm = lead.measures[i];
-    if (rm?.keySig !== undefined) key = rm.keySig;
+    // The concert key comes from the first part that does not transpose (its key is concert); with only transposing
+    // parts it is the first part's written key moved back by its interval (M9b-5).
+    const written = rawParts[keyPart].measures[i]?.keySig;
+    if (written !== undefined) key = concertKeyFifths(written, rawParts[keyPart].transposition);
     if (rm?.time) {
       time = { num: rm.time.num, den: rm.time.den };
       timeDisplay = rm.time.display;
@@ -808,7 +828,7 @@ export function importMusicXml(text: string): ImportResult {
       });
     }
     resolveSpans(rp, staves, measures, lengths, rep, pi + 1);
-    parts.push({ id: newId(), name, staves, instrument, midiChannel: channel, shortName: info.abbreviation || resolveShortName(name) } as Part);
+    parts.push({ id: newId(), name, staves, instrument, midiChannel: channel, shortName: info.abbreviation || resolveShortName(name), ...(rp.transposition ? { transposition: rp.transposition } : {}) } as Part);
   });
 
   const groups: StaffGroup[] = [];

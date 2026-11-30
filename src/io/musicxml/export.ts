@@ -8,10 +8,11 @@
  *  - A pick-up measure is numbered 0 and marked `implicit="yes"`.
  *  - Pitches are written at sounding (concert) pitch.
  */
-import type { Clef, GraceNote, Hairpin, MeasureDef, NoteEvent, Part, Pitch, RestEvent, Score, ScoreEvent, Slur, Staff, StaffGroup, Voice } from '../../core/model';
+import type { Clef, GraceNote, Hairpin, MeasureDef, NoteEvent, Part, Pitch, RestEvent, Score, ScoreEvent, Slur, Staff, StaffGroup, Transposition, Voice } from '../../core/model';
 import { MAX_LYRIC_VERSES } from '../../core/model';
 import { defaultPageSetup, paperSizeMm } from '../../core/pageSetup';
 import { measureTicks, PPQ } from '../../core/time';
+import { isTransposing, writtenKeySig } from '../../core/transposition';
 import { el, leaf, type XmlElement, writeXml } from '../xml/xml';
 
 export const MUSICXML_DOCTYPE =
@@ -44,6 +45,11 @@ function accidentalName(alter: number): string | undefined {
     '-1.5': 'three-quarters-flat',
   };
   return names[String(alter)];
+}
+
+/** <transpose> from written to sounding pitch (the meaning of Part.transposition). */
+function transposeElement(t: Transposition): XmlElement {
+  return el('transpose', {}, leaf('diatonic', t.diatonic), leaf('chromatic', t.chromatic), ...(t.octaveChange ? [leaf('octave-change', t.octaveChange)] : []));
 }
 
 function clefElement(clef: Clef, staffNumber: number | undefined): XmlElement {
@@ -381,11 +387,14 @@ function partElement(score: Score, part: Part, partIndex: number): XmlElement {
     // attributes: divisions, key, time, staves, clefs at the very start; key and time again when they change
     const attrs: Array<XmlElement | undefined> = [];
     if (mi === 0) attrs.push(leaf('divisions', PPQ));
-    if (mi === 0 || m.keySig !== prev?.keySig) attrs.push(el('key', {}, leaf('fifths', m.keySig)));
+    // a transposing part is written in its own key (M9b-5): the concert key moved by the part's interval
+    const writtenKey = writtenKeySig(part, m);
+    if (mi === 0 || writtenKey !== (prev ? writtenKeySig(part, prev) : undefined)) attrs.push(el('key', {}, leaf('fifths', writtenKey)));
     if (mi === 0 || (prev && !sameTime(m, prev))) attrs.push(timeElement(m));
     if (mi === 0) {
       if (staffCount > 1) attrs.push(leaf('staves', staffCount));
       part.staves.forEach((st, si) => attrs.push(clefElement(st.clef, staffCount > 1 ? si + 1 : undefined)));
+      if (isTransposing(part.transposition)) attrs.push(transposeElement(part.transposition));
     }
     const attributes = attrs.filter((a): a is XmlElement => a !== undefined);
     if (attributes.length > 0) children.push(el('attributes', {}, ...attributes));

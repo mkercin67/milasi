@@ -356,7 +356,7 @@
   "import.issue.time-missing": "The file has no time signature; 4/4 was used",
   "import.issue.time-unsupported": "A time signature that is not supported was ignored",
   "import.issue.too-many-voices": "Voices beyond the fourth in a staff were left out",
-  "import.issue.transposing-part": "A transposing instrument was read at sounding pitch as written",
+  "import.issue.transposing-part": "The transposition of an instrument could not be read; it plays as written",
   "import.issue.unpitched-notes": "Percussion (unpitched) notes were left out",
   "import.issue.volta-number-unsupported": "Endings other than 1 and 2 were left out",
   "import.issue.wedge-unsupported": "A wedge type that is not supported was left out",

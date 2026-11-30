@@ -2702,5 +2702,45 @@
     "testFile": "tests/playback/m9b_sounding.test.ts",
     "testName": "SP3: the MIDI file carries the sounding key of the clarinet part",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B330",
+    "description": "M9b-5: MusicXML transposition and written key (TX1).",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m9b_musicxml.test.ts",
+    "testName": "TX1: the export writes <transpose> for a transposing part, with its written key",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B331",
+    "description": "M9b-5: MusicXML transposition and written key (TX2).",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m9b_musicxml.test.ts",
+    "testName": "TX2: a round trip keeps the transposition, the concert key and the written notes",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B332",
+    "description": "M9b-5: MusicXML transposition and written key (TX3).",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m9b_musicxml.test.ts",
+    "testName": "TX3: a file with only a transposing part gets the concert key by moving the written key back",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B333",
+    "description": "M9b-5: MusicXML transposition and written key (TX4).",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m9b_musicxml.test.ts",
+    "testName": "TX4: the concert key comes from a concert part even when a transposing part is first",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B334",
+    "description": "M9b-5: MusicXML transposition and written key (TX5).",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m9b_musicxml.test.ts",
+    "testName": "TX5: a transposition with an impossible interval is reported and the part is read as written",
+    "status": "DONE"
   }
 ]

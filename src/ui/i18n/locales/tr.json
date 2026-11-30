@@ -356,7 +356,7 @@
   "import.issue.time-missing": "Dosyada ölçü sayısı yok; 4/4 kullanıldı",
   "import.issue.time-unsupported": "Desteklenmeyen bir ölçü sayısı yok sayıldı",
   "import.issue.too-many-voices": "Bir portedeki dördüncü sesten sonrakiler alınmadı",
-  "import.issue.transposing-part": "Transpoze eden bir enstrüman yazıldığı gibi okundu",
+  "import.issue.transposing-part": "Bir enstrümanın transpozisyonu okunamadı; yazıldığı gibi çalınacak",
   "import.issue.unpitched-notes": "Perdesiz (vurmalı) notalar alınmadı",
   "import.issue.volta-number-unsupported": "1. ve 2. dışındaki köşeler alınmadı",
   "import.issue.wedge-unsupported": "Desteklenmeyen bir çatal türü alınmadı",
