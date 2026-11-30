@@ -7,6 +7,7 @@
  */
 import type {
   BaseDurationType,
+  BowingType,
   Clef,
   ClefChange,
   GraceNote,
@@ -25,10 +26,14 @@ import type {
   Slur,
   Staff,
   StaffGroup,
+  TextMark,
+  TextMarkStyle,
   TimeSigDisplay,
   Transposition,
   Voice,
 } from '../../core/model';
+import { MAX_REHEARSAL_LENGTH, MAX_TEXT_MARK_LENGTH, MAX_TEXT_MARKS } from '../../core/model';
+import { normalizeRehearsal, normalizeTextMarks } from '../../core/textMarks';
 import { findInstrumentInCatalogue, resolveShortName } from '../../core/instruments';
 import { nextFreeChannel } from '../../core/ensemble';
 import { concertKeyFifths, isTransposing, transpositionProblems } from '../../core/transposition';
@@ -121,6 +126,7 @@ interface RawEvent {
   fermata?: 'above' | 'below';
   phraseMark?: 'breath' | 'caesura';
   dynamic?: string;
+  bowing?: BowingType;
   graces: GraceNote[];
   lyrics: LyricSyllable[];
   slurStarts: Array<{ number: string; placement?: 'above' | 'below' }>;
@@ -133,6 +139,8 @@ interface RawDirection {
   staffNo: number;
   dynamic?: string;
   wedge?: { type: string; number: string };
+  /** Text of a `<words>` that is not a tempo (M10): becomes a text mark of the next event of the staff. */
+  text?: TextMark;
 }
 
 interface RawClef {
@@ -151,6 +159,7 @@ interface RawMeasure {
   time?: { num: number; den: number; display?: TimeSigDisplay };
   keySig?: number;
   tempo?: MeasureDef['tempo'];
+  rehearsal?: string;
   repeatStart: boolean;
   repeatEnd: boolean;
   endBarline?: 'double' | 'final';
@@ -225,7 +234,11 @@ function collectNotations(note: XmlElement, ev: RawEvent, rep: Reporter, where: 
       } else if (n.name === 'dynamics') {
         for (const d of elements(n)) if (DYNAMIC_MAP[d.name]) ev.dynamic = DYNAMIC_MAP[d.name];
       } else if (n.name === 'technical') {
-        rep.add('technical-unsupported', where, elements(n)[0]?.name);
+        for (const tech of elements(n)) {
+          if (tech.name === 'down-bow') ev.bowing = 'down';
+          else if (tech.name === 'up-bow') ev.bowing = 'up';
+          else rep.add('technical-unsupported', where, tech.name);
+        }
       } else if (n.name !== 'tied' && n.name !== 'tuplet') {
         rep.add('notation-unsupported', where, n.name);
       }
@@ -267,11 +280,18 @@ function readClef(c: XmlElement, rep: Reporter, where: string): Clef {
   return clef;
 }
 
+/** Style of a `<words>` text: an explicit upright font is plain, bold italic is technique, anything else an expression. */
+function wordsStyle(w: XmlElement): TextMarkStyle {
+  if (w.attrs['font-style'] === 'normal') return 'plain';
+  return w.attrs['font-style'] === 'italic' && w.attrs['font-weight'] === 'bold' ? 'technique' : 'expression';
+}
+
 function readDirection(child: XmlElement, rm: RawMeasure, cursor: number, wantInfo: boolean, rep: Reporter, where: string): void {
   const staffNo = num(findChild(child, 'staff')) ?? 1;
   const sound = findChild(child, 'sound');
   let metronome: XmlElement | undefined;
   let words = '';
+  const wordEls: XmlElement[] = [];
   for (const dt of findChildren(child, 'direction-type')) {
     for (const d of elements(dt)) {
       if (d.name === 'dynamics') {
@@ -288,15 +308,30 @@ function readDirection(child: XmlElement, rm: RawMeasure, cursor: number, wantIn
         if (type === 'crescendo' || type === 'diminuendo' || type === 'stop') rm.directions.push({ tick: cursor, staffNo, wedge: { type, number: d.attrs.number ?? '1' } });
         else rep.add('wedge-unsupported', where, type);
       } else if (d.name === 'metronome') metronome = d;
-      else if (d.name === 'words') words = str(d);
-      else if (d.name === 'rehearsal') rep.add('rehearsal-marks', where, str(d));
-      else rep.add('direction-unsupported', where, d.name);
+      else if (d.name === 'words') {
+        words = str(d);
+        wordEls.push(d);
+      } else if (d.name === 'rehearsal') {
+        const text = str(d);
+        const kept = normalizeRehearsal(text);
+        if (kept && Array.from(text.trim()).length > MAX_REHEARSAL_LENGTH) rep.add('text-shortened', where, kept);
+        if (kept && !rm.rehearsal) rm.rehearsal = kept;
+      } else rep.add('direction-unsupported', where, d.name);
     }
   }
   const tempo = wantInfo ? tempoFrom(metronome, sound, words) : undefined;
   if (tempo) {
     if (!rm.tempo) rm.tempo = tempo;
-  } else if (words) rep.add('text-expressions', where, words);
+  } else {
+    const placement = child.attrs.placement === 'below' ? 'below' : 'above';
+    for (const w of wordEls) {
+      const text = str(w);
+      const marks = normalizeTextMarks([{ text, style: wordsStyle(w), placement }]);
+      if (!marks) continue;
+      if (Array.from(text.trim()).length > MAX_TEXT_MARK_LENGTH) rep.add('text-shortened', where, marks[0].text);
+      rm.directions.push({ tick: cursor, staffNo, text: marks[0] });
+    }
+  }
 }
 
 function readPart(part: XmlElement, partNo: number, rep: Reporter, wantInfo: boolean): RawPart {
@@ -525,6 +560,7 @@ function buildVoice(events: RawEvent[], length: number, rep: Reporter, where: st
       const extras = {
         articulations: raw.articulations,
         ...(raw.dynamic ? { dynamic: raw.dynamic } : {}),
+        ...(raw.bowing ? { bowing: raw.bowing } : {}),
         ...(raw.ornament ? { ornament: raw.ornament } : {}),
         ...(raw.fermata ? { fermata: raw.fermata } : {}),
         ...(raw.phraseMark ? { phraseMark: raw.phraseMark } : {}),
@@ -649,7 +685,12 @@ function resolveSpans(rp: RawPart, staves: Staff[], measures: MeasureDef[], leng
       const abs = offsets[mi] + d.tick;
       const staff = staves[d.staffNo - 1] ?? staves[0];
       const sNo = staves[d.staffNo - 1] ? d.staffNo : 1;
-      if (d.dynamic) {
+      if (d.text) {
+        const target = sorted.find((t) => t.staffNo === sNo && t.abs >= abs);
+        const ev = target ? findEvent(staves, target.id) : undefined;
+        if (ev && (ev.texts?.length ?? 0) < MAX_TEXT_MARKS) ev.texts = [...(ev.texts ?? []), d.text];
+        else rep.add('text-expressions', `${partNo}:${mi + 1}`, d.text.text);
+      } else if (d.dynamic) {
         const target = notes(sNo).find((t) => t.abs >= abs);
         const ev = target ? findEvent(staves, target.id) : undefined;
         if (ev && ev.kind === 'note') ev.dynamic = d.dynamic as NoteEvent['dynamic'];
@@ -744,12 +785,14 @@ export function importMusicXml(text: string): ImportResult {
       actual = content;
     } else if (content > 0 && content < nominal && (i === 0 || rm?.implicit)) actual = content;
     lengths.push(actual ?? nominal);
+    const rehearsal = rm?.rehearsal ?? rawParts.find((p) => p.measures[i]?.rehearsal)?.measures[i]?.rehearsal;
     const m = {
       id: newId(),
       timeSig: { ...time },
       ...(timeDisplay ? { timeSigDisplay: timeDisplay } : {}),
       keySig: key,
       ...(rm?.tempo ? { tempo: rm.tempo } : {}),
+      ...(rehearsal ? { rehearsal } : {}),
       ...(actual !== undefined ? { actualTicks: actual } : {}),
       ...(rm?.endBarline ? { endBarline: rm.endBarline } : {}),
       ...(rm?.repeatStart ? { repeatStart: true } : {}),

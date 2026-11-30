@@ -350,11 +350,10 @@
   "import.issue.overlapping-notes": "Notes that overlapped within one voice were left out",
   "import.issue.page-setup-ignored": "The page layout of the file could not be used; the default page was kept",
   "import.issue.pitch-invalid": "A note with an invalid pitch became a rest",
-  "import.issue.rehearsal-marks": "Rehearsal marks are not supported yet and were left out",
   "import.issue.slur-one-note": "A slur that starts and ends on the same note was left out",
   "import.issue.slur-unmatched": "A slur without both ends was left out",
-  "import.issue.technical-unsupported": "Technical marks (bowing, fingering, ...) were left out",
-  "import.issue.text-expressions": "Text expressions (dolce, rit., ...) are not supported yet and were left out",
+  "import.issue.technical-unsupported": "Technical marks other than down-bow and up-bow (fingering, ...) were left out",
+  "import.issue.text-expressions": "Text expressions with no note to attach to (or beyond four per note) were left out",
   "import.issue.time-compound": "A compound time signature was added up into one",
   "import.issue.time-missing": "The file has no time signature; 4/4 was used",
   "import.issue.time-unsupported": "A time signature that is not supported was ignored",
@@ -427,5 +426,6 @@
   "dialog.rehearsal.text": "Mark",
   "dialog.rehearsal.hint": "A letter, a number or a short name; drawn in a box above the top staff.",
   "dialog.rehearsal.apply": "Apply",
-  "dialog.rehearsal.remove": "Remove"
+  "dialog.rehearsal.remove": "Remove",
+  "import.issue.text-shortened": "A text or rehearsal mark was longer than MiLaSi allows and was shortened"
 }

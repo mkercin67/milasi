@@ -1,6 +1,6 @@
 # Text marks, rehearsal marks and bowing signs (milestone M10), design for approval
 
-Status: APPROVED by the owner on 30.11.2026 (all five decisions of section 8 as recommended; chord symbols and fingering numbers are candidates for the milestone after M11). M10-1 implemented (CI #152 green). M10-2 (layout and render) implemented (CI #153 green). M10-3 (dialogs, buttons, i18n) implemented, pending CI.
+Status: APPROVED by the owner on 30.11.2026 (all five decisions of section 8 as recommended; chord symbols and fingering numbers are candidates for the milestone after M11). M10-1 implemented (CI #152 green). M10-2 (layout and render) implemented (CI #153 green). M10-3 (dialogs, buttons, i18n) implemented (CI #154 green). M10-4 (MusicXML) implemented, pending CI.
 
 M9 and M9b are closed (30.11.2026). M10 closes the marks the editions print that MiLaSi cannot hold yet (`docs/review/m7c-9-meditation-gaps.md`: rehearsal marks A and P, down-bows; `docs/KNOWN_ISSUES.md`: text expressions) and the matching MusicXML and ABC import reports.
 

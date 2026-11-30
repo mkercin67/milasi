@@ -8,7 +8,7 @@
  *  - A pick-up measure is numbered 0 and marked `implicit="yes"`.
  *  - Pitches are written at sounding (concert) pitch.
  */
-import type { Clef, GraceNote, Hairpin, MeasureDef, NoteEvent, Part, Pitch, RestEvent, Score, ScoreEvent, Slur, Staff, StaffGroup, Transposition, Voice } from '../../core/model';
+import type { Clef, GraceNote, Hairpin, MeasureDef, NoteEvent, Part, Pitch, RestEvent, Score, ScoreEvent, Slur, Staff, StaffGroup, TextMarkStyle, Transposition, Voice } from '../../core/model';
 import { MAX_LYRIC_VERSES } from '../../core/model';
 import { defaultPageSetup, paperSizeMm } from '../../core/pageSetup';
 import { measureTicks, PPQ } from '../../core/time';
@@ -154,11 +154,29 @@ function eventNotations(ev: ScoreEvent): XmlElement[] {
   if (ev.phraseMark === 'caesura') artic.push(el('caesura'));
   if (artic.length > 0) out.push(el('articulations', {}, ...artic));
   if (ev.fermata) out.push(el('fermata', { type: ev.fermata === 'above' ? 'upright' : 'inverted' }));
+  if (ev.kind === 'note' && ev.bowing) out.push(el('technical', {}, el(ev.bowing === 'down' ? 'down-bow' : 'up-bow')));
   return out;
 }
 
 function directionElement(type: XmlElement, placement: string, voiceNumber: number, staffNumber: number | undefined): XmlElement {
   return el('direction', { placement }, el('direction-type', {}, type), leaf('voice', voiceNumber), staffNumber ? leaf('staff', staffNumber) : undefined);
+}
+
+/** `<words>` attributes of a text mark: expression is italic, technique bold italic, plain upright (M10). */
+function wordsAttributes(style: TextMarkStyle): Record<string, string> {
+  if (style === 'plain') return { 'font-style': 'normal' };
+  return style === 'technique' ? { 'font-style': 'italic', 'font-weight': 'bold' } : { 'font-style': 'italic' };
+}
+
+/** The rehearsal mark of a measure as a boxed `<rehearsal>` direction above the staff. */
+function rehearsalDirection(m: MeasureDef, staffNumber: number | undefined): XmlElement | undefined {
+  if (!m.rehearsal) return undefined;
+  return el(
+    'direction',
+    { placement: 'above' },
+    el('direction-type', {}, leaf('rehearsal', m.rehearsal, { enclosure: 'rectangle' })),
+    staffNumber ? leaf('staff', staffNumber) : undefined
+  );
 }
 
 function graceElements(graces: GraceNote[], voiceNumber: number, staffNumber: number | undefined): XmlElement[] {
@@ -399,7 +417,10 @@ function partElement(score: Score, part: Part, partIndex: number): XmlElement {
     const attributes = attrs.filter((a): a is XmlElement => a !== undefined);
     if (attributes.length > 0) children.push(el('attributes', {}, ...attributes));
 
-    if (partIndex === 0) children.push(tempoDirection(m, staffCount > 1 ? 1 : undefined));
+    if (partIndex === 0) {
+      children.push(rehearsalDirection(m, staffCount > 1 ? 1 : undefined));
+      children.push(tempoDirection(m, staffCount > 1 ? 1 : undefined));
+    }
 
     // voices: one block per (staff, voice); every block starts at the beginning of the measure
     let blockTotal = 0;
@@ -449,6 +470,9 @@ function partElement(score: Score, part: Part, partIndex: number): XmlElement {
           // directions that come before the note: dynamic and the start of a hairpin
           if (ev.kind === 'note' && ev.dynamic) {
             children.push(directionElement(el('dynamics', {}, el(ev.dynamic)), 'below', voiceNumber, staffNumber));
+          }
+          for (const tm of ev.texts ?? []) {
+            children.push(directionElement(leaf('words', tm.text, wordsAttributes(tm.style)), tm.placement, voiceNumber, staffNumber));
           }
           for (const h of marks.hairpinStart.get(ev.id) ?? []) {
             const n = lowestFree(state.wedges.values());

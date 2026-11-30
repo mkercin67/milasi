@@ -350,11 +350,10 @@
   "import.issue.overlapping-notes": "Aynı sesin içinde üst üste binen notalar alınmadı",
   "import.issue.page-setup-ignored": "Dosyanın sayfa düzeni kullanılamadı; varsayılan sayfa korundu",
   "import.issue.pitch-invalid": "Geçersiz perdesi olan bir nota es oldu",
-  "import.issue.rehearsal-marks": "Prova işaretleri henüz desteklenmiyor, alınmadı",
   "import.issue.slur-one-note": "Aynı notada başlayıp biten bir legato bağı alınmadı",
   "import.issue.slur-unmatched": "İki ucu da bulunmayan bir legato bağı alınmadı",
-  "import.issue.technical-unsupported": "Teknik işaretler (yay yönü, parmak numarası, ...) alınmadı",
-  "import.issue.text-expressions": "Metin ifadeleri (dolce, rit., ...) henüz desteklenmiyor, alınmadı",
+  "import.issue.technical-unsupported": "Yay aşağı ve yay yukarı dışındaki teknik işaretler (parmak numarası, ...) alınmadı",
+  "import.issue.text-expressions": "Yerleştirilecek nota bulunmayan (ya da bir notada dörtten fazla) metin ifadeleri alınmadı",
   "import.issue.time-compound": "Birleşik ölçü sayısı tek sayıya toplandı",
   "import.issue.time-missing": "Dosyada ölçü sayısı yok; 4/4 kullanıldı",
   "import.issue.time-unsupported": "Desteklenmeyen bir ölçü sayısı yok sayıldı",
@@ -427,5 +426,6 @@
   "dialog.rehearsal.text": "İşaret",
   "dialog.rehearsal.hint": "Harf, sayı ya da kısa bir ad; en üst portenin üstünde kutu içinde çizilir.",
   "dialog.rehearsal.apply": "Uygula",
-  "dialog.rehearsal.remove": "Kaldır"
+  "dialog.rehearsal.remove": "Kaldır",
+  "import.issue.text-shortened": "Bir metin ya da prova işareti izin verilenden uzundu, kısaltıldı"
 }

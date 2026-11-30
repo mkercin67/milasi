@@ -2998,5 +2998,61 @@
     "testFile": "tests/ui/m10_text_marks_ui.test.tsx",
     "testName": "TX5: the toolbar has the Text, Rehearsal and bow buttons; Text is disabled without a selection; the active bow is pressed",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B367",
+    "description": "M10-4 the export writes words with the style as font attributes, boxed rehearsal marks and down-",
+    "codeLocation": "src/io/musicxml/export.ts, src/io/musicxml/import.ts",
+    "testFile": "tests/io/m10_musicxml.test.ts",
+    "testName": "MX1: the export writes words with the style as font attributes, boxed rehearsal marks and down-bow and up-bow",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B368",
+    "description": "M10-4 export then import gives back the same text marks, bowing and rehearsal marks, and a secon",
+    "codeLocation": "src/io/musicxml/export.ts, src/io/musicxml/import.ts",
+    "testFile": "tests/io/m10_musicxml.test.ts",
+    "testName": "MX2: export then import gives back the same text marks, bowing and rehearsal marks, and a second export is identical",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B369",
+    "description": "M10-4 words from other programs: no font attributes is an expression, upright is plain, below st",
+    "codeLocation": "src/io/musicxml/export.ts, src/io/musicxml/import.ts",
+    "testFile": "tests/io/m10_musicxml.test.ts",
+    "testName": "MX3: words from other programs: no font attributes is an expression, upright is plain, below stays below, several words stack",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B370",
+    "description": "M10-4 a word reaches the next event of its staff at or after its position, even a rest",
+    "codeLocation": "src/io/musicxml/export.ts, src/io/musicxml/import.ts",
+    "testFile": "tests/io/m10_musicxml.test.ts",
+    "testName": "MX4: a word reaches the next event of its staff at or after its position, even a rest",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B371",
+    "description": "M10-4 too much text is reported and never lost silently: more than four marks, none left after t",
+    "codeLocation": "src/io/musicxml/export.ts, src/io/musicxml/import.ts",
+    "testFile": "tests/io/m10_musicxml.test.ts",
+    "testName": "MX5: too much text is reported and never lost silently: more than four marks, none left after the last note, over 64 characters",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B372",
+    "description": "M10-4 a long rehearsal mark is cut to 24 characters and reported; the first mark of a measure wi",
+    "codeLocation": "src/io/musicxml/export.ts, src/io/musicxml/import.ts",
+    "testFile": "tests/io/m10_musicxml.test.ts",
+    "testName": "MX6: a long rehearsal mark is cut to 24 characters and reported; the first mark of a measure wins; a mark in a later part is used when the lead part has none",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B373",
+    "description": "M10-4 down-bow and up-bow import as bowing; other technical marks are still reported",
+    "codeLocation": "src/io/musicxml/export.ts, src/io/musicxml/import.ts",
+    "testFile": "tests/io/m10_musicxml.test.ts",
+    "testName": "MX7: down-bow and up-bow import as bowing; other technical marks are still reported",
+    "status": "DONE"
   }
 ]
