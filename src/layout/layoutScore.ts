@@ -6,6 +6,7 @@
  * non-last system justification, and manual visual overrides.
  */
 
+import { addMarkItems } from './markLayout';
 import { applySkylineSpacing } from './skylineSpacing';
 import { clefAt, clefAtMeasureStart, sameClef } from '../core/clef';
 import { Clef, Score, Staff } from '../core/model';
@@ -53,6 +54,14 @@ export * from './systemBeams';
 
 /** Vertical gap in staff spaces between the bottom line of one staff and the top line of the next. */
 const STAFF_GAP_SP = 7.0; // between two staves of one part (grand staff)
+/** Rehearsal mark box (M10): sizes in staff spaces; the box sits above the tempo text when a measure has both. */
+const REHEARSAL_FONT_SIZE = 1.4;
+const REHEARSAL_CHAR_WIDTH = 0.95;
+const REHEARSAL_BOX_PADDING = 0.6;
+const REHEARSAL_BOX_HEIGHT = 2.0;
+const REHEARSAL_BOX_LINE = 0.12;
+const REHEARSAL_BOX_BOTTOM = -2.2;
+const REHEARSAL_BOX_BOTTOM_WITH_TEMPO = -4.2;
 const PART_GAP_SP = 9.0; // between the last staff of a part and the first of the next (M7c-6)
 
 interface CachedSystemLayout {
@@ -478,6 +487,9 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
     let mKeys = '';
     for (let i = 0; i < plan.measures.length; i++) {
       mKeys += (i === 0 ? '' : ';') + (plan.measures[i].cacheKey ?? plan.measures[i].measureDefId);
+      // Tempo and rehearsal marks are drawn by the system loop, so they belong to the system cache key.
+      const planDef = score.measures[plan.measureIndices[i]];
+      mKeys += `|t${planDef?.tempo ? JSON.stringify(planDef.tempo) : ''}|r${planDef?.rehearsal ?? ''}`;
     }
     if (plan.staffChunks) {
       for (const list of plan.staffChunks) {
@@ -614,6 +626,44 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
               fontFamily: '"Times New Roman", Times, "Liberation Serif", serif',
             });
           }
+        }
+
+        // Rehearsal mark (M10): free text in a rectangle above the top staff, above the tempo text if both exist.
+        if (mDef?.rehearsal) {
+          const boxBottom = tempo ? REHEARSAL_BOX_BOTTOM_WITH_TEMPO : REHEARSAL_BOX_BOTTOM;
+          const boxTop = boxBottom - REHEARSAL_BOX_HEIGHT;
+          const boxWidth = Math.max(
+            REHEARSAL_BOX_HEIGHT,
+            mDef.rehearsal.length * REHEARSAL_CHAR_WIDTH + REHEARSAL_BOX_PADDING * 2
+          );
+          const x1 = contentOffset;
+          const x2 = contentOffset + boxWidth;
+          const edge = (suffix: string, ax: number, ay: number, bx: number, by: number): LayoutItem => ({
+            id: `rehearsal-box-${suffix}-${mDef.id}`,
+            kind: 'line',
+            x: ax,
+            y: ay,
+            x2: bx,
+            y2: by,
+            thickness: REHEARSAL_BOX_LINE,
+          });
+          systemItems.push(
+            edge('top', x1, boxTop, x2, boxTop),
+            edge('bottom', x1, boxBottom, x2, boxBottom),
+            edge('left', x1, boxTop, x1, boxBottom),
+            edge('right', x2, boxTop, x2, boxBottom),
+            {
+              id: `rehearsal-${mDef.id}`,
+              kind: 'text',
+              text: mDef.rehearsal,
+              x: x1 + REHEARSAL_BOX_PADDING,
+              y: boxBottom - 0.5,
+              fontSize: REHEARSAL_FONT_SIZE,
+              fontWeight: 'bold',
+              fontFamily: '"Times New Roman", Times, "Liberation Serif", serif',
+              type: 'rehearsal',
+            }
+          );
         }
 
         const placeStaffItems = (stChunk: MeasureLayoutChunk, staffIdx: number) => {
@@ -868,6 +918,9 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
   if (hasOverrides) {
     generateSystemBeams(systems, systemPlans);
   }
+
+  // Text marks and bowing signs (M10-2) join the system items before skyline spacing.
+  addMarkItems(score, systems);
 
   // Skyline spacing (M7b-4): grow the gap between staves wherever their content needs it.
   const skylineExtra = multiStaff ? applySkylineSpacing(systems, spanBottom) : 0;

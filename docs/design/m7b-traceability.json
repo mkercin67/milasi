@@ -2886,5 +2886,77 @@
     "testFile": "tests/core/m10_text_marks.test.ts",
     "testName": "TM7: pasted notes and rests keep their text marks and bowing; the rehearsal mark stays at its measure",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B353",
+    "description": "M10-2 text marks are italic text items above the staff, centred on the note",
+    "codeLocation": "src/layout/markLayout.ts addMarkItems",
+    "testFile": "tests/layout/m10_marks_layout.test.ts",
+    "testName": "ML1: an expression mark above a note is an italic text item above the staff, centred on the note",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B354",
+    "description": "M10-2 marks below the staff and upright plain text",
+    "codeLocation": "src/layout/markLayout.ts addMarkItems",
+    "testFile": "tests/layout/m10_marks_layout.test.ts",
+    "testName": "ML2: a mark below the staff sits under it, plain text is upright",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B355",
+    "description": "M10-2 neighbouring marks never overlap",
+    "codeLocation": "src/layout/markLayout.ts addMarkItems",
+    "testFile": "tests/layout/m10_marks_layout.test.ts",
+    "testName": "ML3: two long marks on neighbouring notes never overlap",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B356",
+    "description": "M10-2 several marks on one note stack",
+    "codeLocation": "src/layout/markLayout.ts addMarkItems",
+    "testFile": "tests/layout/m10_marks_layout.test.ts",
+    "testName": "ML4: several marks on one note stack upwards",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B357",
+    "description": "M10-2 bowing glyphs sit closest to the note, text above",
+    "codeLocation": "src/layout/markLayout.ts addMarkItems",
+    "testFile": "tests/layout/m10_marks_layout.test.ts",
+    "testName": "ML5: a bowing sign is a glyph above the note and the text of the same note stacks above it",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B358",
+    "description": "M10-2 marks clear ornaments and fermatas",
+    "codeLocation": "src/layout/markLayout.ts addMarkItems",
+    "testFile": "tests/layout/m10_marks_layout.test.ts",
+    "testName": "ML6: a mark above an ornament and a fermata is lifted over them",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B359",
+    "description": "M10-2 rehearsal box above staff and tempo",
+    "codeLocation": "src/layout/layoutScore.ts rehearsal block",
+    "testFile": "tests/layout/m10_marks_layout.test.ts",
+    "testName": "ML7: a rehearsal mark is a bold text in a four-line box above the staff, above the tempo text when both exist",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B360",
+    "description": "M10-2 system cache key includes tempo and rehearsal",
+    "codeLocation": "src/layout/layoutScore.ts mKeys",
+    "testFile": "tests/layout/m10_marks_layout.test.ts",
+    "testName": "ML8: layout follows edits of the rehearsal mark and of the tempo (system cache key)",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B361",
+    "description": "M10-2 marks join skyline spacing of the grand staff",
+    "codeLocation": "src/layout/layoutScore.ts addMarkItems call",
+    "testFile": "tests/layout/m10_marks_layout.test.ts",
+    "testName": "ML9: in a grand staff a mark above the lower staff widens the gap between the staves",
+    "status": "DONE"
   }
 ]

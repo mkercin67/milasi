@@ -26,7 +26,9 @@ import {
   setLyrics,
   setStaffClef,
   setClefChange,
+  setRehearsal,
 } from '../core/commands';
+import { setTextMarks, toggleBowing } from '../core/notationCommands';
 import {
   setMeasureEventsViaCommands,
   qNote,
@@ -681,6 +683,25 @@ export function getGalleryCases(): GalleryCase[] {
             score = setLyrics(bas[i].id, w, vi + 1).apply(score);
           });
         });
+        return score;
+      },
+    },
+    {
+      id: 'text-marks',
+      title: '38. Text Marks, Bowing and Rehearsal Mark',
+      description: 'Expression and technique text above and below, down-bow and up-bow signs, a boxed rehearsal mark above the tempo text.',
+      build: () => {
+        let score = createEmptyScore({ title: '38. Text Marks', measures: 2 });
+        const m1 = [qNote('E', 5), qNote('F', 5), qNote('G', 5), qNote('A', 5)];
+        score = setMeasureEventsViaCommands(score, 0, m1);
+        score = setMeasureEventsViaCommands(score, 1, [wNote('C', 5)]);
+        score = setTempo(0, { bpm: 80, beatUnit: 1, tempoText: 'Andante' }).apply(score);
+        score = setRehearsal(score.measures[0].id, 'A').apply(score);
+        score = setTextMarks(m1[0].id, [{ text: 'dolce', style: 'expression', placement: 'above' }]).apply(score);
+        score = setTextMarks(m1[2].id, [{ text: 'pizz.', style: 'technique', placement: 'above' }]).apply(score);
+        score = setTextMarks(m1[3].id, [{ text: 'poco a poco cresc.', style: 'expression', placement: 'below' }]).apply(score);
+        score = toggleBowing(m1[1].id, 'down').apply(score);
+        score = toggleBowing(m1[2].id, 'up').apply(score);
         return score;
       },
     },

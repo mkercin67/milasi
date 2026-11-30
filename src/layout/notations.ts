@@ -11,7 +11,7 @@
  */
 
 import { OrnamentType, Score } from '../core/model';
-import { NOTEHEAD_WIDTH } from './layoutScore';
+import { NOTEHEAD_WIDTH } from './layoutPrimitives';
 import { isStaffMeasurePolyphonic } from './measureLayout';
 import { LayoutItem, LayoutResult, StemDirection } from './types';
 
