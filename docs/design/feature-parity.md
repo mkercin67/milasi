@@ -24,7 +24,7 @@ motivated the row, so priorities follow use, not feature lists.
 | C clefs (soprano, mezzo-soprano, alto, tenor, baritone), octave clefs (8vb/8va), F-clef lines 3 and 5, French violin | DONE v1 (M7c-4): toolbar "Anahtar" dialog changes the whole staff; pitches stay, only the written position changes. Key signature positions on C clefs are UNVERIFIED until compared with an IMSLP alto and tenor example; soprano, mezzo and baritone-C derive from the alto table and may touch a ledger line | viola, cello, tenor |
 | Clef change inside a staff | DONE v1 (M7c-5): "Anahtar" dialog with scope whole staff or from the selected note; small clef in a bar, before the barline and as warning clef at a system end; entry by mouse, keyboard and grace notes uses the clef in force. Not carried by copy and paste; a beam is not broken by a change | K. 545 |
 | Key and time change mid-score | DONE (scope: from here / whole score) | all |
-| Transposing instruments (written vs sounding pitch): clarinet in B-flat and A, trumpet in B-flat, horn in F, alto and tenor sax | DONE v1 (M9b, owner check of the clarinet and piano fixture pending): `Part.transposition` (written to sounding, as in MusicXML); notes are stored as written; a transposing staff shows its written key (concert key per measure stays in the model); typed, clicked, ghost, grace and dragged notes use that key; playback and MIDI sound the interval; MusicXML writes written pitches and `<transpose>` and reads it back; parts dialog shows how far a part sounds from its written pitch. Not yet: concert-pitch view, paste at sounding pitch, ABC `transpose=`, part extraction | clarinet, trumpet, band parts |
+| Transposing instruments (written vs sounding pitch): clarinet in B-flat and A, trumpet in B-flat, horn in F, alto and tenor sax | DONE v1 (M9b, owner checked 30.11.2026): `Part.transposition` (written to sounding, as in MusicXML); notes are stored as written; a transposing staff shows its written key (concert key per measure stays in the model); typed, clicked, ghost, grace and dragged notes use that key; playback and MIDI sound the interval; MusicXML writes written pitches and `<transpose>` and reads it back; parts dialog shows how far a part sounds from its written pitch. Not yet: concert-pitch view, paste at sounding pitch, ABC `transpose=`, part extraction | clarinet, trumpet, band parts |
 
 ## 3. Articulation, dynamics, expression
 | Feature | Status | Needed by |
@@ -34,7 +34,7 @@ motivated the row, so priorities follow use, not feature lists.
 | Hairpins (crescendo, diminuendo) | DONE v1 (M7c-2c): select a range, button "Cresc." or "Dim."; below the staff; no keyboard shortcut, no manual length or position, not cleared by "clear notations", not carried by copy-paste | Barge BWV 1030 mm. 7 and later |
 | Courtesy (cautionary) accidentals: print an accidental where key and bar do not require it | DONE v1: toolbar "Hatırlatma" on the selected notes (no keyboard shortcut yet) | Barge BWV 1030 mm. 9 and 12 |
 | Slur clears articulations on its side (staccato dots sit between the heads and the slur) | DONE (same-system slurs; cross-system slurs unchanged) | Barge BWV 1030 m. 3 (four staccato eighths under one slur) |
-| Text expressions ("cresc.", "dolce", "espr.", "pizz.", "arco"), bowing signs (down-bow, up-bow) | GAP (M10; Méditation uses "poco a poco cresc.", "pizz.", "arco", down-bows) | Barge BWV 1030 (expected) |
+| Text expressions ("cresc.", "dolce", "espr.", "pizz.", "arco"), bowing signs (down-bow, up-bow) | GAP (M10, design note `docs/design/m10-text-marks.md` waiting for approval; Méditation uses "poco a poco cresc.", "pizz.", "arco", down-bows) | Barge BWV 1030 (expected) |
 | Tempo text and BPM | DONE (basic); styled text M10 | BWV 1030 "Andante" |
 | Fermata, breath mark, caesura | DONE (M7c-2) | chorales, wind parts |
 | Ornaments: trill, mordent, inverted mordent, turn | DONE v1 (M7c-3): sign above the note, toolbar only, ignored by playback (M11) | Barge BWV 1030 m. 10, BWV 772, K. 545 |
@@ -48,7 +48,7 @@ motivated the row, so priorities follow use, not feature lists.
 |---|---|---|
 | Barlines: single, double, final, repeat | DONE | all |
 | Volta endings (1st and 2nd time) | DONE (M6d model field `volta`) | all |
-| Rehearsal marks, measure numbers | GAP (measure numbers at system starts are drawn; boxed rehearsal letters are not; seen again in Breidenbach, Méditation, marks A and P) | Barge BWV 1030 (rehearsal "A"), ensemble parts |
+| Rehearsal marks, measure numbers | GAP (M10 design draft; measure numbers at system starts are drawn; boxed rehearsal letters are not; seen again in Breidenbach, Méditation, marks A and P) | Barge BWV 1030 (rehearsal "A"), ensemble parts |
 | D.C., D.S., coda, segno | GAP | all |
 | Staves and parts: grand staff, voices 1 to 4 | DONE | piano, SATB on two staves |
 | Four-staff ensembles, groups, brackets, templates | DONE v1 (M7c-6); see KNOWN_ISSUES for bracket ends and part labels | string quartet, choir |
@@ -79,11 +79,11 @@ motivated the row, so priorities follow use, not feature lists.
 | Browser print | DONE v1 (M8-2): toolbar "Yazdır" prints all pages of the page layout on the score's paper; owner checked on A5 landscape, 29.11.2026 | all |
 | Paper sizes (A4, A5, Letter, custom), margins, staff size, landscape; system and page breaks; paged view "Sayfa" with title block, running header, page numbers | DONE v1 (M7d, read-only view; settings in the page setup dialog) | printing and teaching |
 | PDF export | DONE v1 (M8-3): "save as PDF" in the browser print dialog (no library); a button that writes the file itself is not planned | printing and teaching |
-| MusicXML export (.musicxml, .mxl) | DONE v1 (M9-2 to M9-4, toolbar "Dışa aktar"); owner check in MuseScore pending | exchange with MuseScore and Finale |
-| MusicXML import (.musicxml, .xml, .mxl) | DONE v1 (M9-5, "Aç" button with import report dialog); owner check with MuseScore files pending | exchange with MuseScore and Finale |
-| ABC import | DONE v1 (M9-7, "Aç" button reads .abc, report dialog); owner check pending | folk tunes, every application |
-| ABC export | DONE v1 (M9-8, "Dışa aktar" dialog); owner check pending | folk tunes, every application |
-| MIDI export (.mid) | DONE v1 (M9-9, "Dışa aktar" dialog); owner check pending | every application |
+| MusicXML export (.musicxml, .mxl) | DONE v1 (M9-2 to M9-4, toolbar "Dışa aktar"); owner check done 30.11.2026 | exchange with MuseScore and Finale |
+| MusicXML import (.musicxml, .xml, .mxl) | DONE v1 (M9-5, "Aç" button with import report dialog); owner check done 30.11.2026 | exchange with MuseScore and Finale |
+| ABC import | DONE v1 (M9-7, "Aç" button reads .abc, report dialog); owner check done 30.11.2026 | folk tunes, every application |
+| ABC export | DONE v1 (M9-8, "Dışa aktar" dialog); owner check done 30.11.2026 | folk tunes, every application |
+| MIDI export (.mid) | DONE v1 (M9-9, "Dışa aktar" dialog); owner check done 30.11.2026 | every application |
 | MIDI export, audio export (WAV or MP3) | GAP | students |
 | Playback: metrical, with dynamics | DONE | all |
 | Playback: fermata pause, ornaments, repeats | PLANNED M11 | all |

@@ -1,6 +1,6 @@
 # M9 — MusicXML export and import (design note, DRAFT for owner approval)
 
-Status: APPROVED by the owner on 29.11.2026 (D1 to D13 as proposed; MiLaSi keeps its own JSON as the working save, MusicXML, ABC and MIDI are exchange formats). M9-1 DONE (CI #131). M9-2 DONE (CI #132). M9-3 DONE (CI #133). M9-4 implemented (pending CI).
+Status: APPROVED by the owner on 29.11.2026 (D1 to D13 as proposed; MiLaSi keeps its own JSON as the working save, MusicXML, ABC and MIDI are exchange formats). M9-1 DONE (CI #131). M9-2 DONE (CI #132). M9-3 DONE (CI #133). M9-4 DONE. M9-5 to M9-9 DONE (CI #137 to #141). M9 CLOSED by the owner on 30.11.2026 (MIDI, ABC and MusicXML files checked in other programs).
 M8 (print and PDF) is closed (CI #128). Mapping table of schema v7 to MusicXML: `multi-staff-and-pages.md` section 10.2 (this note extends it).
 
 ## 1. Where we are
