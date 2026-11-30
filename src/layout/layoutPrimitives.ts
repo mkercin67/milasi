@@ -8,6 +8,21 @@ import { LayoutItem, StemDirection } from './types';
 
 // Standard engraving dimensions in staff spaces
 export const NOTEHEAD_WIDTH = 1.18;
+
+/** Room of a quarter note in staff spaces; shorter and longer notes follow a power law (see columnSpacing). */
+const QUARTER_SPACING_SP = 4.0;
+/** Smallest room of any column: a notehead and a gap, so fast passages stay legible without a wide bar. */
+const MIN_COLUMN_SPACING_SP = 2.2;
+
+/**
+ * The room a column of this duration (in quarter notes) asks for, before lyrics and accidentals. A power law of
+ * 0.6, like engraving practice: a half note gets about one and a half times a quarter, a sixteenth about half
+ * (never below the minimum). The earlier linear rule with a 3.5 sp constant gave every sixteenth 4 sp and made
+ * fast bars three times as wide as in other programs.
+ */
+export function columnSpacing(durationQuarters: number): number {
+  return Math.max(MIN_COLUMN_SPACING_SP, QUARTER_SPACING_SP * Math.pow(durationQuarters, 0.6));
+}
 export const STEM_LENGTH = 3.5;
 export const STEM_THICKNESS = 0.12;
 export const STAFF_LINE_THICKNESS = 0.13;

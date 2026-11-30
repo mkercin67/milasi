@@ -12,6 +12,17 @@ export interface UseScoreVirtualizationParams {
   playhead?: { x: number; y1: number; y2: number; sysIndex: number } | null;
 }
 
+/** Widest score the continuous view lays out, in pixels (the former fixed default). */
+const MAX_SCORE_WIDTH_PX = 1000;
+/** Horizontal padding of the scrolling area (2rem each side) and of the score card (3rem each side). */
+const SCROLL_AREA_PADDING_PX = 64;
+const CARD_PADDING_PX = 96;
+
+/** The width in pixels the score may use in a scrolling area of this client width (zero or less: not measurable yet). */
+export function scoreWidthPx(scrollAreaClientWidthPx: number): number {
+  return Math.min(MAX_SCORE_WIDTH_PX, scrollAreaClientWidthPx - SCROLL_AREA_PADDING_PX - CARD_PADDING_PX);
+}
+
 export function useScoreVirtualization({
   cardRef,
   containerRef,
@@ -49,19 +60,28 @@ export function useScoreVirtualization({
     const el = cardRef.current;
     if (!el) return;
 
-    const observer = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const w = entry.contentRect.width;
-        if (w > 0) {
-          setContainerWidthPx(w);
-          updateContainerRect();
-        }
-      }
-    });
+    const observer = new ResizeObserver(() => updateContainerRect());
 
     observer.observe(el);
     return () => observer.disconnect();
   }, [cardRef, updateContainerRect]);
+
+  // The width the layout may use comes from the scrolling area, never from the card: the card is as wide as its own
+  // score, so measuring it froze the width at whatever it was once (a window that was narrow once kept 1-2 measures
+  // per system for good). The score width is capped at the old default; a narrower window shrinks it and a wider
+  // window gives it back.
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const apply = (): void => {
+      const w = scoreWidthPx(el.clientWidth);
+      if (w > 0) setContainerWidthPx(w);
+    };
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [containerRef]);
 
   const [viewportScroll, setViewportScroll] = useState<{ scrollTop: number; clientHeight: number }>({
     scrollTop: 0,

@@ -261,13 +261,13 @@ describe('beamLayout geometry and layoutScore integration (Section B)', () => {
     const beforeBeam = beforeLayout.items.find((it) => it.kind === 'beam' && it.level === 1)!;
     const beforeStem2 = beforeLayout.items.find((it) => it.id === `${n2.id}-stem`)!;
 
-    score.overrides[n2.id] = { dx: 2.0 };
+    score.overrides[n2.id] = { dx: 0.5 };
     const afterLayout = layoutScore(score, { width: 80 });
     const afterBeam = afterLayout.items.find((it) => it.kind === 'beam' && it.level === 1)!;
     const afterStem2 = afterLayout.items.find((it) => it.id === `${n2.id}-stem`)!;
 
-    expect(afterStem2.x - beforeStem2.x).toBeCloseTo(2.0, 5);
-    expect(afterBeam.points![1].x - beforeBeam.points![1].x).toBeCloseTo(2.0, 5);
+    expect(afterStem2.x - beforeStem2.x).toBeCloseTo(0.5, 5);
+    expect(afterBeam.points![1].x - beforeBeam.points![1].x).toBeCloseTo(0.5, 5);
     const p0 = afterBeam.points![0];
     const p1 = afterBeam.points![1];
     expect(Math.abs((afterStem2.y2 ?? 0) - getLineYAtX(p0.x, p0.y, p1.x, p1.y, afterStem2.x))).toBeLessThan(1e-6);

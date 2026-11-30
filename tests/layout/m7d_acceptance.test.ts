@@ -76,17 +76,17 @@ const A5_LANDSCAPE = { ...defaultPageSetup(), paper: 'A5' as const, orientation:
 const LETTER_BIG_STAFF = { ...defaultPageSetup(), paper: 'Letter' as const, staffHeightMm: 8 };
 
 describe('M7d-5 acceptance: pagination', () => {
-  it('PAC1: a 40-measure string quartet with three verses runs to six A4 pages (2, 2, 2, 2, 2, 1 systems)', () => {
+  it('PAC1: a 40-measure string quartet with three verses runs to five A4 pages (2, 2, 2, 2, 1 systems)', () => {
     const score = quartetWithVerses(40);
     const layout = layoutScore(score, pageLayoutOptions(score));
     const pages = paginate(layout, score);
-    expect(pages.map((p) => p.systems.length)).toEqual([2, 2, 2, 2, 2, 1]);
-    expect(checkPagination(score)).toBe(6);
+    expect(pages.map((p) => p.systems.length)).toEqual([2, 2, 2, 2, 1]);
+    expect(checkPagination(score)).toBe(5);
   });
 
   it('PAC2: the same quartet keeps every property on A5 landscape and on Letter with a larger staff', () => {
     const base = quartetWithVerses(40);
-    expect(checkPagination(setPageSetup(A5_LANDSCAPE).apply(base))).toBeGreaterThan(6);
+    expect(checkPagination(setPageSetup(A5_LANDSCAPE).apply(base))).toBeGreaterThan(5);
     expect(checkPagination(setPageSetup(LETTER_BIG_STAFF).apply(base))).toBeGreaterThan(1);
   });
 

@@ -33,6 +33,7 @@ import {
 import {
   applyEventAnchors,
   BARLINE_THICKNESS,
+  columnSpacing,
   createTimeSigItems,
   effectiveTimeSigDisplay,
   LEDGER_EXTENSION,
@@ -256,8 +257,7 @@ function layoutPolyphonicEvents(
       }
     }
     const colWidth = Math.max(
-      3.5 + durationFactor * 2.0,
-      3.5,
+      columnSpacing(durationFactor),
       widestLabel > 0 ? widestLabel + 1.2 : 0,
       widestLyric > 0 ? widestLyric + 1.8 : 0
     );
@@ -986,7 +986,7 @@ export function layoutSingleMeasure(
     const eventWidth = isWholeMeasureRest
       ? 8.0
       : Math.max(
-          3.5 + durationFactor * 2.0,
+          columnSpacing(durationFactor),
           estLyricWidth > 0 ? estLyricWidth + 1.8 : 0,
           estNameWidth > 0 ? estNameWidth + 1.2 : 0
         );
