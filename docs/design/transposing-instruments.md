@@ -35,10 +35,12 @@ One helper in core, `staffKeySig(score, partId, measure)`, is the only place tha
 - T2 layout (DONE): written key per staff, accidentals against the written key.
 - T3 input paths (DONE): typed, clicked, ghost, grace, drag and reset-accidental use `staffKeySig`; `checkStaffKeyUsage` guards it.
 - T4 playback and MIDI export (DONE): `buildSchedule` adds the sounding offset. The entry preview sound still uses the written pitch (fixed in T6).
-- T5 MusicXML export and import.
-- T6 UI: parts dialog, new-score dialog, status display, i18n (Turkish and English), key dialog hint.
-- T7 acceptance: an original clarinet-and-piano fixture (our own phrase, B-flat major concert), exported to MusicXML and MIDI and read back; the owner checks it in MuseScore (key signature, written notes, sounding pitch).
-- T8 docs and feature-parity.
+- T5 MusicXML export and import (DONE): `<transpose>` after the clefs of the first measure, the written key per part; the import takes the concert key from the first non-transposing part, otherwise from the first part moved back by its interval; the `transposing-part` report remains only for an impossible interval.
+- T6 UI (DONE): the parts dialog says how far a part sounds from its written pitch, the key dialog says it edits the concert key, the entry preview sound uses the staff pitch, i18n tr and en. The new-score dialog needed no change (the ensemble templates use the same presets).
+- T7 acceptance (DONE in code, tests AC1 to AC4; the owner looked at the page in MuseScore and MiLaSi on 30.11.2026, the listening check is pending): an original clarinet-and-piano fixture (our own phrase, B-flat major concert), exported to MusicXML and MIDI and read back; the owner checks it in MuseScore (key signature, written notes, sounding pitch).
+- T8 docs and feature-parity (DONE).
+
+Status: M9b is complete in code (CI #143 to #149). Deviations from this note: no schema bump (D3; the field is optional, like `pageSetup`), and the entry preview sound is part of T6. Open: owner listening check of the clarinet and piano fixture (`npm run fixture:export` writes `.musicxml` and `.mid` to `tests/private`).
 
 ## 5. Decisions I need
 

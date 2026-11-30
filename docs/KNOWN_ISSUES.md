@@ -70,3 +70,9 @@ This document lists known constraints and architectural trade-offs in the curren
 - Page numbers are printed from page 2 (right side of the running header); page 1 has none.
 - FIXED in M8-1 (29.11.2026): `renderSvgToString` now escapes every text, id and font value it writes (`escapeXml`, tests ES1 to ES3). The page view still uses the DOM renderer; keep avoiding `innerHTML` for user content. Gallery snapshots of cases with `&` or quotes in text are refreshed by the owner's next test run.
 
+## Transposing instruments (M9b, v1)
+- Notes are stored as written. **Copy and paste keeps the written pitch** (a phrase copied from a flute to a B-flat clarinet is not transposed), there is no concert-pitch view and no "transpose whole score by interval".
+- The key dialog edits the **concert key**; a transposing staff shows its own written key. More than seven signs are respelled enharmonically (for example 6 sharps for a B-flat clarinet become 4 flats).
+- **ABC export** writes written pitches without transposition information (the export dialog hint says so); ABC import does not read `transpose=`.
+- One transposition per part for the whole piece (no change in the middle, for example clarinet in B-flat to A).
+- A score of many parts in different transpositions is not extracted into single parts yet (separate later milestone).
