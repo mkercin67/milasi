@@ -3262,5 +3262,93 @@
     "testFile": "tests/playback/m11_fermata_hairpin.test.ts",
     "testName": "PB12: a score without hairpins keeps its dynamics unchanged",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B400",
+    "description": "M11-2 neighbour notes",
+    "codeLocation": "src/playback/ornamentNotes.ts, src/playback/schedule.ts",
+    "testFile": "tests/playback/m11_ornaments.test.ts",
+    "testName": "PB13: neighbours are one scale step away and take their accidental from the key signature",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B401",
+    "description": "M11-2 trill group",
+    "codeLocation": "src/playback/ornamentNotes.ts, src/playback/schedule.ts",
+    "testFile": "tests/playback/m11_ornaments.test.ts",
+    "testName": "PB14: a trill on a quarter note alternates upper and main in 32nds, starts on the upper note, ends on the main note",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B402",
+    "description": "M11-2 trill odd length",
+    "codeLocation": "src/playback/ornamentNotes.ts, src/playback/schedule.ts",
+    "testFile": "tests/playback/m11_ornaments.test.ts",
+    "testName": "PB15: the trill always ends on the main note: an odd number of 32nds gives the leftover time to the last note",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B403",
+    "description": "M11-2 mordents",
+    "codeLocation": "src/playback/ornamentNotes.ts, src/playback/schedule.ts",
+    "testFile": "tests/playback/m11_ornaments.test.ts",
+    "testName": "PB16: mordent is main-lower-main, inverted mordent is main-upper-main, the last note takes the rest",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B404",
+    "description": "M11-2 turn",
+    "codeLocation": "src/playback/ornamentNotes.ts, src/playback/schedule.ts",
+    "testFile": "tests/playback/m11_ornaments.test.ts",
+    "testName": "PB17: a turn is upper-main-lower-main; 16ths on a quarter note, the last note takes the rest on longer notes",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B405",
+    "description": "M11-2 groups fill the duration",
+    "codeLocation": "src/playback/ornamentNotes.ts, src/playback/schedule.ts",
+    "testFile": "tests/playback/m11_ornaments.test.ts",
+    "testName": "PB18: every group fills the written duration exactly and never overlaps itself",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B406",
+    "description": "M11-2 trill in the schedule",
+    "codeLocation": "src/playback/ornamentNotes.ts, src/playback/schedule.ts",
+    "testFile": "tests/playback/m11_ornaments.test.ts",
+    "testName": "PB19: a trill replaces the note by its group inside the written duration; the next note does not move",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B407",
+    "description": "M11-2 key signature spelling",
+    "codeLocation": "src/playback/ornamentNotes.ts, src/playback/schedule.ts",
+    "testFile": "tests/playback/m11_ornaments.test.ts",
+    "testName": "PB20: the key signature spells the neighbour: a trill on D in E flat major goes to E flat",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B408",
+    "description": "M11-2 chord ornament",
+    "codeLocation": "src/playback/ornamentNotes.ts, src/playback/schedule.ts",
+    "testFile": "tests/playback/m11_ornaments.test.ts",
+    "testName": "PB21: a chord trills its top note and holds the other notes",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B409",
+    "description": "M11-2 ornament exceptions",
+    "codeLocation": "src/playback/ornamentNotes.ts, src/playback/schedule.ts",
+    "testFile": "tests/playback/m11_ornaments.test.ts",
+    "testName": "PB22: a note that is too short, a tied note and a note with grace notes play as written",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B410",
+    "description": "M11-2 no ornament no change",
+    "codeLocation": "src/playback/ornamentNotes.ts, src/playback/schedule.ts",
+    "testFile": "tests/playback/m11_ornaments.test.ts",
+    "testName": "PB23: a score without ornaments keeps one scheduled note per written note",
+    "status": "DONE"
   }
 ]

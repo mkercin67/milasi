@@ -164,3 +164,8 @@ Each step ends with `npm run check` green, CI green and the owner's check, as in
   `src/playback/hairpinVelocity.ts` (straight ramp, default target two scale steps), both used by `buildSchedule`; hairpin spans
   are planned per staff in score ticks, so repeats ramp the same way on every pass. Tests PB1-PB12. Without a fermata the
   schedule arithmetic is exactly the old one.
+- **M11-2** (ornaments): `src/playback/ornamentNotes.ts` (pure note groups: trill from the upper note in 32nds, mordent, inverted mordent, turn in 16ths;
+  neighbours diatonic from the written key signature), used by `buildSchedule`. The group replaces the highest pitch of the note inside
+  its written duration and ends on the main note; a tied note, a note with grace notes and a note too short for the ornament play as written.
+  A trill on a fermata note trills for the whole held time. Tests PB13-PB23; the note counts of the BWV 772 (152 -> 166) and K. 545 (103 -> 106)
+  acceptance tests changed on purpose.

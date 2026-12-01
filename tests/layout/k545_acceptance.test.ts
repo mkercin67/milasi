@@ -70,10 +70,10 @@ describe('M7b-5 acceptance: Mozart K. 545 mm. 1-7', () => {
     expect(Math.abs(heads[0].y - heads[1].y)).toBeCloseTo(2, 9); // F3 and C4: four steps
   });
 
-  it('K5: playback lasts 14 s at 120 bpm and sounds 103 notes (every chord pitch counts)', () => {
+  it('K5: playback lasts 14 s at 120 bpm and sounds 106 notes (103 written, the ornament plays as a note group, every chord pitch counts)', () => {
     const sched = buildSchedule(buildK545Mm1to7());
     expect(sched.totalSeconds).toBeCloseTo(14, 9);
-    expect(sched.notes).toHaveLength(103);
+    expect(sched.notes).toHaveLength(106); // M11-2: 103 written notes, the ornament adds 3
     const first = [...sched.notes].sort((a, b) => a.startSeconds - b.startSeconds)[0];
     expect(first.startSeconds).toBe(0);
   });

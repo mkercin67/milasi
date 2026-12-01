@@ -135,10 +135,10 @@ describe('M7b-5 acceptance: Bach BWV 772 mm. 1-7', () => {
     expect(groupSizes(1)).toEqual([2, 3, 4]); // m.2: G G pair, then 16th rest + 3 notes, then 4 notes
   });
 
-  it('A6: playback lasts 14 s at 120 bpm, sounds 152 notes, and the tied C4 of mm. 4-5 is one note of 0.625 s', () => {
+  it('A6: playback lasts 14 s at 120 bpm, sounds 166 notes (152 written, the four ornaments play as note groups), and the tied C4 of mm. 4-5 is one note of 0.625 s', () => {
     const sched = buildSchedule(buildBwv772Mm1to7());
     expect(sched.totalSeconds).toBeCloseTo(14, 9);
-    expect(sched.notes).toHaveLength(152);
+    expect(sched.notes).toHaveLength(166); // M11-2: 152 written notes, the four ornaments add 14
     const first = [...sched.notes].sort((a, b) => a.startSeconds - b.startSeconds)[0];
     expect(first.midi).toBe(60); // C4 (middle C), after the 16th rest
     expect(first.startSeconds).toBeCloseTo(0.125, 9);

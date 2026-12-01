@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { PPQ, measureTicks } from '../core/time';
 import { Pitch, Score } from '../core/model';
-import { soundingOffsetSemitones } from '../core/transposition';
+import { soundingOffsetSemitones, staffKeySig } from '../core/transposition';
+import { ornamentNotes } from './ornamentNotes';
 import { pitchToMidi } from './pitch';
 import { expandRepeats } from './repeats';
 import { defaultHairpinTarget, hairpinVelocity } from './hairpinVelocity';
@@ -435,7 +436,45 @@ export function buildSchedule(
                   graceSeconds = graceStart - evStartSeconds;
                 }
 
-                for (const pitch of ev.pitches) {
+                // Ornament sign (M11-2): the highest pitch is replaced by its note group, inside the written duration.
+                // Not on a tied note and not together with grace notes (v1).
+                let ornamentIndex = -1;
+                let ornamentGroup: ReturnType<typeof ornamentNotes> = null;
+                if (ev.ornament && !ev.tiedToNext && graceSeconds === 0 && ev.pitches.length > 0) {
+                  ornamentIndex = ev.pitches.reduce(
+                    (best, p, i) => (pitchToMidi(p).midi > pitchToMidi(ev.pitches[best]).midi ? i : best),
+                    0
+                  );
+                  ornamentGroup = ornamentNotes(
+                    ev.pitches[ornamentIndex],
+                    ev.ornament,
+                    staffKeySig(score, staff.id, mDef.id),
+                    evDurationSeconds / secondsPerTick
+                  );
+                }
+
+                for (let pIdx = 0; pIdx < ev.pitches.length; pIdx++) {
+                  const pitch = ev.pitches[pIdx];
+                  if (pIdx === ornamentIndex && ornamentGroup) {
+                    ornamentGroup.forEach((sub, subIdx) => {
+                      const { midi: subWritten, detuneCents: subDetune } = pitchToMidi(sub.pitch);
+                      const subStart = evStartSeconds + sub.startTick * secondsPerTick;
+                      const isLast = subIdx === ornamentGroup!.length - 1;
+                      scheduledNotes.push({
+                        eventId: ev.id,
+                        partId: part.id,
+                        midi: subWritten + soundingShift,
+                        detuneCents: subDetune,
+                        startSeconds: subStart,
+                        durationSeconds: isLast
+                          ? Math.max(0.02, evStartSeconds + soundingDuration - subStart)
+                          : sub.durationTicks * secondsPerTick,
+                        velocity: noteVelocity,
+                        midiChannel: part.midiChannel,
+                      });
+                    });
+                    continue;
+                  }
                   const { midi: written, detuneCents } = pitchToMidi(pitch);
                   const midi = written + soundingShift;
                   const scheduled: ScheduledNote = {
