@@ -172,3 +172,11 @@ Each step ends with `npm run check` green, CI green and the owner's check, as in
 - **M11-3** ("pizz." / "arco"): `pluckedAfterTexts` in `schedule.ts` decides the style from the text marks of each event (case and a final full stop do not
   matter; other text changes nothing). Plucked state runs per voice, across bars and rests, for string instruments only (violin, viola, cello, bass, harp, guitar).
   `ScheduledNote.style` / `TriggerNote.style` = `'plucked'`; `ToneEngine` plays plucked notes on a short sound (no sustain). Tests PB24-PB30.
+- **M11-4** (practice tools): `Player.setSpeed` (25-150 %, the clock runs at that rate, durations are divided by it, the schedule is never rebuilt),
+  `Player.setLoop` (repeats the range given to `playRange`, or the whole piece; the scheduler starts the next pass one lookahead window early,
+  so there is no gap), `Player.setCountIn` (one bar of clicks, the playhead starts before 0 and is reported as 0), `Player.setMetronome` (clicks on
+  every beat, may be switched while playing). `src/playback/metronome.ts` computes the click grid from the time signature and tempo (compound meters
+  click on the dotted group of three). `AudioEngine.click`: `ToneEngine` plays a short sine tick, `FakeEngine` records clicks. UI: `PracticePanel.tsx`
+  (speed select and loop, count-in, metronome toggles) in the playback toolbar; with the loop on, a range selection is the range that repeats.
+  Tests PB31-PB49. Known limits: a speed change takes effect for notes not yet handed to the engine (up to one lookahead window later); during a fermata
+  bar the clicks keep the written beat grid.

@@ -3,7 +3,8 @@ import { Score } from '../core/model';
 import { validateScore } from '../core/validate';
 import { buildSchedule } from './schedule';
 import { EMPTY_MIXER, MixerState, gainFor, isAudible, timbreFamily } from './mixer';
-import { AudioEngine, ScheduleResult } from './types';
+import { clickTimes, countInBar } from './metronome';
+import { AudioEngine, ScheduledNote, ScheduleResult } from './types';
 
 export type PlayerState = 'idle' | 'playing' | 'paused';
 
@@ -17,6 +18,20 @@ export type PositionCallback = (pos: PlaybackPosition) => void;
 
 const LOOKAHEAD_WINDOW_SECONDS = 1.0;
 const SCHEDULER_INTERVAL_MS = 25;
+
+/** Playback speed limits, as a factor of the written tempo (M11-4). */
+export const MIN_SPEED = 0.25;
+export const MAX_SPEED = 1.5;
+/** A loop shorter than this (seconds on the schedule clock) is ignored. */
+const MIN_LOOP_SECONDS = 0.05;
+
+/** One thing the scheduler hands to the engine: a note, or a metronome click (no `note`). */
+interface PlayItem {
+  /** Seconds on the schedule clock. */
+  t: number;
+  note?: ScheduledNote;
+  accent?: boolean;
+}
 
 /**
  * High-precision Score playback scheduler using lookahead scheduling window.
@@ -32,6 +47,20 @@ export class Player {
   private _positionListeners: Set<PositionCallback> = new Set();
   private _stopAtSeconds: number | null = null;
   private _mixer: MixerState = EMPTY_MIXER;
+  /** Playback speed factor (M11-4): the clock runs at this rate; the schedule is never rebuilt for it. */
+  private _speed: number = 1;
+  private _loopOn: boolean = false;
+  /** The range being repeated while a loop plays: schedule seconds. */
+  private _loopRange: { start: number; end: number } | null = null;
+  /** How many loop lengths the scheduler is ahead of the playhead (0 or 1). */
+  private _loopOffset: number = 0;
+  private _countInBars: number = 0;
+  private _metronomeOn: boolean = false;
+  private _items: PlayItem[] | null = null;
+  private _itemsSchedule: ScheduleResult | null = null;
+  private _itemsMetronome: boolean = false;
+  /** Schedule time (in the current loop pass) up to which items were handed to the engine. */
+  private _scheduledUntil: number = 0;
 
   constructor(
     private _score: Score,
@@ -54,6 +83,42 @@ export class Player {
    */
   setMixer(mixer: MixerState): void {
     this._mixer = mixer;
+  }
+
+  get speed(): number {
+    return this._speed;
+  }
+
+  /** Speed as a factor of the written tempo, 0.25..1.5. Takes effect from the next tick. */
+  setSpeed(factor: number): void {
+    this._speed = Math.max(MIN_SPEED, Math.min(MAX_SPEED, factor));
+  }
+
+  get loop(): boolean {
+    return this._loopOn;
+  }
+
+  /** Repeat the range that is played (the whole piece, or the range given to playRange) until stopped. Read at play(). */
+  setLoop(on: boolean): void {
+    this._loopOn = on;
+  }
+
+  get countIn(): number {
+    return this._countInBars;
+  }
+
+  /** Bars of clicks before the music starts (0 = none, 1 = one bar). Read at play(). */
+  setCountIn(bars: number): void {
+    this._countInBars = bars > 0 ? 1 : 0;
+  }
+
+  get metronome(): boolean {
+    return this._metronomeOn;
+  }
+
+  /** Clicks on every beat during playback; may be switched while playing. */
+  setMetronome(on: boolean): void {
+    this._metronomeOn = on;
   }
 
   get position(): PlaybackPosition {
@@ -123,7 +188,26 @@ export class Player {
     this._stopAtSeconds = stopAtSeconds !== undefined ? stopAtSeconds : null;
     this._playbackPosition = 0;
     this._nextNoteIndex = 0;
+    this._loopOffset = 0;
+    this._scheduledUntil = 0;
+    this._items = null;
+    this._loopRange = null;
+    if (this._loopOn) {
+      const end = this._stopAtSeconds ?? this._schedule.totalSeconds;
+      if (end >= MIN_LOOP_SECONDS) {
+        this._loopRange = { start: 0, end };
+        this._stopAtSeconds = null; // the loop replaces the stop
+      }
+    }
     this._lastEngineTime = this._engine.now();
+    if (this._countInBars > 0) {
+      // One bar of clicks first: the playhead starts that many schedule seconds before the music.
+      const bar = countInBar(this._score, this._schedule);
+      for (let i = 0; i < bar.beats; i++) {
+        this._engine.click(i === 0, this._lastEngineTime + (i * bar.beatSeconds) / this._speed);
+      }
+      this._playbackPosition = -bar.beats * bar.beatSeconds;
+    }
     this._state = 'playing';
 
     this._startTimer();
@@ -143,7 +227,7 @@ export class Player {
       return;
     }
     const now = this._engine.now();
-    this._playbackPosition += Math.max(0, now - this._lastEngineTime);
+    this._playbackPosition += Math.max(0, now - this._lastEngineTime) * this._speed;
     this._lastEngineTime = now;
     this._state = 'paused';
     this._stopTimer();
@@ -167,7 +251,34 @@ export class Player {
     this._engine.stopAll();
     this._playbackPosition = 0;
     this._nextNoteIndex = 0;
+    this._loopOffset = 0;
+    this._scheduledUntil = 0;
     this._notifyPosition();
+  }
+
+  /** Notes and (with the metronome on) clicks in time order. Rebuilt when the schedule or the metronome changes. */
+  private _playItems(): PlayItem[] {
+    const sched = this.schedule;
+    if (this._items && this._itemsSchedule === sched && this._itemsMetronome === this._metronomeOn) {
+      return this._items;
+    }
+    const items: PlayItem[] = sched.notes.map((note) => ({ t: note.startSeconds, note }));
+    if (this._metronomeOn) {
+      for (const click of clickTimes(this._score, sched)) items.push({ t: click.t, accent: click.accent });
+      items.sort((a, b) => a.t - b.t);
+    }
+    const metronomeChanged = this._items !== null && this._itemsMetronome !== this._metronomeOn;
+    this._items = items;
+    this._itemsSchedule = sched;
+    this._itemsMetronome = this._metronomeOn;
+    // Indexes of the old list mean nothing in the new one when clicks came or went: go on from what was already handed out.
+    if (metronomeChanged) this._nextNoteIndex = this._firstItemAt(items, this._scheduledUntil);
+    return items;
+  }
+
+  private _firstItemAt(items: PlayItem[], t: number): number {
+    const index = items.findIndex((item) => item.t >= t - 1e-6);
+    return index < 0 ? items.length : index;
   }
 
   tick(): void {
@@ -178,41 +289,64 @@ export class Player {
     const now = this._engine.now();
     const dt = Math.max(0, now - this._lastEngineTime);
     this._lastEngineTime = now;
-    this._playbackPosition += dt;
+    this._playbackPosition += dt * this._speed;
 
-    const windowEnd = this._playbackPosition + LOOKAHEAD_WINDOW_SECONDS;
-    const sched = this.schedule;
+    const loop = this._loopRange;
+    const loopLength = loop ? loop.end - loop.start : 0;
+    const items = this._playItems();
 
-    while (this._nextNoteIndex < sched.notes.length) {
-      const note = sched.notes[this._nextNoteIndex];
-      if (note.startSeconds <= windowEnd + 1e-6) {
-        const atSeconds = Math.max(
-          now,
-          now + (note.startSeconds - this._playbackPosition)
-        );
-        if (isAudible(this._mixer, note.partId) && gainFor(this._mixer, note.partId) > 0) {
-          const part = this._score.parts.find((p) => p.id === note.partId);
-          this._engine.trigger(
-            {
-              midi: note.midi,
-              detuneCents: note.detuneCents,
-              velocity: note.velocity,
-              durationSeconds: note.durationSeconds,
-              midiChannel: note.midiChannel,
-              gain: gainFor(this._mixer, note.partId),
-              timbre: timbreFamily(part?.instrument ?? 'default'),
-              ...(note.style ? { style: note.style } : {}),
-            },
-            atSeconds
-          );
-        }
-        this._nextNoteIndex++;
-      } else {
-        break;
-      }
+    // The playhead reached the end of the loop: jump back. The scheduler is normally one pass ahead already.
+    if (loop && this._playbackPosition >= loop.end - 1e-6) {
+      this._playbackPosition -= loopLength;
+      if (this._loopOffset > 0) this._loopOffset -= 1;
+      else this._nextNoteIndex = this._firstItemAt(items, loop.start);
     }
 
+    const windowEnd = this._playbackPosition + LOOKAHEAD_WINDOW_SECONDS * this._speed;
+
+    for (;;) {
+      const item = items[this._nextNoteIndex];
+      if (loop && (!item || item.t >= loop.end - 1e-6)) {
+        // End of this pass: start scheduling the next one as soon as the window reaches the loop end.
+        if (loop.end + this._loopOffset * loopLength <= windowEnd + 1e-6) {
+          this._loopOffset += 1;
+          this._nextNoteIndex = this._firstItemAt(items, loop.start);
+          continue;
+        }
+        break;
+      }
+      if (!item) break;
+      const itemTime = item.t + this._loopOffset * loopLength;
+      if (itemTime > windowEnd + 1e-6) break;
+
+      const atSeconds = Math.max(now, now + (itemTime - this._playbackPosition) / this._speed);
+      const note = item.note;
+      if (!note) {
+        this._engine.click(item.accent === true, atSeconds);
+      } else if (isAudible(this._mixer, note.partId) && gainFor(this._mixer, note.partId) > 0) {
+        const part = this._score.parts.find((p) => p.id === note.partId);
+        this._engine.trigger(
+          {
+            midi: note.midi,
+            detuneCents: note.detuneCents,
+            velocity: note.velocity,
+            durationSeconds: note.durationSeconds / this._speed,
+            midiChannel: note.midiChannel,
+            gain: gainFor(this._mixer, note.partId),
+            timbre: timbreFamily(part?.instrument ?? 'default'),
+            ...(note.style ? { style: note.style } : {}),
+          },
+          atSeconds
+        );
+      }
+      this._nextNoteIndex++;
+    }
+    this._scheduledUntil = windowEnd - this._loopOffset * loopLength;
+
     this._notifyPosition();
+
+    // A loop plays until stop(); otherwise check the range limit and the end of the score
+    if (loop) return;
 
     // Check if range playback has reached stop limit
     if (this._stopAtSeconds !== null && this._playbackPosition >= this._stopAtSeconds - 1e-4) {
@@ -221,10 +355,7 @@ export class Player {
     }
 
     // Check if score playback has finished
-    if (
-      this._nextNoteIndex >= sched.notes.length &&
-      this._playbackPosition >= sched.totalSeconds
-    ) {
+    if (this._nextNoteIndex >= items.length && this._playbackPosition >= this.schedule.totalSeconds) {
       this.stop();
     }
   }
@@ -286,7 +417,7 @@ export class Player {
     }
 
     return {
-      seconds: this._playbackPosition,
+      seconds: Math.max(0, this._playbackPosition), // negative while the count-in clicks
       measureId,
       activeEventIds,
     };

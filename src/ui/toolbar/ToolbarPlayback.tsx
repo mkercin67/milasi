@@ -4,6 +4,7 @@ import { useI18n } from '../i18n';
 import { isInputCommitEvent } from '../keymap';
 import { MixerState } from '../../playback/mixer';
 import { MixerPanel, MixerPart } from './MixerPanel';
+import { PracticeControls, PracticeSettings } from './PracticePanel';
 
 export interface ToolbarPlaybackProps {
   isPlaying?: boolean;
@@ -21,6 +22,8 @@ export interface ToolbarPlaybackProps {
   mixerParts?: MixerPart[];
   mixer?: MixerState;
   onMixerChange?: (next: MixerState) => void;
+  practice?: PracticeSettings;
+  onPracticeChange?: (next: PracticeSettings) => void;
   handleButtonClick: (cb: () => void) => (e: React.MouseEvent<HTMLButtonElement>) => void;
 }
 
@@ -40,6 +43,8 @@ export const ToolbarPlayback: React.FC<ToolbarPlaybackProps> = ({
   mixerParts = [],
   mixer,
   onMixerChange,
+  practice,
+  onPracticeChange,
   handleButtonClick,
 }) => {
   const { t } = useI18n();
@@ -208,6 +213,8 @@ export const ToolbarPlayback: React.FC<ToolbarPlaybackProps> = ({
       >
         🔔 {t('toolbar.previewSound')}
       </button>
+
+      {practice && onPracticeChange && <PracticeControls practice={practice} onPracticeChange={onPracticeChange} />}
 
       {mixer && onMixerChange && <MixerPanel parts={mixerParts} mixer={mixer} onMixerChange={onMixerChange} />}
     </div>

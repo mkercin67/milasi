@@ -429,5 +429,12 @@
   "dialog.rehearsal.remove": "Kaldır",
   "import.issue.text-shortened": "Bir metin ya da prova işareti izin verilenden uzundu, kısaltıldı",
   "import.issue.abc-text-shortened": "Bir metin 64 karakterden uzundu, kısaltıldı",
-  "import.issue.abc-text-limit": "Bir notada dört metin olur; fazlası alınmadı"
+  "import.issue.abc-text-limit": "Bir notada dört metin olur; fazlası alınmadı",
+  "toolbar.speed": "Hız",
+  "toolbar.loop": "Döngü",
+  "toolbar.loopHint": "Seçili notaları (ya da tüm parçayı) durdurana kadar tekrarla",
+  "toolbar.countIn": "Sayım",
+  "toolbar.countInHint": "Müzik başlamadan önce bir ölçü tık sesi",
+  "toolbar.metronome": "Metronom",
+  "toolbar.metronomeHint": "Çalarken her vuruşta tık sesi"
 }

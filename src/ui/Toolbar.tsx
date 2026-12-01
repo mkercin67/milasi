@@ -18,6 +18,7 @@ import {
 import { EditorMode } from './keymap';
 import { ToolbarFileHistory } from './toolbar/ToolbarFileHistory';
 import { ToolbarPlayback } from './toolbar/ToolbarPlayback';
+import type { PracticeSettings } from './toolbar/PracticePanel';
 import type { MixerPart } from './toolbar/MixerPanel';
 import type { MixerState } from '../playback/mixer';
 import { ToolbarModePalette } from './toolbar/ToolbarModePalette';
@@ -71,6 +72,8 @@ export interface ToolbarProps {
   mixerParts?: MixerPart[];
   mixer?: MixerState;
   onMixerChange?: (next: MixerState) => void;
+  practice?: PracticeSettings;
+  onPracticeChange?: (next: PracticeSettings) => void;
   // M6b Notations
   activeDynamic?: string | null;
   onSelectDynamic?: (dynamic: DynamicType | null) => void;
@@ -165,6 +168,8 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   mixerParts,
   mixer,
   onMixerChange,
+  practice,
+  onPracticeChange,
   activeDynamic = null,
   onSelectDynamic,
   activeArticulations = [],
@@ -291,6 +296,8 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           mixerParts={mixerParts}
           mixer={mixer}
           onMixerChange={onMixerChange}
+          practice={practice}
+          onPracticeChange={onPracticeChange}
           handleButtonClick={handleButtonClick}
         />
 

@@ -27,6 +27,8 @@ export class ToneEngine implements AudioEngine {
   private _synths: Map<TimbreFamily, Tone.PolySynth> = new Map();
   /** Short plucked sound for pizzicato notes (M11-3), shared by all families. */
   private _pluckSynth: Tone.PolySynth | null = null;
+  /** Metronome click (M11-4): a very short high tone. */
+  private _clickSynth: Tone.Synth | null = null;
   private _limiter: Tone.Limiter | null = null;
   private _volumeNode: Tone.Volume | null = null;
   private _volume: number = 0.8;
@@ -61,6 +63,14 @@ export class ToneEngine implements AudioEngine {
       pluck.connect(this._volumeNode);
       this._pluckSynth = pluck;
 
+      const click = new Tone.Synth({
+        oscillator: { type: 'sine' },
+        envelope: { attack: 0.001, decay: 0.03, sustain: 0, release: 0.02 },
+      });
+      click.volume.value = -6;
+      click.connect(this._volumeNode);
+      this._clickSynth = click;
+
       this._initialized = true;
     } else {
       if (Tone.getContext().state !== 'running') {
@@ -81,6 +91,15 @@ export class ToneEngine implements AudioEngine {
 
     try {
       synth.triggerAttackRelease(freq, duration, atSeconds, velocity);
+    } catch {
+      // Ignore scheduling errors if context state was interrupted
+    }
+  }
+
+  click(accent: boolean, atSeconds: number): void {
+    if (!this._clickSynth) return;
+    try {
+      this._clickSynth.triggerAttackRelease(accent ? 1760 : 1175, 0.03, atSeconds, accent ? 1 : 0.7);
     } catch {
       // Ignore scheduling errors if context state was interrupted
     }
@@ -118,6 +137,14 @@ export class ToneEngine implements AudioEngine {
     }
     this._synths.clear();
     this._pluckSynth = null;
+    if (this._clickSynth) {
+      try {
+        this._clickSynth.dispose();
+      } catch {
+        // Ignore
+      }
+      this._clickSynth = null;
+    }
     if (this._volumeNode) {
       try {
         this._volumeNode.dispose();

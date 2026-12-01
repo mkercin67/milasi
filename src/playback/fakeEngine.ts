@@ -8,6 +8,7 @@ export interface TriggeredNoteLog {
 
 export class FakeEngine implements AudioEngine {
   public logs: TriggeredNoteLog[] = [];
+  public clicks: Array<{ accent: boolean; atSeconds: number }> = [];
   public currentTime: number = 0;
   public volume: number = 1.0;
   public isReady: boolean = false;
@@ -26,6 +27,10 @@ export class FakeEngine implements AudioEngine {
 
   trigger(note: TriggerNote, atSeconds: number): void {
     this.logs.push({ note: { ...note }, atSeconds });
+  }
+
+  click(accent: boolean, atSeconds: number): void {
+    this.clicks.push({ accent, atSeconds });
   }
 
   stopAll(): void {
@@ -53,6 +58,7 @@ export class FakeEngine implements AudioEngine {
 
   clearLogs(): void {
     this.logs = [];
+    this.clicks = [];
   }
 
   dispose(): void {

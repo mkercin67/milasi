@@ -60,6 +60,8 @@ export interface TriggerNote {
 export interface AudioEngine {
   ready(): Promise<void>;
   trigger(note: TriggerNote, atSeconds: number): void;
+  /** One metronome or count-in click (M11-4); `accent` marks the first beat of a bar. */
+  click(accent: boolean, atSeconds: number): void;
   stopAll(): void;
   setVolume(v: number): void;
   now(): number;

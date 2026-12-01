@@ -209,6 +209,8 @@ const EditorShell: React.FC = () => {
     previewSound,
     mixer,
     setMixer,
+    practice,
+    setPractice,
     handleTogglePlay,
     handleStop,
     handleChangeTempo,
@@ -218,6 +220,7 @@ const EditorShell: React.FC = () => {
   } = useAppPlayback({
     score,
     selectedEventId,
+    selection,
     executeCommand,
   });
 
@@ -514,6 +517,8 @@ const EditorShell: React.FC = () => {
         mixerParts={score.parts.map((p) => ({ id: p.id, name: p.name }))}
         mixer={mixer}
         onMixerChange={setMixer}
+        practice={practice}
+        onPracticeChange={setPractice}
         onInsertMeasure={insertNewMeasure}
         onDeleteMeasure={modalState.handleDeleteMeasureWithPrompt}
         activeDynamic={selectedEventInfo?.dynamic}

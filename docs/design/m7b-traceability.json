@@ -3406,5 +3406,157 @@
     "testFile": "tests/playback/m11_pizz.test.ts",
     "testName": "PB30: the player hands the style on to the engine",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B418",
+    "description": "M11-4 a beat is the unit of the time signature, and the dotted group of thre",
+    "codeLocation": "src/playback/player.ts, src/playback/metronome.ts",
+    "testFile": "tests/playback/m11_practice.test.ts",
+    "testName": "PB31: a beat is the unit of the time signature, and the dotted group of three in compound meters",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B419",
+    "description": "M11-4 clicks of a 4/4 bar are four beats 0.5 s apart, the first accented",
+    "codeLocation": "src/playback/player.ts, src/playback/metronome.ts",
+    "testFile": "tests/playback/m11_practice.test.ts",
+    "testName": "PB32: clicks of a 4/4 bar are four beats 0.5 s apart, the first accented",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B420",
+    "description": "M11-4 6/8 clicks twice per bar and a tempo of dotted quarter = 60 stretches ",
+    "codeLocation": "src/playback/player.ts, src/playback/metronome.ts",
+    "testFile": "tests/playback/m11_practice.test.ts",
+    "testName": "PB33: 6/8 clicks twice per bar and a tempo of dotted quarter = 60 stretches the beat to a second",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B421",
+    "description": "M11-4 playing from the middle of a bar keeps the beat grid of that bar",
+    "codeLocation": "src/playback/player.ts, src/playback/metronome.ts",
+    "testFile": "tests/playback/m11_practice.test.ts",
+    "testName": "PB34: playing from the middle of a bar keeps the beat grid of that bar",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B422",
+    "description": "M11-4 the count-in bar is the bar at the play start, with its own meter and ",
+    "codeLocation": "src/playback/player.ts, src/playback/metronome.ts",
+    "testFile": "tests/playback/m11_practice.test.ts",
+    "testName": "PB35: the count-in bar is the bar at the play start, with its own meter and tempo",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B423",
+    "description": "M11-4 the speed factor is kept between 25 % and 150 %",
+    "codeLocation": "src/playback/player.ts, src/playback/metronome.ts",
+    "testFile": "tests/playback/m11_practice.test.ts",
+    "testName": "PB36: the speed factor is kept between 25 % and 150 %",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B424",
+    "description": "M11-4 at 50 % every note comes twice as late and lasts twice as long; the sc",
+    "codeLocation": "src/playback/player.ts, src/playback/metronome.ts",
+    "testFile": "tests/playback/m11_practice.test.ts",
+    "testName": "PB37: at 50 % every note comes twice as late and lasts twice as long; the schedule is the same",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B425",
+    "description": "M11-4 at 100 % the timing is the written one",
+    "codeLocation": "src/playback/player.ts, src/playback/metronome.ts",
+    "testFile": "tests/playback/m11_practice.test.ts",
+    "testName": "PB38: at 100 % the timing is the written one",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B426",
+    "description": "M11-4 with the loop on the music repeats without a gap and the player keeps ",
+    "codeLocation": "src/playback/player.ts, src/playback/metronome.ts",
+    "testFile": "tests/playback/m11_practice.test.ts",
+    "testName": "PB39: with the loop on the music repeats without a gap and the player keeps playing",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B427",
+    "description": "M11-4 without the loop the player stops at the end",
+    "codeLocation": "src/playback/player.ts, src/playback/metronome.ts",
+    "testFile": "tests/playback/m11_practice.test.ts",
+    "testName": "PB40: without the loop the player stops at the end",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B428",
+    "description": "M11-4 a loop over a range repeats only that range, at any speed",
+    "codeLocation": "src/playback/player.ts, src/playback/metronome.ts",
+    "testFile": "tests/playback/m11_practice.test.ts",
+    "testName": "PB41: a loop over a range repeats only that range, at any speed",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B429",
+    "description": "M11-4 one bar of clicks comes first and the music starts after it",
+    "codeLocation": "src/playback/player.ts, src/playback/metronome.ts",
+    "testFile": "tests/playback/m11_practice.test.ts",
+    "testName": "PB42: one bar of clicks comes first and the music starts after it",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B430",
+    "description": "M11-4 without the count-in no click is played",
+    "codeLocation": "src/playback/player.ts, src/playback/metronome.ts",
+    "testFile": "tests/playback/m11_practice.test.ts",
+    "testName": "PB43: without the count-in no click is played",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B431",
+    "description": "M11-4 the metronome clicks on every beat of the music, in step with the note",
+    "codeLocation": "src/playback/player.ts, src/playback/metronome.ts",
+    "testFile": "tests/playback/m11_practice.test.ts",
+    "testName": "PB44: the metronome clicks on every beat of the music, in step with the notes",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B432",
+    "description": "M11-4 switching the metronome on while playing adds clicks without repeating",
+    "codeLocation": "src/playback/player.ts, src/playback/metronome.ts",
+    "testFile": "tests/playback/m11_practice.test.ts",
+    "testName": "PB45: switching the metronome on while playing adds clicks without repeating notes",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B433",
+    "description": "M11-4 the speed select offers 25 to 150 percent with 100 selected, and the t",
+    "codeLocation": "src/ui/toolbar/PracticePanel.tsx",
+    "testFile": "tests/ui/m11_practice_ui.test.tsx",
+    "testName": "PB46: the speed select offers 25 to 150 percent with 100 selected, and the three toggles are off",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B434",
+    "description": "M11-4 an active toggle is marked as pressed",
+    "codeLocation": "src/ui/toolbar/PracticePanel.tsx",
+    "testFile": "tests/ui/m11_practice_ui.test.tsx",
+    "testName": "PB47: an active toggle is marked as pressed",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B435",
+    "description": "M11-4 labels follow the language",
+    "codeLocation": "src/ui/toolbar/PracticePanel.tsx",
+    "testFile": "tests/ui/m11_practice_ui.test.tsx",
+    "testName": "PB48: labels follow the language",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B436",
+    "description": "M11-4 the playback toolbar shows the controls next to the transport buttons",
+    "codeLocation": "src/ui/toolbar/PracticePanel.tsx",
+    "testFile": "tests/ui/m11_practice_ui.test.tsx",
+    "testName": "PB49: the playback toolbar shows the controls next to the transport buttons",
+    "status": "DONE"
   }
 ]

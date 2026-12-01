@@ -3,10 +3,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pitch, Score } from '../../core/model';
 import { AudioEngine, EMPTY_MIXER, FakeEngine, MixerState, Player, PreviewPlayer, ToneEngine, pruneMixer } from '../../playback';
 import { setTempo, Command } from '../../core/commands';
+import { eventsInRange, type Selection } from '../../core/selection';
+import { DEFAULT_PRACTICE, type PracticeSettings } from '../toolbar/PracticePanel';
 
 export interface UseAppPlaybackParams {
   score: Score;
   selectedEventId: string | null;
+  /** The editor selection: with the loop on, a range selection is the range that repeats. */
+  selection?: Selection;
   executeCommand: (cmd: Command) => Score;
 }
 
@@ -18,6 +22,7 @@ interface AudioTestWindow extends Window {
 export function useAppPlayback({
   score,
   selectedEventId,
+  selection,
   executeCommand,
 }: UseAppPlaybackParams) {
   const [audioEngine] = useState<AudioEngine>(() => {
@@ -46,6 +51,8 @@ export function useAppPlayback({
   const [previewSound, setPreviewSound] = useState<boolean>(() => previewPlayer.enabled);
 
   const [mixer, setMixer] = useState<MixerState>(EMPTY_MIXER);
+  // M11-4: speed, loop, count-in and metronome (playback settings, like the mixer)
+  const [practice, setPractice] = useState<PracticeSettings>(DEFAULT_PRACTICE);
 
   const isPlayingRef = useRef(isPlaying);
   isPlayingRef.current = isPlaying;
@@ -77,6 +84,13 @@ export function useAppPlayback({
   useEffect(() => {
     player.setMixer(mixer);
   }, [player, mixer]);
+
+  useEffect(() => {
+    player.setSpeed(practice.speed);
+    player.setLoop(practice.loop);
+    player.setCountIn(practice.countIn ? 1 : 0);
+    player.setMetronome(practice.metronome);
+  }, [player, practice]);
 
   useEffect(() => {
     const unsub = player.onPosition((pos) => {
@@ -112,12 +126,20 @@ export function useAppPlayback({
       setIsPlaying(true);
       setIsPaused(false);
     } else {
-      player.play(selectedEventId ?? undefined).then(() => {
+      // With the loop on, a range selection is the range that repeats (M11-4).
+      let started: Promise<void>;
+      const range = practice.loop && selection?.kind === 'range' ? eventsInRange(score, selection) : [];
+      if (range.length >= 2) {
+        started = player.playRange(range[0].id, range[range.length - 1].id);
+      } else {
+        started = player.play(selectedEventId ?? undefined);
+      }
+      started.then(() => {
         setIsPlaying(player.state === 'playing');
         setIsPaused(player.state === 'paused');
       });
     }
-  }, [player, selectedEventId]);
+  }, [player, selectedEventId, selection, score, practice.loop]);
 
   const handleStop = useCallback(() => {
     player.stop();
@@ -183,6 +205,8 @@ export function useAppPlayback({
     previewSound,
     mixer,
     setMixer,
+    practice,
+    setPractice,
     handleTogglePlay,
     handleStop,
     handleChangeTempo,

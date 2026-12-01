@@ -429,5 +429,12 @@
   "dialog.rehearsal.remove": "Remove",
   "import.issue.text-shortened": "A text or rehearsal mark was longer than MiLaSi allows and was shortened",
   "import.issue.abc-text-shortened": "A text was longer than 64 characters and was shortened",
-  "import.issue.abc-text-limit": "A note can hold four texts; the extra ones were left out"
+  "import.issue.abc-text-limit": "A note can hold four texts; the extra ones were left out",
+  "toolbar.speed": "Speed",
+  "toolbar.loop": "Loop",
+  "toolbar.loopHint": "Repeat the selected notes (or the whole piece) until you stop",
+  "toolbar.countIn": "Count-in",
+  "toolbar.countInHint": "One bar of clicks before the music starts",
+  "toolbar.metronome": "Metronome",
+  "toolbar.metronomeHint": "A click on every beat while playing"
 }
