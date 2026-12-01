@@ -55,13 +55,13 @@ export * from './systemBeams';
 /** Vertical gap in staff spaces between the bottom line of one staff and the top line of the next. */
 const STAFF_GAP_SP = 7.0; // between two staves of one part (grand staff)
 /** Rehearsal mark box (M10): sizes in staff spaces; the box sits above the tempo text when a measure has both. */
-const REHEARSAL_FONT_SIZE = 1.4;
-const REHEARSAL_CHAR_WIDTH = 0.95;
-const REHEARSAL_BOX_PADDING = 0.6;
-const REHEARSAL_BOX_HEIGHT = 2.0;
-const REHEARSAL_BOX_LINE = 0.12;
+const REHEARSAL_FONT_SIZE = 1.8;
+const REHEARSAL_CHAR_WIDTH = 1.2;
+const REHEARSAL_BOX_PADDING = 0.8;
+const REHEARSAL_BOX_HEIGHT = 2.6;
+const REHEARSAL_BOX_LINE = 0.14;
 const REHEARSAL_BOX_BOTTOM = -2.2;
-const REHEARSAL_BOX_BOTTOM_WITH_TEMPO = -4.2;
+const REHEARSAL_BOX_BOTTOM_WITH_TEMPO = -4.4;
 const PART_GAP_SP = 9.0; // between the last staff of a part and the first of the next (M7c-6)
 
 interface CachedSystemLayout {
@@ -657,7 +657,7 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
               kind: 'text',
               text: mDef.rehearsal,
               x: x1 + REHEARSAL_BOX_PADDING,
-              y: boxBottom - 0.5,
+              y: boxBottom - 0.65,
               fontSize: REHEARSAL_FONT_SIZE,
               fontWeight: 'bold',
               fontFamily: '"Times New Roman", Times, "Liberation Serif", serif',

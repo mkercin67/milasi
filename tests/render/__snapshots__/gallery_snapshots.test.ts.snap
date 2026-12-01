@@ -1877,7 +1877,7 @@ exports[`H1 Regression Gallery: Golden Snapshot Tests > golden snapshot matches 
 `;
 
 exports[`H1 Regression Gallery: Golden Snapshot Tests > golden snapshot matches for case [text-marks]: 38. Text Marks, Bowing and Rehearsal Mark 1`] = `
-"<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -3 458 206" width="458px" height="206px" style="color: currentColor; overflow: visible; user-select: none;">
+"<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -3 458 214" width="458px" height="214px" style="color: currentColor; overflow: visible; user-select: none;">
   <defs>
     <path id="glyph-gClef" d="M376-415C374-427 376-428 382-434C398-449 419-470 438-491C522-583 572-702 572-815C572-902 548-988 507-1048C492-1070 466-1098 455-1098C441-1098 410-1072 390-1050C316-968 292-843 292-739C292-681 299-616 306-575C308-563 309-561 297-551C233-498 164-437 112-373C43-287 0-194 0-87C0 87 119 252 364 252C387 252 413 250 433 246C444 244 446 243 448 255C460 322 475 409 475 456C475 604 375 622 316 622C262 622 236 606 236 593C236 586 245 583 268 576C299 567 335 540 335 482C335 427 300 380 239 380C172 380 132 433 132 495C132 560 171 658 322 658C389 658 519 628 519 458C519 401 501 306 490 244C488 232 489 233 503 227C604 187 671 102 671-11C671-139 577-252 430-252C404-252 404-252 401-270M470-943C503-943 530-916 530-861C530-792 497-728 419-650C403-634 379-611 356-591C349-585 345-586 343-599C339-625 337-659 337-691C337-847 409-943 470-943M361-262C364-243 364-244 346-238C258-208 201-129 201-44C201 46 248 110 316 133C324 136 336 139 343 139C351 139 355 134 355 128C355 121 347 118 340 115C298 97 268 54 268 8C268-49 307-92 368-109C384-113 386-112 388-101L438 197C440 208 439 208 424 211C408 214 388 216 368 216C193 216 80 119 80-20C80-79 90-158 173-252C233-319 279-356 326-394C336-402 338-401 340-390M430-103C428-115 429-118 441-117C522-110 589-42 589 46C589 109 551 160 495 188C483 194 481 194 479 182" />
     <path id="glyph-metNoteQuarterUp" d="M302-115C283-132 255-141 222-141C99-141 0-50 0 47C0 106 48 141 109 141C209 141 332 48 332-47L332-688L302-688" />
@@ -1888,47 +1888,47 @@ exports[`H1 Regression Gallery: Golden Snapshot Tests > golden snapshot matches 
     <path id="glyph-timeSig4" d="M362 74L362-140C362-148 361-157 350-157C341-157 336-155 330-148L235-33C231-28 226-22 226-10L226 74L91 74C171 6 331-221 334-232C334-234 335-235 335-237C335-245 328-251 320-251C311-251 270-249 252-249C234-249 189-251 181-251C172-251 158-248 158-232C158-108 60 31 30 73L24 81C24 82 23 83 23 84C21 88 20 92 20 95C20 105 28 112 40 112L226 112L226 175C226 202 204 210 186 210C170 210 163 219 163 229C163 239 167 250 182 250L395 250C405 250 415 243 415 229C415 215 403 209 393 209C383 209 362 203 362 171L362 112L435 112C445 112 450 105 450 93C450 81 446 74 435 74" />
   </defs>
   <g data-system-index="0">
-    <line data-id="sys-0-staffline-4" x1="0" y1="163.5" x2="328.4958683997628" y2="163.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="butt" />
-    <line data-id="sys-0-staffline-3" x1="0" y1="153.5" x2="328.4958683997628" y2="153.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="butt" />
-    <line data-id="sys-0-staffline-2" x1="0" y1="143.5" x2="328.4958683997628" y2="143.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="butt" />
-    <line data-id="sys-0-staffline-1" x1="0" y1="133.5" x2="328.4958683997628" y2="133.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="butt" />
-    <line data-id="sys-0-staffline-0" x1="0" y1="123.5" x2="328.4958683997628" y2="123.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="butt" />
+    <line data-id="sys-0-staffline-4" x1="0" y1="171.5" x2="328.4958683997628" y2="171.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="butt" />
+    <line data-id="sys-0-staffline-3" x1="0" y1="161.5" x2="328.4958683997628" y2="161.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="butt" />
+    <line data-id="sys-0-staffline-2" x1="0" y1="151.5" x2="328.4958683997628" y2="151.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="butt" />
+    <line data-id="sys-0-staffline-1" x1="0" y1="141.5" x2="328.4958683997628" y2="141.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="butt" />
+    <line data-id="sys-0-staffline-0" x1="0" y1="131.5" x2="328.4958683997628" y2="131.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="butt" />
     <text data-id="header-title" x="350" y="32.000000000000014" fill="currentColor" text-anchor="middle" font-family="&quot;Times New Roman&quot;, Times, &quot;Liberation Serif&quot;, serif" font-size="22px" font-weight="bold">38. Text Marks</text>
-    <line data-id="sys-0-sys-start-barline" x1="0" y1="123.5" x2="0" y2="163.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="butt" />
-    <use data-id="sys-0-clef-0.4" href="#glyph-gClef" transform="translate(4, 153.5) scale(0.04)" fill="currentColor" />
-    <text data-id="tempo-text-uuid-normalized" x="31.999999999999996" y="99.5" fill="currentColor" font-family="&quot;Times New Roman&quot;, Times, &quot;Liberation Serif&quot;, serif" font-size="12.5px" font-weight="bold">Andante</text>
-    <use data-id="tempo-glyph-uuid-normalized" href="#glyph-metNoteQuarterUp" transform="translate(82.5, 99.5) scale(0.04)" fill="currentColor" />
-    <text data-id="tempo-bpm-uuid-normalized" x="96.5" y="99.5" fill="currentColor" font-family="&quot;Times New Roman&quot;, Times, &quot;Liberation Serif&quot;, serif" font-size="12px" font-weight="bold"> = 80</text>
-    <line data-id="rehearsal-box-top-uuid-normalized" x1="31.999999999999996" y1="61.49999999999999" x2="53.5" y2="61.49999999999999" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
-    <line data-id="rehearsal-box-bottom-uuid-normalized" x1="31.999999999999996" y1="81.49999999999999" x2="53.5" y2="81.49999999999999" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
-    <line data-id="rehearsal-box-left-uuid-normalized" x1="31.999999999999996" y1="61.49999999999999" x2="31.999999999999996" y2="81.49999999999999" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
-    <line data-id="rehearsal-box-right-uuid-normalized" x1="53.5" y1="61.49999999999999" x2="53.5" y2="81.49999999999999" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
-    <text data-id="rehearsal-uuid-normalized" x="38" y="76.5" fill="currentColor" font-family="&quot;Times New Roman&quot;, Times, &quot;Liberation Serif&quot;, serif" font-size="14px" font-weight="bold">A</text>
-    <use data-id="timesig-num-0" href="#glyph-timeSig4" transform="translate(31.999999999999996, 133.5) scale(0.04)" fill="currentColor" />
-    <use data-id="timesig-den-0" href="#glyph-timeSig4" transform="translate(31.999999999999996, 153.5) scale(0.04)" fill="currentColor" />
-    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(61.99999999999999, 128.5) scale(0.04)" fill="currentColor" />
-    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="61.99999999999999" y1="130.17999999999998" x2="61.99999999999999" y2="163.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
-    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(102, 123.5) scale(0.04)" fill="currentColor" />
-    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="102" y1="125.17999999999999" x2="102" y2="158.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
-    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(142, 118.5) scale(0.04)" fill="currentColor" />
-    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="142" y1="120.17999999999999" x2="142" y2="153.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
-    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(182, 113.5) scale(0.04)" fill="currentColor" />
-    <line data-id="uuid-normalized-ledger-0--1" data-event-id="uuid-normalized" x1="178" y1="113.5" x2="197.79999999999998" y2="113.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="butt" />
-    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="182" y1="115.17999999999999" x2="182" y2="148.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
-    <line data-id="barline-uuid-normalized" x1="220" y1="123.5" x2="220" y2="163.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="butt" />
-    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadWhole" transform="translate(229.60000000000002, 138.5) scale(0.04)" fill="currentColor" />
-    <line data-id="barline-uuid-normalized-thin" x1="319.4958683997628" y1="123.5" x2="319.4958683997628" y2="163.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="butt" />
-    <line data-id="barline-uuid-normalized-thick" x1="323.4958683997628" y1="123.5" x2="323.4958683997628" y2="163.5" stroke="currentColor" stroke-width="5" stroke-linecap="butt" />
-    <text data-id="uuid-normalized-text-0" data-event-id="uuid-normalized" x="52.9" y="108.5" fill="currentColor" text-anchor="start" font-family="&quot;Times New Roman&quot;, Times, &quot;Liberation Serif&quot;, serif" font-size="13px" font-style="italic">dolce</text>
-    <use data-id="uuid-normalized-bowing" data-event-id="uuid-normalized" href="#glyph-stringsDownBow" transform="translate(101.7, 108.5) scale(0.04)" fill="currentColor" />
-    <use data-id="uuid-normalized-bowing" data-event-id="uuid-normalized" href="#glyph-stringsUpBow" transform="translate(141.7, 103.5) scale(0.04)" fill="currentColor" />
-    <text data-id="uuid-normalized-text-0" data-event-id="uuid-normalized" x="132.89999999999998" y="80.8" fill="currentColor" text-anchor="start" font-family="&quot;Times New Roman&quot;, Times, &quot;Liberation Serif&quot;, serif" font-size="13px" font-style="italic">pizz.</text>
-    <text data-id="uuid-normalized-text-0" data-event-id="uuid-normalized" x="136.1" y="183.9" fill="currentColor" text-anchor="start" font-family="&quot;Times New Roman&quot;, Times, &quot;Liberation Serif&quot;, serif" font-size="13px" font-style="italic">poco a poco cresc.</text>
-    <rect class="event-hit-area" data-event-id="uuid-normalized" x="47.9" y="93.5" width="31.099999999999994" height="75" fill="transparent" pointer-events="all" style="cursor: pointer;" />
-    <rect class="event-hit-area" data-event-id="uuid-normalized" x="96.7" y="93.5" width="22.299999999999986" height="70" fill="transparent" pointer-events="all" style="cursor: pointer;" />
-    <rect class="event-hit-area" data-event-id="uuid-normalized" x="127.89999999999999" y="65.8" width="31.099999999999994" height="92.69999999999999" fill="transparent" pointer-events="all" style="cursor: pointer;" />
-    <rect class="event-hit-area" data-event-id="uuid-normalized" x="131.1" y="98.5" width="71.69999999999999" height="95.39999999999999" fill="transparent" pointer-events="all" style="cursor: pointer;" />
-    <rect class="event-hit-area" data-event-id="uuid-normalized" x="224.60000000000002" y="123.5" width="21.999999999999993" height="25" fill="transparent" pointer-events="all" style="cursor: pointer;" />
+    <line data-id="sys-0-sys-start-barline" x1="0" y1="131.5" x2="0" y2="171.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="butt" />
+    <use data-id="sys-0-clef-0.4" href="#glyph-gClef" transform="translate(4, 161.5) scale(0.04)" fill="currentColor" />
+    <text data-id="tempo-text-uuid-normalized" x="31.999999999999996" y="107.5" fill="currentColor" font-family="&quot;Times New Roman&quot;, Times, &quot;Liberation Serif&quot;, serif" font-size="12.5px" font-weight="bold">Andante</text>
+    <use data-id="tempo-glyph-uuid-normalized" href="#glyph-metNoteQuarterUp" transform="translate(82.5, 107.5) scale(0.04)" fill="currentColor" />
+    <text data-id="tempo-bpm-uuid-normalized" x="96.5" y="107.5" fill="currentColor" font-family="&quot;Times New Roman&quot;, Times, &quot;Liberation Serif&quot;, serif" font-size="12px" font-weight="bold"> = 80</text>
+    <line data-id="rehearsal-box-top-uuid-normalized" x1="31.999999999999996" y1="61.5" x2="60" y2="61.5" stroke="currentColor" stroke-width="1.4000000000000001" stroke-linecap="butt" />
+    <line data-id="rehearsal-box-bottom-uuid-normalized" x1="31.999999999999996" y1="87.5" x2="60" y2="87.5" stroke="currentColor" stroke-width="1.4000000000000001" stroke-linecap="butt" />
+    <line data-id="rehearsal-box-left-uuid-normalized" x1="31.999999999999996" y1="61.5" x2="31.999999999999996" y2="87.5" stroke="currentColor" stroke-width="1.4000000000000001" stroke-linecap="butt" />
+    <line data-id="rehearsal-box-right-uuid-normalized" x1="60" y1="61.5" x2="60" y2="87.5" stroke="currentColor" stroke-width="1.4000000000000001" stroke-linecap="butt" />
+    <text data-id="rehearsal-uuid-normalized" x="40" y="81" fill="currentColor" font-family="&quot;Times New Roman&quot;, Times, &quot;Liberation Serif&quot;, serif" font-size="18px" font-weight="bold">A</text>
+    <use data-id="timesig-num-0" href="#glyph-timeSig4" transform="translate(31.999999999999996, 141.5) scale(0.04)" fill="currentColor" />
+    <use data-id="timesig-den-0" href="#glyph-timeSig4" transform="translate(31.999999999999996, 161.5) scale(0.04)" fill="currentColor" />
+    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(61.99999999999999, 136.5) scale(0.04)" fill="currentColor" />
+    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="61.99999999999999" y1="138.18" x2="61.99999999999999" y2="171.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
+    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(102, 131.5) scale(0.04)" fill="currentColor" />
+    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="102" y1="133.18" x2="102" y2="166.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
+    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(142, 126.5) scale(0.04)" fill="currentColor" />
+    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="142" y1="128.18" x2="142" y2="161.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
+    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(182, 121.5) scale(0.04)" fill="currentColor" />
+    <line data-id="uuid-normalized-ledger-0--1" data-event-id="uuid-normalized" x1="178" y1="121.5" x2="197.79999999999998" y2="121.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="butt" />
+    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="182" y1="123.17999999999999" x2="182" y2="156.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
+    <line data-id="barline-uuid-normalized" x1="220" y1="131.5" x2="220" y2="171.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="butt" />
+    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadWhole" transform="translate(229.60000000000002, 146.5) scale(0.04)" fill="currentColor" />
+    <line data-id="barline-uuid-normalized-thin" x1="319.4958683997628" y1="131.5" x2="319.4958683997628" y2="171.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="butt" />
+    <line data-id="barline-uuid-normalized-thick" x1="323.4958683997628" y1="131.5" x2="323.4958683997628" y2="171.5" stroke="currentColor" stroke-width="5" stroke-linecap="butt" />
+    <text data-id="uuid-normalized-text-0" data-event-id="uuid-normalized" x="52.9" y="116.5" fill="currentColor" text-anchor="start" font-family="&quot;Times New Roman&quot;, Times, &quot;Liberation Serif&quot;, serif" font-size="13px" font-style="italic">dolce</text>
+    <use data-id="uuid-normalized-bowing" data-event-id="uuid-normalized" href="#glyph-stringsDownBow" transform="translate(101.7, 116.5) scale(0.04)" fill="currentColor" />
+    <use data-id="uuid-normalized-bowing" data-event-id="uuid-normalized" href="#glyph-stringsUpBow" transform="translate(141.7, 111.5) scale(0.04)" fill="currentColor" />
+    <text data-id="uuid-normalized-text-0" data-event-id="uuid-normalized" x="132.89999999999998" y="88.80000000000001" fill="currentColor" text-anchor="start" font-family="&quot;Times New Roman&quot;, Times, &quot;Liberation Serif&quot;, serif" font-size="13px" font-style="italic">pizz.</text>
+    <text data-id="uuid-normalized-text-0" data-event-id="uuid-normalized" x="136.1" y="191.9" fill="currentColor" text-anchor="start" font-family="&quot;Times New Roman&quot;, Times, &quot;Liberation Serif&quot;, serif" font-size="13px" font-style="italic">poco a poco cresc.</text>
+    <rect class="event-hit-area" data-event-id="uuid-normalized" x="47.9" y="101.5" width="31.099999999999994" height="75" fill="transparent" pointer-events="all" style="cursor: pointer;" />
+    <rect class="event-hit-area" data-event-id="uuid-normalized" x="96.7" y="101.5" width="22.299999999999986" height="70" fill="transparent" pointer-events="all" style="cursor: pointer;" />
+    <rect class="event-hit-area" data-event-id="uuid-normalized" x="127.89999999999999" y="73.80000000000001" width="31.099999999999994" height="92.69999999999999" fill="transparent" pointer-events="all" style="cursor: pointer;" />
+    <rect class="event-hit-area" data-event-id="uuid-normalized" x="131.1" y="106.5" width="71.69999999999999" height="95.39999999999999" fill="transparent" pointer-events="all" style="cursor: pointer;" />
+    <rect class="event-hit-area" data-event-id="uuid-normalized" x="224.60000000000002" y="131.5" width="21.999999999999993" height="25" fill="transparent" pointer-events="all" style="cursor: pointer;" />
   </g>
 </svg>"
 `;
