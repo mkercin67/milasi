@@ -10,6 +10,9 @@ export interface MidiPitch {
   detuneCents: number;
 }
 
+/** How a note is played, beyond its pitch and length (M11-3). Absent = the normal bowed or blown sound. */
+export type NoteStyle = 'plucked';
+
 export interface ScheduledNote {
   eventId: string | string[];
   partId: string;
@@ -19,6 +22,8 @@ export interface ScheduledNote {
   durationSeconds: number;
   velocity: number;
   midiChannel: number;
+  /** Set by the text marks "pizz." and "arco" (M11-3); only on notes of string instruments. */
+  style?: NoteStyle;
 }
 
 export interface MeasureStartTime {
@@ -48,6 +53,8 @@ export interface TriggerNote {
   /** Part gain 0..1 from the mixer. */
   gain?: number;
   timbre?: TimbreFamily;
+  /** "plucked" for pizzicato notes; engines that do not know it play the normal sound. */
+  style?: NoteStyle;
 }
 
 export interface AudioEngine {

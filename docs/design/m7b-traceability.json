@@ -3350,5 +3350,61 @@
     "testFile": "tests/playback/m11_ornaments.test.ts",
     "testName": "PB23: a score without ornaments keeps one scheduled note per written note",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B411",
+    "description": "M11-3 pizz and arco words",
+    "codeLocation": "src/playback/schedule.ts pluckedAfterTexts, src/playback/toneEngine.ts",
+    "testFile": "tests/playback/m11_pizz.test.ts",
+    "testName": "PB24: pizz. and arco are recognised whatever the case or the final full stop; other text changes nothing",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B412",
+    "description": "M11-3 plucked until arco",
+    "codeLocation": "src/playback/schedule.ts pluckedAfterTexts, src/playback/toneEngine.ts",
+    "testFile": "tests/playback/m11_pizz.test.ts",
+    "testName": "PB25: notes from pizz. on are plucked until arco",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B413",
+    "description": "M11-3 pizz over bar line and rest",
+    "codeLocation": "src/playback/schedule.ts pluckedAfterTexts, src/playback/toneEngine.ts",
+    "testFile": "tests/playback/m11_pizz.test.ts",
+    "testName": "PB26: the style carries over the bar line and over a rest",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B414",
+    "description": "M11-3 strings only",
+    "codeLocation": "src/playback/schedule.ts pluckedAfterTexts, src/playback/toneEngine.ts",
+    "testFile": "tests/playback/m11_pizz.test.ts",
+    "testName": "PB27: only string instruments change: a flute with the same text plays as written",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B415",
+    "description": "M11-3 ornament notes plucked",
+    "codeLocation": "src/playback/schedule.ts pluckedAfterTexts, src/playback/toneEngine.ts",
+    "testFile": "tests/playback/m11_pizz.test.ts",
+    "testName": "PB28: ornament notes and grace-free notes of a plucked passage are all plucked",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B416",
+    "description": "M11-3 no pizz no change",
+    "codeLocation": "src/playback/schedule.ts pluckedAfterTexts, src/playback/toneEngine.ts",
+    "testFile": "tests/playback/m11_pizz.test.ts",
+    "testName": "PB29: a score without pizz. has no style on any note (schedule objects are unchanged)",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B417",
+    "description": "M11-3 player passes style",
+    "codeLocation": "src/playback/schedule.ts pluckedAfterTexts, src/playback/toneEngine.ts",
+    "testFile": "tests/playback/m11_pizz.test.ts",
+    "testName": "PB30: the player hands the style on to the engine",
+    "status": "DONE"
   }
 ]

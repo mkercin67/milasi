@@ -201,6 +201,7 @@ export class Player {
               midiChannel: note.midiChannel,
               gain: gainFor(this._mixer, note.partId),
               timbre: timbreFamily(part?.instrument ?? 'default'),
+              ...(note.style ? { style: note.style } : {}),
             },
             atSeconds
           );

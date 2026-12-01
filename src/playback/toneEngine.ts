@@ -25,6 +25,8 @@ const TIMBRES: Record<TimbreFamily, TimbreSpec> = {
  */
 export class ToneEngine implements AudioEngine {
   private _synths: Map<TimbreFamily, Tone.PolySynth> = new Map();
+  /** Short plucked sound for pizzicato notes (M11-3), shared by all families. */
+  private _pluckSynth: Tone.PolySynth | null = null;
   private _limiter: Tone.Limiter | null = null;
   private _volumeNode: Tone.Volume | null = null;
   private _volume: number = 0.8;
@@ -50,6 +52,15 @@ export class ToneEngine implements AudioEngine {
         this._synths.set(family, synth);
       }
 
+      const pluck = new Tone.PolySynth(Tone.Synth, {
+        oscillator: { type: 'triangle' },
+        envelope: { attack: 0.002, decay: 0.25, sustain: 0, release: 0.1 },
+      });
+      pluck.maxPolyphony = 32;
+      pluck.volume.value = -4;
+      pluck.connect(this._volumeNode);
+      this._pluckSynth = pluck;
+
       this._initialized = true;
     } else {
       if (Tone.getContext().state !== 'running') {
@@ -59,7 +70,7 @@ export class ToneEngine implements AudioEngine {
   }
 
   trigger(note: TriggerNote, atSeconds: number): void {
-    const synth = this._synths.get(note.timbre ?? 'other');
+    const synth = note.style === 'plucked' && this._pluckSynth ? this._pluckSynth : this._synths.get(note.timbre ?? 'other');
     if (!synth) return;
 
     // Convert MIDI pitch + cents into exact frequency
@@ -76,7 +87,7 @@ export class ToneEngine implements AudioEngine {
   }
 
   stopAll(): void {
-    for (const synth of this._synths.values()) {
+    for (const synth of [...this._synths.values(), ...(this._pluckSynth ? [this._pluckSynth] : [])]) {
       try {
         synth.releaseAll();
       } catch {
@@ -97,7 +108,7 @@ export class ToneEngine implements AudioEngine {
   }
 
   dispose(): void {
-    for (const synth of this._synths.values()) {
+    for (const synth of [...this._synths.values(), ...(this._pluckSynth ? [this._pluckSynth] : [])]) {
       try {
         synth.releaseAll();
         synth.dispose();
@@ -106,6 +117,7 @@ export class ToneEngine implements AudioEngine {
       }
     }
     this._synths.clear();
+    this._pluckSynth = null;
     if (this._volumeNode) {
       try {
         this._volumeNode.dispose();

@@ -169,3 +169,6 @@ Each step ends with `npm run check` green, CI green and the owner's check, as in
   its written duration and ends on the main note; a tied note, a note with grace notes and a note too short for the ornament play as written.
   A trill on a fermata note trills for the whole held time. Tests PB13-PB23; the note counts of the BWV 772 (152 -> 166) and K. 545 (103 -> 106)
   acceptance tests changed on purpose.
+- **M11-3** ("pizz." / "arco"): `pluckedAfterTexts` in `schedule.ts` decides the style from the text marks of each event (case and a final full stop do not
+  matter; other text changes nothing). Plucked state runs per voice, across bars and rests, for string instruments only (violin, viola, cello, bass, harp, guitar).
+  `ScheduledNote.style` / `TriggerNote.style` = `'plucked'`; `ToneEngine` plays plucked notes on a short sound (no sustain). Tests PB24-PB30.

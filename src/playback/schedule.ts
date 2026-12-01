@@ -2,6 +2,7 @@
 import { PPQ, measureTicks } from '../core/time';
 import { Pitch, Score } from '../core/model';
 import { soundingOffsetSemitones, staffKeySig } from '../core/transposition';
+import { timbreFamily } from './mixer';
 import { ornamentNotes } from './ornamentNotes';
 import { pitchToMidi } from './pitch';
 import { expandRepeats } from './repeats';
@@ -65,6 +66,20 @@ export function resetScheduleBuildCounter(): void {
 }
 
 const scheduleMemoCache = new WeakMap<Score, ScheduleResult>();
+
+/**
+ * Playing style after the text marks of an event (M11-3): "pizz." / "pizz" switches to plucked notes, "arco" back to the
+ * normal sound. Case and a final full stop do not matter; any other text changes nothing.
+ */
+export function pluckedAfterTexts(texts: ReadonlyArray<{ text: string }> | undefined, current: boolean): boolean {
+  let plucked = current;
+  for (const mark of texts ?? []) {
+    const word = mark.text.trim().toLowerCase().replace(/\.$/, '');
+    if (word === 'pizz') plucked = true;
+    else if (word === 'arco') plucked = false;
+  }
+  return plucked;
+}
 
 interface HairpinSpan {
   id: string;
@@ -227,6 +242,7 @@ export function buildSchedule(
   for (const part of score.parts) {
     /** Notes are written pitch; a transposing instrument sounds at another pitch (M9b-4). */
     const soundingShift = soundingOffsetSemitones(part.transposition);
+    const stringInstrument = timbreFamily(part.instrument ?? 'default') === 'strings';
     for (const staff of part.staves) {
       // Collect event IDs under slurs on this staff for legato playback
       const slurredEventIds = new Set<string>();
@@ -273,6 +289,8 @@ export function buildSchedule(
 
       for (const targetVoiceIndex of voiceIndices) {
         let currentVelocity = DEFAULT_VELOCITY;
+        /** "pizz." is active (M11-3, string instruments only, per voice). */
+        let plucked = false;
         /** Velocity at the start of each hairpin that is being played in this voice. */
         const hairpinStartVelocity = new Map<string, number>();
         // Map to track active tied notes by pitch string key
@@ -316,6 +334,8 @@ export function buildSchedule(
             }
 
             currentTick += ev.duration;
+            if (stringInstrument) plucked = pluckedAfterTexts(ev.texts, plucked);
+            const styleField = plucked ? ({ style: 'plucked' } as const) : {};
 
             if (ev.kind === 'rest') {
               // Rests clear any broken ties
@@ -430,6 +450,7 @@ export function buildSchedule(
                       durationSeconds: gSeconds,
                       velocity: noteVelocity,
                       midiChannel: part.midiChannel,
+                      ...styleField,
                     });
                     graceStart += gSeconds;
                   }
@@ -471,6 +492,7 @@ export function buildSchedule(
                           : sub.durationTicks * secondsPerTick,
                         velocity: noteVelocity,
                         midiChannel: part.midiChannel,
+                        ...styleField,
                       });
                     });
                     continue;
@@ -487,6 +509,7 @@ export function buildSchedule(
                       graceSeconds > 0 ? Math.max(0.02, soundingDuration - graceSeconds) : soundingDuration,
                     velocity: noteVelocity,
                     midiChannel: part.midiChannel,
+                    ...styleField,
                   };
                   scheduledNotes.push(scheduled);
 
