@@ -3558,5 +3558,93 @@
     "testFile": "tests/ui/m11_practice_ui.test.tsx",
     "testName": "PB49: the playback toolbar shows the controls next to the transport buttons",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B437",
+    "description": "M11-5 the header describes a 16-bit stereo PCM file of the right size",
+    "codeLocation": "src/playback/wav.ts, src/playback/exportAudio.ts, src/playback/toneEngine.ts, src/ui/app/modals/ExportModal.tsx",
+    "testFile": "tests/playback/m11_wav.test.tsx",
+    "testName": "PB50: the header describes a 16-bit stereo PCM file of the right size",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B438",
+    "description": "M11-5 samples are interleaved left then right and scaled to 16 bits",
+    "codeLocation": "src/playback/wav.ts, src/playback/exportAudio.ts, src/playback/toneEngine.ts, src/ui/app/modals/ExportModal.tsx",
+    "testFile": "tests/playback/m11_wav.test.tsx",
+    "testName": "PB51: samples are interleaved left then right and scaled to 16 bits",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B439",
+    "description": "M11-5 samples outside the range are clipped, not wrapped around",
+    "codeLocation": "src/playback/wav.ts, src/playback/exportAudio.ts, src/playback/toneEngine.ts, src/ui/app/modals/ExportModal.tsx",
+    "testFile": "tests/playback/m11_wav.test.tsx",
+    "testName": "PB52: samples outside the range are clipped, not wrapped around",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B440",
+    "description": "M11-5 no channel, or channels of different length, is refused",
+    "codeLocation": "src/playback/wav.ts, src/playback/exportAudio.ts, src/playback/toneEngine.ts, src/ui/app/modals/ExportModal.tsx",
+    "testFile": "tests/playback/m11_wav.test.tsx",
+    "testName": "PB53: no channel, or channels of different length, is refused",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B441",
+    "description": "M11-5 a mono file and an empty file are valid",
+    "codeLocation": "src/playback/wav.ts, src/playback/exportAudio.ts, src/playback/toneEngine.ts, src/ui/app/modals/ExportModal.tsx",
+    "testFile": "tests/playback/m11_wav.test.tsx",
+    "testName": "PB54: a mono file and an empty file are valid",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B442",
+    "description": "M11-5 the whole score gives every scheduled note at its written time, and th",
+    "codeLocation": "src/playback/wav.ts, src/playback/exportAudio.ts, src/playback/toneEngine.ts, src/ui/app/modals/ExportModal.tsx",
+    "testFile": "tests/playback/m11_wav.test.tsx",
+    "testName": "PB55: the whole score gives every scheduled note at its written time, and the written length",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B443",
+    "description": "M11-5 a range exports only its notes, counted from the first note of the ran",
+    "codeLocation": "src/playback/wav.ts, src/playback/exportAudio.ts, src/playback/toneEngine.ts, src/ui/app/modals/ExportModal.tsx",
+    "testFile": "tests/playback/m11_wav.test.tsx",
+    "testName": "PB56: a range exports only its notes, counted from the first note of the range",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B444",
+    "description": "M11-5 the mixer applies: a muted part is left out and the part volume is the",
+    "codeLocation": "src/playback/wav.ts, src/playback/exportAudio.ts, src/playback/toneEngine.ts, src/ui/app/modals/ExportModal.tsx",
+    "testFile": "tests/playback/m11_wav.test.tsx",
+    "testName": "PB57: the mixer applies: a muted part is left out and the part volume is the gain",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B445",
+    "description": "M11-5 pizzicato notes keep their style in the file",
+    "codeLocation": "src/playback/wav.ts, src/playback/exportAudio.ts, src/playback/toneEngine.ts, src/ui/app/modals/ExportModal.tsx",
+    "testFile": "tests/playback/m11_wav.test.tsx",
+    "testName": "PB58: pizzicato notes keep their style in the file",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B446",
+    "description": "M11-5 the file name is the score name with .wav",
+    "codeLocation": "src/playback/wav.ts, src/playback/exportAudio.ts, src/playback/toneEngine.ts, src/ui/app/modals/ExportModal.tsx",
+    "testFile": "tests/playback/m11_wav.test.tsx",
+    "testName": "PB59: the file name is the score name with .wav",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B447",
+    "description": "M11-5 the export dialog offers the audio file next to MIDI",
+    "codeLocation": "src/playback/wav.ts, src/playback/exportAudio.ts, src/playback/toneEngine.ts, src/ui/app/modals/ExportModal.tsx",
+    "testFile": "tests/playback/m11_wav.test.tsx",
+    "testName": "PB60: the export dialog offers the audio file next to MIDI",
+    "status": "DONE"
   }
 ]

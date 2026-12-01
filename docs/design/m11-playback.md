@@ -180,3 +180,8 @@ Each step ends with `npm run check` green, CI green and the owner's check, as in
   (speed select and loop, count-in, metronome toggles) in the playback toolbar; with the loop on, a range selection is the range that repeats.
   Tests PB31-PB49. Known limits: a speed change takes effect for notes not yet handed to the engine (up to one lookahead window later); during a fermata
   bar the clicks keep the written beat grid.
+- **M11-5** (audio file): `src/playback/wav.ts` (16-bit PCM WAV writer, pure), `src/playback/exportAudio.ts` (the playback schedule as engine triggers: mixer
+  mute, solo and volume apply, pizzicato style is kept, a range selection exports just that range, always at the written tempo),
+  `renderNotesOffline` in `toneEngine.ts` (Tone.Offline with the same synths, limiter and volume as live playback; the synth setup is shared with `ToneEngine`
+  so the file sounds like playback). "Ses (.wav)" in the export dialog; no progress bar in v1 (a few seconds for a short piece). Tests PB50-PB60;
+  the offline render itself needs a real WebAudio and is checked by listening.

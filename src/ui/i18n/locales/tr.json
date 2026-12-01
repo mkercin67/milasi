@@ -436,5 +436,7 @@
   "toolbar.countIn": "Sayım",
   "toolbar.countInHint": "Müzik başlamadan önce bir ölçü tık sesi",
   "toolbar.metronome": "Metronom",
-  "toolbar.metronomeHint": "Çalarken her vuruşta tık sesi"
+  "toolbar.metronomeHint": "Çalarken her vuruşta tık sesi",
+  "dialog.export.wav": "Ses (.wav)",
+  "dialog.export.wav.hint": "Eseri yerleşik seslerle, yazılı tempoda bir ses dosyasına çalar. Seçili aralık varsa yalnız o aktarılır; mikser (susturma, solo, ses düzeyi) geçerlidir. Birkaç saniye sürebilir."
 }

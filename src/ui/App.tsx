@@ -34,7 +34,7 @@ import { useAppValidation } from './app/useAppValidation';
 import { useAppTestHooks } from './app/useAppTestHooks';
 import { TwoVoiceTipBanner } from './TwoVoiceTipBanner';
 import { findStaff, firstStaff, staffPosition } from '../core/staffLookup';
-import { findEventContext } from '../core/selection';
+import { eventsInRange, findEventContext } from '../core/selection';
 import { staffSoundingOffset } from '../core/transposition';
 import { defaultPageSetup } from '../core/pageSetup';
 import { PrintJob } from './PrintJob';
@@ -42,6 +42,9 @@ import { downloadFile } from './app/downloadFile';
 import { ABC_MIME, abcFileBytes, abcFileName } from '../io/abc/files';
 import { exportMidi } from '../playback/midiExport';
 import { MIDI_MIME, midiFileName } from '../playback/midiFiles';
+import { audioTriggers, WAV_MIME, wavFileName } from '../playback/exportAudio';
+import { renderNotesOffline } from '../playback/toneEngine';
+import { encodeWav } from '../playback/wav';
 import { ImportReportModal } from './app/modals/ImportReportModal';
 import { ExportModal, type ExportChoice } from './app/modals/ExportModal';
 import { MUSICXML_MIME, musicXmlFileBytes, musicXmlFileName } from '../io/musicxml/files';
@@ -599,6 +602,20 @@ const EditorShell: React.FC = () => {
             setIsExportOpen(false);
             if (choice === 'midi') {
               downloadFile(exportMidi(score), midiFileName(score), MIDI_MIME);
+              return;
+            }
+            if (choice === 'wav') {
+              // A range selection exports just that range; the mixer (mute, solo, volume) applies (M11-5).
+              const range = selection?.kind === 'range' ? eventsInRange(score, selection) : [];
+              const { triggers, totalSeconds } = audioTriggers(score, {
+                mixer,
+                ...(range.length >= 2 ? { fromEventId: range[0].id, toEventId: range[range.length - 1].id } : {}),
+              });
+              void renderNotesOffline(triggers, totalSeconds)
+                .then(({ channels, sampleRate }) => downloadFile(encodeWav(channels, sampleRate), wavFileName(score), WAV_MIME))
+                .catch((err: unknown) => {
+                  console.error('Audio export failed:', err);
+                });
               return;
             }
             if (choice === 'abc') {

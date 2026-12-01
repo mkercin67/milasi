@@ -19,6 +19,81 @@ const TIMBRES: Record<TimbreFamily, TimbreSpec> = {
   winds: { oscillator: 'square', envelope: { attack: 0.03, decay: 0.1, sustain: 0.6, release: 0.2 }, levelDb: -14 },
 };
 
+/** The synth of one timbre family (used live and for the audio export, so both sound the same). */
+function createFamilySynth(family: TimbreFamily): Tone.PolySynth {
+  const spec = TIMBRES[family];
+  const synth = new Tone.PolySynth(Tone.Synth, {
+    oscillator: { type: spec.oscillator },
+    envelope: spec.envelope,
+  });
+  synth.maxPolyphony = 32;
+  synth.volume.value = spec.levelDb;
+  return synth;
+}
+
+/** Short plucked sound for pizzicato notes (M11-3). */
+function createPluckSynth(): Tone.PolySynth {
+  const pluck = new Tone.PolySynth(Tone.Synth, {
+    oscillator: { type: 'triangle' },
+    envelope: { attack: 0.002, decay: 0.25, sustain: 0, release: 0.1 },
+  });
+  pluck.maxPolyphony = 32;
+  pluck.volume.value = -4;
+  return pluck;
+}
+
+/** A note to render and the time (seconds from the start of the file) it starts. */
+export interface OfflineNote {
+  note: TriggerNote;
+  atSeconds: number;
+}
+
+/** Sample rate of exported audio files. */
+export const EXPORT_SAMPLE_RATE = 44100;
+/** Silence kept after the last note so releases are not cut. */
+const EXPORT_TAIL_SECONDS = 1.5;
+
+/**
+ * Renders notes to audio faster than real time with the same synths, limiter and volume as live playback (M11-5).
+ * Returns one array of samples per channel (stereo, the sound is the same in both).
+ */
+export async function renderNotesOffline(
+  notes: readonly OfflineNote[],
+  totalSeconds: number,
+  volume: number = 0.8
+): Promise<{ channels: Float32Array[]; sampleRate: number }> {
+  const duration = Math.max(0.1, totalSeconds) + EXPORT_TAIL_SECONDS;
+  const buffer = await Tone.Offline(
+    () => {
+      const limiter = new Tone.Limiter(-1).toDestination();
+      const volumeNode = new Tone.Volume(volume <= 0.0001 ? -100 : 20 * Math.log10(volume));
+      volumeNode.connect(limiter);
+      const synths = new Map<TimbreFamily, Tone.PolySynth>();
+      for (const family of TIMBRE_FAMILIES) {
+        const synth = createFamilySynth(family);
+        synth.connect(volumeNode);
+        synths.set(family, synth);
+      }
+      const pluck = createPluckSynth();
+      pluck.connect(volumeNode);
+
+      for (const { note, atSeconds } of notes) {
+        const synth = note.style === 'plucked' ? pluck : synths.get(note.timbre ?? 'other');
+        if (!synth) continue;
+        const freq = 440 * Math.pow(2, (note.midi - 69 + (note.detuneCents ?? 0) / 100) / 12);
+        const velocity = Math.max(0.01, Math.min(1.0, note.velocity * (note.gain ?? 1)));
+        synth.triggerAttackRelease(freq, Math.max(0.02, note.durationSeconds), atSeconds, velocity);
+      }
+    },
+    duration,
+    2,
+    EXPORT_SAMPLE_RATE
+  );
+  const channels: Float32Array[] = [];
+  for (let c = 0; c < buffer.numberOfChannels; c++) channels.push(buffer.getChannelData(c).slice());
+  return { channels, sampleRate: buffer.sampleRate };
+}
+
 /**
  * Real WebAudio implementation of AudioEngine powered by Tone.js.
  * This is the ONLY file in the entire codebase that imports Tone.
@@ -43,23 +118,12 @@ export class ToneEngine implements AudioEngine {
       this._volumeNode.connect(this._limiter);
 
       for (const family of TIMBRE_FAMILIES) {
-        const spec = TIMBRES[family];
-        const synth = new Tone.PolySynth(Tone.Synth, {
-          oscillator: { type: spec.oscillator },
-          envelope: spec.envelope,
-        });
-        synth.maxPolyphony = 32;
-        synth.volume.value = spec.levelDb;
+        const synth = createFamilySynth(family);
         synth.connect(this._volumeNode);
         this._synths.set(family, synth);
       }
 
-      const pluck = new Tone.PolySynth(Tone.Synth, {
-        oscillator: { type: 'triangle' },
-        envelope: { attack: 0.002, decay: 0.25, sustain: 0, release: 0.1 },
-      });
-      pluck.maxPolyphony = 32;
-      pluck.volume.value = -4;
+      const pluck = createPluckSynth();
       pluck.connect(this._volumeNode);
       this._pluckSynth = pluck;
 

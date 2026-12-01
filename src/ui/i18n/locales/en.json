@@ -436,5 +436,7 @@
   "toolbar.countIn": "Count-in",
   "toolbar.countInHint": "One bar of clicks before the music starts",
   "toolbar.metronome": "Metronome",
-  "toolbar.metronomeHint": "A click on every beat while playing"
+  "toolbar.metronomeHint": "A click on every beat while playing",
+  "dialog.export.wav": "Audio (.wav)",
+  "dialog.export.wav.hint": "Plays the score into a sound file with the built-in sounds, at the written tempo. A selected range is exported alone; the mixer (mute, solo, volume) applies. It can take a few seconds."
 }
