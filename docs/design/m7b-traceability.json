@@ -1156,7 +1156,7 @@
     "description": "M7c-9b: playback length and note count.",
     "codeLocation": "src/playback/schedule.ts",
     "testFile": "tests/layout/bach_bwv140_acceptance.test.ts",
-    "testName": "BA7: plays 12 s at the default tempo (6 bars of 4/4 at 120) with 90 notes (92 written, the two ties merged)",
+    "testName": "BA7: plays 14 s at the default tempo (6 bars of 4/4 at 120 plus the two fermatas held twice) with 90 notes (92 written, the two ties merged)",
     "status": "DONE"
   },
   {
@@ -3165,6 +3165,102 @@
     "codeLocation": "src/ui/scoreView/itemKeys.ts, src/ui/SystemView.tsx",
     "testFile": "tests/ui/system_view_equality.test.ts",
     "testName": "E5: the first item with an id keeps the plain id, later ones are numbered",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B388",
+    "description": "M11-1 fermata hold and shift",
+    "codeLocation": "src/playback/timeWarp.ts, src/playback/hairpinVelocity.ts, src/playback/schedule.ts",
+    "testFile": "tests/playback/m11_fermata_hairpin.test.ts",
+    "testName": "PB1: a fermata holds its note for twice its length and the following notes move later",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B389",
+    "description": "M11-1 fermata is score wide",
+    "codeLocation": "src/playback/timeWarp.ts, src/playback/hairpinVelocity.ts, src/playback/schedule.ts",
+    "testFile": "tests/playback/m11_fermata_hairpin.test.ts",
+    "testName": "PB2: the parts stop together: a fermata in one staff moves the notes of the other staff too",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B390",
+    "description": "M11-1 fermata sums, rests, bar starts",
+    "codeLocation": "src/playback/timeWarp.ts, src/playback/hairpinVelocity.ts, src/playback/schedule.ts",
+    "testFile": "tests/playback/m11_fermata_hairpin.test.ts",
+    "testName": "PB3: two fermatas add up, a fermata on a rest holds the rest, and the bar starts follow the warped clock",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B391",
+    "description": "M11-1 fermata in repeats",
+    "codeLocation": "src/playback/timeWarp.ts, src/playback/hairpinVelocity.ts, src/playback/schedule.ts",
+    "testFile": "tests/playback/m11_fermata_hairpin.test.ts",
+    "testName": "PB4: a fermata inside a repeated bar is held on every pass",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B392",
+    "description": "M11-1 fermata and play from event",
+    "codeLocation": "src/playback/timeWarp.ts, src/playback/hairpinVelocity.ts, src/playback/schedule.ts",
+    "testFile": "tests/playback/m11_fermata_hairpin.test.ts",
+    "testName": "PB5: starting from an event after a fermata keeps the offsets exact",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B393",
+    "description": "M11-1 time warp function",
+    "codeLocation": "src/playback/timeWarp.ts, src/playback/hairpinVelocity.ts, src/playback/schedule.ts",
+    "testFile": "tests/playback/m11_fermata_hairpin.test.ts",
+    "testName": "PB6: makeTimeWarp merges points at the same moment and is the identity without points",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B394",
+    "description": "M11-1 no fermata no change",
+    "codeLocation": "src/playback/timeWarp.ts, src/playback/hairpinVelocity.ts, src/playback/schedule.ts",
+    "testFile": "tests/playback/m11_fermata_hairpin.test.ts",
+    "testName": "PB7: a score without fermata keeps its plain timing",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B395",
+    "description": "M11-1 hairpin ramp to next dynamic",
+    "codeLocation": "src/playback/timeWarp.ts, src/playback/hairpinVelocity.ts, src/playback/schedule.ts",
+    "testFile": "tests/playback/m11_fermata_hairpin.test.ts",
+    "testName": "PB8: a crescendo ramps to the dynamic written right after it",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B396",
+    "description": "M11-1 hairpin default target",
+    "codeLocation": "src/playback/timeWarp.ts, src/playback/hairpinVelocity.ts, src/playback/schedule.ts",
+    "testFile": "tests/playback/m11_fermata_hairpin.test.ts",
+    "testName": "PB9: without a later dynamic a crescendo goes two steps up and a diminuendo two steps down",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B397",
+    "description": "M11-1 hairpin clamp",
+    "codeLocation": "src/playback/timeWarp.ts, src/playback/hairpinVelocity.ts, src/playback/schedule.ts",
+    "testFile": "tests/playback/m11_fermata_hairpin.test.ts",
+    "testName": "PB10: the target is clamped to the pp..ff scale and the velocity stays in 0..1",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B398",
+    "description": "M11-1 hairpin level persists",
+    "codeLocation": "src/playback/timeWarp.ts, src/playback/hairpinVelocity.ts, src/playback/schedule.ts",
+    "testFile": "tests/playback/m11_fermata_hairpin.test.ts",
+    "testName": "PB11: notes after the hairpin keep its target level until the next written dynamic",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B399",
+    "description": "M11-1 no hairpin no change",
+    "codeLocation": "src/playback/timeWarp.ts, src/playback/hairpinVelocity.ts, src/playback/schedule.ts",
+    "testFile": "tests/playback/m11_fermata_hairpin.test.ts",
+    "testName": "PB12: a score without hairpins keeps its dynamics unchanged",
     "status": "DONE"
   }
 ]

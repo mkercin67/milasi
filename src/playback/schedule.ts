@@ -4,6 +4,8 @@ import { Pitch, Score } from '../core/model';
 import { soundingOffsetSemitones } from '../core/transposition';
 import { pitchToMidi } from './pitch';
 import { expandRepeats } from './repeats';
+import { defaultHairpinTarget, hairpinVelocity } from './hairpinVelocity';
+import { FERMATA_FACTOR, makeTimeWarp, type WarpPoint } from './timeWarp';
 import {
   BuildScheduleOptions,
   MeasureStartTime,
@@ -63,6 +65,70 @@ export function resetScheduleBuildCounter(): void {
 
 const scheduleMemoCache = new WeakMap<Score, ScheduleResult>();
 
+interface HairpinSpan {
+  id: string;
+  type: 'crescendo' | 'diminuendo';
+  startEventId: string;
+  /** Score position (ticks from the start of the score, repeats not expanded) of the first and last event. */
+  startTick: number;
+  endTick: number;
+  /** Velocity of the next written dynamic that closes the hairpin, or null when there is none. */
+  target: number | null;
+}
+
+/**
+ * Positions of the hairpins of one staff (M11-1). Positions are score ticks, so a hairpin inside a repeated section
+ * ramps the same way on every pass. Empty plan for a staff without hairpins (no work done).
+ */
+function planHairpins(score: Score, staff: Score['parts'][number]['staves'][number]): {
+  spans: HairpinSpan[];
+  tickOf: Map<string, number>;
+} {
+  const hairpins = staff.hairpins ?? [];
+  const tickOf = new Map<string, number>();
+  if (hairpins.length === 0) return { spans: [], tickOf };
+
+  const dynamics: Array<{ tick: number; velocity: number }> = [];
+  const positions = new Set<number>();
+  let offset = 0;
+  for (const mDef of score.measures) {
+    const sm = staff.measures[mDef.id];
+    for (const voice of sm?.voices ?? []) {
+      let tick = offset;
+      for (const ev of voice.events) {
+        if (!tickOf.has(ev.id)) tickOf.set(ev.id, tick);
+        positions.add(tick);
+        if (ev.kind === 'note' && ev.dynamic && DYNAMICS_VELOCITY[ev.dynamic] !== undefined) {
+          dynamics.push({ tick, velocity: DYNAMICS_VELOCITY[ev.dynamic] });
+        }
+        tick += ev.duration;
+      }
+    }
+    offset += mDef.actualTicks ?? measureTicks(mDef.timeSig);
+  }
+  dynamics.sort((a, b) => a.tick - b.tick);
+  const sortedPositions = Array.from(positions).sort((a, b) => a - b);
+
+  const spans: HairpinSpan[] = [];
+  for (const h of hairpins) {
+    const startTick = tickOf.get(h.startEventId);
+    const endTick = tickOf.get(h.endEventId);
+    if (startTick === undefined || endTick === undefined || endTick <= startTick) continue;
+    // A written dynamic on an event after the start, up to the first event after the end, closes the hairpin.
+    const firstAfterEnd = sortedPositions.find((p) => p > endTick) ?? Infinity;
+    const closing = dynamics.find((d) => d.tick > startTick && d.tick <= firstAfterEnd);
+    spans.push({
+      id: h.id,
+      type: h.type,
+      startEventId: h.startEventId,
+      startTick,
+      endTick,
+      target: closing ? closing.velocity : null,
+    });
+  }
+  return { spans, tickOf };
+}
+
 /**
  * Builds a deterministic, sorted schedule of notes from a score.
  * Pure function: no Tone.js or audio engine dependencies.
@@ -119,7 +185,39 @@ export function buildSchedule(
     accumulatedSeconds += mDurationSeconds;
   }
 
-  const rawTotalSeconds = accumulatedSeconds;
+  // 1b. Fermatas (M11-1): the held event ends later and everything after it moves, in all staves together.
+  const rawMeasureStarts = measureStarts.map((m) => m.startSeconds);
+  const warpPoints: WarpPoint[] = [];
+  for (let sIdx = 0; sIdx < sequence.length; sIdx++) {
+    const mDef = sequence[sIdx].measureDef;
+    const tempo = measureTempos[sIdx];
+    const secondsPerTick = 60 / (tempo.bpm * tempo.beatUnit * PPQ);
+    for (const part of score.parts) {
+      for (const staff of part.staves) {
+        const sm = staff.measures[mDef.id];
+        if (!sm) continue;
+        for (const voice of sm.voices) {
+          let tick = 0;
+          for (const ev of voice.events) {
+            tick += ev.duration;
+            if (ev.fermata) {
+              warpPoints.push({
+                at: rawMeasureStarts[sIdx] + tick * secondsPerTick,
+                extra: ev.duration * secondsPerTick * (FERMATA_FACTOR - 1),
+              });
+            }
+          }
+        }
+      }
+    }
+  }
+  const warped = warpPoints.length > 0;
+  const warp = makeTimeWarp(warpPoints);
+  if (warped) {
+    for (let i = 0; i < measureStarts.length; i++) measureStarts[i].startSeconds = warp(rawMeasureStarts[i]);
+  }
+
+  const rawTotalSeconds = warped ? warp(accumulatedSeconds) : accumulatedSeconds;
   const eventTimes = new Map<string, { startSeconds: number; endSeconds: number }>();
   const eventRanges = new Map<string, Array<{ startSeconds: number; endSeconds: number }>>();
   const scheduledNotes: ScheduledNote[] = [];
@@ -170,8 +268,12 @@ export function buildSchedule(
       }
       const voiceIndices = voiceIndicesSet.size > 0 ? Array.from(voiceIndicesSet).sort((a, b) => a - b) : [1];
 
+      const hairpinPlan = planHairpins(score, staff);
+
       for (const targetVoiceIndex of voiceIndices) {
         let currentVelocity = DEFAULT_VELOCITY;
+        /** Velocity at the start of each hairpin that is being played in this voice. */
+        const hairpinStartVelocity = new Map<string, number>();
         // Map to track active tied notes by pitch string key
         let activeTies: Array<{
           note: ScheduledNote;
@@ -188,11 +290,14 @@ export function buildSchedule(
           const tempo = measureTempos[sIdx];
           const secondsPerTick = 60 / (tempo.bpm * tempo.beatUnit * PPQ);
           let currentTick = 0;
-          const mStartSec = measureStarts[sIdx].startSeconds;
+          const mStartSec = rawMeasureStarts[sIdx];
 
           for (const ev of voice.events) {
-            const evStartSeconds = mStartSec + currentTick * secondsPerTick;
-            const evDurationSeconds = ev.duration * secondsPerTick;
+            const rawStartSeconds = mStartSec + currentTick * secondsPerTick;
+            const evStartSeconds = warped ? warp(rawStartSeconds) : rawStartSeconds;
+            const evDurationSeconds = warped
+              ? warp(mStartSec + (currentTick + ev.duration) * secondsPerTick) - evStartSeconds
+              : ev.duration * secondsPerTick;
             const evEndSeconds = evStartSeconds + evDurationSeconds;
 
             const existingRanges = eventRanges.get(ev.id) ?? [];
@@ -218,9 +323,34 @@ export function buildSchedule(
             }
 
             if (ev.kind === 'note') {
+              // Hairpin (M11-1): which hairpin of this staff, if any, this note sits in
+              const pos = hairpinPlan.spans.length > 0 ? hairpinPlan.tickOf.get(ev.id) : undefined;
+              let span: HairpinSpan | undefined;
+              for (const candidate of hairpinPlan.spans) {
+                if (pos !== undefined && pos >= candidate.startTick && pos <= candidate.endTick) {
+                  span = candidate;
+                  break;
+                }
+                hairpinStartVelocity.delete(candidate.id);
+              }
+              if (span && !hairpinStartVelocity.has(span.id) && ev.id !== span.startEventId) {
+                hairpinStartVelocity.set(span.id, currentVelocity);
+              }
+
               // Dynamic marking update and persistence
               if (ev.dynamic && DYNAMICS_VELOCITY[ev.dynamic] !== undefined) {
                 currentVelocity = DYNAMICS_VELOCITY[ev.dynamic];
+              }
+
+              if (span && pos !== undefined) {
+                if (!hairpinStartVelocity.has(span.id)) hairpinStartVelocity.set(span.id, currentVelocity);
+                const startVelocity = hairpinStartVelocity.get(span.id)!;
+                const target = span.target ?? defaultHairpinTarget(startVelocity, span.type);
+                currentVelocity = hairpinVelocity(
+                  startVelocity,
+                  target,
+                  (pos - span.startTick) / (span.endTick - span.startTick)
+                );
               }
 
               let noteVelocity = currentVelocity;

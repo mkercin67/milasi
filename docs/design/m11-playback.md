@@ -1,6 +1,6 @@
 # M11 — Playback that follows the score
 
-Status: DRAFT for the owner's approval (01.12.2026). No code is written before the owner approves.
+Status: APPROVED by the owner on 01.12.2026 (all six questions as proposed). M11-1 in progress.
 
 ## 1. Where we are
 
@@ -157,3 +157,10 @@ Each step ends with `npm run check` green, CI green and the owner's check, as in
 - **Q6 — Better sound.** Keep the built-in synths in M11 (no new dependency or download) and open a separate milestone
   for SoundFont/sampled instruments afterwards (needs a free-licence sound source whose licence is compatible with
   GPL-3.0-or-later, verified before any file enters the repository), as proposed?
+
+## 8. Progress
+
+- **M11-1** (fermata and hairpins): `src/playback/timeWarp.ts` (score-wide warp, extra time inserted where the fermata event ends),
+  `src/playback/hairpinVelocity.ts` (straight ramp, default target two scale steps), both used by `buildSchedule`; hairpin spans
+  are planned per staff in score ticks, so repeats ramp the same way on every pass. Tests PB1-PB12. Without a fermata the
+  schedule arithmetic is exactly the old one.

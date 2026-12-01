@@ -78,9 +78,10 @@ describe('M7c-9b acceptance: Bach BWV 140/7, mm. 1-6', () => {
     expect(serializeScore(again, undefined, false) === serializeScore(score, undefined, false)).toBe(true);
   });
 
-  it('BA7: plays 12 s at the default tempo (6 bars of 4/4 at 120) with 90 notes (92 written, the two ties merged)', () => {
+  it('BA7: plays 14 s at the default tempo (6 bars of 4/4 at 120 plus the two fermatas held twice) with 90 notes (92 written, the two ties merged)', () => {
     const sched = buildSchedule(buildBachBwv140Mm1to6());
-    expect(sched.totalSeconds).toBeCloseTo(12, 6);
+    // 12 s written; each of the two fermatas (a half note, 1 s) is held for 2 s (M11-1)
+    expect(sched.totalSeconds).toBeCloseTo(14, 6);
     expect(sched.notes).toHaveLength(90);
   });
 
