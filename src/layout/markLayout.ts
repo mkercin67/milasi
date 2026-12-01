@@ -210,3 +210,78 @@ export function addMarkItems(score: Score, systems: LayoutSystem[]): void {
     p.container.items.push(p.item);
   }
 }
+
+/** Room left of a notehead for its accidental, and the extra height an accidental has above the head. */
+const REHEARSAL_ACCIDENTAL_LEFT = 1.8;
+const REHEARSAL_ACCIDENTAL_RISE = 1.2;
+/** Smallest clear gap between the bottom of a rehearsal box and what sits under it. */
+const REHEARSAL_CLEARANCE = 0.6;
+
+/**
+ * Lifts every rehearsal mark (box and letter) that would touch the music under it (M10).
+ * The mark is first placed at a fixed height above the staff; a high note, its accidental, a ledger line or a text
+ * mark above the note can reach into that space. Only the first staff of the system is looked at, and only the
+ * columns that overlap the box horizontally. Items are replaced, never mutated (cache safety).
+ */
+export function liftRehearsalBoxes(systems: LayoutSystem[]): void {
+  if (!systems.some((s) => s.items.some((it) => it.id.startsWith('rehearsal-')))) return;
+  const index = buildNoteheadIndex({ systems } as LayoutResult);
+
+  systems.forEach((sys, sysIdx) => {
+    const groups = new Map<string, LayoutItem[]>();
+    for (const it of sys.items) {
+      if (!it.id.startsWith('rehearsal-')) continue;
+      let key: string;
+      const box = /^rehearsal-box-(top|bottom|left|right)-(.*)$/.exec(it.id);
+      if (box) key = box[2];
+      else key = it.id.slice('rehearsal-'.length);
+      const list = groups.get(key) ?? [];
+      list.push(it);
+      groups.set(key, list);
+    }
+    if (groups.size === 0) return;
+
+    const firstStaffTop = Math.min(...Array.from(index.values()).filter((n) => n.systemIndex === sysIdx).map((n) => n.staffTop), 0);
+    const replacements = new Map<string, LayoutItem>();
+
+    for (const items of groups.values()) {
+      const lines = items.filter((it) => it.kind === 'line');
+      if (lines.length === 0) continue;
+      const x1 = Math.min(...lines.map((l) => l.x));
+      const x2 = Math.max(...lines.map((l) => l.x2 ?? l.x));
+      const bottom = Math.max(...lines.map((l) => Math.max(l.y ?? 0, l.y2 ?? 0)));
+
+      // Highest point of anything under the box, in the columns that overlap it.
+      let obstacle = Infinity;
+      for (const nh of index.values()) {
+        if (nh.systemIndex !== sysIdx || nh.staffTop !== firstStaffTop) continue;
+        if (nh.rightX < x1 || nh.x - REHEARSAL_ACCIDENTAL_LEFT > x2) continue;
+        obstacle = Math.min(obstacle, nh.topY - REHEARSAL_ACCIDENTAL_RISE);
+      }
+      for (const it of sys.items) {
+        if (it.id.startsWith('rehearsal-') || it.kind === 'line' || !it.eventId) continue;
+        if (!(it.type?.startsWith('text-') || it.type?.startsWith('bowing-'))) continue;
+        const width = it.kind === 'text' ? estimateMarkWidth(it.text ?? '', it.fontSize ?? MARK_FONT_SIZE) : BOW_WIDTH;
+        if (it.x + width < x1 || it.x > x2) continue;
+        if (it.staffId && it.staffId !== sys.staves[0]?.id) continue; // staff-zero-ok: first staff of the system carries the rehearsal mark
+        const top = it.kind === 'text' ? it.y - (it.fontSize ?? MARK_FONT_SIZE) : it.y - BOW_HEIGHT;
+        obstacle = Math.min(obstacle, top);
+      }
+      if (!Number.isFinite(obstacle)) continue;
+      const lift = bottom - (obstacle - REHEARSAL_CLEARANCE);
+      if (lift <= 0) continue;
+      for (const it of items) {
+        replacements.set(it.id, {
+          ...it,
+          y: it.y - lift,
+          ...(it.y2 !== undefined ? { y2: it.y2 - lift } : {}),
+        });
+      }
+    }
+    if (replacements.size === 0) return;
+
+    const swap = (arr: LayoutItem[]): LayoutItem[] => arr.map((it) => replacements.get(it.id) ?? it);
+    sys.items = swap(sys.items);
+    for (const st of sys.staves) st.items = swap(st.items);
+  });
+}

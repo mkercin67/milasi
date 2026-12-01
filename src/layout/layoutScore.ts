@@ -6,7 +6,7 @@
  * non-last system justification, and manual visual overrides.
  */
 
-import { addMarkItems } from './markLayout';
+import { addMarkItems, liftRehearsalBoxes } from './markLayout';
 import { applySkylineSpacing } from './skylineSpacing';
 import { clefAt, clefAtMeasureStart, sameClef } from '../core/clef';
 import { Clef, Score, Staff } from '../core/model';
@@ -56,8 +56,8 @@ export * from './systemBeams';
 const STAFF_GAP_SP = 7.0; // between two staves of one part (grand staff)
 /** Rehearsal mark box (M10): sizes in staff spaces; the box sits above the tempo text when a measure has both. */
 const REHEARSAL_FONT_SIZE = 1.8;
-const REHEARSAL_CHAR_WIDTH = 1.2;
-const REHEARSAL_BOX_PADDING = 0.8;
+const REHEARSAL_CHAR_WIDTH = 1.3;
+const REHEARSAL_BOX_PADDING = 0.65;
 const REHEARSAL_BOX_HEIGHT = 2.6;
 const REHEARSAL_BOX_LINE = 0.14;
 const REHEARSAL_BOX_BOTTOM = -2.2;
@@ -636,8 +636,10 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
             REHEARSAL_BOX_HEIGHT,
             mDef.rehearsal.length * REHEARSAL_CHAR_WIDTH + REHEARSAL_BOX_PADDING * 2
           );
-          const x1 = contentOffset;
-          const x2 = contentOffset + boxWidth;
+          // Centred on the barline that opens the measure (as MuseScore does); at the start of a system the box
+          // starts at the system's start barline instead, so it never leaves the page.
+          const x1 = contentOffset === plan.headerWidth ? (plan.indent ?? 0) : contentOffset - boxWidth / 2;
+          const x2 = x1 + boxWidth;
           const edge = (suffix: string, ax: number, ay: number, bx: number, by: number): LayoutItem => ({
             id: `rehearsal-box-${suffix}-${mDef.id}`,
             kind: 'line',
@@ -921,6 +923,8 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
 
   // Text marks and bowing signs (M10-2) join the system items before skyline spacing.
   addMarkItems(score, systems);
+  // A rehearsal box never sits on the notes, accidentals or marks below it: lift it when they reach up into it.
+  liftRehearsalBoxes(systems);
 
   // Skyline spacing (M7b-4): grow the gap between staves wherever their content needs it.
   const skylineExtra = multiStaff ? applySkylineSpacing(systems, spanBottom) : 0;

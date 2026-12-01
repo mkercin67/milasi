@@ -131,4 +131,37 @@ describe('M10-2: text marks, bowing and rehearsal marks in the layout', () => {
     expect(t.staffId).toBe(marked.staves[1].id);
     expect(marked.staves[1].items.some((it) => it.id === t.id)).toBe(true);
   });
+
+  it('ML10: a one letter rehearsal box is square', () => {
+    const { score } = build();
+    const id = score.measures[0].id;
+    const items = itemsOf(setRehearsal(id, 'A').apply(score));
+    const w = find(items, `rehearsal-box-top-${id}`)!;
+    const h = find(items, `rehearsal-box-left-${id}`)!;
+    expect(Math.abs((w.x2 ?? 0) - w.x - ((h.y2 ?? 0) - h.y))).toBeLessThan(0.01);
+  });
+
+  it('ML11: a rehearsal box is lifted above a note that reaches up into it', () => {
+    const { score } = build();
+    const second = score.measures[1].id;
+    const high = createNote({ pitches: [createPitch('A', 6, 0)], baseType: 'quarter' });
+    const rest = [0, 1, 2].map(() => createNote({ pitches: [createPitch('C', 5, 0)], baseType: 'quarter' }));
+    const plainScore = structuredClone(score);
+    const low = createNote({ pitches: [createPitch('C', 5, 0)], baseType: 'quarter' });
+    plainScore.parts[0].staves[0].measures[second].voices[0].events = [low, ...rest];
+    score.parts[0].staves[0].measures[second].voices[0].events = [high, ...rest];
+    const lifted = find(itemsOf(setRehearsal(second, 'A').apply(score)), `rehearsal-box-bottom-${second}`)!;
+    const plain = find(itemsOf(setRehearsal(second, 'A').apply(plainScore)), `rehearsal-box-bottom-${second}`)!;
+    expect(lifted.y).toBeLessThan(plain.y - 1);
+  });
+
+  it('ML12: a rehearsal box inside a system is centred on the barline that opens its measure', () => {
+    const { score } = build();
+    const first = score.measures[0].id;
+    const second = score.measures[1].id;
+    const items = itemsOf(setRehearsal(second, 'B').apply(score));
+    const bar = find(items, `barline-${first}`)!;
+    const top = find(items, `rehearsal-box-top-${second}`)!;
+    expect(Math.abs((top.x + (top.x2 ?? 0)) / 2 - bar.x)).toBeLessThan(0.3);
+  });
 });

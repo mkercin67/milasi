@@ -15,6 +15,7 @@ import { LayoutItem, LayoutSystem } from '../layout/types';
 import { getGlyphChar } from '../render/smufl';
 import { UNITS_PER_EM } from '../render/glyphPaths.generated';
 import { glyphScaleAttr } from '../render/renderSvg';
+import { itemKeys } from './scoreView/itemKeys';
 import { systemViewPropsEqual } from './scoreView/systemEquality';
 
 /** Editor-view colour of courtesy accidentals (exports draw them black). */
@@ -66,6 +67,12 @@ export const SystemView: React.FC<SystemViewProps> = React.memo(
       return { staffLines, eventGroups, standaloneItems };
     }, [system.items]);
 
+    // React keys: repeated layout ids (all time signatures of a system) get an occurrence number, see itemKeys.
+    const keyOf = useMemo(() => {
+      const keys = itemKeys(system.items);
+      return (item: LayoutItem): string => keys.get(item) ?? item.id;
+    }, [system.items]);
+
     // Combine 5 staff lines into 1 SVG <path>
     const staffLinesPath = useMemo(() => {
       if (staffLines.length === 0) return null;
@@ -111,7 +118,7 @@ export const SystemView: React.FC<SystemViewProps> = React.memo(
             .join(' ') + ' Z';
         return (
           <path
-            key={item.id}
+            key={keyOf(item)}
             data-id={item.id}
             data-beam-group={item.beamGroupId}
             data-event-ids={item.eventIds?.join(',')}
@@ -130,7 +137,7 @@ export const SystemView: React.FC<SystemViewProps> = React.memo(
         const strokeWidth = (item.thickness ?? 0.13) * staffSpacePx;
         return (
           <line
-            key={item.id}
+            key={keyOf(item)}
             data-id={item.id}
             data-event-id={item.eventId}
             x1={pxX}
@@ -148,7 +155,7 @@ export const SystemView: React.FC<SystemViewProps> = React.memo(
         if (useTextFallback) {
           return (
             <text
-              key={item.id}
+              key={keyOf(item)}
               data-id={item.id}
               data-event-id={item.eventId}
               x={pxX}
@@ -171,7 +178,7 @@ export const SystemView: React.FC<SystemViewProps> = React.memo(
 
         return (
           <use
-            key={item.id}
+            key={keyOf(item)}
             data-id={item.id}
             data-event-id={item.eventId}
             href={`#glyph-${item.glyph}`}
@@ -186,7 +193,7 @@ export const SystemView: React.FC<SystemViewProps> = React.memo(
         const isHeader = item.id.startsWith('header-');
         return (
           <text
-            key={item.id}
+            key={keyOf(item)}
             data-id={item.id}
             data-event-id={item.eventId}
             x={pxX}

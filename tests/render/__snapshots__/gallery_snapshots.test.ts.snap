@@ -1899,11 +1899,11 @@ exports[`H1 Regression Gallery: Golden Snapshot Tests > golden snapshot matches 
     <text data-id="tempo-text-uuid-normalized" x="31.999999999999996" y="107.5" fill="currentColor" font-family="&quot;Times New Roman&quot;, Times, &quot;Liberation Serif&quot;, serif" font-size="12.5px" font-weight="bold">Andante</text>
     <use data-id="tempo-glyph-uuid-normalized" href="#glyph-metNoteQuarterUp" transform="translate(82.5, 107.5) scale(0.04)" fill="currentColor" />
     <text data-id="tempo-bpm-uuid-normalized" x="96.5" y="107.5" fill="currentColor" font-family="&quot;Times New Roman&quot;, Times, &quot;Liberation Serif&quot;, serif" font-size="12px" font-weight="bold"> = 80</text>
-    <line data-id="rehearsal-box-top-uuid-normalized" x1="31.999999999999996" y1="61.5" x2="60" y2="61.5" stroke="currentColor" stroke-width="1.4000000000000001" stroke-linecap="butt" />
-    <line data-id="rehearsal-box-bottom-uuid-normalized" x1="31.999999999999996" y1="87.5" x2="60" y2="87.5" stroke="currentColor" stroke-width="1.4000000000000001" stroke-linecap="butt" />
-    <line data-id="rehearsal-box-left-uuid-normalized" x1="31.999999999999996" y1="61.5" x2="31.999999999999996" y2="87.5" stroke="currentColor" stroke-width="1.4000000000000001" stroke-linecap="butt" />
-    <line data-id="rehearsal-box-right-uuid-normalized" x1="60" y1="61.5" x2="60" y2="87.5" stroke="currentColor" stroke-width="1.4000000000000001" stroke-linecap="butt" />
-    <text data-id="rehearsal-uuid-normalized" x="40" y="81" fill="currentColor" font-family="&quot;Times New Roman&quot;, Times, &quot;Liberation Serif&quot;, serif" font-size="18px" font-weight="bold">A</text>
+    <line data-id="rehearsal-box-top-uuid-normalized" x1="0" y1="61.5" x2="26" y2="61.5" stroke="currentColor" stroke-width="1.4000000000000001" stroke-linecap="butt" />
+    <line data-id="rehearsal-box-bottom-uuid-normalized" x1="0" y1="87.5" x2="26" y2="87.5" stroke="currentColor" stroke-width="1.4000000000000001" stroke-linecap="butt" />
+    <line data-id="rehearsal-box-left-uuid-normalized" x1="0" y1="61.5" x2="0" y2="87.5" stroke="currentColor" stroke-width="1.4000000000000001" stroke-linecap="butt" />
+    <line data-id="rehearsal-box-right-uuid-normalized" x1="26" y1="61.5" x2="26" y2="87.5" stroke="currentColor" stroke-width="1.4000000000000001" stroke-linecap="butt" />
+    <text data-id="rehearsal-uuid-normalized" x="6.5" y="81" fill="currentColor" font-family="&quot;Times New Roman&quot;, Times, &quot;Liberation Serif&quot;, serif" font-size="18px" font-weight="bold">A</text>
     <use data-id="timesig-num-0" href="#glyph-timeSig4" transform="translate(31.999999999999996, 141.5) scale(0.04)" fill="currentColor" />
     <use data-id="timesig-den-0" href="#glyph-timeSig4" transform="translate(31.999999999999996, 161.5) scale(0.04)" fill="currentColor" />
     <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(61.99999999999999, 136.5) scale(0.04)" fill="currentColor" />

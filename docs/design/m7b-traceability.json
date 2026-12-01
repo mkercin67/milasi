@@ -3126,5 +3126,45 @@
     "testFile": "tests/io/m10_acceptance.test.ts",
     "testName": "AC4: the marks phrase keeps its texts and bowing through ABC; the rehearsal marks come back as texts above their first note",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B383",
+    "description": "M10 a one letter rehearsal box is square",
+    "codeLocation": "src/layout/markLayout.ts liftRehearsalBoxes, src/layout/layoutScore.ts",
+    "testFile": "tests/layout/m10_marks_layout.test.ts",
+    "testName": "ML10: a one letter rehearsal box is square",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B384",
+    "description": "M10 rehearsal box clears the notes under it",
+    "codeLocation": "src/layout/markLayout.ts liftRehearsalBoxes, src/layout/layoutScore.ts",
+    "testFile": "tests/layout/m10_marks_layout.test.ts",
+    "testName": "ML11: a rehearsal box is lifted above a note that reaches up into it",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B385",
+    "description": "M10 rehearsal box centred on the opening barline of its measure",
+    "codeLocation": "src/layout/layoutScore.ts rehearsal block",
+    "testFile": "tests/layout/m10_marks_layout.test.ts",
+    "testName": "ML12: a rehearsal box inside a system is centred on the barline that opens its measure",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B386",
+    "description": "M10 unique React keys for repeated layout ids (time signatures)",
+    "codeLocation": "src/ui/scoreView/itemKeys.ts, src/ui/SystemView.tsx",
+    "testFile": "tests/ui/system_view_equality.test.ts",
+    "testName": "E4: every item of a system with several time signatures gets its own React key",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B387",
+    "description": "M10 unique React keys for repeated layout ids (time signatures)",
+    "codeLocation": "src/ui/scoreView/itemKeys.ts, src/ui/SystemView.tsx",
+    "testFile": "tests/ui/system_view_equality.test.ts",
+    "testName": "E5: the first item with an id keeps the plain id, later ones are numbered",
+    "status": "DONE"
   }
 ]
