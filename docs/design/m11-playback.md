@@ -1,6 +1,6 @@
 # M11 — Playback that follows the score
 
-Status: APPROVED by the owner on 01.12.2026 (all six questions as proposed). M11-1 to M11-5 done; M11-6 (acceptance and docs) written, waiting for the owner's approval to close.
+Status: CLOSED on 02.12.2026 (approved by the owner on 01.12.2026, all six questions as proposed; M11-1 to M11-6 done, CI #166 green, owner checks positive).
 
 ## 1. Where we are
 

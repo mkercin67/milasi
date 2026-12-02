@@ -1,7 +1,7 @@
 # Feature parity matrix (MuseScore / Finale class, Western notation)
 
 Status: LIVING DOCUMENT. Referenced by `docs/design/m7c-plan.md` section 8.
-Scope: Western notation only. Turkish repertoire (koma, makam) is deferred to M13 and listed once at the end.
+Scope: Western notation only. Turkish repertoire (koma, makam) is deferred to M15 and listed once at the end.
 Statuses: **DONE** (on main), **PLANNED Mx** (scheduled), **GAP** (not yet scheduled, needs a decision),
 **NOT PLANNED** (deliberately out of scope). The "needed by" column names the real score or user need that
 motivated the row, so priorities follow use, not feature lists.
@@ -40,8 +40,10 @@ motivated the row, so priorities follow use, not feature lists.
 | Ornaments: trill, mordent, inverted mordent, turn | DONE v1 (M7c-3): sign above the note, toolbar only; played since M11-2 | Barge BWV 1030 m. 10, BWV 772, K. 545 |
 | Trill extension line, arpeggio, glissando | GAP | keyboard and string repertoire |
 | Ottava lines (8va, 8vb) | GAP | flute, piano high register |
-| Pedal markings | PLANNED M12 | piano |
-| Figured bass | PLANNED M12 | Baroque continuo |
+| Fingering numbers | PLANNED M12 | students |
+| Sampled instrument sounds (SoundFont) | PLANNED M13 | all |
+| Pedal markings | PLANNED M14 | piano |
+| Figured bass | PLANNED M14 | Baroque continuo |
 
 ## 4. Structure
 | Feature | Status | Needed by |
@@ -61,7 +63,7 @@ motivated the row, so priorities follow use, not feature lists.
 | Lyrics verse 1, hyphens, melismas, polyphonic measures | DONE | vocal |
 | Multi-verse lyrics | DONE v1 (M7c-7): up to 8 verses, stacked; no verse-number labels | hymns, songs |
 | Note-name layer (solfege and letter) | DONE | students |
-| Chord symbols (guitar style) | GAP | lead sheets |
+| Chord symbols (guitar style) | PLANNED M12 | lead sheets |
 
 ## 6. Input and editing
 | Feature | Status | Needed by |
@@ -101,7 +103,7 @@ motivated the row, so priorities follow use, not feature lists.
 | Manual position overrides | DONE (position mode) | all |
 | Style settings (staff size, fonts, spacing) | GAP | printing |
 
-## 9. Deferred, Turkish repertoire (M13 and later)
+## 9. Deferred, Turkish repertoire (M15 and later)
 Koma accidentals, makam key signatures, Turkish note names for playback and microtonal playback.
 
 ## 10. How this table is used
