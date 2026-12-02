@@ -1,6 +1,6 @@
 # M11 — Playback that follows the score
 
-Status: APPROVED by the owner on 01.12.2026 (all six questions as proposed). M11-1 in progress.
+Status: APPROVED by the owner on 01.12.2026 (all six questions as proposed). M11-1 to M11-5 done; M11-6 (acceptance and docs) written, waiting for the owner's approval to close.
 
 ## 1. Where we are
 
@@ -185,3 +185,7 @@ Each step ends with `npm run check` green, CI green and the owner's check, as in
   `renderNotesOffline` in `toneEngine.ts` (Tone.Offline with the same synths, limiter and volume as live playback; the synth setup is shared with `ToneEngine`
   so the file sounds like playback). "Ses (.wav)" in the export dialog; no progress bar in v1 (a few seconds for a short piece). Tests PB50-PB60;
   the offline render itself needs a real WebAudio and is checked by listening.
+- **M11-6** (acceptance and docs): `tests/playback/m11_acceptance.test.ts` plays the acceptance pieces through the `Player` into a `FakeEngine` and compares them
+  note by note with the schedule: Meditation (every note, the crescendo of mm. 15-16 rises from the pp to the f), BWV 140 (every fermata note lasts twice as long, the piece
+  gets longer), BWV 772 and K. 545 (trills start with the written note and stay inside its length), the text marks phrase (pizz. bar plucked, arco bar not), the audio file
+  triggers equal the schedule, and a sanity pass over all five pieces. Tests PB61-PB67. `KNOWN_ISSUES.md` has a section "Playback of the score marks"; `feature-parity.md` rows updated.

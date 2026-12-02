@@ -3646,5 +3646,61 @@
     "testFile": "tests/playback/m11_wav.test.tsx",
     "testName": "PB60: the export dialog offers the audio file next to MIDI",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B448",
+    "description": "M11-6 the Meditation is played note for note as scheduled",
+    "codeLocation": "src/playback/schedule.ts, src/playback/player.ts, src/playback/exportAudio.ts",
+    "testFile": "tests/playback/m11_acceptance.test.ts",
+    "testName": "PB61: the Meditation is played note for note as scheduled",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B449",
+    "description": "M11-6 the crescendo of the Meditation rises from pp to f",
+    "codeLocation": "src/playback/schedule.ts, src/playback/player.ts, src/playback/exportAudio.ts",
+    "testFile": "tests/playback/m11_acceptance.test.ts",
+    "testName": "PB62: the crescendo of the Meditation (mm. 15-16) rises from the pp of m. 14 to the f of m. 17",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B450",
+    "description": "M11-6 BWV 140 fermata notes are held twice as long",
+    "codeLocation": "src/playback/schedule.ts, src/playback/player.ts, src/playback/exportAudio.ts",
+    "testFile": "tests/playback/m11_acceptance.test.ts",
+    "testName": "PB63: BWV 140 holds every fermata note for twice its length and the whole piece gets longer",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B451",
+    "description": "M11-6 BWV 772 and K. 545 trills stay inside the written note",
+    "codeLocation": "src/playback/schedule.ts, src/playback/player.ts, src/playback/exportAudio.ts",
+    "testFile": "tests/playback/m11_acceptance.test.ts",
+    "testName": "PB64: BWV 772 and K. 545 trills start with the written note and stay inside its length",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B452",
+    "description": "M11-6 pizz. bar of the text marks phrase is plucked",
+    "codeLocation": "src/playback/schedule.ts, src/playback/player.ts, src/playback/exportAudio.ts",
+    "testFile": "tests/playback/m11_acceptance.test.ts",
+    "testName": "PB65: the pizz. bar of the text marks phrase is plucked, the arco bar is not",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B453",
+    "description": "M11-6 audio file triggers equal the playback schedule",
+    "codeLocation": "src/playback/schedule.ts, src/playback/player.ts, src/playback/exportAudio.ts",
+    "testFile": "tests/playback/m11_acceptance.test.ts",
+    "testName": "PB66: the audio file has the same notes as playback, with the pizzicato style kept",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B454",
+    "description": "M11-6 all acceptance pieces schedule sane times",
+    "codeLocation": "src/playback/schedule.ts, src/playback/player.ts, src/playback/exportAudio.ts",
+    "testFile": "tests/playback/m11_acceptance.test.ts",
+    "testName": "PB67: every acceptance piece has finite times and positive lengths, in a schedule that ends after its last note",
+    "status": "DONE"
   }
 ]

@@ -42,7 +42,7 @@ This document lists known constraints and architectural trade-offs in the curren
 - **Scope Limits:** Nested repeats without matching delimiters trigger validation errors (`nested-repeat`). Multiple lyric verses (verse > 1) and complex melisma curves are deferred to Phase 2.
 
 - **Tuplets (M7c-2b, v1):** Only 3:2 can be entered from the UI (toolbar "3" or `Q` in input mode). A tuplet number is drawn, but no bracket for unbeamed groups. Unequal groups, nested tuplets, in-place duration change of a tuplet slot, and mouse-entry/clipboard behaviour with tuplets are not yet verified. See `docs/design/m7c-2b-tuplets.md`.
-- **Ornaments (M7c-3, v1):** one ornament per note, drawn above the note; toolbar buttons only (no keyboard shortcut yet); no wavy continuation line for a trill over several notes, no accidental above or below the sign, playback ignores ornaments (M11). "Notasyonu temizle" does not remove ornaments yet. See `docs/design/m7c-3-ornaments.md`.
+- **Ornaments (M7c-3, v1):** one ornament per note, drawn above the note; toolbar buttons only (no keyboard shortcut yet); no wavy continuation line for a trill over several notes, no accidental above or below the sign. Playback plays them (M11-2, see the playback section below). "Notasyonu temizle" does not remove ornaments yet. See `docs/design/m7c-3-ornaments.md`.
 - **Grace notes (M7c-3b, v1):** drawn only in single-voice staff measures (polyphonic measures ignore them); a grace note cannot be selected or clicked on its own; the slur to the main note is always drawn; grace entry keys are not in the keymap (so not in `SHORTCUTS.md`); "Notasyonu temizle" does not clear grace notes (use "Süsleri sil"); playback follows a v1 convention (acciaccatura at most a 32nd, appoggiatura half of the main note; no long appoggiatura rule for dotted main notes). See `docs/design/m7c-3b-grace-notes.md`.
 - **Ensembles (M7c-6, v1):** brackets are a thick bar with two short serifs (no curled SMuFL ends); part labels are single-line estimates by character count (multi-line names are split at line breaks); no hiding of empty staves; the Parts dialog groups ALL parts at once (no partial groups from the UI yet); the status bar shows "Staff n/m" only inside a multi-staff part; selection, clipboard and paste stay inside one staff.
 
@@ -50,6 +50,15 @@ This document lists known constraints and architectural trade-offs in the curren
 - No verse-number labels ("1.", "2.") are drawn before the first syllable.
 - At most 8 verses; the verse is chosen with the selector in lyrics mode (no shortcut).
 - In polyphonic measures lyric lines are stacked per measure; alignment across voices is approximate.
+
+## Playback of the score marks (M11, v1)
+- **Fermata:** the held note lasts twice its written length and every part waits for it (one score-wide pause); a fermata on a rest holds the rest. No separate time for a fermata on a barline or a caesura.
+- **Hairpins:** a straight velocity ramp from the dynamic in force to a target two dynamic steps away (or the next written dynamic); no curve, no "niente".
+- **Ornaments:** trill (from the upper note, 32nds), mordent, inverted mordent and turn are approximations: neighbours are diatonic from the key signature (an accidental written above or below the sign is not supported yet); a tied note, a note with grace notes and a note too short play as written.
+- **"pizz." / "arco":** read from the text marks, per voice, for string instruments only; the plucked sound is a short synthetic pluck, not a sampled one.
+- **Not played yet:** gradual tempo changes ("rit.", "accel."), jumps (D.C., D.S., segno, coda), pedal, "tremolo".
+- **Practice tools:** a speed change reaches only the notes not yet handed to the engine (up to one second later); in a fermata bar the metronome keeps the written beat grid.
+- **WAV export:** always at the written tempo (speed, loop, count-in and metronome are not in the file); no progress bar; the offline render needs a real WebAudio and is checked by listening.
 
 ## Per-part playback (M7c-8, v1)
 - Mute, solo and volume are per part; the two staves of a piano move together.
@@ -60,7 +69,7 @@ This document lists known constraints and architectural trade-offs in the curren
 ## Acceptance corpus (M7c-9, v3.2 exit audit)
 - **Cross-part selection and clipboard:** selecting or copying across several parts or staves at once is out of scope for v3.2; selection works inside one staff (all its voices). Planned with the page and layout work, not before.
 - **Marks the editions print that are not supported yet** (all listed in `docs/review/m7c-9-*-gaps.md`): a slide (fall) mark, courtesy time signature and clef before a system break, parenthesised courtesy accidentals. Boxed rehearsal marks, text expressions and bowing signs were added in M10.
-- **Text marks (M10):** a text mark sits on one note or rest (up to four, 64 characters each); free-standing text between notes, text that spans bars and chord symbols are not supported (chord symbols and fingering numbers are candidates for the milestone after M11). Playback ignores the texts ("pizz.", "arco" will change the sound in M11). ABC has no italic or upright style and no box: plain text comes back as expression text and a rehearsal mark as an ordinary text above the first note. The static SVG renderer used by the page view and print draws the marks, but still omits ornaments, fermatas and tuplet numbers (found during M10-2).
+- **Text marks (M10):** a text mark sits on one note or rest (up to four, 64 characters each); free-standing text between notes, text that spans bars and chord symbols are not supported (chord symbols and fingering numbers are candidates for the milestone after M11). Playback reads only "pizz." and "arco" (M11-3); other texts are ignored by playback. ABC has no italic or upright style and no box: plain text comes back as expression text and a rehearsal mark as an ordinary text above the first note. The static SVG renderer used by the page view and print draws the marks, but still omits ornaments, fermatas and tuplet numbers (found during M10-2).
 - **Header clef at tick 0:** a clef change at tick 0 is drawn as the staff's header clef; the printed sequence bass clef, C, treble clef of K. 545 m. 4 to 5 is shown as treble only.
 - **Performance gate:** the relayout of a 50-measure four-staff score with three lyric verses measures 11.6 ms at p95 in isolation (owner's machine) (gate 30 ms; test gates 60 ms under load). The gate measures layout; React paint and the mixer panel were not part of that measurement.
 - **Owner sign-off:** given on 25.11.2026: the owner compared all seven fixtures with the scans on screen (plan section 7).

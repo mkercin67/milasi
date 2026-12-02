@@ -37,7 +37,7 @@ motivated the row, so priorities follow use, not feature lists.
 | Text expressions ("cresc.", "dolce", "espr.", "pizz.", "arco"), bowing signs (down-bow, up-bow) | DONE (M10: text marks above or below a note or rest, three styles, down-bow and up-bow; MusicXML and ABC; chord symbols and fingering are not part of it) | Barge BWV 1030 (expected) |
 | Tempo text and BPM | DONE (basic); styled text M10 | BWV 1030 "Andante" |
 | Fermata, breath mark, caesura | DONE (M7c-2) | chorales, wind parts |
-| Ornaments: trill, mordent, inverted mordent, turn | DONE v1 (M7c-3): sign above the note, toolbar only, ignored by playback (M11) | Barge BWV 1030 m. 10, BWV 772, K. 545 |
+| Ornaments: trill, mordent, inverted mordent, turn | DONE v1 (M7c-3): sign above the note, toolbar only; played since M11-2 | Barge BWV 1030 m. 10, BWV 772, K. 545 |
 | Trill extension line, arpeggio, glissando | GAP | keyboard and string repertoire |
 | Ottava lines (8va, 8vb) | GAP | flute, piano high register |
 | Pedal markings | PLANNED M12 | piano |
@@ -84,9 +84,12 @@ motivated the row, so priorities follow use, not feature lists.
 | ABC import | DONE v1 (M9-7, "Aç" button reads .abc, report dialog); owner check done 30.11.2026 | folk tunes, every application |
 | ABC export | DONE v1 (M9-8, "Dışa aktar" dialog); owner check done 30.11.2026 | folk tunes, every application |
 | MIDI export (.mid) | DONE v1 (M9-9, "Dışa aktar" dialog); owner check done 30.11.2026 | every application |
-| MIDI export, audio export (WAV or MP3) | GAP | students |
+| Audio export (WAV) | DONE v1 (M11-5, "Dışa aktar" dialog); owner check done 02.12.2026 | students |
+| Audio export (MP3) | GAP | students |
 | Playback: metrical, with dynamics | DONE | all |
-| Playback: fermata pause, ornaments, repeats | PLANNED M11 | all |
+| Playback: repeats | DONE (M6d) | all |
+| Playback: fermata pause, hairpin ramp, ornaments (trill, mordent, turn), pizz. / arco | DONE v1 (M11-1..M11-3) | all |
+| Playback: speed, loop, count-in, metronome | DONE v1 (M11-4) | students |
 | Per-part mute and solo, mixer | DONE v1 (M7c-8): one MIDI channel per part, mute and solo per staff | ensembles |
 
 ## 8. Engraving quality
