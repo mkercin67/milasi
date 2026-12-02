@@ -3790,5 +3790,125 @@
     "testFile": "tests/core/m12_chord_fingering.test.ts",
     "testName": "CS11: tying works whatever fingers the two notes have",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B466",
+    "description": "M12-2 chord symbol is upright text above the staff, left-aligned",
+    "codeLocation": "src/layout/markLayout.ts",
+    "testFile": "tests/layout/m12_chords_layout.test.ts",
+    "testName": "CL1: a chord symbol is an upright text item above the staff, left-aligned with its note column",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B467",
+    "description": "M12-2 chord symbol above a high note, text marks stack above it",
+    "codeLocation": "src/layout/markLayout.ts",
+    "testFile": "tests/layout/m12_chords_layout.test.ts",
+    "testName": "CL2: a chord symbol sits above a high note and above the text marks of lower rows, which stack above it",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B468",
+    "description": "M12-2 bowing closest to the note, chord symbol above",
+    "codeLocation": "src/layout/markLayout.ts",
+    "testFile": "tests/layout/m12_chords_layout.test.ts",
+    "testName": "CL3: a bowing sign stays closest to the note, the chord symbol is above it",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B469",
+    "description": "M12-2 long chord symbols never overlap",
+    "codeLocation": "src/layout/markLayout.ts",
+    "testFile": "tests/layout/m12_chords_layout.test.ts",
+    "testName": "CL4: two long chord symbols on neighbouring notes never overlap",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B470",
+    "description": "M12-2 chord symbol on a rest",
+    "codeLocation": "src/layout/markLayout.ts",
+    "testFile": "tests/layout/m12_chords_layout.test.ts",
+    "testName": "CL5: a chord symbol on a rest is placed over the rest",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B471",
+    "description": "M12-2 rehearsal box lifted above a chord symbol",
+    "codeLocation": "src/layout/markLayout.ts",
+    "testFile": "tests/layout/m12_chords_layout.test.ts",
+    "testName": "CL6: the rehearsal box is lifted above a long chord symbol that runs under it",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B472",
+    "description": "M12-2 finger of a single note above the notehead",
+    "codeLocation": "src/layout/markLayout.ts",
+    "testFile": "tests/layout/m12_chords_layout.test.ts",
+    "testName": "CL7: the finger of a single note is a music-font digit above the note, centred on the notehead",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B473",
+    "description": "M12-2 finger below the note on a bass-clef staff",
+    "codeLocation": "src/layout/markLayout.ts",
+    "testFile": "tests/layout/m12_chords_layout.test.ts",
+    "testName": "CL8: on a bass-clef staff the finger sits below the note",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B474",
+    "description": "M12-2 chord fingers left of their own noteheads",
+    "codeLocation": "src/layout/markLayout.ts",
+    "testFile": "tests/layout/m12_chords_layout.test.ts",
+    "testName": "CL9: the fingers of a chord stand left of their own noteheads, each at the height of its tone",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B475",
+    "description": "M12-2 chord fingers left of the accidental",
+    "codeLocation": "src/layout/markLayout.ts",
+    "testFile": "tests/layout/m12_chords_layout.test.ts",
+    "testName": "CL10: the digits of a chord with an accidental stand left of the accidental",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B476",
+    "description": "M12-2 finger and chord symbol stack",
+    "codeLocation": "src/layout/markLayout.ts",
+    "testFile": "tests/layout/m12_chords_layout.test.ts",
+    "testName": "CL11: a finger and a chord symbol together stack: finger closest, chord symbol above it",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B477",
+    "description": "M12-2 chord symbol widens the grand staff gap",
+    "codeLocation": "src/layout/markLayout.ts",
+    "testFile": "tests/layout/m12_chords_layout.test.ts",
+    "testName": "CL12: a chord symbol in the lower staff of a grand staff pushes the staves apart",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B478",
+    "description": "M12-2 layout is repeatable and cache safe",
+    "codeLocation": "src/layout/markLayout.ts",
+    "testFile": "tests/layout/m12_chords_layout.test.ts",
+    "testName": "CL13: the layout items of a score are the same on a second run (cache safe), also after a symbol is removed",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B479",
+    "description": "M12-2 SVG draws chord symbol and fingering glyph",
+    "codeLocation": "src/layout/markLayout.ts, src/render/glyphPaths.generated.ts, src/ui/galleryCases.ts",
+    "testFile": "tests/render/m12_chords_render.test.ts",
+    "testName": "CR1: the SVG has the chord symbol text and the fingering glyph of a marked note",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B480",
+    "description": "M12-2 gallery card for chord symbols and fingering",
+    "codeLocation": "src/layout/markLayout.ts, src/render/glyphPaths.generated.ts, src/ui/galleryCases.ts",
+    "testFile": "tests/render/m12_chords_render.test.ts",
+    "testName": "CR2: the gallery card for chord symbols and fingering is valid and draws every symbol and digit",
+    "status": "DONE"
   }
 ]

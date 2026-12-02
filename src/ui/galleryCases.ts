@@ -28,7 +28,7 @@ import {
   setClefChange,
   setRehearsal,
 } from '../core/commands';
-import { setTextMarks, toggleBowing } from '../core/notationCommands';
+import { setChordSymbol, setFingering, setTextMarks, toggleBowing } from '../core/notationCommands';
 import {
   setMeasureEventsViaCommands,
   qNote,
@@ -702,6 +702,29 @@ export function getGalleryCases(): GalleryCase[] {
         score = setTextMarks(m1[3].id, [{ text: 'poco a poco cresc.', style: 'expression', placement: 'below' }]).apply(score);
         score = toggleBowing(m1[1].id, 'down').apply(score);
         score = toggleBowing(m1[2].id, 'up').apply(score);
+        return score;
+      },
+    },
+    {
+      id: 'chords-fingering',
+      title: '39. Chord Symbols and Fingering',
+      description: 'Chord symbols above the staff (left-aligned with the note), a finger number above each single note and left of each tone of a chord.',
+      build: () => {
+        let score = createEmptyScore({ title: '39. Chord Symbols and Fingering', measures: 2 });
+        const m1 = [qNote('E', 5), qNote('F', 5), qNote('G', 5), qNote('A', 5)];
+        const chord = createNote({ pitches: [createPitch('E', 4, 0), createPitch('G', 4, 0), createPitch('C', 5, 0)], baseType: 'half' });
+        const tail = createNote({ pitches: [createPitch('G', 4, 0)], baseType: 'half' });
+        score = setMeasureEventsViaCommands(score, 0, m1);
+        score = setMeasureEventsViaCommands(score, 1, [chord, tail]);
+        ['C', 'Dm7', 'G7/B', 'Am'].forEach((text, i) => {
+          score = setChordSymbol(m1[i].id, text).apply(score);
+          score = setFingering(m1[i].id, 0, ([1, 2, 3, 4] as const)[i]).apply(score);
+        });
+        score = setChordSymbol(chord.id, 'F#m7b5').apply(score);
+        score = setFingering(chord.id, 0, 1).apply(score);
+        score = setFingering(chord.id, 1, 3).apply(score);
+        score = setFingering(chord.id, 2, 5).apply(score);
+        score = setChordSymbol(tail.id, 'N.C.').apply(score);
         return score;
       },
     },

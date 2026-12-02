@@ -6,6 +6,9 @@
  *  - are ordinary layout items (ScoreView, page view and print draw them without extra code),
  *  - take part in the skyline spacing between staves and in the header clearance of system 0.
  *
+ * M12 adds chord symbols (text above the staff, left-aligned with the note column) and fingering numbers (music-font
+ * digits: above a single note, below it on a bass-clef staff, left of each notehead of a chord) to the same pass.
+ *
  * Placement rules (staff spaces, y grows downward, staff lines are 0..4):
  *  - A mark is centred on its event column. Above marks sit above the staff and clear of the stem, of the
  *    articulations drawn above the note, of an ornament and of a fermata above. A bowing sign sits closest to
@@ -14,9 +17,13 @@
  *  - Marks of the same staff and side that would overlap are pushed to the right (never overprinted).
  */
 
+import { formatChordSymbol } from '../core/chordSymbol';
+import { clefAtMeasureStart } from '../core/clef';
 import type { Score } from '../core/model';
 import { allStaves } from '../core/staffLookup';
+import { NOTEHEAD_WIDTH } from './layoutPrimitives';
 import { buildNoteheadIndex } from './notations';
+import { pitchToStaffPosition } from './pitch';
 import type { LayoutItem, LayoutResult, LayoutSystem } from './types';
 
 const MARK_FONT_FAMILY = '"Times New Roman", Times, "Liberation Serif", serif';
@@ -24,6 +31,14 @@ const MARK_FONT_FAMILY = '"Times New Roman", Times, "Liberation Serif", serif';
 const MARK_FONT_SIZE = 1.3;
 /** Average advance of one character of the mark font, as a fraction of the font size (italic Times). */
 const CHAR_WIDTH_EM = 0.46;
+/** Chord symbols (M12): upright serif, a little larger than text marks. */
+const CHORD_FONT_SIZE = 1.7;
+const CHORD_CHAR_WIDTH_EM = 0.55;
+/** Fingering digits (Bravura fingering0..5): about one staff space tall and 0.9 wide. */
+const FINGER_HEIGHT = 1.0;
+const FINGER_WIDTH = 0.9;
+const FINGER_GAP = 0.35;
+const FINGER_GLYPHS = ['fingering0', 'fingering1', 'fingering2', 'fingering3', 'fingering4', 'fingering5'] as const;
 /** Smallest gap between two marks that sit side by side. */
 const MARK_GAP = 0.6;
 const ABOVE_GAP = 1.0;
@@ -42,8 +57,8 @@ const DYNAMIC_BASELINE = 6.5;
 const LYRIC_ROW = 2.0;
 
 /** Estimated width of a mark in staff spaces (no DOM measurement in layout code). */
-export function estimateMarkWidth(text: string, fontSize: number = MARK_FONT_SIZE): number {
-  return Math.max(fontSize, text.length * fontSize * CHAR_WIDTH_EM);
+export function estimateMarkWidth(text: string, fontSize: number = MARK_FONT_SIZE, charWidthEm: number = CHAR_WIDTH_EM): number {
+  return Math.max(fontSize, text.length * fontSize * charWidthEm);
 }
 
 interface Pending {
@@ -55,6 +70,8 @@ interface Pending {
   item: LayoutItem;
   container: LayoutSystem['staves'][number];
   multi: boolean;
+  /** Left edge for items that are aligned to the note column instead of centred (chord symbols). */
+  left?: number;
 }
 
 /**
@@ -69,7 +86,7 @@ export function addMarkItems(score: Score, systems: LayoutSystem[]): void {
       if (!sm) continue;
       for (const v of sm.voices) {
         for (const ev of v.events) {
-          if ((ev.texts && ev.texts.length > 0) || (ev.kind === 'note' && ev.bowing)) any = true;
+          if ((ev.texts && ev.texts.length > 0) || ev.chordSymbol || (ev.kind === 'note' && (ev.bowing || ev.pitches.some((p) => p.fingering !== undefined)))) any = true;
         }
       }
     }
@@ -78,6 +95,23 @@ export function addMarkItems(score: Score, systems: LayoutSystem[]): void {
 
   const index = buildNoteheadIndex({ systems } as LayoutResult);
   const pending: Pending[] = [];
+  // Items of one staff measure are laid out per event; chord fingers need the noteheads of a chord one by one.
+  let headsByEvent: Map<string, LayoutItem[]> | undefined;
+  const heads = (): Map<string, LayoutItem[]> => {
+    if (!headsByEvent) {
+      headsByEvent = new Map();
+      for (const sys of systems) {
+        for (const it of sys.items) {
+          if (it.kind === 'glyph' && it.eventId && it.glyph?.startsWith('notehead')) {
+            const list = headsByEvent.get(it.eventId) ?? [];
+            list.push(it);
+            headsByEvent.set(it.eventId, list);
+          }
+        }
+      }
+    }
+    return headsByEvent;
+  };
 
   for (const staff of allStaves(score)) {
     for (const mDef of score.measures) {
@@ -87,7 +121,8 @@ export function addMarkItems(score: Score, systems: LayoutSystem[]): void {
         for (const ev of v.events) {
           const texts = ev.texts ?? [];
           const bowing = ev.kind === 'note' ? ev.bowing : undefined;
-          if (texts.length === 0 && !bowing) continue;
+          const fingered = ev.kind === 'note' ? ev.pitches.map((p, i) => ({ i, finger: p.fingering })).filter((f) => f.finger !== undefined) : [];
+          if (texts.length === 0 && !bowing && !ev.chordSymbol && fingered.length === 0) continue;
           const nh = index.get(ev.id);
           if (!nh) continue;
           const sys = systems[nh.systemIndex];
@@ -107,6 +142,68 @@ export function addMarkItems(score: Score, systems: LayoutSystem[]): void {
             if (ev.ornament) top -= ORNAMENT_LIFT;
           }
           if (ev.fermata === 'above') top -= FERMATA_LIFT;
+
+          // Fingering (M12). The digits sit closest to the note; whatever else is above stacks over them.
+          let bottomFinger = -Infinity;
+          if (ev.kind === 'note' && fingered.length > 0) {
+            const addFinger = (i: number, y: number, x: number): void => {
+              const finger = ev.pitches[i].fingering as number;
+              pending.push({
+                systemIndex: nh.systemIndex,
+                staffKey: staff.id,
+                above: true,
+                centre: x,
+                width: FINGER_WIDTH,
+                multi,
+                container,
+                left: x,
+                item: {
+                  id: `${ev.id}-finger-${i}`,
+                  eventId: ev.id,
+                  systemIndex: nh.systemIndex,
+                  kind: 'glyph',
+                  glyph: FINGER_GLYPHS[finger],
+                  type: 'finger',
+                  x: 0,
+                  y: Number(y.toFixed(2)),
+                  ...(staffId ? { staffId } : {}),
+                },
+              });
+            };
+            if (ev.pitches.length === 1) {
+              const below = clefAtMeasureStart(score, staff, mDef.id).sign === 'F';
+              const x = nh.x + NOTEHEAD_WIDTH / 2 - FINGER_WIDTH / 2;
+              if (below) {
+                const y = nh.bottomY + FINGER_GAP + FINGER_HEIGHT;
+                bottomFinger = y + FINGER_GAP;
+                addFinger(0, y, x);
+              } else {
+                const articCount = ev.articulations?.length ?? 0;
+                let base = nh.topY;
+                if (articCount > 0 && nh.stemDirection === 'down') base = Math.min(base, nh.minY - articCount * ARTIC_STEP - ARTIC_BASE);
+                if (ev.ornament || ev.fermata === 'above') base = Math.min(base, top);
+                const y = base - FINGER_GAP;
+                top = Math.min(top, y - FINGER_HEIGHT - FINGER_GAP);
+                addFinger(0, y, x);
+              }
+            } else {
+              // A chord: each digit left of its notehead (and of its accidental). Noteheads are laid out from the lowest
+              // tone up, so the tones are sorted the same way to find the notehead of a pitch.
+              const clef = clefAtMeasureStart(score, staff, mDef.id);
+              const order = ev.pitches.map((_, i) => i).sort((a, b) => pitchToStaffPosition(ev.pitches[a], clef) - pitchToStaffPosition(ev.pitches[b], clef));
+              const eventHeads = heads().get(ev.id) ?? [];
+              const eventItems = sys.items.filter((it) => it.eventId === ev.id && it.id.includes('-acc-'));
+              for (const { i } of fingered) {
+                const rank = order.indexOf(i);
+                const head = eventHeads[rank];
+                if (!head) continue;
+                const acc = eventItems.find((it) => it.id === `${ev.id}-acc-${rank}`);
+                const stemLeft = nh.stemDirection === 'down' ? 0.3 : 0;
+                const right = (acc ? acc.x : head.x) - FINGER_GAP - (acc ? 0 : stemLeft);
+                addFinger(i, head.y + FINGER_HEIGHT / 2, right - FINGER_WIDTH);
+              }
+            }
+          }
 
           if (bowing) {
             pending.push({
@@ -132,8 +229,39 @@ export function addMarkItems(score: Score, systems: LayoutSystem[]): void {
             top -= BOW_HEIGHT + BOW_GAP;
           }
 
+          // Chord symbol (M12): left-aligned with the note column, above the bow sign and below the text marks.
+          if (ev.chordSymbol) {
+            const text = formatChordSymbol(ev.chordSymbol);
+            pending.push({
+              systemIndex: nh.systemIndex,
+              staffKey: staff.id,
+              above: true,
+              centre: nh.x,
+              width: estimateMarkWidth(text, CHORD_FONT_SIZE, CHORD_CHAR_WIDTH_EM),
+              multi,
+              container,
+              left: nh.x - 0.2,
+              item: {
+                id: `${ev.id}-chord`,
+                eventId: ev.id,
+                systemIndex: nh.systemIndex,
+                kind: 'text',
+                text,
+                type: 'chord-symbol',
+                x: 0,
+                y: Number((top - 0.5).toFixed(2)),
+                fontSize: CHORD_FONT_SIZE,
+                fontFamily: MARK_FONT_FAMILY,
+                fontStyle: 'normal',
+                textAnchor: 'start',
+                ...(staffId ? { staffId } : {}),
+              },
+            });
+            top -= CHORD_FONT_SIZE * 1.2;
+          }
+
           // Below side starts under the event, the staff, the articulations below and the dynamic / lyrics.
-          let bottom = Math.max(nh.staffTop + 4 + BELOW_GAP, nh.bottomY + BELOW_GAP);
+          let bottom = Math.max(nh.staffTop + 4 + BELOW_GAP, nh.bottomY + BELOW_GAP, bottomFinger + BELOW_GAP);
           if (ev.kind === 'note') {
             const articCount = ev.articulations?.length ?? 0;
             if (articCount > 0 && nh.stemDirection !== 'down') {
@@ -193,7 +321,7 @@ export function addMarkItems(score: Score, systems: LayoutSystem[]): void {
   const cloned = new Set<LayoutSystem['staves'][number]>();
   for (const p of pending) {
     const isText = p.item.kind === 'text';
-    let x = p.centre - p.width / 2;
+    let x = p.left ?? p.centre - p.width / 2;
     if (isText) {
       const key = `${p.systemIndex}|${p.staffKey}|${p.above ? 'a' : 'b'}|${p.item.y}`;
       const prev = rightEdge.get(key);
@@ -260,11 +388,18 @@ export function liftRehearsalBoxes(systems: LayoutSystem[]): void {
       }
       for (const it of sys.items) {
         if (it.id.startsWith('rehearsal-') || it.kind === 'line' || !it.eventId) continue;
-        if (!(it.type?.startsWith('text-') || it.type?.startsWith('bowing-'))) continue;
-        const width = it.kind === 'text' ? estimateMarkWidth(it.text ?? '', it.fontSize ?? MARK_FONT_SIZE) : BOW_WIDTH;
+        if (!(it.type?.startsWith('text-') || it.type?.startsWith('bowing-') || it.type === 'chord-symbol' || it.type === 'finger')) continue;
+        const width =
+          it.type === 'chord-symbol'
+            ? estimateMarkWidth(it.text ?? '', it.fontSize ?? CHORD_FONT_SIZE, CHORD_CHAR_WIDTH_EM)
+            : it.kind === 'text'
+              ? estimateMarkWidth(it.text ?? '', it.fontSize ?? MARK_FONT_SIZE)
+              : it.type === 'finger'
+                ? FINGER_WIDTH
+                : BOW_WIDTH;
         if (it.x + width < x1 || it.x > x2) continue;
         if (it.staffId && it.staffId !== sys.staves[0]?.id) continue; // staff-zero-ok: first staff of the system carries the rehearsal mark
-        const top = it.kind === 'text' ? it.y - (it.fontSize ?? MARK_FONT_SIZE) : it.y - BOW_HEIGHT;
+        const top = it.kind === 'text' ? it.y - (it.fontSize ?? MARK_FONT_SIZE) : it.type === 'finger' ? it.y - FINGER_HEIGHT : it.y - BOW_HEIGHT;
         obstacle = Math.min(obstacle, top);
       }
       if (!Number.isFinite(obstacle)) continue;
