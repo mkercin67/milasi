@@ -5,6 +5,7 @@
 
 import { createMeasure, createNote, createRest, inheritTimeSigDisplay, newId } from './factory';
 import { BaseDurationType, NoteEvent, Pitch, Score, ScoreEvent, Voice } from './model';
+import { withoutFingering } from './pitch';
 import { fillMeasureWithRests, measureTicks } from './time';
 import { findStaff, firstStaff } from './staffLookup';
 import type { RangeSelection } from './selection';
@@ -283,8 +284,9 @@ export function pasteEvents(
 
       let newEv: ScoreEvent;
       if (origEv.kind === 'note') {
+        // A finger number belongs to the first slice only (M12)
         const newPitches: Pitch[] = origEv.pitches.map((p) => ({
-          ...p,
+          ...(sIdx === 0 ? p : withoutFingering(p)),
           tiedToNext: split.tieToNext ? true : p.tiedToNext,
         }));
         newEv = createNote({
@@ -307,6 +309,7 @@ export function pasteEvents(
           if (origEv.showAccidental) ne.showAccidental = true;
           if (origEv.bowing) ne.bowing = origEv.bowing;
           if (origEv.texts?.length) ne.texts = origEv.texts.map((t) => ({ ...t })); // M10
+          if (origEv.chordSymbol) ne.chordSymbol = structuredClone(origEv.chordSymbol); // M12
         }
       } else {
         newEv = createRest({
@@ -315,6 +318,7 @@ export function pasteEvents(
           dots: 0,
         });
         if (sIdx === 0 && origEv.texts?.length) newEv.texts = origEv.texts.map((t) => ({ ...t })); // M10
+        if (sIdx === 0 && origEv.chordSymbol) newEv.chordSymbol = structuredClone(origEv.chordSymbol); // M12
       }
 
       if (placedEventIds) {

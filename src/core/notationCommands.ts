@@ -6,6 +6,7 @@
 import { produce } from 'immer';
 import {
   FermataPlacement,
+  Finger,
   GraceNote,
   HairpinType,
   BowingType,
@@ -22,6 +23,7 @@ import {
 } from './model';
 import { Command } from './commandTypes';
 import { newId } from './factory';
+import { isValidFinger, parseChordSymbol } from './chordSymbol';
 import { normalizeTextMarks } from './textMarks';
 import { writtenKeySig } from './transposition';
 import { eventsInRange, Selection } from './selection';
@@ -891,6 +893,47 @@ export function setTextMarks(eventId: Id, marks: ReadonlyArray<Partial<TextMark>
         forEachTargetEvent(draft, new Set([eventId]), (ev) => {
           if (clean) ev.texts = clean.map((m) => ({ ...m }));
           else delete ev.texts;
+        });
+      });
+    },
+  };
+}
+
+/**
+ * Sets the chord symbol of one note or rest (M12) from typed text: understood text becomes a structured symbol, other
+ * text is kept as it is (cut at 24 characters); empty text or undefined removes the symbol.
+ */
+export function setChordSymbol(eventId: Id, text: string | undefined): Command {
+  return {
+    name: 'Set Chord Symbol',
+    apply(score: Score): Score {
+      const symbol = text === undefined ? undefined : parseChordSymbol(text);
+      return produce(score, (draft) => {
+        forEachTargetEvent(draft, new Set([eventId]), (ev) => {
+          if (symbol) ev.chordSymbol = structuredClone(symbol);
+          else delete ev.chordSymbol;
+        });
+      });
+    },
+  };
+}
+
+/**
+ * Sets (or with undefined removes) the finger number of one tone of a note (M12). A rest, a missing tone or a number
+ * outside 0 to 5 leaves the score as it is.
+ */
+export function setFingering(eventId: Id, pitchIndex: number, finger: Finger | undefined): Command {
+  return {
+    name: 'Set Fingering',
+    apply(score: Score): Score {
+      if (finger !== undefined && !isValidFinger(finger)) return score;
+      return produce(score, (draft) => {
+        forEachTargetEvent(draft, new Set([eventId]), (ev) => {
+          if (ev.kind !== 'note') return;
+          const p = ev.pitches[pitchIndex];
+          if (!p) return;
+          if (finger === undefined) delete p.fingering;
+          else p.fingering = finger;
         });
       });
     },

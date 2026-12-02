@@ -7,6 +7,7 @@
  */
 
 import { transpositionProblems } from './transposition';
+import { isValidChordSymbol, isValidFinger } from './chordSymbol';
 import { isValidRehearsalText, textMarksAreValid } from './textMarks';
 import {
   ALLOWED_ARTICULATIONS,
@@ -462,6 +463,32 @@ export function validateScore(score: Score): ValidationProblem[] {
               problems.push({
                 code: 'invalid-text-mark',
                 message: `Event ${ev.id} has invalid text marks (at most ${MAX_TEXT_MARKS}, 1 to ${MAX_TEXT_MARK_LENGTH} characters, one line, known style and placement)`,
+                severity: 'error',
+                partId: part.id,
+                staffId: staff.id,
+                measureId,
+                voiceId: voice.id,
+                eventId: ev.id,
+              });
+            }
+            // Chord symbol and fingering (M12)
+            const chord = (ev as { chordSymbol?: unknown }).chordSymbol;
+            if (chord !== undefined && !isValidChordSymbol(chord)) {
+              problems.push({
+                code: 'invalid-chord-symbol',
+                message: `Event ${ev.id} has an invalid chord symbol (known root and kind, or one line of text up to 24 characters)`,
+                severity: 'error',
+                partId: part.id,
+                staffId: staff.id,
+                measureId,
+                voiceId: voice.id,
+                eventId: ev.id,
+              });
+            }
+            if (ev.kind === 'note' && Array.isArray(ev.pitches) && ev.pitches.some((p) => p.fingering !== undefined && !isValidFinger(p.fingering))) {
+              problems.push({
+                code: 'invalid-fingering',
+                message: `Note ${ev.id} has a finger number that is not 0 to 5`,
                 severity: 'error',
                 partId: part.id,
                 staffId: staff.id,

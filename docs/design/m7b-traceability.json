@@ -3702,5 +3702,93 @@
     "testFile": "tests/playback/m11_acceptance.test.ts",
     "testName": "PB67: every acceptance piece has finite times and positive lengths, in a schedule that ends after its last note",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B455",
+    "description": "M12-1 usual chord spellings are read",
+    "codeLocation": "src/core/chordSymbol.ts",
+    "testFile": "tests/core/m12_chord_fingering.test.ts",
+    "testName": "CS1: usual spellings are read as the expected root, kind and bass",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B456",
+    "description": "M12-1 slash chords and distinct roots",
+    "codeLocation": "src/core/chordSymbol.ts",
+    "testFile": "tests/core/m12_chord_fingering.test.ts",
+    "testName": "CS2: a slash chord has its bass; Bb, B-flat and A-sharp are three different roots",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B457",
+    "description": "M12-1 unknown chord text kept as text",
+    "codeLocation": "src/core/chordSymbol.ts",
+    "testFile": "tests/core/m12_chord_fingering.test.ts",
+    "testName": "CS3: text that is not understood is kept as text, cut at 24 characters; blank input removes the symbol",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B458",
+    "description": "M12-1 canonical chord text is stable",
+    "codeLocation": "src/core/chordSymbol.ts",
+    "testFile": "tests/core/m12_chord_fingering.test.ts",
+    "testName": "CS4: the canonical text is stable: reading it back gives the same symbol and the same text",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B459",
+    "description": "M12-1 chord symbol set, replaced, removed",
+    "codeLocation": "src/core/notationCommands.ts",
+    "testFile": "tests/core/m12_chord_fingering.test.ts",
+    "testName": "CS5: a chord symbol is set, replaced and removed on a note and on a rest, and the old score stays as it was",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B460",
+    "description": "M12-1 finger set per tone of a chord",
+    "codeLocation": "src/core/notationCommands.ts",
+    "testFile": "tests/core/m12_chord_fingering.test.ts",
+    "testName": "CS6: a finger is set on one tone of a chord, replaced and removed; rests, missing tones and bad numbers change nothing",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B461",
+    "description": "M12-1 validator checks chord symbols and fingers",
+    "codeLocation": "src/core/validate.ts",
+    "testFile": "tests/core/m12_chord_fingering.test.ts",
+    "testName": "CS7: the validator accepts good chord symbols and fingers and reports bad ones",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B462",
+    "description": "M12-1 paste keeps chord symbol and fingers",
+    "codeLocation": "src/core/clipboard.ts",
+    "testFile": "tests/core/m12_chord_fingering.test.ts",
+    "testName": "CS8: pasted notes and rests keep the chord symbol and the fingers",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B463",
+    "description": "M12-1 paste across a bar line keeps them on the first slice",
+    "codeLocation": "src/core/clipboard.ts",
+    "testFile": "tests/core/m12_chord_fingering.test.ts",
+    "testName": "CS9: a note pasted across a bar line keeps the chord symbol and the finger on its first slice only",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B464",
+    "description": "M12-1 transposition drops the finger",
+    "codeLocation": "src/core/pitch.ts",
+    "testFile": "tests/core/m12_chord_fingering.test.ts",
+    "testName": "CS10: a pitch moved to another octave or semitone loses its finger; one that stays keeps it",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B465",
+    "description": "M12-1 tying ignores fingers",
+    "codeLocation": "src/core/notationCommands.ts",
+    "testFile": "tests/core/m12_chord_fingering.test.ts",
+    "testName": "CS11: tying works whatever fingers the two notes have",
+    "status": "DONE"
   }
 ]

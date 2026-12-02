@@ -255,6 +255,60 @@ export const MAX_TEXT_MARKS = 4;
 export const MAX_TEXT_MARK_LENGTH = 64;
 export const MAX_REHEARSAL_LENGTH = 24;
 
+/** The kinds of chord a symbol can name (M12). Anything else is kept as text. */
+export type ChordKind =
+  | 'major'
+  | 'minor'
+  | 'dominant7'
+  | 'major7'
+  | 'minor7'
+  | 'diminished'
+  | 'diminished7'
+  | 'half-diminished'
+  | 'augmented'
+  | 'sus4'
+  | 'sus2'
+  | 'major6'
+  | 'minor6'
+  | 'dominant9'
+  | 'power';
+
+export const CHORD_KINDS: readonly ChordKind[] = [
+  'major',
+  'minor',
+  'dominant7',
+  'major7',
+  'minor7',
+  'diminished',
+  'diminished7',
+  'half-diminished',
+  'augmented',
+  'sus4',
+  'sus2',
+  'major6',
+  'minor6',
+  'dominant9',
+  'power',
+];
+
+/** The root or the bass of a chord symbol: a letter and a whole-semitone alteration (-2 to 2). */
+export interface ChordRoot {
+  step: PitchStep;
+  alter: number;
+}
+
+/**
+ * A chord symbol above a note or rest (M12): root, kind and optional bass, or the text form for what is not understood
+ * ("C7(b9)", "N.C."). Ignored by playback.
+ */
+export type ChordSymbol = { root: ChordRoot; kind: ChordKind; bass?: ChordRoot } | { text: string };
+
+export const MAX_CHORD_TEXT_LENGTH = 24;
+
+/** A finger number on a pitch (M12): 0 (open string or hole) to 5. */
+export type Finger = 0 | 1 | 2 | 3 | 4 | 5;
+export const FINGERS: readonly Finger[] = [0, 1, 2, 3, 4, 5];
+
 /** Bow direction sign on a note (M10). */
 export type BowingType = 'down' | 'up';
 
@@ -263,6 +317,8 @@ export interface BaseEvent {
   id: Id;
   /** Text marks on this event (M10), at most MAX_TEXT_MARKS; drawn in the given order. */
   texts?: TextMark[];
+  /** Chord symbol above this event (M12); ignored by playback. */
+  chordSymbol?: ChordSymbol;
   /** Fermata on this event (M7c-2); drawn above or below, ignored by playback. */
   fermata?: FermataPlacement;
   /** Breath mark or caesura drawn after this event (M7c-2); ignored by playback. */
@@ -315,6 +371,8 @@ export interface Pitch {
   octave: number; // Scientific pitch notation: C4 = middle C
   alter: number; // Semitone offset: 0 = natural, 1 = sharp, -1 = flat, 0.5 = quarter tone sharp
   tiedToNext?: boolean; // Tie to next note with identical pitch
+  /** Finger number of this tone (M12); dropped when the pitch changes. */
+  fingering?: Finger;
 }
 
 /** Manual visual layout overrides in staff spaces. */

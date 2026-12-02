@@ -82,6 +82,13 @@ export function getKeySignatureAlter(step: Pitch['step'], keySig: number): numbe
   return 0;
 }
 
+/** A copy of the pitch without its finger number (M12): a tone that is moved or copied to a tied slice has no finger of its own. */
+export function withoutFingering(pitch: Pitch): Pitch {
+  const out: Pitch = { step: pitch.step, octave: pitch.octave, alter: pitch.alter };
+  if (pitch.tiedToNext !== undefined) out.tiedToNext = pitch.tiedToNext;
+  return out;
+}
+
 /**
  * Transposes a pitch by one semitone in the specified direction.
  *
@@ -139,7 +146,7 @@ export function transposeOctave(pitch: Pitch, octaves: number): Pitch {
   }
 
   return {
-    ...pitch,
+    ...withoutFingering(pitch),
     octave: pitch.octave + octaves,
   };
 }

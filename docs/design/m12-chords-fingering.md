@@ -1,6 +1,6 @@
 # Chord symbols and fingering numbers (milestone M12), design for approval
 
-Status: PROPOSED on 02.12.2026, waiting for the owner's approval of section 8. No code is written before it.
+Status: APPROVED by the owner on 02.12.2026 (all six decisions of section 8 as recommended). M12-1 implemented, see section 10.
 
 M10 added text marks, rehearsal marks and bowing; M11 made playback follow the score. M12 closes the two marks that M10 left out on purpose (`docs/design/m10-text-marks.md`, section 7): **chord symbols** (D#m, G#m in the owner's score "Sen Dökme Gözyaşını"; lead sheets) and **fingering numbers** (practice material for Melis: piano 1-5, flute and strings 0-4).
 
@@ -67,3 +67,7 @@ Text mark layout and skyline integration (M10), the dialog and button pattern (M
 ## 9. Not decided here, for later
 
 Solfège chord names, chord diagrams, roman and nashville numbers, substitution fingering, finger placement overrides, picking-hand fingering, chord playback, automatic chord detection, transposing symbols with the notes.
+
+## 10. Progress
+
+- **M12-1** (core): `ChordSymbol`, `ChordKind`, `Finger` and the fields `BaseEvent.chordSymbol` and `Pitch.fingering` in `model.ts`; `src/core/chordSymbol.ts` (`parseChordSymbol`, `formatChordSymbol`, validity checks); validator codes `invalid-chord-symbol` and `invalid-fingering`; commands `setChordSymbol` (typed text over 24 characters is cut, as with text marks, not refused) and `setFingering`. The pitch-comparison audit found only field-by-field comparisons (ties, chord merge, layout ties), so a finger changes none of them; two places were changed: `transposeOctave` and a paste split across a bar line drop the finger (`withoutFingering` in `pitch.ts`), and a split paste keeps the chord symbol on its first slice only. The layout cache key (`eventsHash`) gets the finger in M12-2, where fingering is drawn. Tests CS1-CS11.
