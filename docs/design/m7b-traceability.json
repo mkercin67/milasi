@@ -4270,5 +4270,37 @@
     "testFile": "tests/playback/m13_soundfont_engine.test.ts",
     "testName": "SE12: the triggers of an export carry the General MIDI program of their part",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B535",
+    "description": "M13-2 engine hands events over early with their time",
+    "codeLocation": "src/playback/soundFontEngine.ts",
+    "testFile": "tests/playback/m13_soundfont_engine.test.ts",
+    "testName": "SE13: events are handed over a little before their time, with their own time, and not earlier",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B536",
+    "description": "M13-2 SoundFont loading and progress",
+    "codeLocation": "src/playback/soundFontLoader.ts",
+    "testFile": "tests/playback/m13_soundfont_load.test.ts",
+    "testName": "SL1: the bytes come back whole and the progress rises to 1 in steps of the chunks",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B537",
+    "description": "M13-2 SoundFont loading without a size",
+    "codeLocation": "src/playback/soundFontLoader.ts",
+    "testFile": "tests/playback/m13_soundfont_load.test.ts",
+    "testName": "SL2: without a content length the progress is unknown while loading and 1 at the end",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B538",
+    "description": "M13-2 SoundFont loading error",
+    "codeLocation": "src/playback/soundFontLoader.ts",
+    "testFile": "tests/playback/m13_soundfont_load.test.ts",
+    "testName": "SL3: a missing file is an error that names the address",
+    "status": "DONE"
   }
 ]

@@ -25,6 +25,15 @@ Not verified: the file `MuseScore_General_Sample_Sources.csv` that the licence f
 
 The size is larger than the 35.9 MB the MuseScore handbook gives for an older build; the file is the one the owner downloaded and its header and licence are consistent. A different build needs a new entry, a new checksum in `scripts/checkSoundFiles.mjs`, and a new verification.
 
-## spessasynth_lib (SoundFont player, M13-2)
+## spessasynth_lib and what it brings (SoundFont player, M13-2)
 
-Apache-2.0 (npm package, checked by `scripts/checkLicenses.mjs`). To be added in M13-2 with the exact version.
+npm packages, all checked by `scripts/checkLicenses.mjs` (pinned by `package-lock.json`):
+
+| Package | Version | Licence |
+|---|---|---|
+| spessasynth_lib | 4.4.12 | Apache-2.0 |
+| spessasynth_core | 4.4.15 | Apache-2.0 |
+| stb-vorbis | 0.0.8 (declared as `latest` by spessasynth_core; the lock file fixes the version) | Apache-2.0 |
+| fflate | 0.8.3 | MIT |
+
+All calls of the library are in `src/playback/spessaSynth.ts`. The audio worklet of the library (`spessasynth_processor.min.js`) is served as a build asset.

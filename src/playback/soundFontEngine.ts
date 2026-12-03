@@ -20,7 +20,12 @@ const CLICK_KEY = 77;
 const CLICK_SECONDS = 0.06;
 const CC_VOLUME = 7;
 /** How often due events are handed to the synthesizer, in milliseconds. */
-export const PUMP_INTERVAL_MS = 10;
+export const PUMP_INTERVAL_MS = 20;
+/**
+ * Events are handed over this long before their time, with the time, so the synthesizer starts them exactly on its own
+ * clock even when the main thread is busy for a moment. What is handed over cannot be taken back (see `allSoundOff`).
+ */
+export const LOOKAHEAD_SECONDS = 0.06;
 
 /** What the engine does at a time. The order of the cases is their priority at equal times. */
 type Action =
@@ -44,7 +49,7 @@ const timerPump: Pump = {
 const clampChannel = (c: number | undefined): number => (c === undefined || !Number.isInteger(c) || c < 0 || c > 15 ? 0 : c);
 
 export class SoundFontEngine implements AudioEngine {
-  private readonly queue = new TimedQueue<Action>();
+  private readonly queue = new TimedQueue<{ at: number; action: Action }>();
   private readonly programs = new Map<number, number>();
   private readonly volumes = new Map<number, number>();
   private handle: unknown;
@@ -112,18 +117,18 @@ export class SoundFontEngine implements AudioEngine {
     this.synth.dispose();
   }
 
-  /** Hands the synthesizer what is due now. Called by the timer; tests call it directly. */
+  /** Hands the synthesizer what falls due within the lookahead. Called by the timer; tests call it directly. */
   flush(): void {
     if (this.disposed) return;
-    for (const a of this.queue.takeDue(this.synth.now())) {
-      if (a.kind === 'noteOn') this.synth.noteOn(a.channel, a.key, a.velocity);
-      else if (a.kind === 'noteOff') this.synth.noteOff(a.channel, a.key);
-      else if (a.kind === 'volume') this.synth.controlChange(a.channel, CC_VOLUME, a.value);
-      else this.synth.programChange(a.channel, a.program);
+    for (const { at, action: a } of this.queue.takeDue(this.synth.now() + LOOKAHEAD_SECONDS)) {
+      if (a.kind === 'noteOn') this.synth.noteOn(a.channel, a.key, a.velocity, at);
+      else if (a.kind === 'noteOff') this.synth.noteOff(a.channel, a.key, at);
+      else if (a.kind === 'volume') this.synth.controlChange(a.channel, CC_VOLUME, a.value, at);
+      else this.synth.programChange(a.channel, a.program, at);
     }
   }
 
   private add(at: number, action: Action): void {
-    this.queue.add(at, PRIORITY[action.kind], action);
+    this.queue.add(at, PRIORITY[action.kind], { at, action });
   }
 }

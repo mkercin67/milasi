@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { audioTriggers } from '../../src/playback/exportAudio';
 import type { SampleSynth } from '../../src/playback/sampleSynth';
-import { PIZZICATO_PROGRAM, PUMP_INTERVAL_MS, SoundFontEngine, type Pump } from '../../src/playback/soundFontEngine';
+import { LOOKAHEAD_SECONDS, PIZZICATO_PROGRAM, PUMP_INTERVAL_MS, SoundFontEngine, type Pump } from '../../src/playback/soundFontEngine';
 import { DEFAULT_SOUND_SOURCE, parseSoundSource, usesSoundFont } from '../../src/playback/soundSource';
 import { TimedQueue } from '../../src/playback/timedQueue';
 import type { TriggerNote } from '../../src/playback/types';
@@ -12,6 +12,7 @@ import { buildClarinetPianoPhrase } from '../fixtures/clarinetPianoOriginal';
 class FakeSynth implements SampleSynth {
   time = 0;
   log: string[] = [];
+  times: number[] = [];
   readyCalls = 0;
   disposed = false;
   master = -1;
@@ -21,17 +22,21 @@ class FakeSynth implements SampleSynth {
   now(): number {
     return this.time;
   }
-  programChange(channel: number, program: number): void {
+  programChange(channel: number, program: number, atSeconds: number): void {
     this.log.push(`program ${channel} ${program}`);
+    this.times.push(atSeconds);
   }
-  controlChange(channel: number, controller: number, value: number): void {
+  controlChange(channel: number, controller: number, value: number, atSeconds: number): void {
     this.log.push(`cc ${channel} ${controller} ${value}`);
+    this.times.push(atSeconds);
   }
-  noteOn(channel: number, key: number, velocity: number): void {
+  noteOn(channel: number, key: number, velocity: number, atSeconds: number): void {
     this.log.push(`on ${channel} ${key} ${velocity}`);
+    this.times.push(atSeconds);
   }
-  noteOff(channel: number, key: number): void {
+  noteOff(channel: number, key: number, atSeconds: number): void {
     this.log.push(`off ${channel} ${key}`);
+    this.times.push(atSeconds);
   }
   allSoundOff(): void {
     this.log.push('allSoundOff');
@@ -210,6 +215,21 @@ describe('M13-1: the engine for sampled instruments', () => {
     expect(usesSoundFont({ kind: 'standard' })).toBe(true);
     expect(usesSoundFont({ kind: 'custom', name: 'a' })).toBe(true);
     expect(usesSoundFont({ kind: 'builtin' })).toBe(false);
+  });
+
+  it('SE13: events are handed over a little before their time, with their own time, and not earlier', () => {
+    const { synth, engine } = setup();
+    engine.trigger(note({ durationSeconds: 1 }), 1.04);
+    engine.trigger(note({ midi: 74, durationSeconds: 1 }), 1.3);
+    synth.time = 1;
+    engine.flush();
+    expect(synth.log).toEqual(['cc 2 7 127', 'program 2 73', 'on 2 72 89']);
+    expect(synth.times).toEqual([1.04, 1.04, 1.04]);
+    expect(1.3).toBeGreaterThan(1 + LOOKAHEAD_SECONDS);
+    synth.time = 1.25;
+    engine.flush();
+    expect(synth.log.slice(3)).toEqual(['on 2 74 89']);
+    expect(synth.times[3]).toBe(1.3);
   });
 
   it('SE12: the triggers of an export carry the General MIDI program of their part', () => {

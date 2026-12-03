@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pitch, Score } from '../../core/model';
-import { AudioEngine, EMPTY_MIXER, FakeEngine, MixerState, Player, PreviewPlayer, ToneEngine, pruneMixer } from '../../playback';
+import soundFontWorkletUrl from 'spessasynth_lib/dist/spessasynth_processor.min.js?url';
+import { AudioEngine, EMPTY_MIXER, FakeEngine, MixerState, Player, PreviewPlayer, SoundFontEngine, ToneEngine, pruneMixer } from '../../playback';
+import { loadSoundFontFile } from '../../playback/soundFontLoader';
+import { SpessaSampleSynth } from '../../playback/spessaSynth';
 import { setTempo, Command } from '../../core/commands';
 import { eventsInRange, type Selection } from '../../core/selection';
 import { DEFAULT_PRACTICE, type PracticeSettings } from '../toolbar/PracticePanel';
@@ -35,6 +38,12 @@ export function useAppPlayback({
         testWin.__audioEngine = fake;
         return fake;
       }
+    }
+    // Until the sound settings exist (M13-3), ?sound=soundfont tries the sampled sounds of the standard SoundFont.
+    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('sound') === 'soundfont') {
+      const url = `${import.meta.env.BASE_URL}soundfonts/MuseScore_General.sf3`;
+      const progress = (f: number | undefined): void => console.info(f === undefined ? 'SoundFont: loading' : `SoundFont: ${Math.round(f * 100)} %`);
+      return new SoundFontEngine(new SpessaSampleSynth({ workletUrl: soundFontWorkletUrl, loadBank: () => loadSoundFontFile(url, progress) }));
     }
     return new ToneEngine();
   });
