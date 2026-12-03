@@ -4,6 +4,7 @@ import { validateScore } from '../core/validate';
 import { buildSchedule } from './schedule';
 import { EMPTY_MIXER, MixerState, gainFor, isAudible, timbreFamily } from './mixer';
 import { clickTimes, countInBar } from './metronome';
+import { gmProgram } from './midiExport';
 import { AudioEngine, ScheduledNote, ScheduleResult } from './types';
 
 export type PlayerState = 'idle' | 'playing' | 'paused';
@@ -334,6 +335,7 @@ export class Player {
             midiChannel: note.midiChannel,
             gain: gainFor(this._mixer, note.partId),
             timbre: timbreFamily(part?.instrument ?? 'default'),
+            ...(part ? { program: gmProgram(part) } : {}),
             ...(note.style ? { style: note.style } : {}),
           },
           atSeconds

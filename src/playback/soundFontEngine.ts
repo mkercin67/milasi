@@ -1,0 +1,129 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+/**
+ * The audio engine for sampled instruments (M13). It turns triggers into the messages of a sample synthesizer:
+ * a program change when the instrument of a channel changes, the channel volume from the mixer, note on and note off
+ * at their times. The synthesizer itself sits behind `SampleSynth`.
+ *
+ * Not done in M13: `detuneCents` (microtonal playback is M15) and percussion parts.
+ */
+import type { SampleSynth } from './sampleSynth';
+import { TimedQueue } from './timedQueue';
+import type { AudioEngine, TriggerNote } from './types';
+
+/** General MIDI "Pizzicato Strings". */
+export const PIZZICATO_PROGRAM = 45;
+/** The channel General MIDI uses for percussion; the click of the metronome plays there. */
+const PERCUSSION_CHANNEL = 9;
+/** General MIDI percussion keys: High Wood Block and Low Wood Block. */
+const CLICK_KEY_ACCENT = 76;
+const CLICK_KEY = 77;
+const CLICK_SECONDS = 0.06;
+const CC_VOLUME = 7;
+/** How often due events are handed to the synthesizer, in milliseconds. */
+export const PUMP_INTERVAL_MS = 10;
+
+/** What the engine does at a time. The order of the cases is their priority at equal times. */
+type Action =
+  | { kind: 'noteOff'; channel: number; key: number }
+  | { kind: 'volume'; channel: number; value: number }
+  | { kind: 'program'; channel: number; program: number }
+  | { kind: 'noteOn'; channel: number; key: number; velocity: number };
+
+const PRIORITY: Record<Action['kind'], number> = { noteOff: 0, volume: 1, program: 2, noteOn: 3 };
+
+export interface Pump {
+  start(callback: () => void, intervalMs: number): unknown;
+  stop(handle: unknown): void;
+}
+
+const timerPump: Pump = {
+  start: (callback, intervalMs) => setInterval(callback, intervalMs),
+  stop: (handle) => clearInterval(handle as ReturnType<typeof setInterval>),
+};
+
+const clampChannel = (c: number | undefined): number => (c === undefined || !Number.isInteger(c) || c < 0 || c > 15 ? 0 : c);
+
+export class SoundFontEngine implements AudioEngine {
+  private readonly queue = new TimedQueue<Action>();
+  private readonly programs = new Map<number, number>();
+  private readonly volumes = new Map<number, number>();
+  private handle: unknown;
+  private disposed = false;
+
+  constructor(
+    private readonly synth: SampleSynth,
+    private readonly pump: Pump = timerPump
+  ) {}
+
+  async ready(): Promise<void> {
+    await this.synth.ready();
+    if (!this.disposed && this.handle === undefined) this.handle = this.pump.start(() => this.flush(), PUMP_INTERVAL_MS);
+  }
+
+  trigger(note: TriggerNote, atSeconds: number): void {
+    if (this.disposed) return;
+    const channel = clampChannel(note.midiChannel);
+    const key = Math.max(0, Math.min(127, Math.round(note.midi)));
+    const velocity = Math.max(1, Math.min(127, Math.round(note.velocity * 127)));
+    const program = note.style === 'plucked' ? PIZZICATO_PROGRAM : (note.program ?? 0);
+    const volume = Math.max(0, Math.min(127, Math.round((note.gain ?? 1) * 127)));
+    // The state of a channel is what the synthesizer will have after everything queued so far, so messages are only
+    // sent when something changes.
+    if (this.volumes.get(channel) !== volume) {
+      this.volumes.set(channel, volume);
+      this.add(atSeconds, { kind: 'volume', channel, value: volume });
+    }
+    if (this.programs.get(channel) !== program) {
+      this.programs.set(channel, program);
+      this.add(atSeconds, { kind: 'program', channel, program });
+    }
+    this.add(atSeconds, { kind: 'noteOn', channel, key, velocity });
+    this.add(atSeconds + Math.max(0.01, note.durationSeconds), { kind: 'noteOff', channel, key });
+  }
+
+  click(accent: boolean, atSeconds: number): void {
+    if (this.disposed) return;
+    const key = accent ? CLICK_KEY_ACCENT : CLICK_KEY;
+    this.add(atSeconds, { kind: 'noteOn', channel: PERCUSSION_CHANNEL, key, velocity: accent ? 110 : 80 });
+    this.add(atSeconds + CLICK_SECONDS, { kind: 'noteOff', channel: PERCUSSION_CHANNEL, key });
+  }
+
+  stopAll(): void {
+    this.queue.clear();
+    this.programs.clear();
+    this.volumes.clear();
+    if (!this.disposed) this.synth.allSoundOff();
+  }
+
+  setVolume(v: number): void {
+    this.synth.setMasterVolume(Math.max(0, Math.min(1, v)));
+  }
+
+  now(): number {
+    return this.synth.now();
+  }
+
+  dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    if (this.handle !== undefined) this.pump.stop(this.handle);
+    this.handle = undefined;
+    this.queue.clear();
+    this.synth.dispose();
+  }
+
+  /** Hands the synthesizer what is due now. Called by the timer; tests call it directly. */
+  flush(): void {
+    if (this.disposed) return;
+    for (const a of this.queue.takeDue(this.synth.now())) {
+      if (a.kind === 'noteOn') this.synth.noteOn(a.channel, a.key, a.velocity);
+      else if (a.kind === 'noteOff') this.synth.noteOff(a.channel, a.key);
+      else if (a.kind === 'volume') this.synth.controlChange(a.channel, CC_VOLUME, a.value);
+      else this.synth.programChange(a.channel, a.program);
+    }
+  }
+
+  private add(at: number, action: Action): void {
+    this.queue.add(at, PRIORITY[action.kind], action);
+  }
+}

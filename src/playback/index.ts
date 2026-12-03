@@ -9,3 +9,7 @@ export * from './fakeEngine';
 export * from './toneEngine';
 export * from './wav';
 export * from './exportAudio';
+export * from './sampleSynth';
+export * from './timedQueue';
+export * from './soundSource';
+export * from './soundFontEngine';

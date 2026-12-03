@@ -4174,5 +4174,101 @@
     "testFile": "tests/io/m12_musicxml.test.ts",
     "testName": "MH11: a harmony before a whole-measure rest, as MuseScore writes it for a silent part, lands on that rest",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B523",
+    "description": "M13-1 timed queue",
+    "codeLocation": "src/playback/timedQueue.ts",
+    "testFile": "tests/playback/m13_soundfont_engine.test.ts",
+    "testName": "SE1: the timed queue hands out what is due, by time, then priority, then order, and keeps the rest",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B524",
+    "description": "M13-1 engine note messages",
+    "codeLocation": "src/playback/soundFontEngine.ts",
+    "testFile": "tests/playback/m13_soundfont_engine.test.ts",
+    "testName": "SE2: a note sends volume and program first, then note on at its time and note off after its length",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B525",
+    "description": "M13-1 engine sends program and volume only on change",
+    "codeLocation": "src/playback/soundFontEngine.ts",
+    "testFile": "tests/playback/m13_soundfont_engine.test.ts",
+    "testName": "SE3: program and volume are sent again only when they change on that channel",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B526",
+    "description": "M13-1 pizzicato program",
+    "codeLocation": "src/playback/soundFontEngine.ts",
+    "testFile": "tests/playback/m13_soundfont_engine.test.ts",
+    "testName": "SE4: a plucked note uses the pizzicato program and the next normal note gets its own program back",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B527",
+    "description": "M13-1 mixer gain as channel volume",
+    "codeLocation": "src/playback/soundFontEngine.ts",
+    "testFile": "tests/playback/m13_soundfont_engine.test.ts",
+    "testName": "SE5: the mixer gain of a part is the channel volume; no gain means full",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B528",
+    "description": "M13-1 note off before note on at equal time",
+    "codeLocation": "src/playback/timedQueue.ts",
+    "testFile": "tests/playback/m13_soundfont_engine.test.ts",
+    "testName": "SE6: when a note ends where the next one of the same key starts, the off comes before the on",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B529",
+    "description": "M13-1 stop clears the queue",
+    "codeLocation": "src/playback/soundFontEngine.ts",
+    "testFile": "tests/playback/m13_soundfont_engine.test.ts",
+    "testName": "SE7: stopping clears what is queued, silences the synthesizer, and sends program and volume again afterwards",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B530",
+    "description": "M13-1 metronome click",
+    "codeLocation": "src/playback/soundFontEngine.ts",
+    "testFile": "tests/playback/m13_soundfont_engine.test.ts",
+    "testName": "SE8: the metronome click is a wood block on the percussion channel, higher for the accent",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B531",
+    "description": "M13-1 engine lifecycle",
+    "codeLocation": "src/playback/soundFontEngine.ts",
+    "testFile": "tests/playback/m13_soundfont_engine.test.ts",
+    "testName": "SE9: ready waits for the synthesizer and starts the timer once; the timer hands out due events; dispose stops everything",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B532",
+    "description": "M13-1 engine limits",
+    "codeLocation": "src/playback/soundFontEngine.ts",
+    "testFile": "tests/playback/m13_soundfont_engine.test.ts",
+    "testName": "SE10: volume is limited to 0..1 and the time is the one of the synthesizer; odd channels and keys are corrected",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B533",
+    "description": "M13-1 sound source setting",
+    "codeLocation": "src/playback/soundSource.ts",
+    "testFile": "tests/playback/m13_soundfont_engine.test.ts",
+    "testName": "SE11: the sound source is read from stored values, falls back to the standard one, and says whether a SoundFont is needed",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B534",
+    "description": "M13-1 GM program in triggers",
+    "codeLocation": "src/playback/exportAudio.ts",
+    "testFile": "tests/playback/m13_soundfont_engine.test.ts",
+    "testName": "SE12: the triggers of an export carry the General MIDI program of their part",
+    "status": "DONE"
   }
 ]

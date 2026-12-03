@@ -53,6 +53,8 @@ export interface TriggerNote {
   /** Part gain 0..1 from the mixer. */
   gain?: number;
   timbre?: TimbreFamily;
+  /** General MIDI program of the part (M13); sample engines use it, simple engines ignore it. */
+  program?: number;
   /** "plucked" for pizzicato notes; engines that do not know it play the normal sound. */
   style?: NoteStyle;
 }

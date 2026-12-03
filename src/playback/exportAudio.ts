@@ -3,9 +3,10 @@
  * Audio file export (M11-5): the notes of the playback schedule as engine triggers, and the WAV file name.
  * Rendering itself needs WebAudio and lives in `toneEngine.ts`; everything here is pure.
  */
-import type { Score } from '../core/model';
+import type { Part, Score } from '../core/model';
 import { exportBaseName } from '../io/musicxml/files';
 import { EMPTY_MIXER, MixerState, gainFor, isAudible, timbreFamily } from './mixer';
+import { gmProgram } from './midiExport';
 import { buildSchedule } from './schedule';
 import type { TriggerNote } from './types';
 
@@ -46,6 +47,7 @@ export function audioTriggers(
   }
 
   const instrumentOf = new Map(score.parts.map((p) => [p.id, p.instrument]));
+  const partOf = new Map(score.parts.map((p) => [p.id, p]));
   const triggers: AudioTrigger[] = [];
   for (const note of schedule.notes) {
     if (ranged && note.startSeconds >= totalSeconds - 1e-6) continue;
@@ -60,6 +62,7 @@ export function audioTriggers(
         midiChannel: note.midiChannel,
         gain: gainFor(mixer, note.partId),
         timbre: timbreFamily(instrumentOf.get(note.partId) ?? 'default'),
+        ...(partOf.get(note.partId) ? { program: gmProgram(partOf.get(note.partId) as Part) } : {}),
         ...(note.style ? { style: note.style } : {}),
       },
     });

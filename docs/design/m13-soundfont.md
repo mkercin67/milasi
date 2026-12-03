@@ -1,6 +1,6 @@
 # Sampled instrument sounds, SoundFont (milestone M13), design for approval
 
-Status: DESIGN, revised on 03.12.2026 after the owner's decision on question 2 (MuseScore_General.sf3 is the standard sound and travels with the program; the user can load his own file as well). Waiting for the owner's "kabul" of the revised note. No code is written before it.
+Status: APPROVED by the owner on 03.12.2026 ("ONAYLANDI", with D2 as revised: MuseScore_General.sf3 is the standard sound and the user can load his own file). M13-1 in progress, see section 10.
 
 M11 made playback follow the score, but every instrument is still a built-in synth wave (triangle, sine, sawtooth, square). Melis hears a flute as a square wave. M13 lets playback and the WAV export use a **SoundFont** (.sf2, .sf3 or .dls file), so a flute sounds like a flute and a piano like a piano.
 
@@ -80,3 +80,7 @@ The `SampleSynth` seam and the program mapping are what a later M14 pedal (susta
 ## 9. Not decided here, for later
 
 Percussion, per-note articulations from the SoundFont (staccato samples), reverb and pan, several SoundFonts at once, SFZ files, a built-in instrument picker per part.
+
+## 10. Progress
+
+- **M13-1** (engine seam, no library yet): `SampleSynth` (what a sample synthesizer must do), `TimedQueue` (the synthesizer cannot schedule, so due events are handed out by a 10 ms timer; equal times by priority: note off, volume, program, note on), `SoundFontEngine` implementing `AudioEngine` (program change and channel volume only when they change, velocity 1-127, pizzicato program 45, click as wood block on the percussion channel, stop silences the synthesizer), `SoundSource` setting (standard, built-in, custom; falls back to standard), and `TriggerNote.program` (General MIDI program of the part, set by the player and by the export). Not yet used by the program: the library and the sound file come in M13-0 and M13-2. Tests SE1-SE12.
