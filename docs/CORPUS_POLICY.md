@@ -54,7 +54,17 @@ Every musical score fixture or standalone reference score generator committed to
 
 ---
 
-## 5. Automated Verification
+## 5. Sound Files (SoundFonts, M13)
+
+Sound banks (`.sf2`, `.sf3`, `.sfark`, `.dls`) are never committed unless their licence has been verified on the exact file:
+- allowed licences: Public Domain, CC0, MIT, BSD, Apache-2.0, GPL-3.0-or-later (all with their notices kept next to the file);
+- not allowed: NonCommercial or ShareAlike terms, GPL-2.0-only, own "free to use" terms, or a file whose sample sources cannot be traced;
+- every file has an entry in `docs/THIRD_PARTY.md` (source, licence, SHA-256, what was checked);
+- `scripts/checkSoundFiles.mjs` (part of `npm run check`) fails for any sound bank other than the recorded one. Files the user loads in the program stay on his computer and are never committed.
+
+---
+
+## 6. Automated Verification
 
 Compliance with this policy is enforced automatically via automated tests (`tests/core/corpus_policy.test.ts`):
 1. **PDF Tracking Gate:** Fails if any `.pdf` file is tracked by Git anywhere in the repository.
