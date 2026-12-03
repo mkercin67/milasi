@@ -104,7 +104,7 @@ describe('M10-4: text marks, rehearsal marks and bowing in MusicXML', () => {
   });
 
   it('MX7: down-bow and up-bow import as bowing; other technical marks are still reported', () => {
-    const body = `<measure number="1">${ATTR}${note('C', 2, 'quarter', '<notations><technical><down-bow/></technical></notations>')}${note('D', 2, 'quarter', '<notations><technical><up-bow/><fingering>2</fingering></technical></notations>')}${note('E', 4, 'half')}</measure>`;
+    const body = `<measure number="1">${ATTR}${note('C', 2, 'quarter', '<notations><technical><down-bow/></technical></notations>')}${note('D', 2, 'quarter', '<notations><technical><up-bow/><heel/></technical></notations>')}${note('E', 4, 'half')}</measure>`;
     const { score, issues } = importMusicXml(wrap(body));
     const ev = eventsOf(score, 0) as NoteEvent[];
     expect([ev[0].bowing, ev[1].bowing, ev[2].bowing]).toEqual(['down', 'up', undefined]);

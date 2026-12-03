@@ -352,7 +352,7 @@
   "import.issue.pitch-invalid": "Geçersiz perdesi olan bir nota es oldu",
   "import.issue.slur-one-note": "Aynı notada başlayıp biten bir legato bağı alınmadı",
   "import.issue.slur-unmatched": "İki ucu da bulunmayan bir legato bağı alınmadı",
-  "import.issue.technical-unsupported": "Yay aşağı ve yay yukarı dışındaki teknik işaretler (parmak numarası, ...) alınmadı",
+  "import.issue.technical-unsupported": "Yay aşağı, yay yukarı ve parmak numarası dışındaki teknik işaretler (flajolet, topuk, ...) alınmadı",
   "import.issue.text-expressions": "Yerleştirilecek nota bulunmayan (ya da bir notada dörtten fazla) metin ifadeleri alınmadı",
   "import.issue.time-compound": "Birleşik ölçü sayısı tek sayıya toplandı",
   "import.issue.time-missing": "Dosyada ölçü sayısı yok; 4/4 kullanıldı",
@@ -455,5 +455,8 @@
   "dialog.fingering.title": "Parmak numaraları",
   "dialog.fingering.hint": "0 boş tel ya da boş delik; 1-5 parmaklar.",
   "dialog.fingering.none": "yok",
-  "dialog.fingering.apply": "Tamam"
+  "dialog.fingering.apply": "Tamam",
+  "import.issue.chord-symbol-simplified": "Bazı akor sembollerinin türü MiLaSi'de yok (ya da değişiklik içeriyor): metin olarak ya da yalın akor olarak alındı",
+  "import.issue.chord-symbol-unattached": "Üzerine yerleşecek nota ya da susta bulunmayan (ya da aynı notada ikinci olan) akor sembolü alınmadı",
+  "import.issue.fingering-unsupported": "0-5 arası tek bir sayı olmayan parmak numaraları (değişimli parmak, metin, ...) alınmadı"
 }

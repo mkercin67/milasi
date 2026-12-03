@@ -352,7 +352,7 @@
   "import.issue.pitch-invalid": "A note with an invalid pitch became a rest",
   "import.issue.slur-one-note": "A slur that starts and ends on the same note was left out",
   "import.issue.slur-unmatched": "A slur without both ends was left out",
-  "import.issue.technical-unsupported": "Technical marks other than down-bow and up-bow (fingering, ...) were left out",
+  "import.issue.technical-unsupported": "Technical marks other than down-bow, up-bow and fingering (harmonics, heel, ...) were left out",
   "import.issue.text-expressions": "Text expressions with no note to attach to (or beyond four per note) were left out",
   "import.issue.time-compound": "A compound time signature was added up into one",
   "import.issue.time-missing": "The file has no time signature; 4/4 was used",
@@ -455,5 +455,8 @@
   "dialog.fingering.title": "Finger numbers",
   "dialog.fingering.hint": "0 is an open string or hole; 1 to 5 are the fingers.",
   "dialog.fingering.none": "none",
-  "dialog.fingering.apply": "OK"
+  "dialog.fingering.apply": "OK",
+  "import.issue.chord-symbol-simplified": "Some chord symbols have a kind MiLaSi does not know (or alterations): they were kept as text or as the plain chord",
+  "import.issue.chord-symbol-unattached": "A chord symbol with no note or rest to attach to (or a second one on the same note) was left out",
+  "import.issue.fingering-unsupported": "Fingering that is not a single number from 0 to 5 (substitution fingering, text, ...) was left out"
 }

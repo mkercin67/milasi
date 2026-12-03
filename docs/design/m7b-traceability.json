@@ -3974,5 +3974,85 @@
     "testFile": "tests/ui/m12_chords_ui.test.tsx",
     "testName": "CU6: the toolbar has the chord and finger buttons, enabled by what is selected, in both languages",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B498",
+    "description": "M12-4 MusicXML export of harmony and fingering",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m12_musicxml.test.ts",
+    "testName": "MH1: the export writes a harmony with root, kind and bass before the note, and the fingering in the technical element",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B499",
+    "description": "M12-4 MusicXML export of a text chord symbol",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m12_musicxml.test.ts",
+    "testName": "MH2: a symbol kept as text is written as an other kind with the text and no root text",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B500",
+    "description": "M12-4 MusicXML export of chord tone fingerings",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m12_musicxml.test.ts",
+    "testName": "MH3: the tones of a chord each carry their own fingering",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B501",
+    "description": "M12-4 MusicXML round trip of chord symbols and fingering",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m12_musicxml.test.ts",
+    "testName": "MH4: export then import gives back the same symbols and fingers, a second export is identical, and the file reports nothing",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B502",
+    "description": "M12-4 MusicXML import of harmony kinds and bass",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m12_musicxml.test.ts",
+    "testName": "MH5: harmony of another program: kinds, alterations, bass and the text of the file are read",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B503",
+    "description": "M12-4 MusicXML import of unknown kinds and alterations",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m12_musicxml.test.ts",
+    "testName": "MH6: a kind MiLaSi does not know becomes text and is reported once; alterations are reported and the plain chord kept",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B504",
+    "description": "M12-4 MusicXML import of no-chord and harmony placement",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m12_musicxml.test.ts",
+    "testName": "MH7: a none kind is N.C., a harmony between notes belongs to the next event, and one with an offset to the note it falls in",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B505",
+    "description": "M12-4 MusicXML import of unattached harmony",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m12_musicxml.test.ts",
+    "testName": "MH8: a harmony with nothing after it, or a second one for the same note, is reported and the music still arrives",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B506",
+    "description": "M12-4 MusicXML import of fingering values",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m12_musicxml.test.ts",
+    "testName": "MH9: a finger 0 to 5 on a note or a chord tone is read; anything else is reported",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B507",
+    "description": "M12-4 MusicXML harmony and fingering in a grand staff",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m12_musicxml.test.ts",
+    "testName": "MH10: in a grand staff the harmony of the lower staff and the finger of the lower staff come back on that staff",
+    "status": "DONE"
   }
 ]

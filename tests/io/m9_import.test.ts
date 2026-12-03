@@ -118,10 +118,10 @@ describe('M9-5: MusicXML import', () => {
   });
 
   it('XI5: unsupported items are counted in the report and the music still arrives', () => {
-    const body = `<measure number="1">${ATTR}<harmony><root><root-step>C</root-step></root></harmony><direction><direction-type><words>dolce</words></direction-type></direction>${note('C', 8, 'whole', '<notations><technical><fingering>2</fingering></technical></notations>')}</measure>`;
+    const body = `<measure number="1">${ATTR}<figured-bass><figure><figure-number>6</figure-number></figure></figured-bass><direction><direction-type><words>dolce</words></direction-type></direction>${note('C', 8, 'whole', '<notations><technical><heel/></technical></notations>')}</measure>`;
     const { score, issues } = importMusicXml(wrap(body));
     const codes = issues.map((i) => i.code);
-    expect(codes).toContain('chord-symbols');
+    expect(codes).toContain('figured-bass');
     expect(codes).not.toContain('text-expressions'); // M10: the word is kept as a text mark of the note
     expect(codes).toContain('technical-unsupported');
     expect(score.parts[0].staves[0].measures[score.measures[0].id].voices[0].events).toHaveLength(1);

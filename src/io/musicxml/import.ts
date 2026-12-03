@@ -8,6 +8,8 @@
 import type {
   BaseDurationType,
   BowingType,
+  ChordRoot,
+  ChordSymbol,
   Clef,
   ClefChange,
   GraceNote,
@@ -32,7 +34,9 @@ import type {
   Transposition,
   Voice,
 } from '../../core/model';
-import { MAX_REHEARSAL_LENGTH, MAX_TEXT_MARK_LENGTH, MAX_TEXT_MARKS } from '../../core/model';
+import { MAX_CHORD_TEXT_LENGTH, MAX_REHEARSAL_LENGTH, MAX_TEXT_MARK_LENGTH, MAX_TEXT_MARKS } from '../../core/model';
+import { isValidFinger } from '../../core/chordSymbol';
+import { MUSICXML_KIND_TEXT, MUSICXML_TO_KIND } from './chordKinds';
 import { normalizeRehearsal, normalizeTextMarks } from '../../core/textMarks';
 import { findInstrumentInCatalogue, resolveShortName } from '../../core/instruments';
 import { nextFreeChannel } from '../../core/ensemble';
@@ -141,6 +145,8 @@ interface RawDirection {
   wedge?: { type: string; number: string };
   /** Text of a `<words>` that is not a tempo (M10): becomes a text mark of the next event of the staff. */
   text?: TextMark;
+  /** A `<harmony>` (M12-4): becomes the chord symbol of the next event of the staff. */
+  chord?: ChordSymbol;
 }
 
 interface RawClef {
@@ -207,7 +213,7 @@ function tempoFrom(metronome: XmlElement | undefined, sound: XmlElement | undefi
   return undefined;
 }
 
-function collectNotations(note: XmlElement, ev: RawEvent, rep: Reporter, where: string): void {
+function collectNotations(note: XmlElement, ev: RawEvent, rep: Reporter, where: string, pitch?: Pitch): void {
   for (const notations of findChildren(note, 'notations')) {
     for (const n of elements(notations)) {
       if (n.name === 'slur') {
@@ -237,7 +243,11 @@ function collectNotations(note: XmlElement, ev: RawEvent, rep: Reporter, where: 
         for (const tech of elements(n)) {
           if (tech.name === 'down-bow') ev.bowing = 'down';
           else if (tech.name === 'up-bow') ev.bowing = 'up';
-          else rep.add('technical-unsupported', where, tech.name);
+          else if (tech.name === 'fingering') {
+            const finger = Number(str(tech).trim());
+            if (pitch && /^[0-5]$/.test(str(tech).trim()) && isValidFinger(finger)) pitch.fingering = finger;
+            else rep.add('fingering-unsupported', where, str(tech));
+          } else rep.add('technical-unsupported', where, tech.name);
         }
       } else if (n.name !== 'tied' && n.name !== 'tuplet') {
         rep.add('notation-unsupported', where, n.name);
@@ -284,6 +294,53 @@ function readClef(c: XmlElement, rep: Reporter, where: string): Clef {
 function wordsStyle(w: XmlElement): TextMarkStyle {
   if (w.attrs['font-style'] === 'normal') return 'plain';
   return w.attrs['font-style'] === 'italic' && w.attrs['font-weight'] === 'bold' ? 'technique' : 'expression';
+}
+
+/** A `<root>` or `<bass>` as a chord root; undefined when the step or the alteration is not one MiLaSi writes. */
+function chordRootOf(e: XmlElement | undefined, tag: 'root' | 'bass'): ChordRoot | undefined {
+  if (!e) return undefined;
+  const step = str(findChild(e, `${tag}-step`));
+  const alter = num(findChild(e, `${tag}-alter`)) ?? 0;
+  if (!STEPS.has(step) || !Number.isInteger(alter) || alter < -2 || alter > 2) return undefined;
+  return { step: step as PitchStep, alter };
+}
+
+const rootName = (r: ChordRoot): string => r.step + (r.alter > 0 ? '#'.repeat(r.alter) : r.alter < 0 ? 'b'.repeat(-r.alter) : '');
+
+/** A `<harmony>` as a chord symbol (M12-4): structured for the kinds MiLaSi knows, text for the rest (and reported). */
+function readHarmony(h: XmlElement, rm: RawMeasure, tick: number, rep: Reporter, where: string): void {
+  const kindEl = findChild(h, 'kind');
+  const kindName = str(kindEl).trim();
+  const kindText = kindEl?.attrs.text ?? '';
+  const rootEl = findChild(h, 'root');
+  const root = chordRootOf(rootEl, 'root');
+  const bass = chordRootOf(findChild(h, 'bass'), 'bass');
+  const hideRoot = findChild(rootEl ?? h, 'root-step')?.attrs.text === '';
+  let symbol: ChordSymbol | undefined;
+  const known = MUSICXML_TO_KIND.get(kindName);
+  if (root && known && !hideRoot) {
+    symbol = { root, kind: known, ...(bass ? { bass } : {}) };
+    if (findChild(h, 'degree')) rep.add('chord-symbol-simplified', where, `${rootName(root)} ${kindName}`);
+  } else {
+    // text form: the display text the file gives, else the root and the usual short text of the kind
+    let name: string;
+    // a none kind is "no chord": programs still write a root for it, which is not part of the text
+    if (kindName === 'none') name = kindText !== '' ? kindText : 'N.C.';
+    else if (kindEl && kindName === 'other' && kindText !== '') name = (hideRoot || !root ? '' : rootName(root)) + kindText;
+    else {
+      name = (root && !hideRoot ? rootName(root) : '') + (kindText !== '' ? kindText : (MUSICXML_KIND_TEXT[kindName] ?? kindName));
+      if (kindName !== '' && kindName !== 'other') rep.add('chord-symbol-simplified', where, name);
+    }
+    if (bass && !hideRoot) name += `/${rootName(bass)}`;
+    name = Array.from(name.trim()).slice(0, MAX_CHORD_TEXT_LENGTH).join('');
+    if (name !== '') symbol = { text: name };
+  }
+  if (!symbol) {
+    rep.add('chord-symbol-simplified', where, kindName);
+    return;
+  }
+  const staffNo = num(findChild(h, 'staff')) ?? 1;
+  rm.directions.push({ tick, staffNo, chord: symbol });
 }
 
 function readDirection(child: XmlElement, rm: RawMeasure, cursor: number, wantInfo: boolean, rep: Reporter, where: string): void {
@@ -429,7 +486,7 @@ function readPart(part: XmlElement, partNo: number, rep: Reporter, wantInfo: boo
       } else if (child.name === 'forward') {
         cursor += toTicks(num(findChild(child, 'duration')) ?? 0);
         maxEnd = Math.max(maxEnd, cursor);
-      } else if (child.name === 'harmony') rep.add('chord-symbols', where);
+      } else if (child.name === 'harmony') readHarmony(child, rm, cursor + toTicks(num(findChild(child, 'offset')) ?? 0), rep, where);
       else if (child.name === 'figured-bass') rep.add('figured-bass', where);
       else if (child.name === 'direction') readDirection(child, rm, cursor, wantInfo, rep, where);
       else if (child.name === 'note') {
@@ -478,7 +535,7 @@ function readPart(part: XmlElement, partNo: number, rep: Reporter, wantInfo: boo
         if (isChord) {
           if (last && last.kind === 'note' && pitch) {
             last.pitches.push(pitch);
-            collectNotations(child, last, rep, where);
+            collectNotations(child, last, rep, where, pitch);
           }
           continue;
         }
@@ -512,7 +569,7 @@ function readPart(part: XmlElement, partNo: number, rep: Reporter, wantInfo: boo
           } else rep.add('grace-dropped', where);
           pendingGraces.delete(`${staffNo}:${voiceNo}`);
         }
-        collectNotations(child, ev, rep, where);
+        collectNotations(child, ev, rep, where, pitch);
         collectLyrics(child, ev, rep, where);
         rm.events.push(ev);
         last = ev;
@@ -531,7 +588,7 @@ export function restEvent(ticks: number, wholeMeasure: boolean): RestEvent[] {
   return decomposeTicksToRests(ticks).map((d) => ({ kind: 'rest' as const, id: newId(), baseType: d.baseType, dots: d.dots, duration: d.duration }) as RestEvent);
 }
 
-const pitchOf = (p: Pitch): Pitch => ({ step: p.step, octave: p.octave, alter: p.alter, ...(p.tiedToNext ? { tiedToNext: true } : {}) });
+const pitchOf = (p: Pitch): Pitch => ({ step: p.step, octave: p.octave, alter: p.alter, ...(p.tiedToNext ? { tiedToNext: true } : {}), ...(p.fingering !== undefined ? { fingering: p.fingering } : {}) });
 
 function buildVoice(events: RawEvent[], length: number, rep: Reporter, where: string): ScoreEvent[] {
   const out: ScoreEvent[] = [];
@@ -579,7 +636,7 @@ function buildVoice(events: RawEvent[], length: number, rep: Reporter, where: st
             kind: 'note',
             ...(i === 0 ? extras : { articulations: [] }),
             id: i === 0 ? raw.id : newId(),
-            pitches: raw.pitches.map((p) => ({ step: p.step, octave: p.octave, alter: p.alter, ...(tied ? { tiedToNext: true } : {}) })),
+            pitches: raw.pitches.map((p) => ({ step: p.step, octave: p.octave, alter: p.alter, ...(tied ? { tiedToNext: true } : {}), ...(i === 0 && p.fingering !== undefined ? { fingering: p.fingering } : {}) })),
             baseType: piece.baseType,
             dots: piece.dots,
             duration: piece.duration,
@@ -685,7 +742,12 @@ function resolveSpans(rp: RawPart, staves: Staff[], measures: MeasureDef[], leng
       const abs = offsets[mi] + d.tick;
       const staff = staves[d.staffNo - 1] ?? staves[0];
       const sNo = staves[d.staffNo - 1] ? d.staffNo : 1;
-      if (d.text) {
+      if (d.chord) {
+        const target = sorted.find((t) => t.staffNo === sNo && t.abs >= abs);
+        const ev = target ? findEvent(staves, target.id) : undefined;
+        if (ev && !ev.chordSymbol) ev.chordSymbol = d.chord;
+        else rep.add('chord-symbol-unattached', `${partNo}:${mi + 1}`, 'text' in d.chord ? d.chord.text : d.chord.root.step);
+      } else if (d.text) {
         const target = sorted.find((t) => t.staffNo === sNo && t.abs >= abs);
         const ev = target ? findEvent(staves, target.id) : undefined;
         if (ev && (ev.texts?.length ?? 0) < MAX_TEXT_MARKS) ev.texts = [...(ev.texts ?? []), d.text];

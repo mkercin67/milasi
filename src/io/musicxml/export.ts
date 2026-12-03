@@ -8,12 +8,14 @@
  *  - A pick-up measure is numbered 0 and marked `implicit="yes"`.
  *  - Pitches are written at sounding (concert) pitch.
  */
-import type { Clef, GraceNote, Hairpin, MeasureDef, NoteEvent, Part, Pitch, RestEvent, Score, ScoreEvent, Slur, Staff, StaffGroup, TextMarkStyle, Transposition, Voice } from '../../core/model';
+import type { ChordRoot, ChordSymbol, Clef, GraceNote, Hairpin, MeasureDef, NoteEvent, Part, Pitch, RestEvent, Score, ScoreEvent, Slur, Staff, StaffGroup, TextMarkStyle, Transposition, Voice } from '../../core/model';
 import { MAX_LYRIC_VERSES } from '../../core/model';
+import { chordKindSuffix } from '../../core/chordSymbol';
 import { defaultPageSetup, paperSizeMm } from '../../core/pageSetup';
 import { measureTicks, PPQ } from '../../core/time';
 import { isTransposing, writtenKeySig } from '../../core/transposition';
 import { el, leaf, type XmlElement, writeXml } from '../xml/xml';
+import { KIND_TO_MUSICXML } from './chordKinds';
 
 export const MUSICXML_DOCTYPE =
   '<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">';
@@ -158,6 +160,28 @@ function eventNotations(ev: ScoreEvent): XmlElement[] {
   return out;
 }
 
+function chordRootElements(tag: 'root' | 'bass', r: ChordRoot, textAttr?: string): XmlElement {
+  return el(tag, {}, leaf(`${tag}-step`, r.step, textAttr !== undefined ? { text: textAttr } : {}), r.alter !== 0 ? leaf(`${tag}-alter`, r.alter) : undefined);
+}
+
+/**
+ * A chord symbol as a `<harmony>` before the note (M12-4). A symbol kept as text is written with an empty root text and
+ * the whole text in the `text` of an "other" kind, which programs show as typed.
+ */
+function harmonyElement(symbol: ChordSymbol, staffNumber: number | undefined): XmlElement {
+  if ('text' in symbol) {
+    return el('harmony', {}, chordRootElements('root', { step: 'C', alter: 0 }, ''), leaf('kind', 'other', { text: symbol.text }), staffNumber ? leaf('staff', staffNumber) : undefined);
+  }
+  return el(
+    'harmony',
+    {},
+    chordRootElements('root', symbol.root),
+    leaf('kind', KIND_TO_MUSICXML[symbol.kind], { text: chordKindSuffix(symbol.kind) }),
+    symbol.bass ? chordRootElements('bass', symbol.bass) : undefined,
+    staffNumber ? leaf('staff', staffNumber) : undefined
+  );
+}
+
 function directionElement(type: XmlElement, placement: string, voiceNumber: number, staffNumber: number | undefined): XmlElement {
   return el('direction', { placement }, el('direction-type', {}, type), leaf('voice', voiceNumber), staffNumber ? leaf('staff', staffNumber) : undefined);
 }
@@ -260,6 +284,12 @@ function noteElements(
     if (k === 0) notations.push(...firstNotations.filter((n) => n.name === 'slur'));
     if (k === 0 && tuplet) notations.push(el('tuplet', { type: tuplet, number: 1, bracket: 'yes' }));
     if (k === 0) notations.push(...firstNotations.filter((n) => n.name !== 'slur'));
+    // The finger of this tone (M12-4) joins the `<technical>` of the note, next to a bow sign.
+    if (p.fingering !== undefined) {
+      const technical = notations.find((n) => n.name === 'technical');
+      if (technical) technical.children.push(leaf('fingering', p.fingering));
+      else notations.push(el('technical', {}, leaf('fingering', p.fingering)));
+    }
     out.push(
       el(
         'note',
@@ -471,6 +501,7 @@ function partElement(score: Score, part: Part, partIndex: number): XmlElement {
           if (ev.kind === 'note' && ev.dynamic) {
             children.push(directionElement(el('dynamics', {}, el(ev.dynamic)), 'below', voiceNumber, staffNumber));
           }
+          if (ev.chordSymbol) children.push(harmonyElement(ev.chordSymbol, staffNumber));
           for (const tm of ev.texts ?? []) {
             children.push(directionElement(leaf('words', tm.text, wordsAttributes(tm.style)), tm.placement, voiceNumber, staffNumber));
           }

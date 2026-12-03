@@ -38,6 +38,11 @@ const SUFFIX: Record<ChordKind, string> = {
   power: '5',
 };
 
+/** The text that follows the root in the canonical text of a chord kind ("m", "maj7", "m7♭5"). */
+export function chordKindSuffix(kind: ChordKind): string {
+  return SUFFIX[kind];
+}
+
 /** Spellings that contain a capital M (major), matched exactly. */
 const EXACT: ReadonlyMap<string, ChordKind> = new Map<string, ChordKind>([
   ['M', 'major'],
