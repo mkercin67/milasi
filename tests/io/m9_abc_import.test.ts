@@ -120,7 +120,7 @@ describe('M9-7: ABC import', () => {
     const text = 'X:1\nT:A\nM:4/4\nL:1/4\nK:C\n%%MIDI program 73\n"C"C D E F|!segno!G A B c|\n\nX:2\nT:B\nK:C\nC|\n';
     const { score, issues } = importAbc(text);
     const codes = issues.map((i) => i.code);
-    expect(codes).toContain('abc-chord-symbol');
+    expect(codes).not.toContain('abc-chord-symbol');
     expect(codes).toContain('abc-directive');
     expect(codes).toContain('abc-decoration-unsupported');
     expect(codes).toContain('abc-multiple-tunes');

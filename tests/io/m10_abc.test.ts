@@ -37,7 +37,7 @@ describe('M10-5: text marks, rehearsal marks and bowing in ABC', () => {
     expect(ev[3].texts).toBeUndefined();
     expect(ev[4].kind).toBe('rest');
     expect(ev[4].texts).toEqual([mark('rit.')]);
-    expect(issues.filter((i) => i.code === 'abc-chord-symbol')).toHaveLength(1);
+    expect(issues.filter((i) => i.code === 'abc-chord-symbol')).toHaveLength(0);
   });
 
   it('AX2: !downbow! !upbow! and the shortcuts v and u become bowing', () => {

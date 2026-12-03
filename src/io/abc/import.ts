@@ -4,8 +4,10 @@
  * What MiLaSi cannot hold (chord symbols, segno, directives, ...) is counted in the report, never dropped silently.
  * See docs/design/m9-musicxml.md section 12.
  */
-import type { BowingType, Clef, GraceNote, Hairpin, Id, MeasureDef, NoteEvent, Part, PitchStep, Score, ScoreEvent, Slur, Staff, TextMark, TimeSigDisplay, Voice } from '../../core/model';
+import type { BowingType, ChordSymbol, Clef, Finger, GraceNote, Hairpin, Id, MeasureDef, NoteEvent, Part, PitchStep, Score, ScoreEvent, Slur, Staff, TextMark, TimeSigDisplay, Voice } from '../../core/model';
 import { MAX_TEXT_MARK_LENGTH, MAX_TEXT_MARKS } from '../../core/model';
+import { isValidFinger, parseChordSymbol } from '../../core/chordSymbol';
+import { getPitchMidi } from '../../core/pitch';
 import { COMMON_TEXT_EXPRESSIONS, normalizeTextMarks } from '../../core/textMarks';
 import { nextFreeChannel } from '../../core/ensemble';
 import { newId } from '../../core/factory';
@@ -43,6 +45,8 @@ interface Pending {
   hairEnd?: boolean;
   bowing?: BowingType;
   texts: TextMark[];
+  chordSymbol?: ChordSymbol;
+  finger?: Finger;
 }
 
 interface RawMeasure {
@@ -216,24 +220,31 @@ function addEvents(c: Ctx, v: VoiceState, pitches: Array<{ step: PitchStep; octa
   const pieces = r ? [{ baseType: r.baseType, dots: r.dots, duration: ticks, tuplet: r.tuplet }] : decomposeTicksToRests(ticks).map((d) => ({ baseType: d.baseType, dots: d.dots, duration: d.duration, tuplet: undefined as Tuplet | undefined }));
   if (!r) c.rep.add('abc-duration-tied', where);
   if (!pitches) {
-    for (const p of pieces) v.cur.push({ kind: 'rest', id: newId(), baseType: p.baseType, dots: p.dots, duration: p.duration, ...(p.tuplet ? { tuplet: p.tuplet } : {}), ...(v.pending.fermata ? { fermata: v.pending.fermata } : {}), ...(v.pending.texts.length > 0 && p === pieces[0] ? { texts: v.pending.texts } : {}) } as ScoreEvent);
+    for (const p of pieces) v.cur.push({ kind: 'rest', id: newId(), baseType: p.baseType, dots: p.dots, duration: p.duration, ...(p.tuplet ? { tuplet: p.tuplet } : {}), ...(v.pending.fermata ? { fermata: v.pending.fermata } : {}), ...(v.pending.texts.length > 0 && p === pieces[0] ? { texts: v.pending.texts } : {}), ...(v.pending.chordSymbol && p === pieces[0] ? { chordSymbol: v.pending.chordSymbol } : {}) } as ScoreEvent);
+    if (v.pending.finger !== undefined) c.rep.add('fingering-unsupported', where, String(v.pending.finger));
     v.curTicks += ticks;
     v.pending = freshPending();
     v.graces = [];
     return undefined;
   }
   let first: NoteEvent | undefined;
+  // a finger in ABC belongs to the note; for a chord to its top tone
+  let topIndex = 0;
+  pitches.forEach((q, qi) => {
+    if (getPitchMidi(q) > getPitchMidi(pitches[topIndex])) topIndex = qi;
+  });
   const tiedEnd = pitches.some((p) => p.tied);
   pieces.forEach((p, i) => {
     const tied = i < pieces.length - 1 || tiedEnd;
     const pend = v.pending;
     const ev = {
       kind: 'note', id: newId(), baseType: p.baseType, dots: p.dots, duration: p.duration, ...(p.tuplet ? { tuplet: p.tuplet } : {}),
-      pitches: pitches.map((q) => ({ step: q.step, octave: q.octave, alter: q.alter, ...(tied && (i < pieces.length - 1 || q.tied) ? { tiedToNext: true } : {}) })),
+      pitches: pitches.map((q, qi) => ({ step: q.step, octave: q.octave, alter: q.alter, ...(tied && (i < pieces.length - 1 || q.tied) ? { tiedToNext: true } : {}), ...(i === 0 && pend.finger !== undefined && qi === topIndex ? { fingering: pend.finger } : {}) })),
       articulations: i === 0 ? pend.articulations : [],
       ...(i === 0 && pend.dynamic ? { dynamic: pend.dynamic } : {}),
       ...(i === 0 && pend.bowing ? { bowing: pend.bowing } : {}),
       ...(i === 0 && pend.texts.length > 0 ? { texts: pend.texts } : {}),
+      ...(i === 0 && pend.chordSymbol ? { chordSymbol: pend.chordSymbol } : {}),
       ...(i === 0 && pend.ornament ? { ornament: pend.ornament } : {}),
       ...(i === 0 && pend.fermata ? { fermata: pend.fermata } : {}),
       ...(i === 0 && pend.phraseMark ? { phraseMark: pend.phraseMark } : {}),
@@ -353,12 +364,16 @@ function lyricsLine(c: Ctx, v: VoiceState, text: string): void {
 
 /**
  * A quoted string before a note (M10): `"^text"` and `"_text"` (also `<`, `>` and `@`, placed above) are text marks of the next
- * event; anything else is a chord symbol, which stays reported. A text that is a known expression keeps its style (pizz. is technique).
+ * event; anything else is a chord symbol of the next event (M12). A text that is a known expression keeps its style (pizz. is technique).
  */
 function annotation(c: Ctx, v: VoiceState, body: string, where: string): void {
   const lead = body[0];
   if (lead !== '^' && lead !== '_' && lead !== '<' && lead !== '>' && lead !== '@') {
-    c.rep.add('abc-chord-symbol', where, body);
+    const symbol = parseChordSymbol(body);
+    if (!symbol) return;
+    // a second symbol for the same event has no place
+    if (v.pending.chordSymbol) c.rep.add('chord-symbol-unattached', where, body);
+    else v.pending.chordSymbol = symbol;
     return;
   }
   const raw = body.slice(1);
@@ -373,7 +388,8 @@ function annotation(c: Ctx, v: VoiceState, body: string, where: string): void {
 function decoration(c: Ctx, v: VoiceState, name: string, where: string): void {
   const p = v.pending;
   const n = name.toLowerCase();
-  if (n === 'staccato' || n === '.') p.articulations.push('staccato');
+  if (/^[0-5]$/.test(name) && isValidFinger(Number(name))) p.finger = Number(name) as Finger;
+  else if (n === 'staccato' || n === '.') p.articulations.push('staccato');
   else if (n === 'accent' || n === '>' || n === 'emphasis') p.articulations.push('accent');
   else if (n === 'tenuto') p.articulations.push('tenuto');
   else if (n === 'marcato' || n === '^') p.articulations.push('marcato');

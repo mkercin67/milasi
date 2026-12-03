@@ -4,6 +4,8 @@
  * One `V:` per staff and per extra voice; not written: overrides, mixer, note-name layer, caesura.
  */
 import type { Clef, GraceNote, MeasureDef, NoteEvent, Pitch, Score, ScoreEvent, Staff } from '../../core/model';
+import { formatChordSymbol } from '../../core/chordSymbol';
+import { getPitchMidi } from '../../core/pitch';
 import { durationTicks, measureTicks } from '../../core/time';
 
 const SHARPS = ['F', 'C', 'G', 'D', 'A', 'E', 'B'];
@@ -106,6 +108,20 @@ function annotations(texts: ReadonlyArray<{ text: string; placement: 'above' | '
   return texts.map((t) => `"${t.placement === 'below' ? '_' : '^'}${t.text.replace(/"/g, "'")}"`).join('');
 }
 
+/** A chord symbol as `"Am7"` in ASCII (ABC has no sharp and flat signs); the quotes cannot be inside, and a leading ^ _ < > @ would read back as a text mark. */
+function chordAnnotation(e: ScoreEvent): string {
+  if (!e.chordSymbol) return '';
+  const text = formatChordSymbol(e.chordSymbol).replace(/♯/g, '#').replace(/♭/g, 'b').replace(/"/g, "'").replace(/^[\^_<>@]+/, '');
+  return text === '' ? '' : `"${text}"`;
+}
+
+/** `!1!` to `!5!` (and `!0!`) of a note, or of the top tone of a chord: ABC writes one finger per note. */
+function fingerDecoration(e: NoteEvent): string {
+  let top: Pitch | undefined;
+  for (const p of e.pitches) if (!top || getPitchMidi(p) > getPitchMidi(top)) top = p;
+  return top?.fingering === undefined ? '' : `!${top.fingering}!`;
+}
+
 function decorations(e: ScoreEvent, hairStart: string[], hairEnd: string[]): string {
   let s = '';
   for (const h of hairEnd) s += `!${h})!`;
@@ -165,7 +181,7 @@ function writeMeasure(events: ScoreEvent[] | undefined, m: MeasureDef, length: n
   const rehearsal = writeRehearsal && m.rehearsal ? annotations([{ text: m.rehearsal, placement: 'above' }]) : '';
   // A measure rest with marks is written as a rest, not as Z, so the marks have a note to stand on.
   if (!events || events.length === 0) return rehearsal ? `${rehearsal}z${lenStr(length, vc.unit)}` : 'Z';
-  if (events.length === 1 && events[0].kind === 'rest' && events[0].wholeMeasure && length === measureTicks(m.timeSig) && !rehearsal && !events[0].texts?.length) return 'Z';
+  if (events.length === 1 && events[0].kind === 'rest' && events[0].wholeMeasure && length === measureTicks(m.timeSig) && !rehearsal && !events[0].texts?.length && !events[0].chordSymbol) return 'Z';
   const mem = new Map<string, number>();
   const markers = tupletMarkers(events);
   const beat = m.timeSig.den === 8 && m.timeSig.num % 3 === 0 ? 1440 : 3840 / m.timeSig.den;
@@ -179,7 +195,9 @@ function writeMeasure(events: ScoreEvent[] | undefined, m: MeasureDef, length: n
     token += markers.get(idx) ?? '';
     token += '('.repeat(vc.slurStarts.get(e.id) ?? 0);
     if (idx === 0) token += rehearsal;
+    token += chordAnnotation(e);
     token += annotations(e.texts ?? []);
+    token += e.kind === 'note' ? fingerDecoration(e as NoteEvent) : '';
     token += decorations(e, vc.hairStarts.get(e.id) ?? [], vc.hairEnds.get(e.id) ?? []);
     const len = lenStr(written(e), vc.unit);
     if (e.kind === 'rest') token += `z${len}`;

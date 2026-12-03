@@ -4054,5 +4054,69 @@
     "testFile": "tests/io/m12_musicxml.test.ts",
     "testName": "MH10: in a grand staff the harmony of the lower staff and the finger of the lower staff come back on that staff",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B508",
+    "description": "M12-5 ABC import of chord annotations",
+    "codeLocation": "src/io/abc/import.ts",
+    "testFile": "tests/io/m12_abc.test.ts",
+    "testName": "AC1: quoted chords before a note become the chord symbols of the notes",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B509",
+    "description": "M12-5 ABC chord symbol beside a text mark",
+    "codeLocation": "src/io/abc/import.ts",
+    "testFile": "tests/io/m12_abc.test.ts",
+    "testName": "AC2: a quoted text that starts with ^ stays a text mark and a chord symbol can stand beside it",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B510",
+    "description": "M12-5 ABC import of fingering decorations",
+    "codeLocation": "src/io/abc/import.ts",
+    "testFile": "tests/io/m12_abc.test.ts",
+    "testName": "AC3: a finger decoration goes to the note, and for a chord to its top tone",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B511",
+    "description": "M12-5 ABC import of chord symbols on rests and extra symbols",
+    "codeLocation": "src/io/abc/import.ts",
+    "testFile": "tests/io/m12_abc.test.ts",
+    "testName": "AC4: a chord symbol on a rest is kept, a second one for the same note and a finger on a rest are reported",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B512",
+    "description": "M12-5 ABC export of chord symbols and fingering",
+    "codeLocation": "src/io/abc/export.ts",
+    "testFile": "tests/io/m12_abc.test.ts",
+    "testName": "AC5: the export writes the symbols in ASCII and one finger per note, the top tone for a chord",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B513",
+    "description": "M12-5 ABC round trip of chord symbols and fingering",
+    "codeLocation": "src/io/abc/export.ts",
+    "testFile": "tests/io/m12_abc.test.ts",
+    "testName": "AC6: export then import gives back the symbols and the fingers, a second export is identical, and nothing is reported",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B514",
+    "description": "M12-5 ABC export of a measure rest with a chord symbol",
+    "codeLocation": "src/io/abc/export.ts",
+    "testFile": "tests/io/m12_abc.test.ts",
+    "testName": "AC7: a measure rest with a chord symbol is written as a rest, not as Z, so the symbol survives",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B515",
+    "description": "M12-5 ABC export of a text symbol with a leading mark sign",
+    "codeLocation": "src/io/abc/export.ts",
+    "testFile": "tests/io/m12_abc.test.ts",
+    "testName": "AC8: a symbol kept as text that starts with a text mark sign does not turn into a text mark",
+    "status": "DONE"
   }
 ]
