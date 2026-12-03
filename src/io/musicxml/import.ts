@@ -610,9 +610,10 @@ function buildVoice(events: RawEvent[], length: number, rep: Reporter, where: st
     if (raw.start > pos) out.push(...restEvent(raw.start - pos, false));
     const r = rhythmFor(raw.duration, raw.typeText, raw.dots, raw.tuplet);
     if (raw.kind === 'rest') {
-      if (raw.wholeMeasure && raw.start === 0 && raw.duration === length) out.push(...restEvent(length, true));
+      // the first rest keeps the id of the file's rest, so that marks and chord symbols given to it find it
+      if (raw.wholeMeasure && raw.start === 0 && raw.duration === length) out.push(...restEvent(length, true).map((e, i) => (i === 0 ? { ...e, id: raw.id } : e)));
       else if (r) out.push({ kind: 'rest', id: raw.id, baseType: r.baseType, dots: r.dots, duration: raw.duration, ...(r.tuplet ? { tuplet: r.tuplet } : {}), ...(raw.fermata ? { fermata: raw.fermata } : {}) } as RestEvent);
-      else out.push(...restEvent(raw.duration, false));
+      else out.push(...restEvent(raw.duration, false).map((e, i) => (i === 0 ? { ...e, id: raw.id } : e)));
     } else {
       const extras = {
         articulations: raw.articulations,

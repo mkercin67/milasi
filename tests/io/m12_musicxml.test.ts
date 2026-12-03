@@ -141,4 +141,14 @@ describe('M12-4: chord symbols and fingering in MusicXML', () => {
     expect(lowerEvent.pitches[0].fingering).toBe(5);
     expect(lowerEvent.chordSymbol).toBeUndefined();
   });
+
+  it('MH11: a harmony before a whole-measure rest, as MuseScore writes it for a silent part, lands on that rest', () => {
+    const rest = '<note><rest measure="yes"/><duration>8</duration><voice>1</voice></note>';
+    const body = `<measure number="1">${ATTR}${harmony(`${root('D', 1)}<kind>minor</kind>`)}${rest}</measure><measure number="2">${harmony(`${root('C', 1)}<kind>major</kind>`)}${rest}</measure>`;
+    const { score, issues } = importMusicXml(wrap(body));
+    expect(issues).toHaveLength(0);
+    expect(eventsOf(score, 0)[0].kind).toBe('rest');
+    expect(symbols(score, 0)).toEqual(['D♯m']);
+    expect(symbols(score, 1)).toEqual(['C♯']);
+  });
 });

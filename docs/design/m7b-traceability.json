@@ -4166,5 +4166,13 @@
     "testFile": "tests/io/m12_acceptance.test.ts",
     "testName": "AA6: playback ignores chord symbols and fingering",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B522",
+    "description": "M12-4 MusicXML import keeps the id of a whole-measure rest so a chord symbol finds it",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m12_musicxml.test.ts",
+    "testName": "MH11: a harmony before a whole-measure rest, as MuseScore writes it for a silent part, lands on that rest",
+    "status": "DONE"
   }
 ]
