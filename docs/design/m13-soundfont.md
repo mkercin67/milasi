@@ -1,6 +1,6 @@
 # Sampled instrument sounds, SoundFont (milestone M13), design for approval
 
-Status: DESIGN, waiting for the owner's "kabul". No code is written before it.
+Status: DESIGN, revised on 03.12.2026 after the owner's decision on question 2 (MuseScore_General.sf3 is the standard sound and travels with the program; the user can load his own file as well). Waiting for the owner's "kabul" of the revised note. No code is written before it.
 
 M11 made playback follow the score, but every instrument is still a built-in synth wave (triangle, sine, sawtooth, square). Melis hears a flute as a square wave. M13 lets playback and the WAV export use a **SoundFont** (.sf2, .sf3 or .dls file), so a flute sounds like a flute and a piano like a piano.
 
@@ -34,29 +34,31 @@ Players (JavaScript):
 ## 3. Decisions (D1 to D8), recommended
 
 - **D1 Player:** spessasynth (Apache-2.0), behind the existing `AudioEngine` interface, so the rest of playback does not change.
-- **D2 Sound file:** none in the repository. The user chooses a SoundFont file on his computer ("Load a SoundFont..."); the file is kept in the browser (IndexedDB) so it is remembered, and can be removed. `docs/howto/` explains where to get MuseScore_General.sf3 (MIT). Whether a later release should bring one file or offer a download is **not decided here** (section 8, question 2).
-- **D3 Choice and fallback:** playback settings get "Sound: Built-in / SoundFont (name)". Built-in stays the default. If the file cannot be read or the audio worklet is not available, MiLaSi says so once and plays with the built-in sounds.
+- **D2 Sound file (decided by the owner):** MuseScore_General.sf3 (version 0.2, about 36 MB, MIT) is the **standard sound** of MiLaSi, because the built-in synth sounds worse than MuseScore. It is committed once as a static file (`public/soundfonts/MuseScore_General.sf3`) together with its licence texts (`MuseScore_General_License.md`, readme, changelog), which the MIT licence requires to travel with it. It is not part of the JavaScript bundle: it is fetched when the first sound is needed, shown with a progress line, and kept in the browser (cache and IndexedDB) so the next start is fast. The user can also choose **his own** SoundFont file ("Load a SoundFont...", .sf2, .sf3 or .dls), which is kept in IndexedDB and never uploaded.
+- **D2a Checking the file before it enters the repository:** I cannot download it (no network in my workspace), so the owner puts the file in `public/soundfonts/`. I then check, on the exact file: the size (about 35.9 MB), the SoundFont header (RIFF `sfbk`) and its info text (name, copyright, comment), the SHA-256, and the licence files that must stand beside it. The checksum and the source address go into `docs/THIRD_PARTY.md`. Only after this check the file is committed. The licence history of the parts (Fluid R3 under MIT; the Drumline samples CC0; the Splendid Grand piano public domain; the Community Edition samples CC0) is copied into `THIRD_PARTY.md`.
+- **D3 Choice and fallback:** playback settings get "Sound: MuseScore General (standard) / Built-in synth / My SoundFont (name)". The standard is MuseScore General. The built-in synth stays as the fallback (file not yet loaded, memory problem, no audio worklet, tests) and as a choice for slow computers; MiLaSi says so once when it falls back.
 - **D4 Mapping:** the General MIDI program comes from the existing `gmProgram(part)` (the same numbers as the MIDI export); a pizzicato note ("plucked") uses program 45; the mixer volume of a part becomes the channel volume; mute and solo already remove notes before the engine. Percussion (channel 10) is not part of M13 (MiLaSi has no percussion staves yet).
 - **D5 WAV export:** uses the same SoundFont. The offline render runs with the core of the library on the main thread (no real-time audio needed). If it fails, the export falls back to the built-in sounds and says so.
-- **D6 Size and time:** an SF3 file is decoded when loaded (seconds, hundreds of MB of memory for the big files). A progress line is shown; files over 100 MB get a warning before loading.
+- **D6 Size and time:** the 36 MB file adds 36 MB to the repository and to the built site (once; a new version of the file would add its size again, so the file is replaced rarely). The SF3 is decoded when loaded (seconds, memory in the hundreds of MB). A progress line is shown; a file the user chooses that is over 100 MB gets a warning before loading.
 - **D7 Tests:** the engine is tested with a fake synth (which messages are sent: program, channel volume, note on/off, pizzicato program, stop); the mapping and the settings are pure functions. CI plays no sound; the owner listens.
-- **D8 Licence record:** `docs/THIRD_PARTY.md` (new) lists spessasynth with its licence and version; `docs/CORPUS_POLICY.md` gets a section for sound files (allowed: public domain, CC0, MIT, BSD, Apache-2.0, GPL-3.0-or-later; not allowed: NonCommercial, GPL-2.0-only, unclear provenance).
+- **D8 Licence record:** `docs/THIRD_PARTY.md` (new) lists spessasynth and MuseScore_General with licence, version, source and SHA-256; `docs/CORPUS_POLICY.md` gets a section for sound files (allowed: public domain, CC0, MIT, BSD, Apache-2.0, GPL-3.0-or-later; not allowed: NonCommercial, GPL-2.0-only, unclear provenance). The program shows the MuseScore General copyright text in its About or help text.
 
 ## 4. Steps
 
+- M13-0 the sound file: the owner places `MuseScore_General.sf3` and its licence files in `public/soundfonts/`; I verify it (D2a); `checkSoundFiles` joins `npm run check` (only this one file with this checksum may be tracked; any other .sf2/.sf3/.dls is an error).
 - M13-1 engine seam: `SampleSynth` interface, `SoundFontEngine` (implements `AudioEngine`) with the mapping, a fake synth for the tests, the setting "sound source" in the playback state. No library yet.
 - M13-2 library: add spessasynth, real synth behind `SampleSynth`, loading a file from an `ArrayBuffer`, errors, worklet set-up for Vite.
-- M13-3 interface: settings section "Sound" (load, name, remove, source choice, progress, warning), IndexedDB storage, i18n en/tr.
+- M13-3 interface: settings section "Sound" (source choice, load my file, name, remove, progress, warning), loading of the standard file with cache, IndexedDB storage, i18n en/tr.
 - M13-4 WAV export with the SoundFont (offline) and the fallback.
 - M13-5 docs: how-to, `THIRD_PARTY.md`, corpus policy section, `KNOWN_ISSUES.md`, `feature-parity.md`.
-- M13-6 acceptance: the owner loads MuseScore_General.sf3, plays "Sen Dökme Gözyaşını", the flute and piano fixtures and a WAV export, and listens; owner approval to close M13.
+- M13-6 acceptance: the owner plays "Sen Dökme Gözyaşını", the flute and piano fixtures and a WAV export, and listens; owner approval to close M13.
 
 ## 5. Tests (names by step)
 
 - Engine: program change before the first note of a channel; the same program is not sent twice; the pizzicato program is used for "plucked" notes and the normal one comes back; mixer gain changes the channel volume; stop sends all-notes-off; notes of different parts do not share a channel by mistake.
 - Settings: the choice and the file name are remembered; a missing or damaged file gives the fallback and one message.
 - Export: with a fake synth the offline render asks for the same notes as `audioTriggers`; fallback path.
-- Licence: `checkLicenses` accepts the new dependency; no `.sf2`, `.sf3` or `.dls` file is tracked in git (a test over `git ls-files` is not possible in vitest, so a check script `checkNoSoundFiles` joins `npm run check`).
+- Licence: `checkLicenses` accepts the new dependency; no sound file other than the standard one (checked by size and SHA-256) is tracked in git: the check script `checkSoundFiles` joins `npm run check`.
 
 ## 6. Risks
 
@@ -72,8 +74,8 @@ The `SampleSynth` seam and the program mapping are what a later M14 pedal (susta
 
 ## 8. Decisions I need
 
-1. Do you accept D1 to D8 as recommended?
-2. Sound file for Melis: is it enough that you load a file yourself once (recommended for now), or do you want MiLaSi to bring MuseScore_General.sf3 (36 MB, MIT) with the program? Bringing it makes the first start heavier and needs the licence text of that exact file in the repository; I would decide that after M13-5, with you.
+1. Do you accept D1 to D8 as revised (the only change from the first version is D2: the standard file travels with the program)?
+2. Decided: MuseScore_General.sf3 is the standard, the user can load his own. The owner downloads the file (from MuseScore, the page for the MuseScore_General SoundFont) and puts it in `public/soundfonts/`; section 4, M13-0.
 
 ## 9. Not decided here, for later
 
