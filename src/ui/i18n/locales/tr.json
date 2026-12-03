@@ -438,5 +438,22 @@
   "toolbar.metronome": "Metronom",
   "toolbar.metronomeHint": "Çalarken her vuruşta tık sesi",
   "dialog.export.wav": "Ses (.wav)",
-  "dialog.export.wav.hint": "Eseri yerleşik seslerle, yazılı tempoda bir ses dosyasına çalar. Seçili aralık varsa yalnız o aktarılır; mikser (susturma, solo, ses düzeyi) geçerlidir. Birkaç saniye sürebilir."
+  "dialog.export.wav.hint": "Eseri yerleşik seslerle, yazılı tempoda bir ses dosyasına çalar. Seçili aralık varsa yalnız o aktarılır; mikser (susturma, solo, ses düzeyi) geçerlidir. Birkaç saniye sürebilir.",
+  "toolbar.chordSymbol": "Akor",
+  "toolbar.chordSymbolTitle": "Seçili nota ya da sustanın üstüne akor sembolü: Am7, F#m, G7/B ... (diyalog açar)",
+  "toolbar.fingering": "Parmak",
+  "toolbar.fingeringTitle": "Seçili notaya parmak numarası (akorda her ses için ayrı numara)",
+  "dialog.chordSymbol.title": "Akor sembolü",
+  "dialog.chordSymbol.text": "Akor sembolü",
+  "dialog.chordSymbol.hint": "Yazdığınız gibi yazın: C, Dm, F#m7b5, Bb/D. Anlaşılmayan yazı olduğu gibi kalır.",
+  "dialog.chordSymbol.preview": "Şöyle yazılacak",
+  "dialog.chordSymbol.understood": "Akor olarak anlaşıldı",
+  "dialog.chordSymbol.asText": "Bilinen bir akor değil: metin olarak kalır",
+  "dialog.chordSymbol.common": "Tonun akorları",
+  "dialog.chordSymbol.apply": "Tamam",
+  "dialog.chordSymbol.remove": "Kaldır",
+  "dialog.fingering.title": "Parmak numaraları",
+  "dialog.fingering.hint": "0 boş tel ya da boş delik; 1-5 parmaklar.",
+  "dialog.fingering.none": "yok",
+  "dialog.fingering.apply": "Tamam"
 }

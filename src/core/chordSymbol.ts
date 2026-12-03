@@ -5,6 +5,7 @@
  *
  * A symbol the parser does not understand is kept as text (`{ text }`), so no file and no input loses a symbol.
  */
+import { getKeySignatureAlter } from './pitch';
 import {
   CHORD_KINDS,
   FINGERS,
@@ -154,4 +155,18 @@ export function isValidChordSymbol(value: unknown): boolean {
 /** True for a finger number that may be stored (0 to 5). */
 export function isValidFinger(value: unknown): value is Finger {
   return FINGERS.includes(value as Finger);
+}
+
+/**
+ * The chords the dialog offers for a key (M12-3): I, ii, iii, IV, V, V7 and vi of the major key with `keySig` sharps
+ * (positive) or flats (negative), as typed text with ASCII accidentals ("Bb", "F#m").
+ */
+export function commonChordTexts(keySig: number): string[] {
+  const tonic = (((keySig * 4) % 7) + 7) % 7;
+  const name = (degree: number): string => {
+    const step = STEPS[(tonic + degree) % 7];
+    const alter = getKeySignatureAlter(step, keySig);
+    return step + (alter > 0 ? '#' : alter < 0 ? 'b' : '');
+  };
+  return [name(0), name(1) + 'm', name(2) + 'm', name(3), name(4), name(4) + '7', name(5) + 'm'];
 }

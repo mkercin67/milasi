@@ -438,5 +438,22 @@
   "toolbar.metronome": "Metronome",
   "toolbar.metronomeHint": "A click on every beat while playing",
   "dialog.export.wav": "Audio (.wav)",
-  "dialog.export.wav.hint": "Plays the score into a sound file with the built-in sounds, at the written tempo. A selected range is exported alone; the mixer (mute, solo, volume) applies. It can take a few seconds."
+  "dialog.export.wav.hint": "Plays the score into a sound file with the built-in sounds, at the written tempo. A selected range is exported alone; the mixer (mute, solo, volume) applies. It can take a few seconds.",
+  "toolbar.chordSymbol": "Chord",
+  "toolbar.chordSymbolTitle": "Chord symbol above the selected note or rest: Am7, F#m, G7/B ... (opens a dialog)",
+  "toolbar.fingering": "Finger",
+  "toolbar.fingeringTitle": "Finger numbers of the selected note (a number for every tone of a chord)",
+  "dialog.chordSymbol.title": "Chord symbol",
+  "dialog.chordSymbol.text": "Chord symbol",
+  "dialog.chordSymbol.hint": "Type it as you would write it: C, Dm, F#m7b5, Bb/D. What is not understood stays as typed.",
+  "dialog.chordSymbol.preview": "Will be written as",
+  "dialog.chordSymbol.understood": "Understood as a chord",
+  "dialog.chordSymbol.asText": "Not a known chord: kept as text",
+  "dialog.chordSymbol.common": "Chords of the key",
+  "dialog.chordSymbol.apply": "OK",
+  "dialog.chordSymbol.remove": "Remove",
+  "dialog.fingering.title": "Finger numbers",
+  "dialog.fingering.hint": "0 is an open string or hole; 1 to 5 are the fingers.",
+  "dialog.fingering.none": "none",
+  "dialog.fingering.apply": "OK"
 }

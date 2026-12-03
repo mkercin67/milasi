@@ -171,6 +171,40 @@ describe('M12-2: chord symbols and fingering in the layout', () => {
     expect(staffGap(marked)).toBeGreaterThan(base);
   });
 
+  it('CL14: the chord symbols of a staff stand on one line, and the marks stacked above one move up with it', () => {
+    const score = createEmptyScore({ numMeasures: 1 });
+    const high = createNote({ pitches: [createPitch('A', 6, 0)], baseType: 'quarter' });
+    const lows = [0, 1, 2].map(() => createNote({ pitches: [createPitch('C', 5, 0)], baseType: 'quarter' }));
+    score.parts[0].staves[0].measures[score.measures[0].id].voices[0].events = [lows[0], high, lows[1], lows[2]];
+    let s = setChordSymbol(lows[0].id, 'C').apply(score);
+    s = setChordSymbol(high.id, 'Am').apply(s);
+    s = setChordSymbol(lows[1].id, 'G7').apply(s);
+    s = setTextMarks(lows[0].id, [mark('dolce')]).apply(s);
+    const items = itemsOf(s);
+    const rows = [lows[0].id, high.id, lows[1].id].map((id) => find(items, `${id}-chord`)!.y);
+    expect(rows[0]).toBe(rows[1]);
+    expect(rows[1]).toBe(rows[2]);
+    const text = find(items, `${lows[0].id}-text-0`)!;
+    expect(text.y).toBeLessThan(rows[0] - 1.3);
+  });
+
+  it('CL15: a chord with finger numbers gets room left of its noteheads, also at the start of a measure', () => {
+    const make = (withFinger: boolean): { x: number; fingerX?: number } => {
+      const score = createEmptyScore({ numMeasures: 1 });
+      const chord = createNote({ pitches: [createPitch('E', 4, 0), createPitch('G', 4, 0)], baseType: 'half' });
+      score.parts[0].staves[0].measures[score.measures[0].id].voices[0].events = [chord, createNote({ pitches: [createPitch('C', 5, 0)], baseType: 'half' })];
+      const s = withFinger ? setFingering(chord.id, 0, 1).apply(score) : score;
+      const items = itemsOf(s);
+      return { x: headOf(items, chord.id).x, fingerX: find(items, `${chord.id}-finger-0`)?.x };
+    };
+    const plain = make(false);
+    const fingered = make(true);
+    expect(fingered.x - plain.x).toBeGreaterThanOrEqual(1.0);
+    expect((fingered.fingerX as number) + 0.9).toBeLessThan(fingered.x);
+    // the digit stays right of where the head used to be minus its own room, i.e. clear of the bar line side
+    expect((fingered.fingerX as number)).toBeGreaterThan(plain.x - 1.0);
+  });
+
   it('CL13: the layout items of a score are the same on a second run (cache safe), also after a symbol is removed', () => {
     const { score, notes } = build();
     const s = setChordSymbol(notes[0].id, 'Am').apply(setFingering(notes[1].id, 0, 2).apply(score));

@@ -264,9 +264,12 @@ function layoutPolyphonicEvents(
 
     // Check accidentals in this column (Rule RH)
     let hasAccidental = false;
+    // A chord with finger numbers needs room left of its noteheads for the digits (M12-2).
+    let hasChordFinger = false;
     for (const entry of colEntries) {
       if (entry.event.kind === 'note') {
         const ne = entry.event as NoteEvent;
+        if (ne.pitches.length > 1 && ne.pitches.some((p) => p.fingering !== undefined)) hasChordFinger = true;
         for (const p of ne.pitches) {
           const activeAlter = getKeySignatureAlter(p.step, mDef.keySig);
           if (
@@ -281,7 +284,7 @@ function layoutPolyphonicEvents(
       }
     }
 
-    const firstEventPadding = colIdx === 0 && hasAccidental ? 1.2 : hasAccidental ? 0.8 : 0;
+    const firstEventPadding = (colIdx === 0 && hasAccidental ? 1.2 : hasAccidental ? 0.8 : 0) + (hasChordFinger ? (colIdx === 0 ? 1.3 : 1.0) : 0);
     // Cross-staff alignment: push this column right so it lands on the unified column x.
     const tickKey = curTick - pickupOffset;
     if (alignment) {
@@ -770,6 +773,8 @@ export function layoutSingleMeasure(
               p.octave +
               ((p.alter ?? 0) + 2) * 100) |
             0;
+          // A finger on a chord tone changes the room left of the chord (M12-2).
+          if (p.fingering !== undefined && ev.pitches.length > 1) eventsHash = (eventsHash * 31 + 4001) | 0;
         }
         // Grace notes are laid out inside the measure chunk (M7c-3b), so they are part of the cache key.
         const gr = ev.graces;
@@ -1011,6 +1016,10 @@ export function layoutSingleMeasure(
       if (hasAccidental) {
         firstEventAccidentalPadding = 1.2;
       }
+    }
+    // A chord with finger numbers needs room left of its noteheads for the digits (M12-2).
+    if (ev.kind === 'note' && (ev as NoteEvent).pitches.length > 1 && (ev as NoteEvent).pitches.some((p) => p.fingering !== undefined)) {
+      firstEventAccidentalPadding += eIdx === 0 ? 1.3 : 1.0;
     }
 
     // Cross-staff alignment (M7b-1b): shift this column onto the unified x, or centre a lone rest.

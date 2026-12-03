@@ -941,6 +941,28 @@ export function setFingering(eventId: Id, pitchIndex: number, finger: Finger | u
 }
 
 /**
+ * Sets the finger numbers of all tones of one note at once (M12-3), so the fingering dialog is one undo step.
+ * `fingers[i]` belongs to `pitches[i]`; undefined removes it; a value outside 0 to 5 is left out.
+ */
+export function setFingerings(eventId: Id, fingers: ReadonlyArray<Finger | undefined>): Command {
+  return {
+    name: 'Set Fingerings',
+    apply(score: Score): Score {
+      return produce(score, (draft) => {
+        forEachTargetEvent(draft, new Set([eventId]), (ev) => {
+          if (ev.kind !== 'note') return;
+          ev.pitches.forEach((p, i) => {
+            const f = fingers[i];
+            if (f !== undefined && isValidFinger(f)) p.fingering = f;
+            else delete p.fingering;
+          });
+        });
+      });
+    },
+  };
+}
+
+/**
  * Toggles a down-bow or up-bow sign on the target notes (M10): when every target note already has this sign it is
  * removed, otherwise every target note gets it (replacing the other direction). Rests are ignored.
  */

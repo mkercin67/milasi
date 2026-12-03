@@ -96,6 +96,8 @@ export function addMarkItems(score: Score, systems: LayoutSystem[]): void {
   const index = buildNoteheadIndex({ systems } as LayoutResult);
   const pending: Pending[] = [];
   // Items of one staff measure are laid out per event; chord fingers need the noteheads of a chord one by one.
+  // Chord symbols of one staff share one row (M12-2); the items stacked above each one move with it.
+  const chordRows: Array<{ p: Pending; chain: Pending[] }> = [];
   let headsByEvent: Map<string, LayoutItem[]> | undefined;
   const heads = (): Map<string, LayoutItem[]> => {
     if (!headsByEvent) {
@@ -230,9 +232,10 @@ export function addMarkItems(score: Score, systems: LayoutSystem[]): void {
           }
 
           // Chord symbol (M12): left-aligned with the note column, above the bow sign and below the text marks.
+          let chordRec: { p: Pending; chain: Pending[] } | undefined;
           if (ev.chordSymbol) {
             const text = formatChordSymbol(ev.chordSymbol);
-            pending.push({
+            const chordP: Pending = {
               systemIndex: nh.systemIndex,
               staffKey: staff.id,
               above: true,
@@ -256,7 +259,10 @@ export function addMarkItems(score: Score, systems: LayoutSystem[]): void {
                 textAnchor: 'start',
                 ...(staffId ? { staffId } : {}),
               },
-            });
+            };
+            pending.push(chordP);
+            chordRec = { p: chordP, chain: [] };
+            chordRows.push(chordRec);
             top -= CHORD_FONT_SIZE * 1.2;
           }
 
@@ -283,7 +289,7 @@ export function addMarkItems(score: Score, systems: LayoutSystem[]): void {
             const y = above ? top - aboveCount * step - 0.5 : bottom + fs * 0.8 + belowCount * step;
             if (above) aboveCount++;
             else belowCount++;
-            pending.push({
+            const tp: Pending = {
               systemIndex: nh.systemIndex,
               staffKey: staff.id,
               above,
@@ -306,11 +312,28 @@ export function addMarkItems(score: Score, systems: LayoutSystem[]): void {
                 textAnchor: 'start',
                 ...(staffId ? { staffId } : {}),
               },
-            });
+            };
+            pending.push(tp);
+            if (above && chordRec) chordRec.chain.push(tp);
           });
         }
       }
     }
+  }
+
+  // Chord symbols of a staff in one system stand on one line, the highest one any of them needs (the lead-sheet look);
+  // what was stacked above a symbol moves up with it.
+  const rowTop = new Map<string, number>();
+  for (const { p } of chordRows) {
+    const key = `${p.systemIndex}|${p.staffKey}`;
+    rowTop.set(key, Math.min(rowTop.get(key) ?? Infinity, p.item.y));
+  }
+  for (const { p, chain } of chordRows) {
+    const target = rowTop.get(`${p.systemIndex}|${p.staffKey}`) as number;
+    const delta = p.item.y - target;
+    if (delta <= 0) continue;
+    p.item.y = Number(target.toFixed(2));
+    for (const t of chain) t.item.y = Number((t.item.y - delta).toFixed(2));
   }
 
   // Horizontal placement: centred on the column, pushed right when two marks of the same row would touch.

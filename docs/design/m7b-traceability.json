@@ -3910,5 +3910,69 @@
     "testFile": "tests/render/m12_chords_render.test.ts",
     "testName": "CR2: the gallery card for chord symbols and fingering is valid and draws every symbol and digit",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B481",
+    "description": "M12-2 chord symbols of a staff share one line",
+    "codeLocation": "src/layout/markLayout.ts",
+    "testFile": "tests/layout/m12_chords_layout.test.ts",
+    "testName": "CL14: the chord symbols of a staff stand on one line, and the marks stacked above one move up with it",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B482",
+    "description": "M12-2 chord with fingers gets room left of its noteheads",
+    "codeLocation": "src/layout/measureLayout.ts",
+    "testFile": "tests/layout/m12_chords_layout.test.ts",
+    "testName": "CL15: a chord with finger numbers gets room left of its noteheads, also at the start of a measure",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B483",
+    "description": "M12-3 the dialog offers the chords of the key",
+    "codeLocation": "src/core/chordSymbol.ts",
+    "testFile": "tests/ui/m12_chords_ui.test.tsx",
+    "testName": "CU1: the dialog offers the chords of the key: I, ii, iii, IV, V, V7, vi with the right accidentals",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B484",
+    "description": "M12-3 setFingerings sets all tones in one command",
+    "codeLocation": "src/core/notationCommands.ts",
+    "testFile": "tests/ui/m12_chords_ui.test.tsx",
+    "testName": "CU2: setFingerings sets every tone of a note in one command, removes with undefined, and leaves rests and bad numbers alone",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B485",
+    "description": "M12-3 chord dialog preview and understood hint",
+    "codeLocation": "src/ui/app/modals/ChordSymbolModal.tsx",
+    "testFile": "tests/ui/m12_chords_ui.test.tsx",
+    "testName": "CU3: the chord dialog shows a preview in canonical form and says whether the text is a known chord",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B486",
+    "description": "M12-3 chord dialog buttons and Remove",
+    "codeLocation": "src/ui/app/modals/ChordSymbolModal.tsx",
+    "testFile": "tests/ui/m12_chords_ui.test.tsx",
+    "testName": "CU4: the chord dialog offers the chords of the key as buttons, and Remove only when the note has a symbol",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B487",
+    "description": "M12-3 fingering dialog rows per tone",
+    "codeLocation": "src/ui/app/modals/FingeringModal.tsx",
+    "testFile": "tests/ui/m12_chords_ui.test.tsx",
+    "testName": "CU5: the fingering dialog has a row per tone with 0 to 5 and none, the chosen finger pressed, the highest tone first",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B488",
+    "description": "M12-3 toolbar chord and finger buttons",
+    "codeLocation": "src/ui/toolbar/ToolbarNotations.tsx",
+    "testFile": "tests/ui/m12_chords_ui.test.tsx",
+    "testName": "CU6: the toolbar has the chord and finger buttons, enabled by what is selected, in both languages",
+    "status": "DONE"
   }
 ]

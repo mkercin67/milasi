@@ -24,6 +24,12 @@ export interface ToolbarNotationsProps {
   hasTextMarks?: boolean;
   onOpenRehearsal?: () => void;
   hasRehearsal?: boolean;
+  onOpenChordSymbol?: () => void;
+  canOpenChordSymbol?: boolean;
+  hasChordSymbol?: boolean;
+  onOpenFingering?: () => void;
+  canOpenFingering?: boolean;
+  hasFingering?: boolean;
   graceEntry?: GraceKind | null;
   onToggleGraceEntry?: (kind: GraceKind) => void;
   onClearGraces?: () => void;
@@ -99,6 +105,12 @@ export const ToolbarNotations: React.FC<ToolbarNotationsProps> = ({
   hasTextMarks = false,
   onOpenRehearsal,
   hasRehearsal = false,
+  onOpenChordSymbol,
+  canOpenChordSymbol = false,
+  hasChordSymbol = false,
+  onOpenFingering,
+  canOpenFingering = false,
+  hasFingering = false,
   graceEntry = null,
   onToggleGraceEntry,
   onClearGraces,
@@ -370,6 +382,37 @@ export const ToolbarNotations: React.FC<ToolbarNotationsProps> = ({
           style={{ ...MARK_BUTTON_STYLE, ...(hasRehearsal ? ACTIVE_MARK_STYLE : {}) }}
         >
           ▭ {t('toolbar.rehearsal')}
+        </button>
+      )}
+      {/* Chord symbol and fingering (M12-3) */}
+      {onOpenChordSymbol && (
+        <button
+          type="button"
+          data-testid="btn-chord-symbol"
+          aria-pressed={hasChordSymbol}
+          disabled={!canOpenChordSymbol}
+          onClick={handleButtonClick(onOpenChordSymbol)}
+          onMouseDown={(e) => e.preventDefault()}
+          title={t('toolbar.chordSymbolTitle')}
+          style={{ ...MARK_BUTTON_STYLE, ...(hasChordSymbol ? ACTIVE_MARK_STYLE : {}), ...(canOpenChordSymbol ? {} : { opacity: 0.45, cursor: 'default' }) }}
+        >
+          <span style={{ fontFamily: 'serif', marginRight: '0.25rem' }}>Am</span>
+          {t('toolbar.chordSymbol')}
+        </button>
+      )}
+      {onOpenFingering && (
+        <button
+          type="button"
+          data-testid="btn-fingering"
+          aria-pressed={hasFingering}
+          disabled={!canOpenFingering}
+          onClick={handleButtonClick(onOpenFingering)}
+          onMouseDown={(e) => e.preventDefault()}
+          title={t('toolbar.fingeringTitle')}
+          style={{ ...MARK_BUTTON_STYLE, ...(hasFingering ? ACTIVE_MARK_STYLE : {}), ...(canOpenFingering ? {} : { opacity: 0.45, cursor: 'default' }) }}
+        >
+          <span style={{ fontFamily: 'serif', marginRight: '0.25rem' }}>3</span>
+          {t('toolbar.fingering')}
         </button>
       )}
       {onToggleBowing &&

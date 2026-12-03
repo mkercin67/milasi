@@ -12,7 +12,7 @@ import { ScoreCursor } from '../core/input';
 import { clearAutosave, loadAutosave } from '../io/storage';
 import { LayoutResult } from '../layout/types';
 import { PerfSample } from './Diagnostics';
-import { I18nProvider, useI18n } from './i18n';
+import { formatPitchName, I18nProvider, useI18n } from './i18n';
 import { EditorMode } from './keymap';
 import { ErrorBoundary } from './ErrorBoundary';
 import { ScoreView } from './ScoreView';
@@ -25,8 +25,11 @@ import { useAppPlayback } from './app/useAppPlayback';
 import { useAppStorage } from './app/useAppStorage';
 import { useAppKeyboard } from './app/useAppKeyboard';
 import { useAppModalState } from './app/useAppModalState';
+import { useAppChords } from './app/useAppChords';
 import { useAppTextMarks } from './app/useAppTextMarks';
 import { RehearsalModal } from './app/modals/RehearsalModal';
+import { ChordSymbolModal } from './app/modals/ChordSymbolModal';
+import { FingeringModal } from './app/modals/FingeringModal';
 import { TextMarkModal } from './app/modals/TextMarkModal';
 import { useAppLyrics } from './app/useAppLyrics';
 import { useAppVerificationStates } from './app/useAppVerificationStates';
@@ -240,6 +243,8 @@ const EditorShell: React.FC = () => {
 
   // Text marks and rehearsal marks (M10-3)
   const textMarkState = useAppTextMarks({ score, selectedEventInfo, executeCommand });
+  // Chord symbols and fingering (M12-3)
+  const chordState = useAppChords({ score, selectedEventInfo, executeCommand });
 
   // Verification states (?state=...)
   useAppVerificationStates({
@@ -544,6 +549,12 @@ const EditorShell: React.FC = () => {
         hasTextMarks={Boolean(selectedEventInfo?.event.texts?.length)}
         onOpenRehearsal={textMarkState.handleOpenRehearsal}
         hasRehearsal={Boolean(textMarkState.rehearsalMeasure?.rehearsal)}
+        onOpenChordSymbol={chordState.handleOpenChord}
+        canOpenChordSymbol={Boolean(selectedEventInfo)}
+        hasChordSymbol={Boolean(selectedEventInfo?.event.chordSymbol)}
+        onOpenFingering={chordState.handleOpenFingering}
+        canOpenFingering={Boolean(selectedEventInfo?.isNote)}
+        hasFingering={Boolean(selectedEventInfo?.pitches.some((p) => p.fingering !== undefined))}
         graceEntry={graceEntry}
         onToggleGraceEntry={toggleGraceEntry}
         onClearGraces={clearGraces}
@@ -713,6 +724,27 @@ const EditorShell: React.FC = () => {
         onEditMark={textMarkState.handleEditTextMark}
         onRemoveMark={textMarkState.handleRemoveTextMark}
         onApply={textMarkState.handleApplyTextMark}
+      />
+
+      <ChordSymbolModal
+        isOpen={chordState.isChordOpen}
+        onClose={() => chordState.setIsChordOpen(false)}
+        text={chordState.chordInput}
+        setText={chordState.setChordInput}
+        common={chordState.commonChords}
+        hasSymbol={Boolean(selectedEventInfo?.event.chordSymbol)}
+        onApply={chordState.handleApplyChord}
+        onRemove={chordState.handleRemoveChord}
+      />
+
+      <FingeringModal
+        isOpen={chordState.isFingerOpen}
+        onClose={() => chordState.setIsFingerOpen(false)}
+        tones={(selectedEventInfo?.pitches ?? [])
+          .map((p, index) => ({ index, label: formatPitchName(p, 'letter', 'en'), finger: chordState.fingers[index] }))
+          .reverse()}
+        onSetFinger={chordState.handleSetFinger}
+        onApply={chordState.handleApplyFingering}
       />
 
       <RehearsalModal

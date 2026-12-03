@@ -95,6 +95,12 @@ export interface ToolbarProps {
   hasTextMarks?: boolean;
   onOpenRehearsal?: () => void;
   hasRehearsal?: boolean;
+  onOpenChordSymbol?: () => void;
+  canOpenChordSymbol?: boolean;
+  hasChordSymbol?: boolean;
+  onOpenFingering?: () => void;
+  canOpenFingering?: boolean;
+  hasFingering?: boolean;
   graceEntry?: GraceKind | null;
   onToggleGraceEntry?: (kind: GraceKind) => void;
   onClearGraces?: () => void;
@@ -190,6 +196,12 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   hasTextMarks,
   onOpenRehearsal,
   hasRehearsal,
+  onOpenChordSymbol,
+  canOpenChordSymbol,
+  hasChordSymbol,
+  onOpenFingering,
+  canOpenFingering,
+  hasFingering,
   graceEntry,
   onToggleGraceEntry,
   onClearGraces,
@@ -346,6 +358,12 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           hasTextMarks={hasTextMarks}
           onOpenRehearsal={onOpenRehearsal}
           hasRehearsal={hasRehearsal}
+          onOpenChordSymbol={onOpenChordSymbol}
+          canOpenChordSymbol={canOpenChordSymbol}
+          hasChordSymbol={hasChordSymbol}
+          onOpenFingering={onOpenFingering}
+          canOpenFingering={canOpenFingering}
+          hasFingering={hasFingering}
           graceEntry={graceEntry}
           onToggleGraceEntry={onToggleGraceEntry}
           onClearGraces={onClearGraces}
