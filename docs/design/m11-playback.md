@@ -59,7 +59,7 @@ loop a few bars, hear a click before the start.
 
 ### Not in M11
 
-- Pedal (M12), figured bass and continuo (M12), microtonal / koma playback (M13).
+- Pedal and figured bass (M14), microtonal / koma playback (M15).
 - Sampled instruments (SoundFont): a separate decision, see Q6.
 - Jumps (D.C., D.S., segno, coda, fine): the model has no such marks yet, so they need a model and notation step first.
 - MIDI keyboard input.
