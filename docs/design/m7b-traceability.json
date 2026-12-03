@@ -4118,5 +4118,53 @@
     "testFile": "tests/io/m12_abc.test.ts",
     "testName": "AC8: a symbol kept as text that starts with a text mark sign does not turn into a text mark",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B516",
+    "description": "M12-6 acceptance fixture: symbols and fingers",
+    "codeLocation": "tests/fixtures/chordsFingeringOriginal.ts",
+    "testFile": "tests/io/m12_acceptance.test.ts",
+    "testName": "AA1: the phrase has the four chord symbols over the melody and a finger on every melody note and every chord tone",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B517",
+    "description": "M12-6 acceptance layout of symbols and fingers",
+    "codeLocation": "src/layout/markLayout.ts",
+    "testFile": "tests/io/m12_acceptance.test.ts",
+    "testName": "AA2: the layout puts the four symbols on one row and a digit at every finger",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B518",
+    "description": "M12-6 acceptance print renderer",
+    "codeLocation": "src/render/renderSvg.ts",
+    "testFile": "tests/io/m12_acceptance.test.ts",
+    "testName": "AA3: the print renderer (page view, PDF) draws the symbols and the digits",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B519",
+    "description": "M12-6 acceptance MusicXML round trip",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m12_acceptance.test.ts",
+    "testName": "AA4: MusicXML gives back every symbol and every finger, reports nothing, and a second export is identical",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B520",
+    "description": "M12-6 acceptance ABC round trip",
+    "codeLocation": "src/io/abc/export.ts",
+    "testFile": "tests/io/m12_acceptance.test.ts",
+    "testName": "AA5: ABC keeps the symbols and the melody fingers; of a chord only the finger of the top tone is written",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B521",
+    "description": "M12-6 acceptance playback ignores symbols and fingers",
+    "codeLocation": "src/playback/schedule.ts",
+    "testFile": "tests/io/m12_acceptance.test.ts",
+    "testName": "AA6: playback ignores chord symbols and fingering",
+    "status": "DONE"
   }
 ]

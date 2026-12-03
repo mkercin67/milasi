@@ -60,6 +60,13 @@ This document lists known constraints and architectural trade-offs in the curren
 - **Practice tools:** a speed change reaches only the notes not yet handed to the engine (up to one second later); in a fermata bar the metronome keeps the written beat grid.
 - **WAV export:** always at the written tempo (speed, loop, count-in and metronome are not in the file); no progress bar; the offline render needs a real WebAudio and is checked by listening.
 
+## Chord symbols and fingering (M12, v1)
+- **Chord symbols:** one symbol per note or rest, letters only (no Roman numerals or Nashville numbers), 15 chord kinds, a bass note, anything else kept as text of up to 24 characters. The symbol stays as typed when the notes are transposed or the key changes; there are no chord diagrams and playback does not play the chords. The sharp and flat signs in a symbol come from the text font, not from the music font.
+- **Fingering:** a single number 0 to 5 per tone; substitution fingering, finger text and alternative fingering are not supported (MusicXML import reports them). Transposing a note by an octave removes its finger. On chords with accidentals, the room for the digits is only reserved in full for the first column of a measure; in dense chords the digits can come close to the accidentals.
+- **ABC:** a note has one finger in ABC, so for a chord only the top tone's finger is written and read; chord symbols are written as plain ASCII (`Bb`, `F#m7b5`). MusicXML keeps every tone's finger.
+- **MusicXML import:** chord kinds that MiLaSi does not know and alterations (`<degree>`) become the plain chord or text and are reported once with a count.
+- **Static SVG renderer:** draws chord symbols and fingering, but still omits ornaments, fermatas and tuplet numbers (found during M10-2).
+
 ## Per-part playback (M7c-8, v1)
 - Mute, solo and volume are per part; the two staves of a piano move together.
 - Mixer settings are a playback setting: not saved in the score file, not undoable, reset when the score is replaced.
