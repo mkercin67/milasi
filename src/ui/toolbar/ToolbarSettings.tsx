@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import React from 'react';
 import { Language, NoteNameStyle, useI18n } from '../i18n';
+import { MEASURES_PER_LINE_CHOICES } from '../i18n/context';
 import { SoundSettings, type SoundSettingsProps } from './SoundSettings';
 
 export type ViewMode = 'continuous' | 'page';
@@ -13,7 +14,7 @@ export interface ToolbarSettingsProps {
 }
 
 export const ToolbarSettings: React.FC<ToolbarSettingsProps> = ({ viewMode = 'continuous', onChangeViewMode, sound }) => {
-  const { t, language, setLanguage, noteNameStyle, setNoteNameStyle, zoom, setZoom } = useI18n();
+  const { t, language, setLanguage, noteNameStyle, setNoteNameStyle, zoom, setZoom, measuresPerLine, setMeasuresPerLine } = useI18n();
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
@@ -77,6 +78,38 @@ export const ToolbarSettings: React.FC<ToolbarSettingsProps> = ({ viewMode = 'co
           <option value={2.0}>200%</option>
         </select>
       </div>
+
+      {viewMode === 'continuous' && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+          <label htmlFor="measures-select" style={{ fontSize: '0.825rem', color: '#64748b' }}>
+            {t('toolbar.measuresPerLine')}:
+          </label>
+          <select
+            id="measures-select"
+            value={measuresPerLine}
+            onChange={(e) => {
+              const val = parseInt(e.target.value, 10);
+              e.target.blur();
+              setMeasuresPerLine(val);
+            }}
+            style={{
+              padding: '0.35rem 0.6rem',
+              fontSize: '0.825rem',
+              borderRadius: '6px',
+              border: '1px solid #cbd5e1',
+              backgroundColor: '#ffffff',
+              color: '#334155',
+              cursor: 'pointer',
+            }}
+          >
+            {MEASURES_PER_LINE_CHOICES.map((n) => (
+              <option key={n} value={n}>
+                {n === 0 ? t('toolbar.measuresAuto') : n}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
         <label htmlFor="notename-select" style={{ fontSize: '0.825rem', color: '#64748b' }}>

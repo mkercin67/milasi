@@ -48,6 +48,8 @@
   "shortcut.positionTab": "Next/Prev: Tab / Shift+Tab",
   "shortcut.positionReset": "Reset: Ctrl+0",
   "toolbar.zoom": "Zoom",
+  "toolbar.measuresPerLine": "Measures per line",
+  "toolbar.measuresAuto": "Automatic",
   "toolbar.new": "New",
   "toolbar.save": "Save",
   "toolbar.saveAs": "Save As",

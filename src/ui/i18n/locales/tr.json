@@ -48,6 +48,8 @@
   "shortcut.positionTab": "Sonraki/Önceki: Tab / Shift+Tab",
   "shortcut.positionReset": "Sıfırla: Ctrl+0",
   "toolbar.zoom": "Yakınlaştır",
+  "toolbar.measuresPerLine": "Satırda ölçü",
+  "toolbar.measuresAuto": "Otomatik",
   "toolbar.new": "Yeni",
   "toolbar.save": "Kaydet",
   "toolbar.saveAs": "Farklı kaydet",

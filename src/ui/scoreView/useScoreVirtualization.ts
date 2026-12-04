@@ -12,8 +12,8 @@ export interface UseScoreVirtualizationParams {
   playhead?: { x: number; y1: number; y2: number; sysIndex: number } | null;
 }
 
-/** Widest score the continuous view lays out, in pixels (the former fixed default). */
-const MAX_SCORE_WIDTH_PX = 1000;
+/** Widest score the continuous view lays out, in pixels (it was 1000 before M16; a wide window now fits more measures per line). */
+export const MAX_SCORE_WIDTH_PX = 1800;
 /** Horizontal padding of the scrolling area (2rem each side) and of the score card (3rem each side). */
 const SCROLL_AREA_PADDING_PX = 64;
 const CARD_PADDING_PX = 96;

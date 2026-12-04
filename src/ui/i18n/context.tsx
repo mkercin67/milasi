@@ -21,6 +21,20 @@ const translations: Record<Language, TranslationMap> = {
 const STORAGE_LANG_KEY = 'scoreforge_language';
 const STORAGE_NOTENAME_KEY = 'scoreforge_notename_style';
 const STORAGE_ZOOM_KEY = 'scoreforge_zoom';
+const STORAGE_MEASURES_KEY = 'scoreforge_measures_per_line';
+
+/** The choices of the "measures per line" setting; 0 is automatic (as many as fit). */
+export const MEASURES_PER_LINE_CHOICES = [0, 2, 3, 4, 5, 6] as const;
+/** What a new user gets: at most four measures on a line. */
+export const DEFAULT_MEASURES_PER_LINE = 4;
+
+/** Turns a stored or typed value into one of the choices, or the default when it is none. */
+export function parseMeasuresPerLine(raw: string | null | undefined): number {
+  const n = Number(raw);
+  return raw !== null && raw !== undefined && raw !== '' && (MEASURES_PER_LINE_CHOICES as readonly number[]).includes(n)
+    ? n
+    : DEFAULT_MEASURES_PER_LINE;
+}
 
 function readStoredSetting<T extends string>(key: string, defaultValue: T): T {
   try {
@@ -79,6 +93,9 @@ export interface I18nContextValue {
   setNoteNameStyle: (style: NoteNameStyle) => void;
   zoom: number;
   setZoom: (zoom: number) => void;
+  /** The most measures a line of the continuous view holds; 0 is automatic. Kept in the browser, never in the score. */
+  measuresPerLine: number;
+  setMeasuresPerLine: (n: number) => void;
   t: (key: string, params?: Record<string, string | number>) => string;
 }
 
@@ -138,6 +155,20 @@ export const I18nProvider: React.FC<I18nProviderProps> = ({
     return !isNaN(parsed) && parsed > 0 ? parsed : 1.0;
   });
 
+  const [measuresPerLine, setMeasuresPerLineState] = useState<number>(() => {
+    if (typeof window !== 'undefined') {
+      const urlValue = new URLSearchParams(window.location.search).get('measures');
+      if (urlValue) return parseMeasuresPerLine(urlValue);
+    }
+    return parseMeasuresPerLine(readStoredSetting<string>(STORAGE_MEASURES_KEY, ''));
+  });
+
+  const setMeasuresPerLine = (n: number) => {
+    const value = parseMeasuresPerLine(String(n));
+    setMeasuresPerLineState(value);
+    writeStoredSetting(STORAGE_MEASURES_KEY, String(value));
+  };
+
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
     writeStoredSetting(STORAGE_LANG_KEY, lang);
@@ -167,9 +198,11 @@ export const I18nProvider: React.FC<I18nProviderProps> = ({
       setNoteNameStyle,
       zoom,
       setZoom,
+      measuresPerLine,
+      setMeasuresPerLine,
       t,
     }),
-    [language, noteNameStyle, zoom, t]
+    [language, noteNameStyle, zoom, measuresPerLine, t]
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

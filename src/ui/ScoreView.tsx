@@ -32,6 +32,7 @@ import { computeCursorPosition } from '../layout/cursor';
 import { ScoreViewProps } from './scoreView/types';
 import { SystemPlaceholder } from './scoreView/SystemPlaceholder';
 import { useScoreVirtualization } from './scoreView/useScoreVirtualization';
+import { measuresPerLineOptions } from './scoreView/measuresPerLine';
 import { useScoreInteractions } from './scoreView/useScoreInteractions';
 import { ScoreSvgLayers } from './scoreView/ScoreSvgLayers';
 import { computeBeatGuide } from './scoreView/beatGuide';
@@ -69,7 +70,7 @@ export const ScoreView: React.FC<ScoreViewProps> = ({
     if (!w.__componentRenders) w.__componentRenders = {};
     w.__componentRenders.ScoreView = (w.__componentRenders.ScoreView || 0) + 1;
   }
-  const { t, zoom, noteNameStyle, language } = useI18n();
+  const { t, zoom, noteNameStyle, language, measuresPerLine } = useI18n();
   const isInputMode = mode === 'input';
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -97,7 +98,7 @@ export const ScoreView: React.FC<ScoreViewProps> = ({
 
   const layout = useMemo(() => {
     const t0 = performance.now();
-    const result = layoutScore(score, { width: availableSpaces, noteNameStyle });
+    const result = layoutScore(score, { width: availableSpaces, noteNameStyle, ...measuresPerLineOptions(measuresPerLine) });
     const dt = performance.now() - t0;
     if (typeof window !== 'undefined') {
       const w = window as unknown as { __layoutTimes?: number[]; __layoutRunCounter?: number };
@@ -106,7 +107,7 @@ export const ScoreView: React.FC<ScoreViewProps> = ({
       w.__layoutRunCounter = (w.__layoutRunCounter || 0) + 1;
     }
     return result;
-  }, [score, availableSpaces, noteNameStyle]);
+  }, [score, availableSpaces, noteNameStyle, measuresPerLine]);
 
   useEffect(() => {
     onLayoutChange?.(layout);
