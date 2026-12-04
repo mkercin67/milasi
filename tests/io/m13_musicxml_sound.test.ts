@@ -47,4 +47,15 @@ describe('M13-3b-2 sound of a part in MusicXML', () => {
       expect(importMusicXml(foreign('Flute', midi)).score.parts[0].sound).toBeUndefined();
     }
   });
+
+  it('PX5: program 1 (the piano most programs write when nobody chose) in a file from elsewhere does not turn a flute into a piano; in a file of MiLaSi it is a real choice', () => {
+    expect(importMusicXml(foreign('Flute', '<midi-program>1</midi-program>')).score.parts[0].sound).toBeUndefined();
+    expect(importMusicXml(foreign('Bağlama', '<midi-program>1</midi-program>')).score.parts[0].sound).toBeUndefined();
+    expect(importMusicXml(foreign('Flute', '<midi-program>1</midi-program>').replace('<part-list>', '<identification><encoding><software>custom transcription script</software></encoding></identification><part-list>')).score.parts[0].sound).toBeUndefined();
+    const own = foreign('Flute', '<midi-program>1</midi-program>').replace('<part-list>', '<identification><encoding><software>MiLaSi</software></encoding></identification><part-list>');
+    expect(importMusicXml(own).score.parts[0].sound).toBe(0);
+    const base = createEmptyScore({ numMeasures: 1 });
+    const flute = setPartSound(base.parts[0].id, 0).apply({ ...base, parts: [{ ...base.parts[0], name: 'Flute', instrument: 'flute' }] });
+    expect(importMusicXml(exportMusicXml(flute)).score.parts[0].sound).toBe(0);
+  });
 });

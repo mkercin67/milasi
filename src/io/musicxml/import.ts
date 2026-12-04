@@ -794,6 +794,10 @@ export function importMusicXml(text: string): ImportResult {
   if (root.name === 'score-timewise') throw new MusicXmlImportError('Timewise MusicXML (score-timewise) is not supported; save the file as partwise MusicXML');
   if (root.name !== 'score-partwise') throw new MusicXmlImportError(`Not a MusicXML score (the root element is <${root.name}>)`);
   const rep = new Reporter();
+  // Program 1 (piano) is what most programs and scripts write when nobody chose a sound, so in a file from elsewhere it is
+  // not taken as a choice (it would turn a flute into a piano); in a file of MiLaSi it is exact (M13-3c-5).
+  const software = str(findChild(findChild(findChild(root, 'identification') ?? EMPTY, 'encoding') ?? EMPTY, 'software'));
+  const ownFile = /^MiLaSi/i.test(software.trim());
 
   const infos: PartInfo[] = [];
   const groupSpecs = new Map<string, { start: number; end?: number; name?: string; symbol: string; barline: string }>();
@@ -945,7 +949,7 @@ export function importMusicXml(text: string): ImportResult {
     resolveSpans(rp, staves, measures, lengths, rep, pi + 1);
     const part = { id: newId(), name, staves, instrument, midiChannel: channel, shortName: info.abbreviation || resolveShortName(name), ...(rp.transposition ? { transposition: rp.transposition } : {}) } as Part;
     // M13-3b: keep the sound the file asks for, unless it is the one MiLaSi would choose anyway.
-    if (info.midiProgram !== undefined && info.midiProgram !== autoProgram(part)) part.sound = info.midiProgram;
+    if (info.midiProgram !== undefined && info.midiProgram !== autoProgram(part) && (ownFile || info.midiProgram !== 0)) part.sound = info.midiProgram;
     if (info.pan !== undefined && info.pan !== 0) part.pan = info.pan;
     parts.push(part);
   });

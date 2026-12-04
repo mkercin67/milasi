@@ -4766,5 +4766,13 @@
     "testFile": "tests/ui/m13_mixer_dock.test.tsx",
     "testName": "MD6: the close button is drawn only with a handler; the new labels are translated",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B597",
+    "description": "M13-3c-5: program 1 from a file of another program is not a sound choice (a flute stays a flute)",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m13_musicxml_sound.test.ts",
+    "testName": "PX5: program 1 (the piano most programs write when nobody chose) in a file from elsewhere does not turn a flute into a piano; in a file of MiLaSi it is a real choice",
+    "status": "DONE"
   }
 ]
