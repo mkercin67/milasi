@@ -4942,5 +4942,125 @@
     "testFile": "tests/ui/m16_measures_setting.test.tsx",
     "testName": "MPL3: the toolbar offers the setting in the continuous view with four selected, and not in the page view",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B619",
+    "description": "M14-1 usual spellings are read as the expected figures",
+    "codeLocation": "src/core/figuredBass.ts",
+    "testFile": "tests/core/m14_pedal_figured_bass.test.ts",
+    "testName": "FB1: usual spellings are read as the expected figures",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B620",
+    "description": "M14-1 parts that are not figures, a number outside 1 to 15 and figures past the fourth are rejected, the rest is kept",
+    "codeLocation": "src/core/figuredBass.ts",
+    "testFile": "tests/core/m14_pedal_figured_bass.test.ts",
+    "testName": "FB2: parts that are not figures, a number outside 1 to 15 and figures past the fourth are rejected, the rest is kept",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B621",
+    "description": "M14-1 the canonical text is stable (format, parse, format)",
+    "codeLocation": "src/core/figuredBass.ts",
+    "testFile": "tests/core/m14_pedal_figured_bass.test.ts",
+    "testName": "FB3: the canonical text is stable (format, parse, format)",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B622",
+    "description": "M14-1 only one to four figures with a number or an accidental may be stored",
+    "codeLocation": "src/core/figuredBass.ts",
+    "testFile": "tests/core/m14_pedal_figured_bass.test.ts",
+    "testName": "FB4: only one to four figures with a number or an accidental may be stored",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B623",
+    "description": "M14-1 setFiguredBass sets, replaces and removes the figures of a note or a rest, and undo is the old score",
+    "codeLocation": "src/core/figuredBass.ts",
+    "testFile": "tests/core/m14_pedal_figured_bass.test.ts",
+    "testName": "FB5: setFiguredBass sets, replaces and removes the figures of a note or a rest, and undo is the old score",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B624",
+    "description": "M14-1 invalid figured bass is a validation error, valid figured bass is not",
+    "codeLocation": "src/core/figuredBass.ts",
+    "testFile": "tests/core/m14_pedal_figured_bass.test.ts",
+    "testName": "FB6: invalid figured bass is a validation error, valid figured bass is not",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B625",
+    "description": "M14-1 figured bass travels with a pasted note and goes with a deleted one",
+    "codeLocation": "src/core/figuredBass.ts",
+    "testFile": "tests/core/m14_pedal_figured_bass.test.ts",
+    "testName": "FB7: figured bass travels with a pasted note and goes with a deleted one",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B626",
+    "description": "M14-1 addPedal puts a pedal between two events of the staff, the style is text unless a line is asked for",
+    "codeLocation": "src/core/notationCommands.ts",
+    "testFile": "tests/core/m14_pedal_figured_bass.test.ts",
+    "testName": "PD1: addPedal puts a pedal between two events of the staff, the style is text unless a line is asked for",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B627",
+    "description": "M14-1 a pedal may start and end on one event, and may reach into the next measure",
+    "codeLocation": "src/core/notationCommands.ts",
+    "testFile": "tests/core/m14_pedal_figured_bass.test.ts",
+    "testName": "PD2: a pedal may start and end on one event, and may reach into the next measure",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B628",
+    "description": "M14-1 an end before the start, a missing event or a missing staff leaves the score as it is",
+    "codeLocation": "src/core/notationCommands.ts",
+    "testFile": "tests/core/m14_pedal_figured_bass.test.ts",
+    "testName": "PD3: an end before the start, a missing event or a missing staff leaves the score as it is",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B629",
+    "description": "M14-1 the same range again only sets the style; two pedals that follow each other are a change",
+    "codeLocation": "src/core/notationCommands.ts",
+    "testFile": "tests/core/m14_pedal_figured_bass.test.ts",
+    "testName": "PD4: the same range again only sets the style; two pedals that follow each other are a change",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B630",
+    "description": "M14-1 removePedal and setPedalStyle work by id and ignore an unknown id",
+    "codeLocation": "src/core/notationCommands.ts",
+    "testFile": "tests/core/m14_pedal_figured_bass.test.ts",
+    "testName": "PD5: removePedal and setPedalStyle work by id and ignore an unknown id",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B631",
+    "description": "M14-1 deleting an event of a pedal removes the pedal",
+    "codeLocation": "src/core/notationCommands.ts",
+    "testFile": "tests/core/m14_pedal_figured_bass.test.ts",
+    "testName": "PD6: deleting an event of a pedal removes the pedal",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B632",
+    "description": "M14-1 a pedal with a missing event, a start after the end or an unknown style is a validation error",
+    "codeLocation": "src/core/notationCommands.ts",
+    "testFile": "tests/core/m14_pedal_figured_bass.test.ts",
+    "testName": "PD7: a pedal with a missing event, a start after the end or an unknown style is a validation error",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B633",
+    "description": "M14-1 the pedal is part of the score data and survives a JSON round trip",
+    "codeLocation": "src/core/notationCommands.ts",
+    "testFile": "tests/core/m14_pedal_figured_bass.test.ts",
+    "testName": "PD8: the pedal is part of the score data and survives a JSON round trip",
+    "status": "DONE"
   }
 ]

@@ -141,6 +141,11 @@ export function deleteEvent(eventId: Id): Command {
                       (h) => h.startEventId !== eventId && h.endEventId !== eventId
                     );
                   }
+                  if (staff.pedals) {
+                    staff.pedals = staff.pedals.filter(
+                      (p) => p.startEventId !== eventId && p.endEventId !== eventId
+                    );
+                  }
                   break;
                 }
               }
@@ -370,6 +375,11 @@ export function convertToRest(eventId: Id): Command {
                         (h) => h.startEventId !== eventId && h.endEventId !== eventId
                       );
                     }
+                    if (staff.pedals) {
+                      staff.pedals = staff.pedals.filter(
+                        (p) => p.startEventId !== eventId && p.endEventId !== eventId
+                      );
+                    }
                   }
                   return;
                 }
@@ -479,6 +489,11 @@ export function deleteRange(range: RangeSelection): Command {
                 (h) => !targetIds.has(h.startEventId) && !targetIds.has(h.endEventId)
               );
             }
+            if (staff.pedals) {
+              staff.pedals = staff.pedals.filter(
+                (p) => !targetIds.has(p.startEventId) && !targetIds.has(p.endEventId)
+              );
+            }
             for (const mDef of draft.measures) {
               const staffMeasure = staff.measures[mDef.id];
               if (!staffMeasure) continue;
@@ -542,6 +557,11 @@ export function transposeRange(range: RangeSelection, semitones: number): Comman
             if (staff.hairpins) {
               staff.hairpins = staff.hairpins.filter(
                 (h) => !targetIds.has(h.startEventId) && !targetIds.has(h.endEventId)
+              );
+            }
+            if (staff.pedals) {
+              staff.pedals = staff.pedals.filter(
+                (p) => !targetIds.has(p.startEventId) && !targetIds.has(p.endEventId)
               );
             }
             for (const mDef of draft.measures) {

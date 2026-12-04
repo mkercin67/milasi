@@ -15,6 +15,8 @@ import {
   MAX_GRACE_NOTES,
   NoteEvent,
   OrnamentType,
+  PEDAL_STYLES,
+  PedalStyle,
   Pitch,
   PhraseMark,
   Score,
@@ -24,6 +26,7 @@ import {
 import { Command } from './commandTypes';
 import { newId } from './factory';
 import { isValidFinger, parseChordSymbol } from './chordSymbol';
+import { parseFiguredBass } from './figuredBass';
 import { normalizeTextMarks } from './textMarks';
 import { writtenKeySig } from './transposition';
 import { eventsInRange, Selection } from './selection';
@@ -987,6 +990,120 @@ export function toggleBowing(target: string | Selection, bowing: BowingType): Co
           if (remove) delete ev.bowing;
           else ev.bowing = bowing;
         });
+      });
+    },
+  };
+}
+
+/**
+ * Sets the figured bass of one note or rest (M14) from typed text ("6 4", "#6"). Text with no figure in it leaves the
+ * score as it is; empty text or undefined removes the figures. Figures past the fourth are not kept.
+ */
+export function setFiguredBass(eventId: Id, text: string | undefined): Command {
+  return {
+    name: 'Set Figured Bass',
+    apply(score: Score): Score {
+      const clear = text === undefined || text.trim() === '';
+      const parsed = clear ? undefined : parseFiguredBass(text).figuredBass;
+      if (!clear && !parsed) return score;
+      return produce(score, (draft) => {
+        forEachTargetEvent(draft, new Set([eventId]), (ev) => {
+          if (parsed) ev.figuredBass = structuredClone(parsed);
+          else delete ev.figuredBass;
+        });
+      });
+    },
+  };
+}
+
+/** The events of a staff in the order they sound, voice by voice within each measure; undefined when no such staff. */
+function staffEventOrder(score: Score, staffId: Id): Map<Id, number> | undefined {
+  for (const part of score.parts) {
+    for (const staff of part.staves) {
+      if (staff.id !== staffId) continue;
+      const order = new Map<Id, number>();
+      let n = 0;
+      for (const mDef of score.measures) {
+        const sm = staff.measures[mDef.id];
+        if (!sm) continue;
+        for (const v of sm.voices) for (const ev of v.events) order.set(ev.id, n++);
+      }
+      return order;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Puts a piano pedal on a staff from one event to another (M14). A missing staff or event, or an end before the start,
+ * leaves the score as it is; the same range again only sets its style.
+ */
+export function addPedal(staffId: Id, startEventId: Id, endEventId: Id, style: PedalStyle = 'text'): Command {
+  return {
+    name: 'Add Pedal',
+    apply(score: Score): Score {
+      if (!PEDAL_STYLES.includes(style)) return score;
+      const order = staffEventOrder(score, staffId);
+      const a = order?.get(startEventId);
+      const b = order?.get(endEventId);
+      if (a === undefined || b === undefined || a > b) return score;
+      return produce(score, (draft) => {
+        for (const part of draft.parts) {
+          for (const staff of part.staves) {
+            if (staff.id !== staffId) continue;
+            if (!staff.pedals) staff.pedals = [];
+            const same = staff.pedals.find((p) => p.startEventId === startEventId && p.endEventId === endEventId);
+            if (same) {
+              if (style === 'text') delete same.style;
+              else same.style = style;
+            } else {
+              staff.pedals.push(style === 'text' ? { id: newId(), startEventId, endEventId } : { id: newId(), startEventId, endEventId, style });
+            }
+            return;
+          }
+        }
+      });
+    },
+  };
+}
+
+/** Removes a pedal (M14); an unknown id leaves the score as it is. */
+export function removePedal(pedalId: Id): Command {
+  return {
+    name: 'Remove Pedal',
+    apply(score: Score): Score {
+      return produce(score, (draft) => {
+        for (const part of draft.parts) {
+          for (const staff of part.staves) {
+            if (!staff.pedals) continue;
+            const i = staff.pedals.findIndex((p) => p.id === pedalId);
+            if (i < 0) continue;
+            staff.pedals.splice(i, 1);
+            if (staff.pedals.length === 0) delete staff.pedals;
+            return;
+          }
+        }
+      });
+    },
+  };
+}
+
+/** Changes how a pedal is drawn (M14); an unknown id or style leaves the score as it is. */
+export function setPedalStyle(pedalId: Id, style: PedalStyle): Command {
+  return {
+    name: 'Set Pedal Style',
+    apply(score: Score): Score {
+      if (!PEDAL_STYLES.includes(style)) return score;
+      return produce(score, (draft) => {
+        for (const part of draft.parts) {
+          for (const staff of part.staves) {
+            const p = staff.pedals?.find((x) => x.id === pedalId);
+            if (!p) continue;
+            if (style === 'text') delete p.style;
+            else p.style = style;
+            return;
+          }
+        }
       });
     },
   };

@@ -158,6 +158,21 @@ export interface Hairpin {
   endEventId: Id;
 }
 
+/** How a piano pedal is drawn (M14): "Ped." and the up sign, or a line with a hook. */
+export type PedalStyle = 'text' | 'line';
+export const PEDAL_STYLES: readonly PedalStyle[] = ['text', 'line'];
+/**
+ * A piano pedal (M14): down at the start of its first event, up at the end of its last event, both in the same staff
+ * (the start may be the end). Drawn under the staff; sounding notes ring on until it comes up.
+ */
+export interface Pedal {
+  id: Id;
+  startEventId: Id;
+  endEventId: Id;
+  /** Absent: 'text'. */
+  style?: PedalStyle;
+}
+
 /** Allowed dynamic markings (Milestone 6b). */
 export type DynamicType = 'pp' | 'p' | 'mp' | 'mf' | 'f' | 'ff' | 'sfz' | 'fp';
 export const ALLOWED_DYNAMICS: ReadonlySet<string> = new Set([
@@ -188,6 +203,8 @@ export interface Staff {
   measures: Record<Id, StaffMeasure>; // Keyed by MeasureDef.id
   slurs?: Slur[];
   hairpins?: Hairpin[];
+  /** Piano pedals of this staff (M14), drawn under it. */
+  pedals?: Pedal[];
 }
 
 /** Staff contents within a specific measure, containing one or more voices. */
@@ -316,6 +333,24 @@ export const FINGERS: readonly Finger[] = [0, 1, 2, 3, 4, 5];
 /** Bow direction sign on a note (M10). */
 export type BowingType = 'down' | 'up';
 
+/** One figure of figured bass (M14): a number, an accidental, or both, with an optional plus or slash. */
+export type FigureAccidental = 'sharp' | 'flat' | 'natural' | 'double-sharp' | 'double-flat';
+export const FIGURE_ACCIDENTALS: readonly FigureAccidental[] = ['sharp', 'flat', 'natural', 'double-sharp', 'double-flat'];
+export type FigureModifier = 'plus' | 'slash';
+export const FIGURE_MODIFIERS: readonly FigureModifier[] = ['plus', 'slash'];
+export interface Figure {
+  /** 1 to MAX_FIGURE_NUMBER. */
+  number?: number;
+  accidental?: FigureAccidental;
+  modifier?: FigureModifier;
+}
+export const MAX_FIGURE_NUMBER = 15;
+export const MAX_FIGURES = 4;
+/** Figured bass under an event (M14): one to MAX_FIGURES figures, top to bottom; ignored by playback. */
+export interface FiguredBass {
+  figures: Figure[];
+}
+
 /** Base attributes shared by notes and rests. */
 export interface BaseEvent {
   id: Id;
@@ -323,6 +358,8 @@ export interface BaseEvent {
   texts?: TextMark[];
   /** Chord symbol above this event (M12); ignored by playback. */
   chordSymbol?: ChordSymbol;
+  /** Figured bass under this event (M14); ignored by playback. */
+  figuredBass?: FiguredBass;
   /** Fermata on this event (M7c-2); drawn above or below, ignored by playback. */
   fermata?: FermataPlacement;
   /** Breath mark or caesura drawn after this event (M7c-2); ignored by playback. */

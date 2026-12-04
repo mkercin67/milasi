@@ -8,6 +8,7 @@
 
 import { transpositionProblems } from './transposition';
 import { isValidChordSymbol, isValidFinger } from './chordSymbol';
+import { isValidFiguredBass } from './figuredBass';
 import { isValidRehearsalText, textMarksAreValid } from './textMarks';
 import {
   ALLOWED_ARTICULATIONS,
@@ -487,6 +488,20 @@ export function validateScore(score: Score): ValidationProblem[] {
                 eventId: ev.id,
               });
             }
+            // Figured bass (M14)
+            const figured = (ev as { figuredBass?: unknown }).figuredBass;
+            if (figured !== undefined && !isValidFiguredBass(figured)) {
+              problems.push({
+                code: 'invalid-figured-bass',
+                message: `Event ${ev.id} has invalid figured bass (one to four figures, each with a number from 1 to 15 or an accidental)`,
+                severity: 'error',
+                partId: part.id,
+                staffId: staff.id,
+                measureId,
+                voiceId: voice.id,
+                eventId: ev.id,
+              });
+            }
             // Chord symbol and fingering (M12)
             const chord = (ev as { chordSymbol?: unknown }).chordSymbol;
             if (chord !== undefined && !isValidChordSymbol(chord)) {
@@ -838,6 +853,29 @@ export function validateScore(score: Score): ValidationProblem[] {
               severity: 'error',
               staffId: staff.id,
             });
+          }
+        }
+      }
+
+      // Pedal validation (M14): both ends exist in this staff, the start is not after the end, the style is known
+      if (staff.pedals && staff.pedals.length > 0) {
+        const pOrder = new Map<Id, number>();
+        let pn = 0;
+        for (const mDef of score.measures) {
+          const sm = staff.measures[mDef.id];
+          if (!sm) continue;
+          for (const v of sm.voices) for (const ev of v.events) pOrder.set(ev.id, pn++);
+        }
+        for (const p of staff.pedals) {
+          const a = pOrder.get(p.startEventId);
+          const b = pOrder.get(p.endEventId);
+          if (p.style !== undefined && p.style !== 'text' && p.style !== 'line') {
+            problems.push({ code: 'invalid-pedal', message: `Pedal ${p.id} has unsupported style: ${String(p.style)}`, severity: 'error', staffId: staff.id });
+          }
+          if (a === undefined || b === undefined) {
+            problems.push({ code: 'invalid-pedal', message: `Pedal ${p.id} references a start or end event that is not in this staff`, severity: 'error', staffId: staff.id });
+          } else if (a > b) {
+            problems.push({ code: 'invalid-pedal', message: `Pedal ${p.id} starts after its end event`, severity: 'error', staffId: staff.id });
           }
         }
       }

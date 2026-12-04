@@ -310,6 +310,7 @@ export function pasteEvents(
           if (origEv.bowing) ne.bowing = origEv.bowing;
           if (origEv.texts?.length) ne.texts = origEv.texts.map((t) => ({ ...t })); // M10
           if (origEv.chordSymbol) ne.chordSymbol = structuredClone(origEv.chordSymbol); // M12
+          if (origEv.figuredBass) ne.figuredBass = structuredClone(origEv.figuredBass); // M14
         }
       } else {
         newEv = createRest({
@@ -319,6 +320,7 @@ export function pasteEvents(
         });
         if (sIdx === 0 && origEv.texts?.length) newEv.texts = origEv.texts.map((t) => ({ ...t })); // M10
         if (sIdx === 0 && origEv.chordSymbol) newEv.chordSymbol = structuredClone(origEv.chordSymbol); // M12
+        if (sIdx === 0 && origEv.figuredBass) newEv.figuredBass = structuredClone(origEv.figuredBass); // M14
       }
 
       if (placedEventIds) {

@@ -436,6 +436,9 @@ export function deleteMeasure(index: number): Command {
               if (staff.hairpins) {
                 staff.hairpins = staff.hairpins.filter((h) => !gone.has(h.startEventId) && !gone.has(h.endEventId));
               }
+              if (staff.pedals) {
+                staff.pedals = staff.pedals.filter((p) => !gone.has(p.startEventId) && !gone.has(p.endEventId));
+              }
               for (const id of gone) delete draft.overrides[id];
             }
             delete staff.measures[deletedDef.id];
