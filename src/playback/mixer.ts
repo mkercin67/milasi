@@ -4,9 +4,7 @@
  * family of an instrument. A playback setting only: never saved in the score.
  */
 
-export type TimbreFamily = 'voice' | 'strings' | 'winds' | 'keyboard' | 'other';
-
-export const TIMBRE_FAMILIES: readonly TimbreFamily[] = ['voice', 'strings', 'winds', 'keyboard', 'other'];
+export { TIMBRE_FAMILIES, timbreFamily, type TimbreFamily } from '../core/partSound';
 
 export interface MixerState {
   readonly muted: ReadonlySet<string>;
@@ -16,23 +14,6 @@ export interface MixerState {
 }
 
 export const EMPTY_MIXER: MixerState = { muted: new Set(), solo: new Set(), volume: new Map() };
-
-const VOICE = new Set(['voice', 'soprano', 'alto', 'tenor', 'bass', 'baritone', 'mezzo', 'choir', 'vocals']);
-const STRINGS = new Set(['violin', 'viola', 'cello', 'contrabass', 'double bass', 'harp', 'guitar']);
-const WINDS = new Set([
-  'flute', 'piccolo', 'oboe', 'clarinet', 'bassoon', 'recorder', 'saxophone', 'horn', 'trumpet', 'trombone', 'tuba',
-]);
-const KEYBOARD = new Set(['piano', 'organ', 'harpsichord', 'keyboard', 'celesta']);
-
-/** Total mapping: every instrument string belongs to exactly one family. */
-export function timbreFamily(instrument: string): TimbreFamily {
-  const key = instrument.trim().toLowerCase();
-  if (VOICE.has(key)) return 'voice';
-  if (STRINGS.has(key)) return 'strings';
-  if (WINDS.has(key)) return 'winds';
-  if (KEYBOARD.has(key)) return 'keyboard';
-  return 'other';
-}
 
 /** If any part is soloed only soloed parts sound; otherwise every part that is not muted sounds. */
 export function isAudible(state: MixerState, partId: string): boolean {

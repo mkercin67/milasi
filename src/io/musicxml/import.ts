@@ -42,6 +42,7 @@ import { findInstrumentInCatalogue, resolveShortName } from '../../core/instrume
 import { nextFreeChannel } from '../../core/ensemble';
 import { concertKeyFifths, isTransposing, transpositionProblems } from '../../core/transposition';
 import { newId } from '../../core/factory';
+import { autoProgram } from '../../core/partSound';
 import { pageSetupProblems } from '../../core/pageSetup';
 import { decomposeTicksToRests, durationTicks, measureTicks, PPQ } from '../../core/time';
 import { validateScore } from '../../core/validate';
@@ -188,6 +189,8 @@ interface PartInfo {
   abbreviation: string;
   instrumentName: string;
   midiChannel?: number;
+  /** General MIDI program 0..127 from `<midi-program>` (1..128 in the file). */
+  midiProgram?: number;
 }
 
 const DYNAMIC_MAP: Record<string, string> = { pp: 'pp', p: 'p', mp: 'mp', mf: 'mf', f: 'f', ff: 'ff', sfz: 'sfz', fp: 'fp', ppp: 'pp', fff: 'ff', sf: 'sfz', sfp: 'fp', fz: 'sfz', rfz: 'sfz' };
@@ -798,12 +801,14 @@ export function importMusicXml(text: string): ImportResult {
     if (el.name === 'score-part') {
       const mi = findChild(el, 'midi-instrument');
       const ch = num(mi ? findChild(mi, 'midi-channel') : undefined);
+      const pr = num(mi ? findChild(mi, 'midi-program') : undefined);
       infos.push({
         id: el.attrs.id ?? '',
         name: str(findChild(el, 'part-name')),
         abbreviation: str(findChild(el, 'part-abbreviation')),
         instrumentName: str(findChild(findChild(el, 'score-instrument') ?? EMPTY, 'instrument-name')),
         midiChannel: ch !== undefined && Number.isInteger(ch) && ch >= 1 && ch <= 16 ? ch - 1 : undefined,
+        midiProgram: pr !== undefined && Number.isInteger(pr) && pr >= 1 && pr <= 128 ? pr - 1 : undefined,
       });
     } else if (el.name === 'part-group') {
       const number = el.attrs.number ?? '1';
@@ -934,7 +939,10 @@ export function importMusicXml(text: string): ImportResult {
       });
     }
     resolveSpans(rp, staves, measures, lengths, rep, pi + 1);
-    parts.push({ id: newId(), name, staves, instrument, midiChannel: channel, shortName: info.abbreviation || resolveShortName(name), ...(rp.transposition ? { transposition: rp.transposition } : {}) } as Part);
+    const part = { id: newId(), name, staves, instrument, midiChannel: channel, shortName: info.abbreviation || resolveShortName(name), ...(rp.transposition ? { transposition: rp.transposition } : {}) } as Part;
+    // M13-3b: keep the sound the file asks for, unless it is the one MiLaSi would choose anyway.
+    if (info.midiProgram !== undefined && info.midiProgram !== autoProgram(part)) part.sound = info.midiProgram;
+    parts.push(part);
   });
 
   const groups: StaffGroup[] = [];

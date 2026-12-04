@@ -4414,5 +4414,37 @@
     "testFile": "tests/playback/m13_part_sound.test.ts",
     "testName": "PS7: the notes handed to the sound engine carry the sound chosen for their part",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B553",
+    "description": "M13-3b-2 PX1: Export of the part sound as midi-program",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m13_musicxml_sound.test.ts",
+    "testName": "PX1: a chosen sound is written as midi-program (one more than the program, after the channel); the automatic sound is not written",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B554",
+    "description": "M13-3b-2 PX2: Round trip of the part sound",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m13_musicxml_sound.test.ts",
+    "testName": "PX2: the sound survives a round trip, also program 0 when the automatic sound is another one",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B555",
+    "description": "M13-3b-2 PX3: Import of midi-program from other programs",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m13_musicxml_sound.test.ts",
+    "testName": "PX3: a file from another program keeps its sound when it differs from the automatic one, and not when it is the same",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B556",
+    "description": "M13-3b-2 PX4: A bad midi-program is ignored",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m13_musicxml_sound.test.ts",
+    "testName": "PX4: a midi-program that is missing or out of range is ignored",
+    "status": "DONE"
   }
 ]

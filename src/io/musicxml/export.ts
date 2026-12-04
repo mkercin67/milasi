@@ -13,6 +13,7 @@ import { MAX_LYRIC_VERSES } from '../../core/model';
 import { chordKindSuffix } from '../../core/chordSymbol';
 import { defaultPageSetup, paperSizeMm } from '../../core/pageSetup';
 import { measureTicks, PPQ } from '../../core/time';
+import { autoProgram } from '../../core/partSound';
 import { isTransposing, writtenKeySig } from '../../core/transposition';
 import { el, leaf, type XmlElement, writeXml } from '../xml/xml';
 import { KIND_TO_MUSICXML } from './chordKinds';
@@ -577,7 +578,13 @@ function partListElements(score: Score): XmlElement[] {
         leaf('part-name', part.name),
         leaf('part-abbreviation', part.shortName),
         el('score-instrument', { id: `P${pi + 1}-I1` }, leaf('instrument-name', part.name)),
-        el('midi-instrument', { id: `P${pi + 1}-I1` }, leaf('midi-channel', part.midiChannel + 1))
+        el(
+          'midi-instrument',
+          { id: `P${pi + 1}-I1` },
+          leaf('midi-channel', part.midiChannel + 1),
+          // M13-3b: a sound the user chose; the automatic one needs no entry.
+          part.sound !== undefined && part.sound !== autoProgram(part) ? leaf('midi-program', part.sound + 1) : undefined
+        )
       )
     );
     for (const g of groups.filter((x) => x.last === pi).sort((a, b) => a.first - b.first)) {
