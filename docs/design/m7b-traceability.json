@@ -4358,5 +4358,61 @@
     "testFile": "tests/playback/m13_soundfont_settings.test.ts",
     "testName": "SS7: when the source is changed while sounds are loading, ready waits for the new sounds",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B546",
+    "description": "M13-3b-1 PS1: Turkish names and accents in the automatic sound",
+    "codeLocation": "src/playback/midiExport.ts",
+    "testFile": "tests/playback/m13_part_sound.test.ts",
+    "testName": "PS1: Turkish names are found, with or without their accents and in any letter case",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B547",
+    "description": "M13-3b-1 PS2: Short keys begin a word; the family default stays",
+    "codeLocation": "src/playback/midiExport.ts",
+    "testFile": "tests/playback/m13_part_sound.test.ts",
+    "testName": "PS2: a short key must begin a word, and unknown names still get the sound of their family",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B548",
+    "description": "M13-3b-1 PS3: A chosen sound wins over the automatic one",
+    "codeLocation": "src/playback/midiExport.ts",
+    "testFile": "tests/playback/m13_part_sound.test.ts",
+    "testName": "PS3: a sound chosen for the part wins over the automatic one, also when it is 0",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B549",
+    "description": "M13-3b-1 PS4: setPartSound command",
+    "codeLocation": "src/core/ensembleCommands.ts",
+    "testFile": "tests/playback/m13_part_sound.test.ts",
+    "testName": "PS4: setPartSound sets and clears the sound, ignores unknown parts and bad values, and leaves the old score alone",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B550",
+    "description": "M13-3b-1 PS5: Validation of the part sound",
+    "codeLocation": "src/core/validate.ts",
+    "testFile": "tests/playback/m13_part_sound.test.ts",
+    "testName": "PS5: validation accepts a program from 0 to 127 and reports anything else as an error",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B551",
+    "description": "M13-3b-1 PS6: The 128 General MIDI names",
+    "codeLocation": "src/playback/gmNames.ts",
+    "testFile": "tests/playback/m13_part_sound.test.ts",
+    "testName": "PS6: there are 128 General MIDI names, in the order of the programs",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B552",
+    "description": "M13-3b-1 PS7: The sound engine receives the chosen sound",
+    "codeLocation": "src/playback/exportAudio.ts",
+    "testFile": "tests/playback/m13_part_sound.test.ts",
+    "testName": "PS7: the notes handed to the sound engine carry the sound chosen for their part",
+    "status": "DONE"
   }
 ]

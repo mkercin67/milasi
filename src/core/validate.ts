@@ -180,6 +180,14 @@ export function validateScore(score: Score): ValidationProblem[] {
   }
 
   for (const part of Array.isArray(score.parts) ? score.parts : []) {
+    if (part.sound !== undefined && !(Number.isInteger(part.sound) && part.sound >= 0 && part.sound <= 127)) {
+      problems.push({
+        code: 'invalid-part-sound',
+        message: `Part ${part.id} has an invalid sound (${String(part.sound)}): a General MIDI program from 0 to 127 is expected`,
+        severity: 'error',
+        partId: part.id,
+      });
+    }
     if (part.transposition !== undefined) {
       const bad = transpositionProblems(part.transposition);
       if (bad.length > 0) {

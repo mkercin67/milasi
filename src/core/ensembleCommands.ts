@@ -87,6 +87,23 @@ export function renamePart(partId: Id, name: string, shortName: string): Command
   };
 }
 
+/** Sets the General MIDI program a part sounds with (0..127); `undefined` goes back to the automatic choice. Unknown part or a bad value: no change. */
+export function setPartSound(partId: Id, sound: number | undefined): Command {
+  return {
+    name: 'setPartSound',
+    apply(score: Score): Score {
+      const part = score.parts.find((p) => p.id === partId);
+      if (!part || part.sound === sound) return score;
+      if (sound !== undefined && !(Number.isInteger(sound) && sound >= 0 && sound <= 127)) return score;
+      return produce(score, (draft) => {
+        const p = draft.parts.find((x) => x.id === partId)!;
+        if (sound === undefined) delete p.sound;
+        else p.sound = sound;
+      });
+    },
+  };
+}
+
 /** Moves a part one place up (-1) or down (+1); at the ends nothing changes. */
 export function movePart(partId: Id, direction: -1 | 1): Command {
   return {

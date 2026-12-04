@@ -135,6 +135,8 @@ export interface Part {
   shortName: string; // e.g. "Vln.", "Pno." (mandatory in Schema v7)
   /** Notes are stored as written; this is the interval to the sounding pitch (absent: concert pitch). */
   transposition?: Transposition;
+  /** General MIDI program (0..127) the part sounds with; absent: chosen from the instrument and the name (M13-3b). */
+  sound?: number;
 }
 
 /** A musical slur connecting two events in the same staff. */
