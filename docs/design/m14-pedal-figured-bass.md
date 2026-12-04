@@ -1,6 +1,6 @@
 # Piano pedal and figured bass (milestone M14), design for approval
 
-Status: APPROVED 05.12.2026 ("önerilenle kabul", all three recommendations of section 7). Written 05.12.2026. Progress: M14-1 core done (types, `figuredBass.ts`, validation, commands, clean-up, paste; tests FB1-FB7, PD1-PD8, B619-B633). Next: M14-2.
+Status: APPROVED 05.12.2026 ("önerilenle kabul", all three recommendations of section 7). Written 05.12.2026. Progress: M14-1 core done (types, `figuredBass.ts`, validation, commands, clean-up, paste; tests FB1-FB7, PD1-PD8, B619-B633). M14-2 layout and render done (`src/layout/belowMarks.ts`, gallery card 40, tests LB1-LB7, PL1-PL5, BR1, B634-B646). Next: M14-3.
 
 M12 added chord symbols and fingering; M13 gave playback a real sound. M14 adds the two marks the editions of piano and Baroque music cannot do without, and that earlier notes put off on purpose (`docs/design/feature-parity.md`, `m9-musicxml.md` section on what is not written, `m11-playback.md`): the **piano pedal** and the **figured bass** (continuo numbers).
 
@@ -25,6 +25,12 @@ M12 added chord symbols and fingering; M13 gave playback a real sound. M14 adds 
   - "Rakam" (figured bass) button: a dialog with a text box and a live preview of how the figures will be written, applies to the selected note; the same dialog edits or removes it. A short list of common figures (`6`, `6 4`, `7`, `♯`, `♭`, `4 3`, `6 5`) is offered as buttons.
 - **D9 MusicXML.** Export: `<direction placement="below"><direction-type><pedal type="start" line="no|yes"/></direction-type></direction>` at the start tick and `type="stop"` at the end (a change is a `type="change"` where one ends and the next starts); `<figured-bass><figure><prefix>sharp</prefix><figure-number>6</figure-number></figure></figured-bass>` before the note it belongs to. Import: `<pedal>` start, stop and change become pedals in the staff of the direction (`<staff>` element) or the lower staff when none is given; a start without a stop ends at the last event of the part and is reported once (`pedal-unclosed`); `continue` and unknown attributes are dropped silently; `<figured-bass>` becomes figures (`<extend>`, `<parentheses>` and `<suffix>` forms outside the list are reported once as `figured-bass-simplified`). The existing report entries for pedal and figured bass go away. Round trip tests as in M9.
 - **D10 No schema bump.** Both fields are optional; the validator checks them (`invalid-pedal`: event ids not found, not in the same staff or start after end; `invalid-figured-bass`: number outside 1 to 15, more than four figures, empty figure). Old files are byte-identical; new files open in the previous version without these marks. ABC has no place for either: nothing is written and nothing is read.
+
+Decided while building M14-2 (details of D2, D3 and D7):
+- A pedal whose last event is the first event of another pedal is a change: the first one comes up at the start of that event (not at its end), the next goes down right after it. M14-4 plays it that way.
+- Rows under a staff, top to bottom: lyrics, figured bass, pedal; all of them also stay under the lowest note, stem or ledger line of the staff in that system. Room is added between systems only when the figures and the pedal need more than the usual gap (`scanBelowMarks`).
+- Text style over a system break draws "Ped." in the first system and the up sign in the last, nothing in between; the line style is drawn in every system it crosses.
+- The slash is drawn with the music font's stroked 2, 4, 5, 6, 7 and 9; other numbers with a slash are stored and drawn plain.
 
 ## 3. Model, validation, commands, copy and paste
 

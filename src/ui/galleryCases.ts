@@ -28,7 +28,7 @@ import {
   setClefChange,
   setRehearsal,
 } from '../core/commands';
-import { setChordSymbol, setFingering, setTextMarks, toggleBowing } from '../core/notationCommands';
+import { addPedal, setChordSymbol, setFiguredBass, setFingering, setTextMarks, toggleBowing } from '../core/notationCommands';
 import {
   setMeasureEventsViaCommands,
   qNote,
@@ -725,6 +725,27 @@ export function getGalleryCases(): GalleryCase[] {
         score = setFingering(chord.id, 1, 3).apply(score);
         score = setFingering(chord.id, 2, 5).apply(score);
         score = setChordSymbol(tail.id, 'N.C.').apply(score);
+        return score;
+      },
+    },
+    {
+      id: 'figured-bass-pedal',
+      title: '40. Figured Bass and Pedal',
+      description: 'Figures stacked under a bass note (accidental, number, plus, slash), a pedal with "Ped." and the up sign, a pedal change, and a pedal drawn as a line.',
+      build: () => {
+        let score = createEmptyScore({ title: '40. Figured Bass and Pedal', measures: 2 });
+        const m1 = [qNote('C', 3), qNote('G', 3), qNote('A', 3), qNote('E', 3)];
+        const m2 = [qNote('F', 3), qNote('G', 3), hNote('C', 3)];
+        score = setMeasureEventsViaCommands(score, 0, m1);
+        score = setMeasureEventsViaCommands(score, 1, m2);
+        score = setFiguredBass(m1[1].id, '6 4').apply(score);
+        score = setFiguredBass(m1[2].id, '#6 4 3').apply(score);
+        score = setFiguredBass(m1[3].id, '7+').apply(score);
+        score = setFiguredBass(m2[1].id, '6\\ 5').apply(score);
+        const staffId = score.parts[0].staves[0].id;
+        score = addPedal(staffId, m1[0].id, m1[2].id).apply(score);
+        score = addPedal(staffId, m1[2].id, m1[3].id).apply(score);
+        score = addPedal(staffId, m2[0].id, m2[2].id, 'line').apply(score);
         return score;
       },
     },

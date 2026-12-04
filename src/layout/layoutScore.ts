@@ -7,6 +7,7 @@
  */
 
 import { addMarkItems, liftRehearsalBoxes } from './markLayout';
+import { addBelowMarkItems, scanBelowMarks } from './belowMarks';
 import { applySkylineSpacing } from './skylineSpacing';
 import { clefAt, clefAtMeasureStart, sameClef } from '../core/clef';
 import { Clef, Score, Staff } from '../core/model';
@@ -118,7 +119,9 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
   }
   const systemExtra = staffOffsets[staffCount - 1];
   const spanBottom = systemExtra + 4; // bottom line of the last staff, system-relative
-  const sysStep = systemSpacing + 4 + systemExtra;
+  // Figured bass and pedals need room under the last staff of a system (M14-2).
+  const belowMarks = scanBelowMarks(score);
+  const sysStep = systemSpacing + 4 + systemExtra + belowMarks.extra;
   // Groups (M7b-1c-ii, M7c-6): braces/brackets per group, a multi-staff part without its own group gets
   // the piano brace; barline spans (through / individual / mensurstrich) decide which staves share lines.
   const marks: GroupMark[] = multiStaff ? groupMarks(score) : [];
@@ -933,6 +936,8 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
 
   // Text marks and bowing signs (M10-2) join the system items before skyline spacing.
   addMarkItems(score, systems);
+  // Figured bass and pedals sit under the staves, below the lyrics (M14-2).
+  addBelowMarkItems(score, systems, belowMarks);
   // A rehearsal box never sits on the notes, accidentals or marks below it: lift it when they reach up into it.
   liftRehearsalBoxes(systems);
 

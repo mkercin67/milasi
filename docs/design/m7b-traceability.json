@@ -5062,5 +5062,109 @@
     "testFile": "tests/core/m14_pedal_figured_bass.test.ts",
     "testName": "PD8: the pedal is part of the score data and survives a JSON round trip",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B634",
+    "description": "M14-2 figures stand under the staff, left-aligned with the note, the first one nearest the staff",
+    "codeLocation": "src/layout/belowMarks.ts",
+    "testFile": "tests/layout/m14_below_marks.test.ts",
+    "testName": "LB1: figures stand under the staff, left-aligned with the note, the first one nearest the staff",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B635",
+    "description": "M14-2 an accidental stands left of its number, and a plus and a number of two digits follow in order",
+    "codeLocation": "src/layout/belowMarks.ts",
+    "testFile": "tests/layout/m14_below_marks.test.ts",
+    "testName": "LB2: an accidental stands left of its number, and a plus and a number of two digits follow in order",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B636",
+    "description": "M14-2 a slash is drawn with the stroked glyph where the music font has one",
+    "codeLocation": "src/layout/belowMarks.ts",
+    "testFile": "tests/layout/m14_below_marks.test.ts",
+    "testName": "LB3: a slash is drawn with the stroked glyph where the music font has one",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B637",
+    "description": "M14-2 figures under lyrics stand below the lyric line",
+    "codeLocation": "src/layout/belowMarks.ts",
+    "testFile": "tests/layout/m14_below_marks.test.ts",
+    "testName": "LB4: figures under lyrics stand below the lyric line",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B638",
+    "description": "M14-2 two neighbouring stacks never overlap and none is dropped",
+    "codeLocation": "src/layout/belowMarks.ts",
+    "testFile": "tests/layout/m14_below_marks.test.ts",
+    "testName": "LB5: two neighbouring stacks never overlap and none is dropped",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B639",
+    "description": "M14-2 a score without figures or pedals gets none of these items, and a laid-out score is not changed by laying it out again",
+    "codeLocation": "src/layout/belowMarks.ts",
+    "testFile": "tests/layout/m14_below_marks.test.ts",
+    "testName": "LB6: a score without figures or pedals gets none of these items, and a laid-out score is not changed by laying it out again",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B640",
+    "description": "M14-2 room is made for the figures: the next system moves down when a stack is tall",
+    "codeLocation": "src/layout/belowMarks.ts",
+    "testFile": "tests/layout/m14_below_marks.test.ts",
+    "testName": "LB7: room is made for the figures: the next system moves down when a stack is tall",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B641",
+    "description": "M14-2 the text style has \"Ped.\" at the start and the up sign after the last event, both under the staff",
+    "codeLocation": "src/layout/belowMarks.ts",
+    "testFile": "tests/layout/m14_below_marks.test.ts",
+    "testName": "PL1: the text style has \"Ped.\" at the start and the up sign after the last event, both under the staff",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B642",
+    "description": "M14-2 the line style is a horizontal line with a hook at each end, under the staff",
+    "codeLocation": "src/layout/belowMarks.ts",
+    "testFile": "tests/layout/m14_below_marks.test.ts",
+    "testName": "PL2: the line style is a horizontal line with a hook at each end, under the staff",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B643",
+    "description": "M14-2 a change (the second pedal starts where the first ends) puts the up sign and the next \"Ped.\" side by side without touching",
+    "codeLocation": "src/layout/belowMarks.ts",
+    "testFile": "tests/layout/m14_below_marks.test.ts",
+    "testName": "PL3: a change (the second pedal starts where the first ends) puts the up sign and the next \"Ped.\" side by side without touching",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B644",
+    "description": "M14-2 a pedal over a system break has \"Ped.\" in the first system and the up sign in the last",
+    "codeLocation": "src/layout/belowMarks.ts",
+    "testFile": "tests/layout/m14_below_marks.test.ts",
+    "testName": "PL4: a pedal over a system break has \"Ped.\" in the first system and the up sign in the last",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B645",
+    "description": "M14-2 on a grand staff the pedal belongs to the staff it was put on and stands under its notes",
+    "codeLocation": "src/layout/belowMarks.ts",
+    "testFile": "tests/layout/m14_below_marks.test.ts",
+    "testName": "PL5: on a grand staff the pedal belongs to the staff it was put on and stands under its notes",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B646",
+    "description": "M14-2 the gallery card for figured bass and pedals is valid and draws every figure and pedal sign",
+    "codeLocation": "src/layout/belowMarks.ts",
+    "testFile": "tests/render/m14_below_marks_render.test.ts",
+    "testName": "BR1: the gallery card for figured bass and pedals is valid and draws every figure and pedal sign",
+    "status": "DONE"
   }
 ]
