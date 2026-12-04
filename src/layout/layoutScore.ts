@@ -85,6 +85,8 @@ const MARK_STEP = MARK_STEP_SP; // every nesting level of braces/brackets moves 
 export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutResult {
   const targetWidth = options.width ?? options.contentWidth ?? 70;
   const systemSpacing = options.systemSpacing ?? 10;
+  const maxPerSystem = options.maxMeasuresPerSystem !== undefined && options.maxMeasuresPerSystem >= 1 ? Math.floor(options.maxMeasuresPerSystem) : undefined;
+  const compressLimit = options.compressLimit !== undefined && options.compressLimit > 0 && options.compressLimit < 1 ? options.compressLimit : 1;
   const staffMarginTop = 7.0;
   const staffMarginBottom = 4.0;
 
@@ -437,9 +439,13 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
       currentHeader = computeHeader(mIdx);
       currentUsedWidth = currentHeader.headerWidth;
     }
-    const projectedWidth = currentUsedWidth + chunk.naturalWidth;
+    // The measures of a system may be squeezed to `compressLimit` of their natural width (M16-1); a system may hold at most
+    // `maxPerSystem` measures. `currentUsedWidth` is the header plus the natural width of the measures taken so far.
+    const header = currentHeader.headerWidth;
+    const projectedWidth = header + compressLimit * (currentUsedWidth - header + chunk.naturalWidth);
+    const capReached = maxPerSystem !== undefined && currentPlanMeasures.length >= maxPerSystem;
 
-    if (projectedWidth > targetWidth) {
+    if (projectedWidth > targetWidth || capReached) {
       if (currentPlanMeasures.length > 0) {
         // Measure does not fit in current system; close system and wrap to next
         systemPlans.push(makePlan(currentPlanMeasures, currentPlanIndices, currentHeader));
@@ -464,7 +470,7 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
     } else {
       currentPlanMeasures.push(chunk);
       currentPlanIndices.push(mIdx);
-      currentUsedWidth = projectedWidth;
+      currentUsedWidth += chunk.naturalWidth;
     }
   }
 
@@ -498,7 +504,7 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
     }
     const staffKey = multiStaff ? `_n${staves.map((st) => st.id).join(',')}_e${ensKey}` : '';
     const sysKey = !hasOverrides
-      ? `${sIdx === 0 ? 's0' : 'sx'}_${isLastSystem ? 'last' : 'norm'}_${targetWidth}_${preliminarySys0Y}${staffKey}_${plan.measureIndices[0]}_${mKeys}`
+      ? `${sIdx === 0 ? 's0' : 'sx'}_${isLastSystem ? 'last' : 'norm'}_${targetWidth}_${preliminarySys0Y}_m${maxPerSystem ?? 0}_c${compressLimit}${staffKey}_${plan.measureIndices[0]}_${mKeys}`
       : null;
 
     let systemItems: LayoutItem[];
@@ -551,9 +557,13 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
       const naturalContentWidth = plan.measures.reduce((sum, m) => sum + m.naturalWidth, 0);
       const availableContentSpace = targetWidth - plan.headerWidth;
 
-      const shouldJustify =
-        !isLastSystem && naturalContentWidth > 0 && availableContentSpace > naturalContentWidth;
-      const stretchRatio = shouldJustify ? availableContentSpace / naturalContentWidth : 1.0;
+      // A system that does not fit at the natural width is squeezed (never below `compressLimit`; the last system too,
+      // it was filled on that basis); one that is not full is stretched to the line, except the last one.
+      const squeezeRatio = naturalContentWidth > 0 ? availableContentSpace / naturalContentWidth : 1;
+      const squeezed = naturalContentWidth > availableContentSpace + 1e-9 && compressLimit < 1 && squeezeRatio >= compressLimit - 1e-9;
+      const stretched = !isLastSystem && naturalContentWidth > 0 && availableContentSpace > naturalContentWidth;
+      const shouldJustify = squeezed || stretched;
+      const stretchRatio = shouldJustify ? squeezeRatio : 1.0;
 
       let contentOffset = plan.headerWidth;
 

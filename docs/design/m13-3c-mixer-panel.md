@@ -1,6 +1,6 @@
 # M13-3c: mixer panel (design note)
 
-Status: APPROVED by the owner on 04.12.2026 ("kabul", all three recommendations as written). Part of M13 (SoundFont). Written 04.12.2026, at the owner's wish after the look of the MuseScore mixer.
+Status: APPROVED by the owner on 04.12.2026 ("kabul", all three recommendations as written) and DONE, accepted on 05.12.2026 ("hepsi kabul"). Part of M13 (SoundFont). Written 04.12.2026, at the owner's wish after the look of the MuseScore mixer.
 
 ## 1. The problem
 

@@ -105,4 +105,11 @@ export interface LayoutOptions {
   contentWidth?: number;
   /** Vertical distance in staff spaces between consecutive systems. */
   systemSpacing?: number;
+  /** The most measures a system may hold (a system gets fewer when they do not fit); absent: as many as fit. */
+  maxMeasuresPerSystem?: number;
+  /**
+   * How far a system may squeeze its measures to take one more: 0.85 lets the measures of a system together be 15
+   * percent narrower than their natural width. 1 or absent: never squeeze (a system is only stretched to fill the line).
+   */
+  compressLimit?: number;
 }

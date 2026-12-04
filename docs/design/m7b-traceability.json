@@ -4854,5 +4854,69 @@
     "testFile": "tests/ui/m13_list_keys.test.ts",
     "testName": "LK1: arrow keys move, Enter (also the numeric one) chooses, Escape closes, every other key is left to the search box",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B608",
+    "description": "M16-1 measures per system: a cap of 2 never lets a system hold more than 2 measures, and every measure is still placed",
+    "codeLocation": "src/layout/layoutScore.ts",
+    "testFile": "tests/layout/m16_measures_per_system.test.ts",
+    "testName": "MPS1: a cap of 2 never lets a system hold more than 2 measures, and every measure is still placed",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B609",
+    "description": "M16-1 measures per system: without the new options the line breaks are those of before",
+    "codeLocation": "src/layout/layoutScore.ts",
+    "testFile": "tests/layout/m16_measures_per_system.test.ts",
+    "testName": "MPS2: without the new options the line breaks are those of before",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B610",
+    "description": "M16-1 measures per system: a cap larger than what fits changes nothing",
+    "codeLocation": "src/layout/layoutScore.ts",
+    "testFile": "tests/layout/m16_measures_per_system.test.ts",
+    "testName": "MPS3: a cap larger than what fits changes nothing",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B611",
+    "description": "M16-1 measures per system: a forced system break still starts a line under the cap",
+    "codeLocation": "src/layout/layoutScore.ts",
+    "testFile": "tests/layout/m16_measures_per_system.test.ts",
+    "testName": "MPS4: a forced system break still starts a line under the cap",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B612",
+    "description": "M16-1 measures per system: squeezing lets a system take at least as many measures, never fewer lines",
+    "codeLocation": "src/layout/layoutScore.ts",
+    "testFile": "tests/layout/m16_measures_per_system.test.ts",
+    "testName": "MPS5: squeezing lets a system take at least as many measures, never fewer lines",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B613",
+    "description": "M16-1 measures per system: a squeezed system does not run past the line width",
+    "codeLocation": "src/layout/layoutScore.ts",
+    "testFile": "tests/layout/m16_measures_per_system.test.ts",
+    "testName": "MPS6: a squeezed system does not run past the line width",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B614",
+    "description": "M16-1 measures per system: the same options give the same layout (also through the cache)",
+    "codeLocation": "src/layout/layoutScore.ts",
+    "testFile": "tests/layout/m16_measures_per_system.test.ts",
+    "testName": "MPS7: the same options give the same layout (also through the cache)",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B615",
+    "description": "M16-1 measures per system: the cache key tells the options apart",
+    "codeLocation": "src/layout/layoutScore.ts",
+    "testFile": "tests/layout/m16_measures_per_system.test.ts",
+    "testName": "MPS8: the cache key tells the options apart",
+    "status": "DONE"
   }
 ]

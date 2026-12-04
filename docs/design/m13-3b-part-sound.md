@@ -1,6 +1,6 @@
 # M13-3b: sound of a part (design note)
 
-Status: DRAFT, waiting for the owner's approval. Part of M13 (SoundFont). Written 04.12.2026.
+Status: APPROVED by the owner on 04.12.2026 and DONE (M13-3b-1 to M13-3b-3, CI #185 to #188). Part of M13 (SoundFont, closed 05.12.2026). Written 04.12.2026.
 
 ## 1. The problem
 
