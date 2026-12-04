@@ -22,6 +22,7 @@ export interface ToolbarPlaybackProps {
   mixerParts?: MixerPart[];
   mixer?: MixerState;
   onMixerChange?: (next: MixerState) => void;
+  onPartSoundChange?: (partId: string, sound: number | undefined) => void;
   practice?: PracticeSettings;
   onPracticeChange?: (next: PracticeSettings) => void;
   handleButtonClick: (cb: () => void) => (e: React.MouseEvent<HTMLButtonElement>) => void;
@@ -43,6 +44,7 @@ export const ToolbarPlayback: React.FC<ToolbarPlaybackProps> = ({
   mixerParts = [],
   mixer,
   onMixerChange,
+  onPartSoundChange,
   practice,
   onPracticeChange,
   handleButtonClick,
@@ -216,7 +218,7 @@ export const ToolbarPlayback: React.FC<ToolbarPlaybackProps> = ({
 
       {practice && onPracticeChange && <PracticeControls practice={practice} onPracticeChange={onPracticeChange} />}
 
-      {mixer && onMixerChange && <MixerPanel parts={mixerParts} mixer={mixer} onMixerChange={onMixerChange} />}
+      {mixer && onMixerChange && <MixerPanel parts={mixerParts} mixer={mixer} onMixerChange={onMixerChange} onPartSoundChange={onPartSoundChange} />}
     </div>
   );
 };

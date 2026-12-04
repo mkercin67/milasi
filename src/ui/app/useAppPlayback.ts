@@ -18,6 +18,7 @@ import {
 } from '../../playback';
 import { createSoundEngine } from './soundEngines';
 import { setTempo, Command } from '../../core/commands';
+import { setPartSound } from '../../core/ensembleCommands';
 import { eventsInRange, type Selection } from '../../core/selection';
 import { DEFAULT_PRACTICE, type PracticeSettings } from '../toolbar/PracticePanel';
 
@@ -243,6 +244,15 @@ export function useAppPlayback({
     [player, executeCommand]
   );
 
+  /** Chooses the sound of a part (M13-3b); playback stops so the new sound is heard from the next start. */
+  const handleChangePartSound = useCallback(
+    (partId: string, sound: number | undefined) => {
+      if (player.state !== 'idle') player.stop();
+      executeCommand(setPartSound(partId, sound));
+    },
+    [player, executeCommand]
+  );
+
   const handleVolumeChange = useCallback(
     (vol: number) => {
       setVolume(vol);
@@ -294,6 +304,7 @@ export function useAppPlayback({
     handleTogglePlay,
     handleStop,
     handleChangeTempo,
+    handleChangePartSound,
     handleVolumeChange,
     handleToggleMute,
     handleTogglePreviewSound,

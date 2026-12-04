@@ -469,5 +469,7 @@
   "toolbar.soundFallback": "Ses dosyası yüklenemedi: yerleşik sesler kullanılıyor.",
   "toolbar.soundNotSoundFont": "{name} bir SoundFont dosyası değil (.sf2, .sf3 veya .dls).",
   "toolbar.soundSaveFailed": "SoundFont tarayıcıda saklanamadı.",
-  "toolbar.soundLargeWarning": "Bu SoundFont {megabytes} MB. Yüklemek çok bellek ve zaman alabilir. Yine de yüklensin mi?"
+  "toolbar.soundLargeWarning": "Bu SoundFont {megabytes} MB. Yüklemek çok bellek ve zaman alabilir. Yine de yüklensin mi?",
+  "mixer.sound": "Bu parçanın sesi",
+  "mixer.soundAuto": "Otomatik ({name})"
 }

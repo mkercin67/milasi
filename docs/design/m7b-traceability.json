@@ -4446,5 +4446,29 @@
     "testFile": "tests/io/m13_musicxml_sound.test.ts",
     "testName": "PX4: a midi-program that is missing or out of range is ignored",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B557",
+    "description": "M13-3b-3 MS1: Sound list per part in the mixer",
+    "codeLocation": "src/ui/toolbar/MixerPanel.tsx",
+    "testFile": "tests/ui/m13_mixer_sound.test.tsx",
+    "testName": "MS1: every part has a sound list with the automatic choice named and the 128 sounds",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B558",
+    "description": "M13-3b-3 MS2: Selected entry follows the part sound",
+    "codeLocation": "src/ui/toolbar/MixerPanel.tsx",
+    "testFile": "tests/ui/m13_mixer_sound.test.tsx",
+    "testName": "MS2: the chosen sound of a part is the selected entry; a part without a choice shows the automatic one",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B559",
+    "description": "M13-3b-3 MS3: Translated labels; no list without a handler",
+    "codeLocation": "src/ui/toolbar/MixerPanel.tsx",
+    "testFile": "tests/ui/m13_mixer_sound.test.tsx",
+    "testName": "MS3: the labels are translated, and without a handler there are no sound lists",
+    "status": "DONE"
   }
 ]

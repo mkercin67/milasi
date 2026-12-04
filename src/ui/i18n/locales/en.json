@@ -469,5 +469,7 @@
   "toolbar.soundFallback": "The sound file could not be loaded: the built-in sounds are used.",
   "toolbar.soundNotSoundFont": "{name} is not a SoundFont file (.sf2, .sf3 or .dls).",
   "toolbar.soundSaveFailed": "The SoundFont could not be kept in the browser.",
-  "toolbar.soundLargeWarning": "This SoundFont is {megabytes} MB. Loading it may need a lot of memory and time. Load it anyway?"
+  "toolbar.soundLargeWarning": "This SoundFont is {megabytes} MB. Loading it may need a lot of memory and time. Load it anyway?",
+  "mixer.sound": "Sound of this part",
+  "mixer.soundAuto": "Automatic ({name})"
 }

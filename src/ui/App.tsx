@@ -9,6 +9,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Pitch, Score } from '../core/model';
 import { ScoreCursor } from '../core/input';
+import { autoProgram } from '../core/partSound';
 import { clearAutosave, loadAutosave } from '../io/storage';
 import { LayoutResult } from '../layout/types';
 import { PerfSample } from './Diagnostics';
@@ -220,6 +221,7 @@ const EditorShell: React.FC = () => {
     handleTogglePlay,
     handleStop,
     handleChangeTempo,
+    handleChangePartSound,
     handleVolumeChange,
     handleToggleMute,
     handleTogglePreviewSound,
@@ -524,7 +526,8 @@ const EditorShell: React.FC = () => {
         previewSound={previewSound}
         onTogglePreviewSound={handleTogglePreviewSound}
         sound={soundSettings}
-        mixerParts={score.parts.map((p) => ({ id: p.id, name: p.name }))}
+        mixerParts={score.parts.map((p) => ({ id: p.id, name: p.name, sound: p.sound, autoSound: autoProgram(p) }))}
+        onPartSoundChange={handleChangePartSound}
         mixer={mixer}
         onMixerChange={setMixer}
         practice={practice}
