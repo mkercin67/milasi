@@ -104,6 +104,24 @@ export function setPartSound(partId: Id, sound: number | undefined): Command {
   };
 }
 
+/** Sets the stereo position of a part, -1 (left) to 1 (right); 0 or `undefined` is the centre and removes the field. Unknown part or a bad value: no change. */
+export function setPartPan(partId: Id, pan: number | undefined): Command {
+  const value = pan === 0 ? undefined : pan;
+  return {
+    name: 'setPartPan',
+    apply(score: Score): Score {
+      const part = score.parts.find((p) => p.id === partId);
+      if (!part || part.pan === value) return score;
+      if (value !== undefined && !(Number.isFinite(value) && value >= -1 && value <= 1)) return score;
+      return produce(score, (draft) => {
+        const p = draft.parts.find((x) => x.id === partId)!;
+        if (value === undefined) delete p.pan;
+        else p.pan = value;
+      });
+    },
+  };
+}
+
 /** Moves a part one place up (-1) or down (+1); at the ends nothing changes. */
 export function movePart(partId: Id, direction: -1 | 1): Command {
   return {

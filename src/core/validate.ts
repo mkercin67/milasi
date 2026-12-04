@@ -188,6 +188,14 @@ export function validateScore(score: Score): ValidationProblem[] {
         partId: part.id,
       });
     }
+    if (part.pan !== undefined && !(Number.isFinite(part.pan) && part.pan >= -1 && part.pan <= 1)) {
+      problems.push({
+        code: 'invalid-part-pan',
+        message: `Part ${part.id} has an invalid pan (${String(part.pan)}): a number from -1 (left) to 1 (right) is expected`,
+        severity: 'error',
+        partId: part.id,
+      });
+    }
     if (part.transposition !== undefined) {
       const bad = transpositionProblems(part.transposition);
       if (bad.length > 0) {

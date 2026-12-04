@@ -4534,5 +4534,45 @@
     "testFile": "tests/playback/m13_soundfont_render.test.ts",
     "testName": "SR3: the notes of a real score are all handed over with the program of their part",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B568",
+    "description": "M13-3c-1: setPartPan sets, changes and clears the pan of a part; bad values change nothing",
+    "codeLocation": "src/core/ensembleCommands.ts",
+    "testFile": "tests/io/m13_part_pan.test.ts",
+    "testName": "PN1: setPartPan sets and changes the pan, the centre removes the field, a bad value or an unknown part changes nothing",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B569",
+    "description": "M13-3c-1: validation reports a pan outside -1..1 (invalid-part-pan)",
+    "codeLocation": "src/core/validate.ts",
+    "testFile": "tests/io/m13_part_pan.test.ts",
+    "testName": "PN2: validation accepts -1..1 and reports anything else as an error",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B570",
+    "description": "M13-3c-1: the pan of a part is kept by the JSON file",
+    "codeLocation": "src/core/model.ts",
+    "testFile": "tests/io/m13_part_pan.test.ts",
+    "testName": "PN3: the pan is kept by the JSON file",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B571",
+    "description": "M13-3c-1: MusicXML writes and reads the pan of a part (<pan> in degrees)",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m13_part_pan.test.ts",
+    "testName": "PN4: MusicXML writes the pan in degrees after the program, not for the centre, and reads it back",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B572",
+    "description": "M13-3c-1: MusicXML import clamps and ignores odd <pan> values",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m13_part_pan.test.ts",
+    "testName": "PN5: a file from another program: pan beyond 90 degrees is clamped, 0 and garbage are ignored",
+    "status": "DONE"
   }
 ]

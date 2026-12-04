@@ -583,7 +583,9 @@ function partListElements(score: Score): XmlElement[] {
           { id: `P${pi + 1}-I1` },
           leaf('midi-channel', part.midiChannel + 1),
           // M13-3b: a sound the user chose; the automatic one needs no entry.
-          part.sound !== undefined && part.sound !== autoProgram(part) ? leaf('midi-program', part.sound + 1) : undefined
+          part.sound !== undefined && part.sound !== autoProgram(part) ? leaf('midi-program', part.sound + 1) : undefined,
+          // M13-3c: stereo position in degrees (-90 left, 90 right); the centre needs no entry.
+          part.pan !== undefined && part.pan !== 0 ? leaf('pan', Math.round(part.pan * 90)) : undefined
         )
       )
     );

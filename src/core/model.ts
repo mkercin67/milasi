@@ -137,6 +137,8 @@ export interface Part {
   transposition?: Transposition;
   /** General MIDI program (0..127) the part sounds with; absent: chosen from the instrument and the name (M13-3b). */
   sound?: number;
+  /** Stereo position, -1 (left) to 1 (right); absent or 0: centre (M13-3c). */
+  pan?: number;
 }
 
 /** A musical slur connecting two events in the same staff. */

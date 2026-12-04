@@ -191,6 +191,8 @@ interface PartInfo {
   midiChannel?: number;
   /** General MIDI program 0..127 from `<midi-program>` (1..128 in the file). */
   midiProgram?: number;
+  /** Stereo position -1..1 from `<pan>` (degrees -90..90 in the file; other values are clamped). */
+  pan?: number;
 }
 
 const DYNAMIC_MAP: Record<string, string> = { pp: 'pp', p: 'p', mp: 'mp', mf: 'mf', f: 'f', ff: 'ff', sfz: 'sfz', fp: 'fp', ppp: 'pp', fff: 'ff', sf: 'sfz', sfp: 'fp', fz: 'sfz', rfz: 'sfz' };
@@ -802,6 +804,7 @@ export function importMusicXml(text: string): ImportResult {
       const mi = findChild(el, 'midi-instrument');
       const ch = num(mi ? findChild(mi, 'midi-channel') : undefined);
       const pr = num(mi ? findChild(mi, 'midi-program') : undefined);
+      const pn = num(mi ? findChild(mi, 'pan') : undefined);
       infos.push({
         id: el.attrs.id ?? '',
         name: str(findChild(el, 'part-name')),
@@ -809,6 +812,7 @@ export function importMusicXml(text: string): ImportResult {
         instrumentName: str(findChild(findChild(el, 'score-instrument') ?? EMPTY, 'instrument-name')),
         midiChannel: ch !== undefined && Number.isInteger(ch) && ch >= 1 && ch <= 16 ? ch - 1 : undefined,
         midiProgram: pr !== undefined && Number.isInteger(pr) && pr >= 1 && pr <= 128 ? pr - 1 : undefined,
+        pan: pn !== undefined && Number.isFinite(pn) ? Math.max(-90, Math.min(90, pn)) / 90 : undefined,
       });
     } else if (el.name === 'part-group') {
       const number = el.attrs.number ?? '1';
@@ -942,6 +946,7 @@ export function importMusicXml(text: string): ImportResult {
     const part = { id: newId(), name, staves, instrument, midiChannel: channel, shortName: info.abbreviation || resolveShortName(name), ...(rp.transposition ? { transposition: rp.transposition } : {}) } as Part;
     // M13-3b: keep the sound the file asks for, unless it is the one MiLaSi would choose anyway.
     if (info.midiProgram !== undefined && info.midiProgram !== autoProgram(part)) part.sound = info.midiProgram;
+    if (info.pan !== undefined && info.pan !== 0) part.pan = info.pan;
     parts.push(part);
   });
 
