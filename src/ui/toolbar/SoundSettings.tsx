@@ -66,6 +66,7 @@ export const SoundSettings: React.FC<SoundSettingsProps> = ({ source, status, cu
           if (kind === 'standard' || kind === 'builtin' || kind === 'custom') onChooseSource(kind);
         }}
         style={SELECT_STYLE}
+        title={source.kind === 'standard' ? t('toolbar.soundCredit') : undefined}
       >
         <option value="standard">{t('toolbar.soundStandard')}</option>
         <option value="builtin">{t('toolbar.soundBuiltin')}</option>

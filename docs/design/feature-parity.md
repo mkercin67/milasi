@@ -41,7 +41,10 @@ motivated the row, so priorities follow use, not feature lists.
 | Trill extension line, arpeggio, glissando | GAP | keyboard and string repertoire |
 | Ottava lines (8va, 8vb) | GAP | flute, piano high register |
 | Fingering numbers | DONE (M12: 0-5 per tone, set by a dialog, shown above a note or beside each tone of a chord, below on bass-clef staves; MusicXML and ABC; ABC writes one finger per note, for a chord the top tone; playback ignores it; fingering of other kinds (substitution, text) is not supported) | students |
-| Sampled instrument sounds (SoundFont) | PLANNED M13 | all |
+| Sampled instrument sounds (SoundFont) | DONE (M13: MuseScore General as the standard sound, or the user's own .sf2/.sf3/.dls kept in the browser; built-in synth as fallback; sound shown in the toolbar "Ses" settings; known limits in KNOWN_ISSUES.md) | all |
+| Sound of each part (General MIDI program), automatic from the part name and changeable in the mixer; saved in the score and in MusicXML `<midi-program>` | DONE (M13-3b; ABC does not keep it) | ensembles, saz and wind parts |
+| Audio file (WAV) export with the SoundFont, mixer and range selection applied | DONE (M13-4) | sharing, practice |
+| Mixer panel with strips, level meters and pan (like the MuseScore mixer) | PLANNED M13-3c | ensembles |
 | Pedal markings | PLANNED M14 | piano |
 | Figured bass | PLANNED M14 | Baroque continuo |
 

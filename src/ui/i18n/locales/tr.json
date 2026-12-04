@@ -461,6 +461,7 @@
   "toolbar.sound": "Ses",
   "toolbar.soundStandard": "MuseScore General (standart)",
   "toolbar.soundBuiltin": "Yerleşik sentezleyici",
+  "toolbar.soundCredit": "MuseScore General: (c) Frank Wen, Michael Cowgill, S. Christian Collins ve diğerleri. MIT lisansı (bkz. public/soundfonts/MuseScore_General_License.md).",
   "toolbar.soundCustom": "SoundFont'um: {name}",
   "toolbar.soundLoadFile": "SoundFont yükle...",
   "toolbar.soundRemoveFile": "SoundFont'umu kaldır",

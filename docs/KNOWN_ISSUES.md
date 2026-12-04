@@ -8,11 +8,15 @@ This document lists known constraints and architectural trade-offs in the curren
 - **Impact:** Production JavaScript bundle dropped from 1,569.82 kB down to 1,169.19 kB (289.25 kB gzipped), a net reduction of 400.6 kB.
 - **Roadmap:** In Phase 2, additional font weights or full microtonal glyph sets can be split into lazy-loaded chunks if needed.
 
-## 2. Basic Synthesizer Playback Timbre
-- **Status:** Scope Limit.
-- **Details:** Audio playback currently utilizes Tone.js `PolySynth` with a triangle/sine oscillator and simple ADSR envelope.
-- **Impact:** Sound is functional for pitch/duration auditioning, but lacks acoustic instrument realism.
-- **Roadmap:** SoundFont / General MIDI sample-based synthesis engine planned for Phase 2.
+## 2. Playback Sound (M13)
+- **Status:** Implemented in Milestone 13. The standard sound is the SoundFont MuseScore General (MIT); the user can load his own SoundFont (.sf2, .sf3, .dls), and the built-in Tone.js synth is the fallback (and a choice).
+- **Size and first load:** the standard file is 36 MB (it is also in the built site). The first play loads and decodes it, which can take several seconds; the browser keeps it afterwards. The main JavaScript chunk is about 1.8 MB (bundle size warning of the build).
+- **Not played:** Turkish koma / microtonal pitches (`detuneCents`) are played at the nearest equal-tempered pitch by the SoundFont engine (planned M15); percussion staves and unpitched sounds are not supported (the metronome click uses the percussion channel only).
+- **Background tab:** browsers slow timers in a hidden tab, so the timing of playback can become uneven while the tab is hidden. Playback is meant to be heard with the tab visible.
+- **Part sound and other formats:** the sound of a part is saved in the score file and in MusicXML (`<midi-program>`); **ABC does not keep it** (a score read back from ABC gets the automatic sound), and MIDI export uses the same program numbers as playback.
+- **Own SoundFont:** a very large file can need a lot of memory; the program asks before loading a file over the size limit. A SoundFont with unusual presets may sound different from MuseScore. The user's file stays in his browser (IndexedDB) and is not uploaded anywhere; it is not part of the repository.
+- **Mixer:** mute, solo and volume are heard at once while playing; there is no pan control and no level meter yet (planned M13-3c).
+- **WAV export:** renders faster than real time in the page (a long score blocks nothing, but takes a few seconds); if the SoundFont cannot be loaded the file is made with the built-in sounds and a message says so.
 
 ## 3. Grand Staff (Milestone 7b) and its Open Differences
 - **Status:** Implemented in Milestone 7b (accepted with Bach BWV 772 mm. 1-7 and Mozart K. 545 mm. 1-7; see `docs/review/m7b-5-bwv772-gaps.md` and `docs/review/m7b-5-k545-gaps.md`). One part with several staves forms one system (brace, barlines through the staves, cross-staff column alignment). Multi-part systems and part/group handling remain M7c.

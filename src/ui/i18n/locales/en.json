@@ -461,6 +461,7 @@
   "toolbar.sound": "Sound",
   "toolbar.soundStandard": "MuseScore General (standard)",
   "toolbar.soundBuiltin": "Built-in synth",
+  "toolbar.soundCredit": "MuseScore General: (c) Frank Wen, Michael Cowgill, S. Christian Collins and others. MIT licence (see public/soundfonts/MuseScore_General_License.md).",
   "toolbar.soundCustom": "My SoundFont: {name}",
   "toolbar.soundLoadFile": "Load SoundFont...",
   "toolbar.soundRemoveFile": "Remove my SoundFont",

@@ -21,7 +21,7 @@ Verified on 03.12.2026 by the project lead, on the exact file:
 - the info text inside the file reads: name "MuseScore_General v0.2", engineers "Frank Wen, Michael Cowgill & S. Christian Collins", comment "Released under the MIT license. Please see MuseScore_General-License.md", copyright "Frank Wen 2000-02, Michael Cowgill 2014-17, S. Christian Collins 2018-20", which agrees with the licence file;
 - the MIT text and the notices are in the licence file next to it.
 
-Not verified: the file `MuseScore_General_Sample_Sources.csv` that the licence file mentions (sample by sample sources) is not in the repository. The MIT notice of the program must stay readable for users (About text, M13-5).
+Not verified: the file `MuseScore_General_Sample_Sources.csv` that the licence file mentions (sample by sample sources) is not in the repository. The MIT notice stays readable for users: the licence file is served with the sound file, and the credit is the tooltip of the sound selection in the toolbar (`toolbar.soundCredit`; the program has no About dialog yet; when one exists the notice goes there too).
 
 The size is larger than the 35.9 MB the MuseScore handbook gives for an older build; the file is the one the owner downloaded and its header and licence are consistent. A different build needs a new entry, a new checksum in `scripts/checkSoundFiles.mjs`, and a new verification.
 
@@ -36,4 +36,4 @@ npm packages, all checked by `scripts/checkLicenses.mjs` (pinned by `package-loc
 | stb-vorbis | 0.0.8 (declared as `latest` by spessasynth_core; the lock file fixes the version) | Apache-2.0 |
 | fflate | 0.8.3 | MIT |
 
-All calls of the library are in `src/playback/spessaSynth.ts`. The audio worklet of the library (`spessasynth_processor.min.js`) is served as a build asset.
+`spessasynth_core` is a direct dependency since M13-4 (the WAV render uses it in the main thread). All calls of the library are in `src/playback/spessaSynth.ts`. The audio worklet of the library (`spessasynth_processor.min.js`) is served as a build asset.
