@@ -68,4 +68,10 @@ export interface AudioEngine {
   setVolume(v: number): void;
   now(): number;
   dispose(): void;
+  /**
+   * Optional. The mixer changed while playing: forget the notes that still wait for their time and silence the given
+   * channels (the parts that are no longer heard) now. Returns true when the waiting notes were dropped, so the player
+   * must hand them out again with the new mixer; an engine that cannot do this leaves the method out (or returns false).
+   */
+  mixerChanged?(silenceChannels: readonly number[]): boolean;
 }

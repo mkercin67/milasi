@@ -20,12 +20,14 @@ const CLICK_KEY = 77;
 const CLICK_SECONDS = 0.06;
 const CC_VOLUME = 7;
 /** How often due events are handed to the synthesizer, in milliseconds. */
-export const PUMP_INTERVAL_MS = 20;
+export const PUMP_INTERVAL_MS = 5;
 /**
- * Events are handed over this long before their time, with the time, so the synthesizer starts them exactly on its own
- * clock even when the main thread is busy for a moment. What is handed over cannot be taken back (see `allSoundOff`).
+ * Events are handed over when their time has come, at most this much (half a pump interval) early. They are not handed
+ * over further ahead because the synthesizer library keeps a message with a future time and cannot cancel it: a stop
+ * would leave notes that start afterwards (measured in M13-3b: a note began 0.25 to 0.4 s after Stop). So the engine
+ * keeps the events itself (the queue) and a stop only has to clear that queue and silence the synthesizer.
  */
-export const LOOKAHEAD_SECONDS = 0.06;
+export const LOOKAHEAD_SECONDS = 0.0025;
 
 /** What the engine does at a time. The order of the cases is their priority at equal times. */
 type Action =
@@ -100,6 +102,20 @@ export class SoundFontEngine implements AudioEngine {
     this.programs.clear();
     this.volumes.clear();
     if (this.active) this.synth.allSoundOff();
+  }
+
+  /** The mixer changed while playing (see `AudioEngine.mixerChanged`). */
+  mixerChanged(silenceChannels: readonly number[]): boolean {
+    if (!this.active) return false;
+    const now = this.synth.now();
+    const silenced = new Set(silenceChannels.map(clampChannel));
+    // What is waiting is handed out again by the player; the ends of notes that already sound stay, so they do not hang.
+    this.queue.removeWhere(({ at, action }) => (at > now && action.kind !== 'noteOff') || ('channel' in action && silenced.has(action.channel)));
+    // The synthesizer no longer has what was queued for the channels, so program and volume are sent again with the next note.
+    this.programs.clear();
+    this.volumes.clear();
+    for (const channel of silenced) this.synth.channelSoundOff(channel);
+    return true;
   }
 
   setVolume(v: number): void {

@@ -91,6 +91,10 @@ export class SwitchableEngine implements AudioEngine {
     this.inner.setVolume(v);
   }
 
+  mixerChanged(silenceChannels: readonly number[]): boolean {
+    return this.inner.mixerChanged?.(silenceChannels) ?? false;
+  }
+
   now(): number {
     return this.inner.now();
   }

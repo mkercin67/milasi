@@ -25,6 +25,11 @@ export class TimedQueue<T> {
     return due.map((e) => e.item);
   }
 
+  /** Removes the entries for which `test` is true. */
+  removeWhere(test: (item: T, at: number) => boolean): void {
+    this.items = this.items.filter((e) => !test(e.item, e.at));
+  }
+
   clear(): void {
     this.items = [];
   }

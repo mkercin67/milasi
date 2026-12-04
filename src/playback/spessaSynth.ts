@@ -14,8 +14,8 @@ interface SpessaOptions {
   loadBank: () => Promise<ArrayBuffer>;
 }
 
-/** A stop that is sent again after this long, for what was handed over before the first stop but had not yet happened. */
-const STOP_AGAIN_MS = 120;
+/** MIDI controller 120: all sound off. */
+const ALL_SOUND_OFF = 120 as Controller;
 type Controller = Parameters<WorkletSynthesizer['controllerChange']>[1];
 
 export class SpessaSampleSynth implements SampleSynth {
@@ -23,7 +23,6 @@ export class SpessaSampleSynth implements SampleSynth {
   private synth: WorkletSynthesizer | undefined;
   private starting: Promise<void> | undefined;
   private volume = 0.8;
-  private stopTimer: ReturnType<typeof setTimeout> | undefined;
   /** Raised by `dispose()`, so a start that is still running knows it is no longer wanted. */
   private generation = 0;
 
@@ -61,27 +60,30 @@ export class SpessaSampleSynth implements SampleSynth {
     return this.context?.currentTime ?? 0;
   }
 
-  programChange(channel: number, program: number, atSeconds: number): void {
-    this.synth?.programChange(channel, program, { time: atSeconds });
+  // The messages are sent without the library's `time` option: the engine hands them over when they are due, and a
+  // message with a future time cannot be taken back by a stop (it would sound after Stop).
+  programChange(channel: number, program: number): void {
+    this.synth?.programChange(channel, program);
   }
 
-  controlChange(channel: number, controller: number, value: number, atSeconds: number): void {
-    this.synth?.controllerChange(channel, controller as Controller, value, { time: atSeconds });
+  controlChange(channel: number, controller: number, value: number): void {
+    this.synth?.controllerChange(channel, controller as Controller, value);
   }
 
-  noteOn(channel: number, key: number, velocity: number, atSeconds: number): void {
-    this.synth?.noteOn(channel, key, velocity, { time: atSeconds });
+  noteOn(channel: number, key: number, velocity: number): void {
+    this.synth?.noteOn(channel, key, velocity);
   }
 
-  noteOff(channel: number, key: number, atSeconds: number): void {
-    this.synth?.noteOff(channel, key, { time: atSeconds });
+  noteOff(channel: number, key: number): void {
+    this.synth?.noteOff(channel, key);
   }
 
   allSoundOff(): void {
     this.synth?.stopAll(true);
-    // The library keeps messages that were handed over with a future time; they cannot be taken back, so stop again once they have happened.
-    if (this.stopTimer !== undefined) clearTimeout(this.stopTimer);
-    this.stopTimer = setTimeout(() => this.synth?.stopAll(true), STOP_AGAIN_MS);
+  }
+
+  channelSoundOff(channel: number): void {
+    this.synth?.controllerChange(channel, ALL_SOUND_OFF, 0);
   }
 
   setMasterVolume(volume: number): void {
@@ -93,7 +95,6 @@ export class SpessaSampleSynth implements SampleSynth {
   dispose(): void {
     this.generation++;
     this.starting = undefined;
-    if (this.stopTimer !== undefined) clearTimeout(this.stopTimer);
     this.synth?.destroy();
     this.synth = undefined;
     void this.context?.close();

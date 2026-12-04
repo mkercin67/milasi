@@ -41,6 +41,9 @@ class FakeSynth implements SampleSynth {
   allSoundOff(): void {
     this.log.push('allSoundOff');
   }
+  channelSoundOff(channel: number): void {
+    this.log.push(`channelOff ${channel}`);
+  }
   setMasterVolume(volume: number): void {
     this.master = volume;
   }
@@ -224,16 +227,22 @@ describe('M13-1: the engine for sampled instruments', () => {
     expect(usesSoundFont({ kind: 'builtin' })).toBe(false);
   });
 
-  it('SE13: events are handed over a little before their time, with their own time, and not earlier', () => {
+  it('SE13: events are handed over when their time has come, with their own time, and not further ahead than half a pump interval', () => {
     const { synth, engine } = setup();
     engine.trigger(note({ durationSeconds: 1 }), 1.04);
     engine.trigger(note({ midi: 74, durationSeconds: 1 }), 1.3);
     synth.time = 1;
     engine.flush();
+    expect(synth.log).toEqual([]);
+    synth.time = 1.04 - LOOKAHEAD_SECONDS;
+    engine.flush();
     expect(synth.log).toEqual(['cc 2 7 127', 'program 2 73', 'on 2 72 89']);
     expect(synth.times).toEqual([1.04, 1.04, 1.04]);
-    expect(1.3).toBeGreaterThan(1 + LOOKAHEAD_SECONDS);
+    expect(LOOKAHEAD_SECONDS).toBeLessThanOrEqual(PUMP_INTERVAL_MS / 2000);
     synth.time = 1.25;
+    engine.flush();
+    expect(synth.log).toHaveLength(3);
+    synth.time = 1.3;
     engine.flush();
     expect(synth.log.slice(3)).toEqual(['on 2 74 89']);
     expect(synth.times[3]).toBe(1.3);

@@ -83,7 +83,19 @@ export class Player {
    * (timing, cursor, total length) is never rebuilt or changed by the mixer.
    */
   setMixer(mixer: MixerState): void {
+    const before = this._mixer;
     this._mixer = mixer;
+    // While playing, the notes that wait in the engine were chosen with the old mixer: have them chosen again now, and
+    // silence the parts that are no longer heard, so mute and solo are heard at once and not after the lookahead.
+    if (this._state !== 'playing' || this._loopRange || this._playbackPosition < 0 || !this._engine.mixerChanged) return;
+    const heard = (m: MixerState, id: string): boolean => isAudible(m, id) && gainFor(m, id) > 0;
+    const silenced = this._score.parts.filter((p) => heard(before, p.id) && !heard(mixer, p.id)).map((p) => p.midiChannel);
+    const now = this._engine.now();
+    this._playbackPosition += Math.max(0, now - this._lastEngineTime) * this._speed;
+    this._lastEngineTime = now;
+    if (!this._engine.mixerChanged(silenced)) return;
+    this._nextNoteIndex = this._firstItemAt(this._playItems(), this._playbackPosition);
+    this.tick();
   }
 
   get speed(): number {
