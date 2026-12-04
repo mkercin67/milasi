@@ -1,6 +1,6 @@
 # Measures per system in the continuous view (design note)
 
-Status: APPROVED 05.12.2026 ("kabul", all recommendations). Progress: M16-1 layout done (options `maxMeasuresPerSystem`, `compressLimit`; tests MPS1-MPS8, B608-B615); a system that was filled by squeezing stays squeezed, also the last one, because it would overflow otherwise. M16-2 view: done (width cap 1800 px, setting "Satırda ölçü" default 4 kept in the browser, tests MPL1-MPL3, B616-B618); waiting for the owner to check his scores at 75/100/150%. Written 05.12.2026, at the owner's wish: "at 100% in the full view, make 4 measures per line the standard".
+Status: CLOSED 05.12.2026 (owner: "kabul", CI #199 green). Was: APPROVED 05.12.2026 ("kabul", all recommendations). Progress: M16-1 layout done (options `maxMeasuresPerSystem`, `compressLimit`; tests MPS1-MPS8, B608-B615); a system that was filled by squeezing stays squeezed, also the last one, because it would overflow otherwise. M16-2 view: done (width cap 1800 px, setting "Satırda ölçü" default 4 kept in the browser, tests MPL1-MPL3, B616-B618); the owner checked his scores and accepted. Written 05.12.2026, at the owner's wish: "at 100% in the full view, make 4 measures per line the standard".
 
 ## 1. What was measured
 
