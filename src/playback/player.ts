@@ -3,6 +3,7 @@ import { Score } from '../core/model';
 import { validateScore } from '../core/validate';
 import { buildSchedule } from './schedule';
 import { EMPTY_MIXER, MixerState, gainFor, isAudible, timbreFamily } from './mixer';
+import { MeterIndex, MeterLevels, NO_LEVELS, createMeterIndex, meterLevels } from './meters';
 import { clickTimes, countInBar } from './metronome';
 import { gmProgram } from './midiExport';
 import { AudioEngine, ScheduledNote, ScheduleResult } from './types';
@@ -151,6 +152,20 @@ export class Player {
   /** Loudness of the metronome and count-in clicks, 0..1 (M13-3c); read for each click, so it may change while playing. */
   setMetronomeLevel(level: number): void {
     this._metronomeLevel = Number.isFinite(level) ? Math.max(0, Math.min(1, level)) : 1;
+  }
+
+  private _meterIndex: { schedule: ScheduleResult; index: MeterIndex } | null = null;
+
+  /**
+   * Levels of the parts at this moment, for the meters of the mixer panel (M13-3c). All zero unless playing music (not
+   * paused, not in the count-in). Follows the engine clock between two ticks, so the meters move smoothly.
+   */
+  levelsNow(): MeterLevels {
+    if (this._state !== 'playing' || this._playbackPosition < 0) return NO_LEVELS;
+    const schedule = this.schedule;
+    if (this._meterIndex?.schedule !== schedule) this._meterIndex = { schedule, index: createMeterIndex(schedule.notes) };
+    const elapsed = Math.max(0, this._engine.now() - this._lastEngineTime) * this._speed;
+    return meterLevels(this._meterIndex.index, this._playbackPosition + elapsed, this._mixer);
   }
 
   get position(): PlaybackPosition {

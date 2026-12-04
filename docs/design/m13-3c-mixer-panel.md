@@ -47,6 +47,7 @@ Each step ends with `npm run check` green and the owner's commit, as before.
 Progress:
 - M13-3c-1 (04.12.2026): `Part.pan`, `invalid-part-pan`, `setPartPan`, MusicXML `<pan>` (degrees, clamped to -90..90 on import); tests PN1 to PN5.
 - M13-3c-2 (04.12.2026): `TriggerNote.pan`; the SoundFont engine sends controller 10 (-1 is 1, centre 64, 1 is 127) before the program, only when it differs, and remembers the pan the synthesizer really has across a stop and a mixer change; the WAV export carries it; a score change that is only a pan (`onlyPanChanged`) no longer stops playback and is heard at once (the waiting notes are handed out again, as for mute and solo); `Player.setMetronomeLevel` and a `level` argument of `AudioEngine.click` (SoundFont: click velocity, Tone: click velocity too, 0 is silent); tests PE1 to PE11. The metronome level has no control yet (step 4).
+- M13-3c-3 (04.12.2026): `src/playback/meters.ts` (pure): a note rises at once to velocity x part volume, falls like exp(-t/0.6 s) while it sounds, and to zero in 0.25 s after its end; mute, solo and volume of the mixer apply; the master level is the loudest part. `Player.levelsNow()` gives the levels at the engine clock (zero when not playing, paused or in the count-in). Tests ME1 to ME7. The panel that draws them is step 4.
 
 ## 6. Tests (names by step)
 

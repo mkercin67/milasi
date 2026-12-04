@@ -4662,5 +4662,61 @@
     "testFile": "tests/playback/m13_pan_engine.test.ts",
     "testName": "PE11: the SoundFont click velocity follows the level (110 and 80 at full level); level 0 sends nothing",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B584",
+    "description": "M13-3c-3: envelope of one note",
+    "codeLocation": "src/playback/meters.ts",
+    "testFile": "tests/playback/m13_meters.test.ts",
+    "testName": "ME1: a note rises at once to its velocity, falls slowly while it sounds, falls to zero after its end, and is nothing before its start",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B585",
+    "description": "M13-3c-3: level of a part is its loudest note",
+    "codeLocation": "src/playback/meters.ts",
+    "testFile": "tests/playback/m13_meters.test.ts",
+    "testName": "ME2: the level of a part is the loudest of its notes at that time; other parts and notes not yet started do not count",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B586",
+    "description": "M13-3c-3: long notes found, silence gives zero",
+    "codeLocation": "src/playback/meters.ts",
+    "testFile": "tests/playback/m13_meters.test.ts",
+    "testName": "ME3: a long note far back is still found, and a long silence gives zero",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B587",
+    "description": "M13-3c-3: mixer applies to the meters",
+    "codeLocation": "src/playback/meters.ts",
+    "testFile": "tests/playback/m13_meters.test.ts",
+    "testName": "ME4: mute, solo and volume of the mixer apply: a muted part shows 0, a part that is not soloed shows 0, the volume scales the level",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B588",
+    "description": "M13-3c-3: master level is the loudest part",
+    "codeLocation": "src/playback/meters.ts",
+    "testFile": "tests/playback/m13_meters.test.ts",
+    "testName": "ME5: the master level is the loudest part and never above 1",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B589",
+    "description": "M13-3c-3: player levels while playing, zero otherwise",
+    "codeLocation": "src/playback/player.ts",
+    "testFile": "tests/playback/m13_meters.test.ts",
+    "testName": "ME6: the player shows zero when it does not play, and levels that follow the music while it plays; a mute is seen at once",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B590",
+    "description": "M13-3c-3: levels follow the engine clock between ticks",
+    "codeLocation": "src/playback/player.ts",
+    "testFile": "tests/playback/m13_meters.test.ts",
+    "testName": "ME7: between two ticks the levels follow the engine clock; the level falls as time goes on",
+    "status": "DONE"
   }
 ]

@@ -15,3 +15,4 @@ export * from './soundSource';
 export * from './soundFontEngine';
 export * from './switchableEngine';
 export * from './soundStore';
+export * from './meters';
