@@ -17,6 +17,7 @@ MiLaSi notaları **MuseScore General** SoundFont'u ile çalar (MIT lisanslı, pr
 - Değiştirmek için **Mikser** açılır, partinin satırındaki ses listesinden bir çalgı seç. "Otomatik (...)" seçeneği ilk haline döndürür.
 - Seçim nota dosyasına ve MusicXML'e (`<midi-program>`) kaydedilir. **ABC bunu saklamaz.**
 - Çalarken **M** (sustur) ve **S** (solo) hemen duyulur.
+- Mikser altta açılan bir panel: her parti için bir şerit (ad, ses listesi, **pan**, seviye göstergesi ve ses ayarı, M, S), sağda **metronom** ve **ana ses** şeritleri. Pan çubuğu bırakılınca uygulanır (çift tık: orta); pan nota dosyasına ve MusicXML'e kaydedilir, ABC'ye değil. Seviye göstergeleri notaları izler (sesi ölçmez).
 
 ### WAV dışa aktarma
 `Dışa aktar` → ses dosyası (WAV). Dosya, seçili ses kaynağıyla yapılır; mikserdeki sustur/solo/ses ayarları ve seçili aralık dosyaya yansır. SoundFont yüklenemezse yerleşik seslerle yapılır ve bunu bildirir.
@@ -44,6 +45,7 @@ MiLaSi plays with the **MuseScore General** SoundFont (MIT licence, shipped with
 - To change it, open the **Mixer** and pick an instrument from the list in the part's row; "Automatic (...)" returns to the default.
 - The choice is saved in the score file and in MusicXML (`<midi-program>`). **ABC does not keep it.**
 - While playing, **M** (mute) and **S** (solo) are heard at once.
+- The mixer is a panel that opens at the bottom: one strip per part (name, sound list, **pan**, level meter and volume, M, S), and a **metronome** and a **master** strip on the right. The pan slider applies when it is let go (double click: centre); pan is saved in the score and in MusicXML, not in ABC. The level meters follow the notes (they do not measure the audio).
 
 ### WAV export
 `Export` → audio file (WAV). It uses the chosen sound source; the mixer's mute/solo/volume and a selected range apply. If the SoundFont cannot be loaded, the built-in sounds are used and a message says so.

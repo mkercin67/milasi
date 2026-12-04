@@ -11,6 +11,8 @@ export interface PracticeSettings {
   /** One bar of clicks before the music. */
   countIn: boolean;
   metronome: boolean;
+  /** Loudness of the clicks, 0..1; absent: full (M13-3c). */
+  metronomeLevel?: number;
 }
 
 export const DEFAULT_PRACTICE: PracticeSettings = { speed: 1, loop: false, countIn: false, metronome: false };

@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { EMPTY_MIXER, setMuted, setSolo } from '../../src/playback/mixer';
 import { I18nProvider } from '../../src/ui/i18n';
-import { MixerPanel } from '../../src/ui/toolbar/MixerPanel';
+import { MixerDock } from '../../src/ui/toolbar/MixerPanel';
 
 const parts = [
   { id: 'p1', name: 'Soprano' },
@@ -14,7 +14,7 @@ const parts = [
 const render = (lang: 'tr' | 'en', ps = parts, mixer = EMPTY_MIXER, open = true) =>
   renderToStaticMarkup(
     <I18nProvider initialLanguage={lang}>
-      <MixerPanel parts={ps} mixer={mixer} onMixerChange={() => undefined} defaultOpen={open} />
+      <MixerDock parts={ps} mixer={mixer} onMixerChange={() => undefined} open={open} />
     </I18nProvider>
   );
 
@@ -29,10 +29,12 @@ describe('M7c-8 mixer panel', () => {
     }
   });
 
-  it('MP2: pressed state follows the mixer and the panel is hidden for single-part scores', () => {
+  it('MP2: pressed state follows the mixer, and a single part has its strip too', () => {
     const html = render('en', parts, setSolo(setMuted(EMPTY_MIXER, 'p1', true), 'p2', true));
     expect(/data-testid="mixer-mute-p1"[^>]*aria-pressed="true"/.test(html) || /aria-pressed="true"[^>]*data-testid="mixer-mute-p1"/.test(html)).toBe(true);
-    expect(render('en', parts.slice(0, 1))).toBe('');
+    const single = render('en', parts.slice(0, 1));
+    expect(single).toContain('data-testid="mixer-row-p1"');
+    expect(single).not.toContain('mixer-row-p2');
   });
 
   it('MP3: closed by default and labels are translated', () => {

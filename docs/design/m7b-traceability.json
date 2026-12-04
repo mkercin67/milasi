@@ -1009,10 +1009,10 @@
   },
   {
     "planItemId": "B118",
-    "description": "M7c-8: pressed state follows mixer; hidden for one part.",
+    "description": "M7c-8: pressed state follows mixer; a single part has its strip too (M13-3c-4).",
     "codeLocation": "src/ui/toolbar/MixerPanel.tsx",
     "testFile": "tests/ui/mixer_panel.test.tsx",
-    "testName": "MP2: pressed state follows the mixer and the panel is hidden for single-part scores",
+    "testName": "MP2: pressed state follows the mixer, and a single part has its strip too",
     "status": "DONE"
   },
   {
@@ -4717,6 +4717,54 @@
     "codeLocation": "src/playback/player.ts",
     "testFile": "tests/playback/m13_meters.test.ts",
     "testName": "ME7: between two ticks the levels follow the engine clock; the level falls as time goes on",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B591",
+    "description": "M13-3c-4: closed panel draws nothing, toolbar button state",
+    "codeLocation": "src/ui/toolbar/MixerPanel.tsx",
+    "testFile": "tests/ui/m13_mixer_dock.test.tsx",
+    "testName": "MD1: nothing is drawn while closed; the toolbar button shows the state",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B592",
+    "description": "M13-3c-4: pan sliders, meters and faders of the strips",
+    "codeLocation": "src/ui/toolbar/MixerPanel.tsx",
+    "testFile": "tests/ui/m13_mixer_dock.test.tsx",
+    "testName": "MD2: the pan sliders are drawn only with a handler, show the pan of the part (-100 to 100, 0 for the centre) and have a meter and a fader beside them",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B593",
+    "description": "M13-3c-4: meters and faders show levels and volumes",
+    "codeLocation": "src/ui/toolbar/MixerPanel.tsx",
+    "testFile": "tests/ui/m13_mixer_dock.test.tsx",
+    "testName": "MD3: a meter shows the level of its part, and zero without levels; the fader shows the volume of the part",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B594",
+    "description": "M13-3c-4: metronome strip",
+    "codeLocation": "src/ui/toolbar/MixerPanel.tsx",
+    "testFile": "tests/ui/m13_mixer_dock.test.tsx",
+    "testName": "MD4: the metronome strip has a switch that follows its state and a volume; without the prop there is no strip",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B595",
+    "description": "M13-3c-4: master strip",
+    "codeLocation": "src/ui/toolbar/MixerPanel.tsx",
+    "testFile": "tests/ui/m13_mixer_dock.test.tsx",
+    "testName": "MD5: the master strip shows the volume, the mute and a meter of the mix that is zero when muted and scaled by the volume",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B596",
+    "description": "M13-3c-4: close button and translated labels",
+    "codeLocation": "src/ui/toolbar/MixerPanel.tsx",
+    "testFile": "tests/ui/m13_mixer_dock.test.tsx",
+    "testName": "MD6: the close button is drawn only with a handler; the new labels are translated",
     "status": "DONE"
   }
 ]

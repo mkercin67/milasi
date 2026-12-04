@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { EMPTY_MIXER } from '../../src/playback/mixer';
 import { I18nProvider } from '../../src/ui/i18n';
-import { MixerPanel, type MixerPart } from '../../src/ui/toolbar/MixerPanel';
+import { MixerDock, type MixerPart } from '../../src/ui/toolbar/MixerPanel';
 
 const parts: MixerPart[] = [
   { id: 'p1', name: 'Bağlama', autoSound: 104 },
@@ -14,7 +14,7 @@ const parts: MixerPart[] = [
 const render = (lang: 'tr' | 'en', withSound = true) =>
   renderToStaticMarkup(
     <I18nProvider initialLanguage={lang}>
-      <MixerPanel parts={parts} mixer={EMPTY_MIXER} onMixerChange={() => undefined} onPartSoundChange={withSound ? () => undefined : undefined} defaultOpen />
+      <MixerDock parts={parts} mixer={EMPTY_MIXER} onMixerChange={() => undefined} onPartSoundChange={withSound ? () => undefined : undefined} open />
     </I18nProvider>
   );
 

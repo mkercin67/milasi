@@ -55,6 +55,7 @@ import { ExportModal, type ExportChoice } from './app/modals/ExportModal';
 import { MUSICXML_MIME, musicXmlFileBytes, musicXmlFileName } from '../io/musicxml/files';
 import { PageView } from './PageView';
 import type { ViewMode } from './toolbar/ToolbarSettings';
+import { MixerDockLive } from './toolbar/MixerPanel';
 
 declare global {
   interface Window {
@@ -169,6 +170,7 @@ const EditorShell: React.FC = () => {
   } = useEditor();
 
   const [isDiagnosticsOpen, setIsDiagnosticsOpen] = useState<boolean>(false);
+  const [isMixerOpen, setIsMixerOpen] = useState<boolean>(false);
   const perfSamplesRef = useRef<PerfSample[]>([]);
   const [perfSamples, setPerfSamples] = useState<PerfSample[]>([]);
   const [hoverPitch, setHoverPitch] = useState<Pitch | null>(null);
@@ -223,6 +225,8 @@ const EditorShell: React.FC = () => {
     handleStop,
     handleChangeTempo,
     handleChangePartSound,
+    handleChangePartPan,
+    getLevels,
     handleVolumeChange,
     handleToggleMute,
     handleTogglePreviewSound,
@@ -434,6 +438,11 @@ const EditorShell: React.FC = () => {
     return res;
   }, [activeStaffMeasure]);
 
+  const mixerParts = useMemo(
+    () => score.parts.map((p) => ({ id: p.id, name: p.name, sound: p.sound, pan: p.pan, autoSound: autoProgram(p) })),
+    [score.parts]
+  );
+
   return (
     <div
       className="notranslate"
@@ -527,8 +536,9 @@ const EditorShell: React.FC = () => {
         previewSound={previewSound}
         onTogglePreviewSound={handleTogglePreviewSound}
         sound={soundSettings}
-        mixerParts={score.parts.map((p) => ({ id: p.id, name: p.name, sound: p.sound, autoSound: autoProgram(p) }))}
-        onPartSoundChange={handleChangePartSound}
+        mixerParts={mixerParts}
+        mixerOpen={isMixerOpen}
+        onToggleMixer={() => setIsMixerOpen((o) => !o)}
         mixer={mixer}
         onMixerChange={setMixer}
         practice={practice}
@@ -684,6 +694,25 @@ const EditorShell: React.FC = () => {
         />
         )}
       </ErrorBoundary>
+
+      <MixerDockLive
+        open={isMixerOpen}
+        parts={mixerParts}
+        mixer={mixer}
+        onMixerChange={setMixer}
+        onPartSoundChange={handleChangePartSound}
+        onPartPanChange={handleChangePartPan}
+        getLevels={getLevels}
+        playing={isPlaying && !isPaused}
+        metronome={{
+          on: practice.metronome,
+          level: practice.metronomeLevel ?? 1,
+          onToggle: () => setPractice({ ...practice, metronome: !practice.metronome }),
+          onLevelChange: (level) => setPractice({ ...practice, metronomeLevel: level }),
+        }}
+        master={{ volume, muted: isMuted, onVolumeChange: handleVolumeChange, onToggleMute: handleToggleMute }}
+        onClose={() => setIsMixerOpen(false)}
+      />
 
       {mode === 'lyrics' && (
         <LyricsEditorOverlay

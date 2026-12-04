@@ -74,7 +74,8 @@ export interface ToolbarProps {
   mixer?: MixerState;
   onMixerChange?: (next: MixerState) => void;
   /** Chooses the General MIDI sound of a part (0..127); undefined goes back to the automatic one (M13-3b). */
-  onPartSoundChange?: (partId: string, sound: number | undefined) => void;
+  mixerOpen?: boolean;
+  onToggleMixer?: () => void;
   practice?: PracticeSettings;
   onPracticeChange?: (next: PracticeSettings) => void;
   // M6b Notations
@@ -178,7 +179,8 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   mixerParts,
   mixer,
   onMixerChange,
-  onPartSoundChange,
+  mixerOpen,
+  onToggleMixer,
   practice,
   onPracticeChange,
   activeDynamic = null,
@@ -314,7 +316,8 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           mixerParts={mixerParts}
           mixer={mixer}
           onMixerChange={onMixerChange}
-          onPartSoundChange={onPartSoundChange}
+          mixerOpen={mixerOpen}
+          onToggleMixer={onToggleMixer}
           practice={practice}
           onPracticeChange={onPracticeChange}
           handleButtonClick={handleButtonClick}

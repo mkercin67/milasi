@@ -18,7 +18,7 @@ import {
 } from '../../playback';
 import { createSoundEngine } from './soundEngines';
 import { setTempo, Command } from '../../core/commands';
-import { setPartSound } from '../../core/ensembleCommands';
+import { setPartPan, setPartSound } from '../../core/ensembleCommands';
 import { eventsInRange, type Selection } from '../../core/selection';
 import { DEFAULT_PRACTICE, type PracticeSettings } from '../toolbar/PracticePanel';
 
@@ -129,6 +129,7 @@ export function useAppPlayback({
     player.setLoop(practice.loop);
     player.setCountIn(practice.countIn ? 1 : 0);
     player.setMetronome(practice.metronome);
+    player.setMetronomeLevel(practice.metronomeLevel ?? 1);
   }, [player, practice]);
 
   useEffect(() => {
@@ -253,6 +254,17 @@ export function useAppPlayback({
     [player, executeCommand]
   );
 
+  /** Sets the pan of a part (M13-3c). Playback goes on: a pan change alone does not stop it. */
+  const handleChangePartPan = useCallback(
+    (partId: string, pan: number) => {
+      executeCommand(setPartPan(partId, pan));
+    },
+    [executeCommand]
+  );
+
+  /** The levels of the meters at this moment (M13-3c). */
+  const getLevels = useCallback(() => player.levelsNow(), [player]);
+
   const handleVolumeChange = useCallback(
     (vol: number) => {
       setVolume(vol);
@@ -305,6 +317,8 @@ export function useAppPlayback({
     handleStop,
     handleChangeTempo,
     handleChangePartSound,
+    handleChangePartPan,
+    getLevels,
     handleVolumeChange,
     handleToggleMute,
     handleTogglePreviewSound,
