@@ -457,5 +457,17 @@
   "dialog.fingering.apply": "Tamam",
   "import.issue.chord-symbol-simplified": "Bazı akor sembollerinin türü MiLaSi'de yok (ya da değişiklik içeriyor): metin olarak ya da yalın akor olarak alındı",
   "import.issue.chord-symbol-unattached": "Üzerine yerleşecek nota ya da susta bulunmayan (ya da aynı notada ikinci olan) akor sembolü alınmadı",
-  "import.issue.fingering-unsupported": "0-5 arası tek bir sayı olmayan parmak numaraları (değişimli parmak, metin, ...) alınmadı"
+  "import.issue.fingering-unsupported": "0-5 arası tek bir sayı olmayan parmak numaraları (değişimli parmak, metin, ...) alınmadı",
+  "toolbar.sound": "Ses",
+  "toolbar.soundStandard": "MuseScore General (standart)",
+  "toolbar.soundBuiltin": "Yerleşik sentezleyici",
+  "toolbar.soundCustom": "SoundFont'um: {name}",
+  "toolbar.soundLoadFile": "SoundFont yükle...",
+  "toolbar.soundRemoveFile": "SoundFont'umu kaldır",
+  "toolbar.soundLoading": "Sesler yükleniyor...",
+  "toolbar.soundLoadingPercent": "Sesler yükleniyor: %{percent}",
+  "toolbar.soundFallback": "Ses dosyası yüklenemedi: yerleşik sesler kullanılıyor.",
+  "toolbar.soundNotSoundFont": "{name} bir SoundFont dosyası değil (.sf2, .sf3 veya .dls).",
+  "toolbar.soundSaveFailed": "SoundFont tarayıcıda saklanamadı.",
+  "toolbar.soundLargeWarning": "Bu SoundFont {megabytes} MB. Yüklemek çok bellek ve zaman alabilir. Yine de yüklensin mi?"
 }

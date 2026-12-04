@@ -223,6 +223,7 @@ const EditorShell: React.FC = () => {
     handleVolumeChange,
     handleToggleMute,
     handleTogglePreviewSound,
+    soundSettings,
   } = useAppPlayback({
     score,
     selectedEventId,
@@ -522,6 +523,7 @@ const EditorShell: React.FC = () => {
         onToggleMute={handleToggleMute}
         previewSound={previewSound}
         onTogglePreviewSound={handleTogglePreviewSound}
+        sound={soundSettings}
         mixerParts={score.parts.map((p) => ({ id: p.id, name: p.name }))}
         mixer={mixer}
         onMixerChange={setMixer}

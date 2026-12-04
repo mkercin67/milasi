@@ -1,15 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import React from 'react';
 import { Language, NoteNameStyle, useI18n } from '../i18n';
+import { SoundSettings, type SoundSettingsProps } from './SoundSettings';
 
 export type ViewMode = 'continuous' | 'page';
 
 export interface ToolbarSettingsProps {
   viewMode?: ViewMode;
   onChangeViewMode?: (mode: ViewMode) => void;
+  /** The sound choice (M13-3); absent when the app runs with a fake engine. */
+  sound?: SoundSettingsProps;
 }
 
-export const ToolbarSettings: React.FC<ToolbarSettingsProps> = ({ viewMode = 'continuous', onChangeViewMode }) => {
+export const ToolbarSettings: React.FC<ToolbarSettingsProps> = ({ viewMode = 'continuous', onChangeViewMode, sound }) => {
   const { t, language, setLanguage, noteNameStyle, setNoteNameStyle, zoom, setZoom } = useI18n();
 
   return (
@@ -43,6 +46,8 @@ export const ToolbarSettings: React.FC<ToolbarSettingsProps> = ({ viewMode = 'co
           </select>
         </div>
       )}
+
+      {sound && <SoundSettings {...sound} />}
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
         <label htmlFor="zoom-select" style={{ fontSize: '0.825rem', color: '#64748b' }}>

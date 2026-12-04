@@ -25,6 +25,7 @@ import { ToolbarModePalette } from './toolbar/ToolbarModePalette';
 import { ToolbarVoiceSelector } from './toolbar/ToolbarVoiceSelector';
 import { ToolbarNotations } from './toolbar/ToolbarNotations';
 import { ToolbarSettings, type ViewMode } from './toolbar/ToolbarSettings';
+import type { SoundSettingsProps } from './toolbar/SoundSettings';
 
 export interface ToolbarProps {
   canUndo: boolean;
@@ -121,6 +122,7 @@ export interface ToolbarProps {
   onOpenExport?: () => void;
   viewMode?: ViewMode;
   onChangeViewMode?: (mode: ViewMode) => void;
+  sound?: SoundSettingsProps;
   isSystemBreak?: boolean;
   onToggleSystemBreak?: () => void;
   isPageBreak?: boolean;
@@ -221,6 +223,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   onOpenExport,
   viewMode,
   onChangeViewMode,
+  sound,
   isSystemBreak,
   onToggleSystemBreak,
   isPageBreak,
@@ -375,7 +378,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         />
       </div>
 
-      <ToolbarSettings viewMode={viewMode} onChangeViewMode={onChangeViewMode} />
+      <ToolbarSettings viewMode={viewMode} onChangeViewMode={onChangeViewMode} sound={sound} />
     </header>
   );
 };

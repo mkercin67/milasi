@@ -13,3 +13,5 @@ export * from './sampleSynth';
 export * from './timedQueue';
 export * from './soundSource';
 export * from './soundFontEngine';
+export * from './switchableEngine';
+export * from './soundStore';

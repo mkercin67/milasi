@@ -4302,5 +4302,61 @@
     "testFile": "tests/playback/m13_soundfont_load.test.ts",
     "testName": "SL3: a missing file is an error that names the address",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B539",
+    "description": "M13-3 SS1: The remembered sound source and the checks that a bad value gives the standard sound",
+    "codeLocation": "src/playback/soundStore.ts",
+    "testFile": "tests/playback/m13_soundfont_settings.test.ts",
+    "testName": "SS1: the sound source is remembered; a missing, damaged or failing storage gives the standard sound",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B540",
+    "description": "M13-3 SS2: A file is taken as a SoundFont only by its header",
+    "codeLocation": "src/playback/soundStore.ts",
+    "testFile": "tests/playback/m13_soundfont_settings.test.ts",
+    "testName": "SS2: a file is taken as a SoundFont only when it begins like SoundFont 2, SoundFont 3 or DLS",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B541",
+    "description": "M13-3 SS3: The switchable engine forwards calls, keeps the volume and replaces the engine",
+    "codeLocation": "src/playback/switchableEngine.ts",
+    "testFile": "tests/playback/m13_soundfont_settings.test.ts",
+    "testName": "SS3: the switchable engine forwards everything, keeps the volume, and replaces the engine when the source changes",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B542",
+    "description": "M13-3 SS4: Loading progress and ready are reported",
+    "codeLocation": "src/playback/switchableEngine.ts",
+    "testFile": "tests/playback/m13_soundfont_settings.test.ts",
+    "testName": "SS4: loading is reported with its progress and ends as ready",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B543",
+    "description": "M13-3 SS5: Fallback to the built-in sounds when the SoundFont cannot be loaded",
+    "codeLocation": "src/playback/switchableEngine.ts",
+    "testFile": "tests/playback/m13_soundfont_settings.test.ts",
+    "testName": "SS5: when the SoundFont cannot be loaded the built-in sounds play, one fallback is reported, and choosing again tries again",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B544",
+    "description": "M13-3 SS6: The built-in sounds have no fallback",
+    "codeLocation": "src/playback/switchableEngine.ts",
+    "testFile": "tests/playback/m13_soundfont_settings.test.ts",
+    "testName": "SS6: the built-in sounds have no fallback: their error is passed on",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B545",
+    "description": "M13-3 SS7: A source change during loading waits for the new sounds",
+    "codeLocation": "src/playback/switchableEngine.ts",
+    "testFile": "tests/playback/m13_soundfont_settings.test.ts",
+    "testName": "SS7: when the source is changed while sounds are loading, ready waits for the new sounds",
+    "status": "DONE"
   }
 ]

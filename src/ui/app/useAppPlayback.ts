@@ -1,10 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pitch, Score } from '../../core/model';
-import soundFontWorkletUrl from 'spessasynth_lib/dist/spessasynth_processor.min.js?url';
-import { AudioEngine, EMPTY_MIXER, FakeEngine, MixerState, Player, PreviewPlayer, SoundFontEngine, ToneEngine, pruneMixer } from '../../playback';
-import { loadSoundFontFile } from '../../playback/soundFontLoader';
-import { SpessaSampleSynth } from '../../playback/spessaSynth';
+import {
+  AudioEngine,
+  EMPTY_MIXER,
+  FakeEngine,
+  MixerState,
+  Player,
+  PreviewPlayer,
+  SwitchableEngine,
+  indexedDbSoundFontStore,
+  pruneMixer,
+  readSoundSource,
+  writeSoundSource,
+  type SoundSource,
+  type SoundStatus,
+} from '../../playback';
+import { createSoundEngine } from './soundEngines';
 import { setTempo, Command } from '../../core/commands';
 import { eventsInRange, type Selection } from '../../core/selection';
 import { DEFAULT_PRACTICE, type PracticeSettings } from '../toolbar/PracticePanel';
@@ -28,6 +40,9 @@ export function useAppPlayback({
   selection,
   executeCommand,
 }: UseAppPlaybackParams) {
+  const [soundStatus, setSoundStatus] = useState<SoundStatus>({ phase: 'idle' });
+  const [soundSource, setSoundSource] = useState<SoundSource>(() => initialSoundSource());
+  const [customSoundName, setCustomSoundName] = useState<string | undefined>(undefined);
   const [audioEngine] = useState<AudioEngine>(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -39,19 +54,28 @@ export function useAppPlayback({
         return fake;
       }
     }
-    // Until the sound settings exist (M13-3), ?sound=soundfont tries the sampled sounds of the standard SoundFont.
-    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('sound') === 'soundfont') {
-      const url = `${import.meta.env.BASE_URL}soundfonts/MuseScore_General.sf3`;
-      let step = -1;
-      const progress = (f: number | undefined): void => {
-        const now = f === undefined ? 0 : Math.floor(f * 10);
-        if (now !== step) console.info(f === undefined ? 'SoundFont: loading' : `SoundFont: ${now * 10} %`);
-        step = now;
-      };
-      return new SoundFontEngine(new SpessaSampleSynth({ workletUrl: soundFontWorkletUrl, loadBank: () => loadSoundFontFile(url, progress) }));
-    }
-    return new ToneEngine();
+    return new SwitchableEngine(
+      (source, progress) => createSoundEngine(source, progress, indexedDbSoundFontStore),
+      initialSoundSource(),
+      setSoundStatus
+    );
   });
+  const soundEngine = audioEngine instanceof SwitchableEngine ? audioEngine : undefined;
+
+  // The name of the SoundFont the user loaded earlier, if the browser still has it.
+  useEffect(() => {
+    if (!soundEngine) return;
+    let cancelled = false;
+    indexedDbSoundFontStore.load().then(
+      (file) => {
+        if (!cancelled) setCustomSoundName(file?.name);
+      },
+      () => undefined
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [soundEngine]);
 
   const [player] = useState<Player>(() => new Player(score, audioEngine));
   const [previewPlayer] = useState<PreviewPlayer>(() => new PreviewPlayer(audioEngine));
@@ -163,6 +187,52 @@ export function useAppPlayback({
     setPlaybackSeconds(0);
   }, [player]);
 
+  const applySoundSource = useCallback(
+    (source: SoundSource) => {
+      if (!soundEngine) return;
+      player.stop();
+      setIsPlaying(false);
+      setIsPaused(false);
+      setActivePlaybackEventIds([]);
+      setPlaybackSeconds(0);
+      soundEngine.setSource(source);
+      setSoundSource(source);
+      writeSoundSource(typeof window === 'undefined' ? undefined : window.localStorage, source);
+    },
+    [soundEngine, player]
+  );
+
+  const handleChooseSoundSource = useCallback(
+    (kind: SoundSource['kind']) => {
+      if (kind === 'custom') {
+        if (customSoundName !== undefined) applySoundSource({ kind: 'custom', name: customSoundName });
+      } else {
+        applySoundSource({ kind });
+      }
+    },
+    [applySoundSource, customSoundName]
+  );
+
+  const handleLoadSoundFile = useCallback(
+    async (file: File): Promise<boolean> => {
+      try {
+        await indexedDbSoundFontStore.save({ name: file.name, data: await file.arrayBuffer() });
+      } catch {
+        return false;
+      }
+      setCustomSoundName(file.name);
+      applySoundSource({ kind: 'custom', name: file.name });
+      return true;
+    },
+    [applySoundSource]
+  );
+
+  const handleRemoveSoundFile = useCallback(() => {
+    indexedDbSoundFontStore.remove().catch(() => undefined);
+    setCustomSoundName(undefined);
+    if (soundSource.kind === 'custom') applySoundSource({ kind: 'standard' });
+  }, [applySoundSource, soundSource.kind]);
+
   const handleChangeTempo = useCallback(
     (bpm: number) => {
       if (player.state !== 'idle') {
@@ -228,5 +298,22 @@ export function useAppPlayback({
     handleToggleMute,
     handleTogglePreviewSound,
     handlePreviewPitches,
+    soundSettings: soundEngine
+      ? {
+          source: soundSource,
+          status: soundStatus,
+          customName: customSoundName,
+          onChooseSource: handleChooseSoundSource,
+          onLoadFile: handleLoadSoundFile,
+          onRemoveFile: handleRemoveSoundFile,
+        }
+      : undefined,
   };
+}
+
+/** `?sound=builtin` forces the built-in sounds (for tests and for trouble); otherwise the remembered choice. */
+function initialSoundSource(): SoundSource {
+  if (typeof window === 'undefined') return readSoundSource(undefined);
+  if (new URLSearchParams(window.location.search).get('sound') === 'builtin') return { kind: 'builtin' };
+  return readSoundSource(window.localStorage);
 }

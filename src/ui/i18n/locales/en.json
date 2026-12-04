@@ -457,5 +457,17 @@
   "dialog.fingering.apply": "OK",
   "import.issue.chord-symbol-simplified": "Some chord symbols have a kind MiLaSi does not know (or alterations): they were kept as text or as the plain chord",
   "import.issue.chord-symbol-unattached": "A chord symbol with no note or rest to attach to (or a second one on the same note) was left out",
-  "import.issue.fingering-unsupported": "Fingering that is not a single number from 0 to 5 (substitution fingering, text, ...) was left out"
+  "import.issue.fingering-unsupported": "Fingering that is not a single number from 0 to 5 (substitution fingering, text, ...) was left out",
+  "toolbar.sound": "Sound",
+  "toolbar.soundStandard": "MuseScore General (standard)",
+  "toolbar.soundBuiltin": "Built-in synth",
+  "toolbar.soundCustom": "My SoundFont: {name}",
+  "toolbar.soundLoadFile": "Load SoundFont...",
+  "toolbar.soundRemoveFile": "Remove my SoundFont",
+  "toolbar.soundLoading": "Loading sounds...",
+  "toolbar.soundLoadingPercent": "Loading sounds: {percent} %",
+  "toolbar.soundFallback": "The sound file could not be loaded: the built-in sounds are used.",
+  "toolbar.soundNotSoundFont": "{name} is not a SoundFont file (.sf2, .sf3 or .dls).",
+  "toolbar.soundSaveFailed": "The SoundFont could not be kept in the browser.",
+  "toolbar.soundLargeWarning": "This SoundFont is {megabytes} MB. Loading it may need a lot of memory and time. Load it anyway?"
 }
