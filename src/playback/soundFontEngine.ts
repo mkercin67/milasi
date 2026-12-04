@@ -155,3 +155,29 @@ export class SoundFontEngine implements AudioEngine {
     this.queue.add(at, PRIORITY[action.kind], { at, action });
   }
 }
+
+/**
+ * Hands every trigger to a synthesizer at once, each message with its own time, in the order the live engine would send
+ * them (program and volume before a note, the end of a note before the start of the next at the same time). For a
+ * synthesizer that keeps what it is given until its time (the offline renderer of the WAV export); nothing is cancelled
+ * there, so the live engine's reason for handing events over late does not apply.
+ */
+export function handOverAll(synth: SampleSynth, triggers: ReadonlyArray<{ note: TriggerNote; atSeconds: number }>): void {
+  const everything: SampleSynth = {
+    ready: () => synth.ready(),
+    now: () => Number.POSITIVE_INFINITY,
+    programChange: (c, p, at) => synth.programChange(c, p, at),
+    controlChange: (c, cc, v, at) => synth.controlChange(c, cc, v, at),
+    noteOn: (c, k, v, at) => synth.noteOn(c, k, v, at),
+    noteOff: (c, k, at) => synth.noteOff(c, k, at),
+    allSoundOff: () => synth.allSoundOff(),
+    channelSoundOff: (c) => synth.channelSoundOff(c),
+    setMasterVolume: (v) => synth.setMasterVolume(v),
+    dispose: () => synth.dispose(),
+  };
+  const engine = new SoundFontEngine(everything, { start: () => 0, stop: () => undefined });
+  // The engine tracks the state of a channel in the order it is given notes, so they must come in time order.
+  const ordered = [...triggers].sort((a, b) => a.atSeconds - b.atSeconds);
+  for (const { note, atSeconds } of ordered) engine.trigger(note, atSeconds);
+  engine.flush();
+}

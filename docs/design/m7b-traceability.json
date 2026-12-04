@@ -4510,5 +4510,29 @@
     "testFile": "tests/playback/m13_mixer_live.test.ts",
     "testName": "ML4: an engine that cannot drop what waits gets no repeated notes, and a stopped player ignores the mixer change",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B565",
+    "description": "M13-4: WAV export hands every note to the SoundFont renderer at once, in time order, each message with its own time",
+    "codeLocation": "src/playback/soundFontEngine.ts",
+    "testFile": "tests/playback/m13_soundfont_render.test.ts",
+    "testName": "SR1: every trigger is handed over at once, each message with its own time, in time order, an end before the next start of the same key",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B566",
+    "description": "M13-4: WAV export keeps program per channel (pizzicato and normal program, one channel per part)",
+    "codeLocation": "src/playback/soundFontEngine.ts",
+    "testFile": "tests/playback/m13_soundfont_render.test.ts",
+    "testName": "SR2: a plucked note uses the pizzicato program and the normal program comes back; a second part keeps its own channel and program",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B567",
+    "description": "M13-4: WAV export of a real score hands over all notes with the program of their part",
+    "codeLocation": "src/playback/soundFontEngine.ts",
+    "testFile": "tests/playback/m13_soundfont_render.test.ts",
+    "testName": "SR3: the notes of a real score are all handed over with the program of their part",
+    "status": "DONE"
   }
 ]

@@ -51,7 +51,7 @@ export interface OfflineNote {
 /** Sample rate of exported audio files. */
 export const EXPORT_SAMPLE_RATE = 44100;
 /** Silence kept after the last note so releases are not cut. */
-const EXPORT_TAIL_SECONDS = 1.5;
+export const EXPORT_TAIL_SECONDS = 1.5;
 
 /**
  * Renders notes to audio faster than real time with the same synths, limiter and volume as live playback (M11-5).

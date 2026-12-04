@@ -471,5 +471,8 @@
   "toolbar.soundSaveFailed": "SoundFont tarayıcıda saklanamadı.",
   "toolbar.soundLargeWarning": "Bu SoundFont {megabytes} MB. Yüklemek çok bellek ve zaman alabilir. Yine de yüklensin mi?",
   "mixer.sound": "Bu parçanın sesi",
-  "mixer.soundAuto": "Otomatik ({name})"
+  "mixer.soundAuto": "Otomatik ({name})",
+  "export.wavRendering": "Ses dosyası hazırlanıyor... (SoundFont ilk kez yüklenirken birkaç saniye sürer)",
+  "export.wavFallback": "SoundFont kullanılamadı: ses dosyası yerleşik seslerle yapıldı.",
+  "export.wavFailed": "Ses dosyası yapılamadı."
 }

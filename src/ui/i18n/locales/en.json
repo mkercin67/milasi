@@ -471,5 +471,8 @@
   "toolbar.soundSaveFailed": "The SoundFont could not be kept in the browser.",
   "toolbar.soundLargeWarning": "This SoundFont is {megabytes} MB. Loading it may need a lot of memory and time. Load it anyway?",
   "mixer.sound": "Sound of this part",
-  "mixer.soundAuto": "Automatic ({name})"
+  "mixer.soundAuto": "Automatic ({name})",
+  "export.wavRendering": "Preparing the audio file... (the first time the SoundFont is loaded, which takes a few seconds)",
+  "export.wavFallback": "The SoundFont could not be used: the audio file was made with the built-in sounds.",
+  "export.wavFailed": "The audio file could not be made."
 }

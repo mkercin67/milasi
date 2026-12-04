@@ -47,7 +47,8 @@ import { ABC_MIME, abcFileBytes, abcFileName } from '../io/abc/files';
 import { exportMidi } from '../playback/midiExport';
 import { MIDI_MIME, midiFileName } from '../playback/midiFiles';
 import { audioTriggers, WAV_MIME, wavFileName } from '../playback/exportAudio';
-import { renderNotesOffline } from '../playback/toneEngine';
+import { indexedDbSoundFontStore } from '../playback';
+import { renderExportAudio } from './app/soundEngines';
 import { encodeWav } from '../playback/wav';
 import { ImportReportModal } from './app/modals/ImportReportModal';
 import { ExportModal, type ExportChoice } from './app/modals/ExportModal';
@@ -627,10 +628,16 @@ const EditorShell: React.FC = () => {
                 mixer,
                 ...(range.length >= 2 ? { fromEventId: range[0].id, toEventId: range[range.length - 1].id } : {}),
               });
-              void renderNotesOffline(triggers, totalSeconds)
-                .then(({ channels, sampleRate }) => downloadFile(encodeWav(channels, sampleRate), wavFileName(score), WAV_MIME))
+              // The file is rendered with the chosen sounds (M13-4); the first time the SoundFont is loaded, which takes a few seconds.
+              setStatusToast({ message: t('export.wavRendering'), type: 'success' });
+              void renderExportAudio(triggers, totalSeconds, soundSettings?.source ?? { kind: 'builtin' }, indexedDbSoundFontStore)
+                .then(({ channels, sampleRate, fellBack }) => {
+                  downloadFile(encodeWav(channels, sampleRate), wavFileName(score), WAV_MIME);
+                  if (fellBack) setStatusToast({ message: t('export.wavFallback'), type: 'error' });
+                })
                 .catch((err: unknown) => {
                   console.error('Audio export failed:', err);
+                  setStatusToast({ message: t('export.wavFailed'), type: 'error' });
                 });
               return;
             }
