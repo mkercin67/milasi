@@ -160,10 +160,10 @@ export class ToneEngine implements AudioEngine {
     }
   }
 
-  click(accent: boolean, atSeconds: number): void {
-    if (!this._clickSynth) return;
+  click(accent: boolean, atSeconds: number, level: number = 1): void {
+    if (!this._clickSynth || level <= 0) return;
     try {
-      this._clickSynth.triggerAttackRelease(accent ? 1760 : 1175, 0.03, atSeconds, accent ? 1 : 0.7);
+      this._clickSynth.triggerAttackRelease(accent ? 1760 : 1175, 0.03, atSeconds, (accent ? 1 : 0.7) * Math.min(1, level));
     } catch {
       // Ignore scheduling errors if context state was interrupted
     }

@@ -57,6 +57,7 @@ export class Player {
   private _loopOffset: number = 0;
   private _countInBars: number = 0;
   private _metronomeOn: boolean = false;
+  private _metronomeLevel: number = 1;
   private _items: PlayItem[] | null = null;
   private _itemsSchedule: ScheduleResult | null = null;
   private _itemsMetronome: boolean = false;
@@ -87,9 +88,18 @@ export class Player {
     this._mixer = mixer;
     // While playing, the notes that wait in the engine were chosen with the old mixer: have them chosen again now, and
     // silence the parts that are no longer heard, so mute and solo are heard at once and not after the lookahead.
-    if (this._state !== 'playing' || this._loopRange || this._playbackPosition < 0 || !this._engine.mixerChanged) return;
     const heard = (m: MixerState, id: string): boolean => isAudible(m, id) && gainFor(m, id) > 0;
     const silenced = this._score.parts.filter((p) => heard(before, p.id) && !heard(mixer, p.id)).map((p) => p.midiChannel);
+    this._handOutAgain(silenced);
+  }
+
+  /**
+   * While playing: drops what waits in the engine and hands it out again with the current mixer and score, and silences
+   * the given channels. Does nothing when the engine cannot do it, or in a loop or a count-in (their positions are not
+   * a plain place in the schedule); the change is then heard from the notes handed out afterwards.
+   */
+  private _handOutAgain(silenced: readonly number[]): void {
+    if (this._state !== 'playing' || this._loopRange || this._playbackPosition < 0 || !this._engine.mixerChanged) return;
     const now = this._engine.now();
     this._playbackPosition += Math.max(0, now - this._lastEngineTime) * this._speed;
     this._lastEngineTime = now;
@@ -134,6 +144,15 @@ export class Player {
     this._metronomeOn = on;
   }
 
+  get metronomeLevel(): number {
+    return this._metronomeLevel;
+  }
+
+  /** Loudness of the metronome and count-in clicks, 0..1 (M13-3c); read for each click, so it may change while playing. */
+  setMetronomeLevel(level: number): void {
+    this._metronomeLevel = Number.isFinite(level) ? Math.max(0, Math.min(1, level)) : 1;
+  }
+
   get position(): PlaybackPosition {
     return this._calculatePosition();
   }
@@ -149,6 +168,13 @@ export class Player {
   }
 
   setScore(score: Score, options?: { live?: boolean }): void {
+    const before = this._score;
+    if (this._state === 'playing' && onlyPanChanged(before, score)) {
+      // A pan change does not touch the music: playback goes on and the change is heard at once.
+      this._score = score;
+      this._handOutAgain([]);
+      return;
+    }
     this._score = score;
     this._scheduleDirty = true;
     this._schedule = null;
@@ -217,7 +243,7 @@ export class Player {
       // One bar of clicks first: the playhead starts that many schedule seconds before the music.
       const bar = countInBar(this._score, this._schedule);
       for (let i = 0; i < bar.beats; i++) {
-        this._engine.click(i === 0, this._lastEngineTime + (i * bar.beatSeconds) / this._speed);
+        this._engine.click(i === 0, this._lastEngineTime + (i * bar.beatSeconds) / this._speed, this._metronomeLevel);
       }
       this._playbackPosition = -bar.beats * bar.beatSeconds;
     }
@@ -335,7 +361,7 @@ export class Player {
       const atSeconds = Math.max(now, now + (itemTime - this._playbackPosition) / this._speed);
       const note = item.note;
       if (!note) {
-        this._engine.click(item.accent === true, atSeconds);
+        this._engine.click(item.accent === true, atSeconds, this._metronomeLevel);
       } else if (isAudible(this._mixer, note.partId) && gainFor(this._mixer, note.partId) > 0) {
         const part = this._score.parts.find((p) => p.id === note.partId);
         this._engine.trigger(
@@ -348,6 +374,7 @@ export class Player {
             gain: gainFor(this._mixer, note.partId),
             timbre: timbreFamily(part?.instrument ?? 'default'),
             ...(part ? { program: gmProgram(part) } : {}),
+            ...(part?.pan ? { pan: part.pan } : {}),
             ...(note.style ? { style: note.style } : {}),
           },
           atSeconds
@@ -447,4 +474,25 @@ export class Player {
       }
     }
   }
+}
+
+/** True when the two scores differ only in the pan of some parts (and at least one pan differs). */
+export function onlyPanChanged(before: Score, after: Score): boolean {
+  if (before === after || before.parts.length !== after.parts.length) return false;
+  for (const key of Object.keys(after) as Array<keyof Score>) {
+    if (key !== 'parts' && before[key] !== after[key]) return false;
+  }
+  let panChanged = false;
+  for (let i = 0; i < after.parts.length; i++) {
+    const a = before.parts[i];
+    const b = after.parts[i];
+    if (a === b) continue;
+    const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+    keys.delete('pan');
+    for (const key of keys) {
+      if ((a as unknown as Record<string, unknown>)[key] !== (b as unknown as Record<string, unknown>)[key]) return false;
+    }
+    if (a.pan !== b.pan) panChanged = true;
+  }
+  return panChanged;
 }

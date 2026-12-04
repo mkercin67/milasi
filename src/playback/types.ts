@@ -55,6 +55,8 @@ export interface TriggerNote {
   timbre?: TimbreFamily;
   /** General MIDI program of the part (M13); sample engines use it, simple engines ignore it. */
   program?: number;
+  /** Stereo position of the part, -1 (left) to 1 (right); absent: centre (M13-3c). Sample engines use it. */
+  pan?: number;
   /** "plucked" for pizzicato notes; engines that do not know it play the normal sound. */
   style?: NoteStyle;
 }
@@ -62,8 +64,8 @@ export interface TriggerNote {
 export interface AudioEngine {
   ready(): Promise<void>;
   trigger(note: TriggerNote, atSeconds: number): void;
-  /** One metronome or count-in click (M11-4); `accent` marks the first beat of a bar. */
-  click(accent: boolean, atSeconds: number): void;
+  /** One metronome or count-in click (M11-4); `accent` marks the first beat of a bar. `level` 0..1 scales it (M13-3c, default 1). */
+  click(accent: boolean, atSeconds: number, level?: number): void;
   stopAll(): void;
   setVolume(v: number): void;
   now(): number;

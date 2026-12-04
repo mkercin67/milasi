@@ -78,8 +78,8 @@ export class SwitchableEngine implements AudioEngine {
     this.inner.trigger(note, atSeconds);
   }
 
-  click(accent: boolean, atSeconds: number): void {
-    this.inner.click(accent, atSeconds);
+  click(accent: boolean, atSeconds: number, level?: number): void {
+    this.inner.click(accent, atSeconds, level);
   }
 
   stopAll(): void {

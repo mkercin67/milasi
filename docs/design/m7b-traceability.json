@@ -4574,5 +4574,93 @@
     "testFile": "tests/io/m13_part_pan.test.ts",
     "testName": "PN5: a file from another program: pan beyond 90 degrees is clamped, 0 and garbage are ignored",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B573",
+    "description": "M13-3c-2: pan message of the SoundFont engine (controller 10) only when it differs",
+    "codeLocation": "src/playback/soundFontEngine.ts",
+    "testFile": "tests/playback/m13_pan_engine.test.ts",
+    "testName": "PE1: the centre sends no pan message; a pan sends controller 10 (left 1, right 127) before the program, once, and again only when it changes",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B574",
+    "description": "M13-3c-2: pan values and one pan per channel",
+    "codeLocation": "src/playback/soundFontEngine.ts",
+    "testFile": "tests/playback/m13_pan_engine.test.ts",
+    "testName": "PE2: a half pan to the right is 96; two channels keep their own pan",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B575",
+    "description": "M13-3c-2: pan the synthesizer keeps across a stop",
+    "codeLocation": "src/playback/soundFontEngine.ts",
+    "testFile": "tests/playback/m13_pan_engine.test.ts",
+    "testName": "PE3: after a stop or a mixer change the synthesizer keeps the pan it has, so the next note sends the centre again only if it differs",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B576",
+    "description": "M13-3c-2: queued pan forgotten by a mixer change and sent again",
+    "codeLocation": "src/playback/soundFontEngine.ts",
+    "testFile": "tests/playback/m13_pan_engine.test.ts",
+    "testName": "PE4: a pan that was queued but not handed over is forgotten by a mixer change, and sent again with the next note",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B577",
+    "description": "M13-3c-2: WAV export carries the pan of a part",
+    "codeLocation": "src/playback/exportAudio.ts",
+    "testFile": "tests/playback/m13_pan_engine.test.ts",
+    "testName": "PE5: the WAV export carries the pan of a part to the synthesizer",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B578",
+    "description": "M13-3c-2: player hands the pan of the part to the engine",
+    "codeLocation": "src/playback/player.ts",
+    "testFile": "tests/playback/m13_pan_engine.test.ts",
+    "testName": "PE6: the player hands the pan of the part to the engine",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B579",
+    "description": "M13-3c-2: onlyPanChanged detects a change of nothing but a pan",
+    "codeLocation": "src/playback/player.ts",
+    "testFile": "tests/playback/m13_pan_engine.test.ts",
+    "testName": "PE7: onlyPanChanged is true only when nothing but a pan differs",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B580",
+    "description": "M13-3c-2: pan change while playing keeps playing and is heard at once",
+    "codeLocation": "src/playback/player.ts",
+    "testFile": "tests/playback/m13_pan_engine.test.ts",
+    "testName": "PE8: changing the pan while playing does not stop playback; the waiting notes are handed out again with the new pan",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B581",
+    "description": "M13-3c-2: other score changes still stop playback",
+    "codeLocation": "src/playback/player.ts",
+    "testFile": "tests/playback/m13_pan_engine.test.ts",
+    "testName": "PE9: a score change that is more than a pan still stops playback",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B582",
+    "description": "M13-3c-2: metronome level reaches every click and is limited",
+    "codeLocation": "src/playback/player.ts",
+    "testFile": "tests/playback/m13_pan_engine.test.ts",
+    "testName": "PE10: the metronome level goes to every click, also of the count-in; it is limited to 0..1, and 0 makes no click in the engines",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B583",
+    "description": "M13-3c-2: SoundFont click velocity follows the metronome level",
+    "codeLocation": "src/playback/soundFontEngine.ts",
+    "testFile": "tests/playback/m13_pan_engine.test.ts",
+    "testName": "PE11: the SoundFont click velocity follows the level (110 and 80 at full level); level 0 sends nothing",
+    "status": "DONE"
   }
 ]

@@ -63,6 +63,7 @@ export function audioTriggers(
         gain: gainFor(mixer, note.partId),
         timbre: timbreFamily(instrumentOf.get(note.partId) ?? 'default'),
         ...(partOf.get(note.partId) ? { program: gmProgram(partOf.get(note.partId) as Part) } : {}),
+        ...(partOf.get(note.partId)?.pan ? { pan: partOf.get(note.partId)!.pan } : {}),
         ...(note.style ? { style: note.style } : {}),
       },
     });

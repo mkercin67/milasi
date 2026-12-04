@@ -9,6 +9,8 @@ export interface TriggeredNoteLog {
 export class FakeEngine implements AudioEngine {
   public logs: TriggeredNoteLog[] = [];
   public clicks: Array<{ accent: boolean; atSeconds: number }> = [];
+  /** The `level` of each click, in step with `clicks` (M13-3c). */
+  public clickLevels: Array<number | undefined> = [];
   public currentTime: number = 0;
   public volume: number = 1.0;
   public isReady: boolean = false;
@@ -29,8 +31,9 @@ export class FakeEngine implements AudioEngine {
     this.logs.push({ note: { ...note }, atSeconds });
   }
 
-  click(accent: boolean, atSeconds: number): void {
+  click(accent: boolean, atSeconds: number, level?: number): void {
     this.clicks.push({ accent, atSeconds });
+    this.clickLevels.push(level);
   }
 
   stopAll(): void {
@@ -59,6 +62,7 @@ export class FakeEngine implements AudioEngine {
   clearLogs(): void {
     this.logs = [];
     this.clicks = [];
+    this.clickLevels = [];
   }
 
   dispose(): void {

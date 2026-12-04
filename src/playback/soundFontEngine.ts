@@ -19,6 +19,11 @@ const CLICK_KEY_ACCENT = 76;
 const CLICK_KEY = 77;
 const CLICK_SECONDS = 0.06;
 const CC_VOLUME = 7;
+const CC_PAN = 10;
+/** MIDI pan value of the centre; -1 is 1 and 1 is 127. */
+const PAN_CENTRE = 64;
+const panValue = (pan: number | undefined): number =>
+  pan === undefined || !Number.isFinite(pan) ? PAN_CENTRE : Math.max(1, Math.min(127, Math.round(PAN_CENTRE + Math.max(-1, Math.min(1, pan)) * 63)));
 /** How often due events are handed to the synthesizer, in milliseconds. */
 export const PUMP_INTERVAL_MS = 5;
 /**
@@ -33,10 +38,11 @@ export const LOOKAHEAD_SECONDS = 0.0025;
 type Action =
   | { kind: 'noteOff'; channel: number; key: number }
   | { kind: 'volume'; channel: number; value: number }
+  | { kind: 'pan'; channel: number; value: number }
   | { kind: 'program'; channel: number; program: number }
   | { kind: 'noteOn'; channel: number; key: number; velocity: number };
 
-const PRIORITY: Record<Action['kind'], number> = { noteOff: 0, volume: 1, program: 2, noteOn: 3 };
+const PRIORITY: Record<Action['kind'], number> = { noteOff: 0, volume: 1, pan: 2, program: 3, noteOn: 4 };
 
 export interface Pump {
   start(callback: () => void, intervalMs: number): unknown;
@@ -54,6 +60,10 @@ export class SoundFontEngine implements AudioEngine {
   private readonly queue = new TimedQueue<{ at: number; action: Action }>();
   private readonly programs = new Map<number, number>();
   private readonly volumes = new Map<number, number>();
+  /** Pan of each channel after everything queued so far; a channel not in it is at the centre (a fresh synthesizer). */
+  private pans = new Map<number, number>();
+  /** Pan the synthesizer really has (what was handed over): a stop or a mixer change drops the queue, not this. */
+  private readonly panSent = new Map<number, number>();
   private handle: unknown;
   /** False from `dispose()` until the next `ready()`; triggers in between are ignored. */
   private active = true;
@@ -82,6 +92,11 @@ export class SoundFontEngine implements AudioEngine {
       this.volumes.set(channel, volume);
       this.add(atSeconds, { kind: 'volume', channel, value: volume });
     }
+    const pan = panValue(note.pan);
+    if ((this.pans.get(channel) ?? PAN_CENTRE) !== pan) {
+      this.pans.set(channel, pan);
+      this.add(atSeconds, { kind: 'pan', channel, value: pan });
+    }
     if (this.programs.get(channel) !== program) {
       this.programs.set(channel, program);
       this.add(atSeconds, { kind: 'program', channel, program });
@@ -90,10 +105,11 @@ export class SoundFontEngine implements AudioEngine {
     this.add(atSeconds + Math.max(0.01, note.durationSeconds), { kind: 'noteOff', channel, key });
   }
 
-  click(accent: boolean, atSeconds: number): void {
-    if (!this.active) return;
+  click(accent: boolean, atSeconds: number, level: number = 1): void {
+    if (!this.active || level <= 0) return;
     const key = accent ? CLICK_KEY_ACCENT : CLICK_KEY;
-    this.add(atSeconds, { kind: 'noteOn', channel: PERCUSSION_CHANNEL, key, velocity: accent ? 110 : 80 });
+    const velocity = Math.max(1, Math.round((accent ? 110 : 80) * Math.min(1, level)));
+    this.add(atSeconds, { kind: 'noteOn', channel: PERCUSSION_CHANNEL, key, velocity });
     this.add(atSeconds + CLICK_SECONDS, { kind: 'noteOff', channel: PERCUSSION_CHANNEL, key });
   }
 
@@ -101,6 +117,7 @@ export class SoundFontEngine implements AudioEngine {
     this.queue.clear();
     this.programs.clear();
     this.volumes.clear();
+    this.pans = new Map(this.panSent);
     if (this.active) this.synth.allSoundOff();
   }
 
@@ -114,6 +131,7 @@ export class SoundFontEngine implements AudioEngine {
     // The synthesizer no longer has what was queued for the channels, so program and volume are sent again with the next note.
     this.programs.clear();
     this.volumes.clear();
+    this.pans = new Map(this.panSent);
     for (const channel of silenced) this.synth.channelSoundOff(channel);
     return true;
   }
@@ -137,6 +155,8 @@ export class SoundFontEngine implements AudioEngine {
     this.queue.clear();
     this.programs.clear();
     this.volumes.clear();
+    this.pans.clear();
+    this.panSent.clear();
     this.synth.dispose();
   }
 
@@ -147,6 +167,10 @@ export class SoundFontEngine implements AudioEngine {
       if (a.kind === 'noteOn') this.synth.noteOn(a.channel, a.key, a.velocity, at);
       else if (a.kind === 'noteOff') this.synth.noteOff(a.channel, a.key, at);
       else if (a.kind === 'volume') this.synth.controlChange(a.channel, CC_VOLUME, a.value, at);
+      else if (a.kind === 'pan') {
+        this.panSent.set(a.channel, a.value);
+        this.synth.controlChange(a.channel, CC_PAN, a.value, at);
+      }
       else this.synth.programChange(a.channel, a.program, at);
     }
   }
