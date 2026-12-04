@@ -191,6 +191,13 @@ describe('M13-1: the engine for sampled instruments', () => {
     engine.flush();
     engine.stopAll();
     expect(synth.log).toEqual([]);
+    // The app may use the engine again after it was disposed: the next ready() starts the timer anew.
+    await engine.ready();
+    expect(pump.starts).toBe(2);
+    synth.time = 10;
+    engine.trigger(note(), 10);
+    pump.callback?.();
+    expect(synth.log).toContain('on 2 72 89');
   });
 
   it('SE10: volume is limited to 0..1 and the time is the one of the synthesizer; odd channels and keys are corrected', () => {

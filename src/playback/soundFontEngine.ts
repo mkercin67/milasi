@@ -53,7 +53,8 @@ export class SoundFontEngine implements AudioEngine {
   private readonly programs = new Map<number, number>();
   private readonly volumes = new Map<number, number>();
   private handle: unknown;
-  private disposed = false;
+  /** False from `dispose()` until the next `ready()`; triggers in between are ignored. */
+  private active = true;
 
   constructor(
     private readonly synth: SampleSynth,
@@ -62,11 +63,12 @@ export class SoundFontEngine implements AudioEngine {
 
   async ready(): Promise<void> {
     await this.synth.ready();
-    if (!this.disposed && this.handle === undefined) this.handle = this.pump.start(() => this.flush(), PUMP_INTERVAL_MS);
+    this.active = true;
+    if (this.handle === undefined) this.handle = this.pump.start(() => this.flush(), PUMP_INTERVAL_MS);
   }
 
   trigger(note: TriggerNote, atSeconds: number): void {
-    if (this.disposed) return;
+    if (!this.active) return;
     const channel = clampChannel(note.midiChannel);
     const key = Math.max(0, Math.min(127, Math.round(note.midi)));
     const velocity = Math.max(1, Math.min(127, Math.round(note.velocity * 127)));
@@ -87,7 +89,7 @@ export class SoundFontEngine implements AudioEngine {
   }
 
   click(accent: boolean, atSeconds: number): void {
-    if (this.disposed) return;
+    if (!this.active) return;
     const key = accent ? CLICK_KEY_ACCENT : CLICK_KEY;
     this.add(atSeconds, { kind: 'noteOn', channel: PERCUSSION_CHANNEL, key, velocity: accent ? 110 : 80 });
     this.add(atSeconds + CLICK_SECONDS, { kind: 'noteOff', channel: PERCUSSION_CHANNEL, key });
@@ -97,7 +99,7 @@ export class SoundFontEngine implements AudioEngine {
     this.queue.clear();
     this.programs.clear();
     this.volumes.clear();
-    if (!this.disposed) this.synth.allSoundOff();
+    if (this.active) this.synth.allSoundOff();
   }
 
   setVolume(v: number): void {
@@ -108,18 +110,23 @@ export class SoundFontEngine implements AudioEngine {
     return this.synth.now();
   }
 
+  /**
+   * Releases the synthesizer and the timer. The engine can be used again: the next `ready()` starts everything anew.
+   * (The app disposes its player when it is rebuilt, for example by React in development, and uses it afterwards.)
+   */
   dispose(): void {
-    if (this.disposed) return;
-    this.disposed = true;
+    this.active = false;
     if (this.handle !== undefined) this.pump.stop(this.handle);
     this.handle = undefined;
     this.queue.clear();
+    this.programs.clear();
+    this.volumes.clear();
     this.synth.dispose();
   }
 
   /** Hands the synthesizer what falls due within the lookahead. Called by the timer; tests call it directly. */
   flush(): void {
-    if (this.disposed) return;
+    if (!this.active) return;
     for (const { at, action: a } of this.queue.takeDue(this.synth.now() + LOOKAHEAD_SECONDS)) {
       if (a.kind === 'noteOn') this.synth.noteOn(a.channel, a.key, a.velocity, at);
       else if (a.kind === 'noteOff') this.synth.noteOff(a.channel, a.key, at);

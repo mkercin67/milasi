@@ -24,6 +24,8 @@ export class SpessaSampleSynth implements SampleSynth {
   private starting: Promise<void> | undefined;
   private volume = 0.8;
   private stopTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Raised by `dispose()`, so a start that is still running knows it is no longer wanted. */
+  private generation = 0;
 
   constructor(private readonly options: SpessaOptions) {}
 
@@ -33,14 +35,24 @@ export class SpessaSampleSynth implements SampleSynth {
   }
 
   private async start(): Promise<void> {
+    const generation = this.generation;
     const context = new AudioContext();
     this.context = context;
+    const stillWanted = (): void => {
+      if (generation !== this.generation) throw new Error('The SoundFont player was released while it was starting');
+    };
     await context.resume();
+    stillWanted();
     await context.audioWorklet.addModule(this.options.workletUrl);
+    stillWanted();
     const synth = new WorkletSynthesizer(context);
     synth.connect(context.destination);
     await synth.isReady;
-    await synth.soundBankManager.addSoundBank(await this.options.loadBank(), 'main');
+    stillWanted();
+    const bank = await this.options.loadBank();
+    stillWanted();
+    await synth.soundBankManager.addSoundBank(bank, 'main');
+    stillWanted();
     synth.setSystemParameter('gain', this.volume);
     this.synth = synth;
   }
@@ -77,7 +89,10 @@ export class SpessaSampleSynth implements SampleSynth {
     this.synth?.setSystemParameter('gain', volume);
   }
 
+  /** Releases the audio. The synthesizer can be started again by the next `ready()`. */
   dispose(): void {
+    this.generation++;
+    this.starting = undefined;
     if (this.stopTimer !== undefined) clearTimeout(this.stopTimer);
     this.synth?.destroy();
     this.synth = undefined;

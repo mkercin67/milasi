@@ -42,7 +42,12 @@ export function useAppPlayback({
     // Until the sound settings exist (M13-3), ?sound=soundfont tries the sampled sounds of the standard SoundFont.
     if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('sound') === 'soundfont') {
       const url = `${import.meta.env.BASE_URL}soundfonts/MuseScore_General.sf3`;
-      const progress = (f: number | undefined): void => console.info(f === undefined ? 'SoundFont: loading' : `SoundFont: ${Math.round(f * 100)} %`);
+      let step = -1;
+      const progress = (f: number | undefined): void => {
+        const now = f === undefined ? 0 : Math.floor(f * 10);
+        if (now !== step) console.info(f === undefined ? 'SoundFont: loading' : `SoundFont: ${now * 10} %`);
+        step = now;
+      };
       return new SoundFontEngine(new SpessaSampleSynth({ workletUrl: soundFontWorkletUrl, loadBank: () => loadSoundFontFile(url, progress) }));
     }
     return new ToneEngine();
