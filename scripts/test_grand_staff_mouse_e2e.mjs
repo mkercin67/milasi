@@ -147,7 +147,9 @@ export async function runGrandStaffMouseE2E() {
         const m1 = s.measures[0].id;
         return s.parts[0].staves.map((st) =>
           st.measures[m1].voices[0].events.map((e) =>
-            e.kind === 'note' ? `${e.pitches[0].step}${e.pitches[0].octave}:${e.duration}` : `rest:${e.duration}`
+            e.kind === 'note'
+              ? `${e.pitches[0].step}${e.pitches[0].octave}:${e.duration}${e.pitches[0].alter ? `@${e.pitches[0].alter}` : ''}`
+              : `rest:${e.duration}`
           )
         );
       });
