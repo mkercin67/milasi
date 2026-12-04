@@ -135,3 +135,162 @@ export const GM_PROGRAM_NAMES: readonly string[] = [
 export function gmProgramName(program: number): string {
   return GM_PROGRAM_NAMES[program] ?? '';
 }
+
+/**
+ * Turkish names of the 128 sounds, in the order of the programs (M13-3c-6). They are only searched, not shown: the list
+ * shows the General MIDI names. A few carry the Turkish instrument that is meant when it has no sound of its own
+ * (bağlama and saz sound like the sitar here, ney like the shakuhachi, and so on).
+ */
+export const GM_TURKISH_NAMES: readonly string[] = [
+  'Kuyruklu piyano',
+  'Parlak piyano',
+  'Elektrik kuyruklu piyano',
+  'Honky-tonk piyano',
+  'Elektrik piyano 1',
+  'Elektrik piyano 2',
+  'Klavsen',
+  'Klavinet',
+  'Çelesta',
+  'Glokenspiel',
+  'Müzik kutusu',
+  'Vibrafon',
+  'Marimba',
+  'Ksilofon',
+  'Boru çanlar',
+  'Santur (kanun)',
+  'Org (çubuklu)',
+  'Vurmalı org',
+  'Rock orgu',
+  'Kilise orgu',
+  'Dilli org',
+  'Akordeon',
+  'Mızıka',
+  'Tango akordeonu',
+  'Akustik gitar (naylon)',
+  'Akustik gitar (çelik)',
+  'Elektro gitar (caz)',
+  'Elektro gitar (temiz)',
+  'Elektro gitar (boğuk)',
+  'Elektro gitar (overdrive)',
+  'Elektro gitar (distorsiyon)',
+  'Gitar harmonikleri',
+  'Akustik bas',
+  'Elektro bas (parmak)',
+  'Elektro bas (penaya)',
+  'Perdesiz bas',
+  'Slap bas 1',
+  'Slap bas 2',
+  'Sentezleyici bas 1',
+  'Sentezleyici bas 2',
+  'Keman',
+  'Viyola',
+  'Viyolonsel (çello)',
+  'Kontrbas',
+  'Tremolo yaylılar',
+  'Pizzicato yaylılar',
+  'Arp',
+  'Timpani (kazan davul)',
+  'Yaylı grubu 1',
+  'Yaylı grubu 2',
+  'Sentezleyici yaylılar 1',
+  'Sentezleyici yaylılar 2',
+  'Koro (aa)',
+  'Ses (uu)',
+  'Sentezleyici ses',
+  'Orkestra vuruşu',
+  'Trompet',
+  'Trombon',
+  'Tuba',
+  'Surdinli trompet',
+  'Korno',
+  'Nefesli bakır grubu',
+  'Sentezleyici bakır 1',
+  'Sentezleyici bakır 2',
+  'Soprano saksofon',
+  'Alto saksofon',
+  'Tenor saksofon',
+  'Bariton saksofon',
+  'Obua',
+  'İngiliz kornosu',
+  'Fagot',
+  'Klarnet',
+  'Pikolo',
+  'Flüt',
+  'Blokflüt',
+  'Pan flüt',
+  'Şişe (üflemeli)',
+  'Shakuhachi (ney)',
+  'Düdük',
+  'Okarina',
+  'Solo 1 (kare dalga)',
+  'Solo 2 (testere dişi)',
+  'Solo 3 (kaliyope)',
+  'Solo 4 (nefes)',
+  'Solo 5 (şarang)',
+  'Solo 6 (ses)',
+  'Solo 7 (beşliler)',
+  'Solo 8 (bas + solo)',
+  'Fon 1 (new age)',
+  'Fon 2 (sıcak)',
+  'Fon 3 (polisentez)',
+  'Fon 4 (koro)',
+  'Fon 5 (yaylı)',
+  'Fon 6 (metalik)',
+  'Fon 7 (hale)',
+  'Fon 8 (süpürme)',
+  'Efekt 1 (yağmur)',
+  'Efekt 2 (film müziği)',
+  'Efekt 3 (kristal)',
+  'Efekt 4 (atmosfer)',
+  'Efekt 5 (parlaklık)',
+  'Efekt 6 (goblinler)',
+  'Efekt 7 (yankılar)',
+  'Efekt 8 (bilim kurgu)',
+  'Sitar (bağlama, saz)',
+  'Banjo',
+  'Şamisen',
+  'Koto',
+  'Kalimba',
+  'Gayda (tulum)',
+  'Fiddle (kemençe)',
+  'Şehnai (zurna)',
+  'Çıngırak',
+  'Agogo',
+  'Çelik davul',
+  'Tahta blok',
+  'Taiko davulu',
+  'Melodik tom',
+  'Sentezleyici davul',
+  'Ters zil',
+  'Gitar perde sesi',
+  'Nefes sesi',
+  'Deniz kıyısı',
+  'Kuş cıvıltısı',
+  'Telefon zili',
+  'Helikopter',
+  'Alkış',
+  'Silah sesi',
+];
+
+/** Lower case without accents, Turkish letters folded (ı, ş, ç, ğ, ö, ü become i, s, c, g, o, u), for searching. */
+export function foldForSearch(text: string): string {
+  return text
+    .replace(/[İIı]/g, 'i')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '');
+}
+
+/**
+ * The programs whose English or Turkish name contains every word of the query (in the order of the programs). An empty
+ * query gives all 128.
+ */
+export function searchSounds(query: string): number[] {
+  const words = foldForSearch(query).split(/\s+/).filter((w) => w.length > 0);
+  const result: number[] = [];
+  for (let program = 0; program < GM_PROGRAM_NAMES.length; program++) {
+    const haystack = foldForSearch(`${GM_PROGRAM_NAMES[program]} ${GM_TURKISH_NAMES[program] ?? ''}`);
+    if (words.every((w) => haystack.includes(w))) result.push(program);
+  }
+  return result;
+}

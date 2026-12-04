@@ -4452,7 +4452,7 @@
     "description": "M13-3b-3 MS1: Sound list per part in the mixer",
     "codeLocation": "src/ui/toolbar/MixerPanel.tsx",
     "testFile": "tests/ui/m13_mixer_sound.test.tsx",
-    "testName": "MS1: every part has a sound list with the automatic choice named and the 128 sounds",
+    "testName": "MS1: every part has a sound button that names its sound: the automatic one as \"Automatic (name)\", a chosen one by its name",
     "status": "DONE"
   },
   {
@@ -4460,7 +4460,7 @@
     "description": "M13-3b-3 MS2: Selected entry follows the part sound",
     "codeLocation": "src/ui/toolbar/MixerPanel.tsx",
     "testFile": "tests/ui/m13_mixer_sound.test.tsx",
-    "testName": "MS2: the chosen sound of a part is the selected entry; a part without a choice shows the automatic one",
+    "testName": "MS2: the list is closed until the button is pressed; open, it holds \"automatic\" and the 128 sounds and marks the chosen one",
     "status": "DONE"
   },
   {
@@ -4468,7 +4468,7 @@
     "description": "M13-3b-3 MS3: Translated labels; no list without a handler",
     "codeLocation": "src/ui/toolbar/MixerPanel.tsx",
     "testFile": "tests/ui/m13_mixer_sound.test.tsx",
-    "testName": "MS3: the labels are translated, and without a handler there are no sound lists",
+    "testName": "MS3: the labels are translated, and without a handler there are no sound buttons",
     "status": "DONE"
   },
   {
@@ -4773,6 +4773,86 @@
     "codeLocation": "src/io/musicxml/import.ts",
     "testFile": "tests/io/m13_musicxml_sound.test.ts",
     "testName": "PX5: program 1 (the piano most programs write when nobody chose) in a file from elsewhere does not turn a flute into a piano; in a file of MiLaSi it is a real choice",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B598",
+    "description": "M13-3c-6: the open sound list has a search box with a translated hint",
+    "codeLocation": "src/ui/toolbar/MixerPanel.tsx",
+    "testFile": "tests/ui/m13_mixer_sound.test.tsx",
+    "testName": "MS4: the open list has a search box with a translated hint",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B599",
+    "description": "M13-3c-6: sound search (SQ1)",
+    "codeLocation": "src/playback/gmNames.ts",
+    "testFile": "tests/playback/m13_sound_search.test.ts",
+    "testName": "SQ1: there is a Turkish name for each of the 128 sounds, none empty",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B600",
+    "description": "M13-3c-6: sound search (SQ2)",
+    "codeLocation": "src/playback/gmNames.ts",
+    "testFile": "tests/playback/m13_sound_search.test.ts",
+    "testName": "SQ2: an empty or blank query gives every sound in the order of the programs",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B601",
+    "description": "M13-3c-6: sound search (SQ3)",
+    "codeLocation": "src/playback/gmNames.ts",
+    "testFile": "tests/playback/m13_sound_search.test.ts",
+    "testName": "SQ3: English names are found in any case and as a part of a word",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B602",
+    "description": "M13-3c-6: sound search (SQ4)",
+    "codeLocation": "src/playback/gmNames.ts",
+    "testFile": "tests/playback/m13_sound_search.test.ts",
+    "testName": "SQ4: Turkish names are found, with or without the Turkish letters and with the capital dotted İ",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B603",
+    "description": "M13-3c-6: sound search (SQ5)",
+    "codeLocation": "src/playback/gmNames.ts",
+    "testFile": "tests/playback/m13_sound_search.test.ts",
+    "testName": "SQ5: the Turkish instruments that have no sound of their own lead to the nearest one",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B604",
+    "description": "M13-3c-6: sound search (SQ6)",
+    "codeLocation": "src/playback/gmNames.ts",
+    "testFile": "tests/playback/m13_sound_search.test.ts",
+    "testName": "SQ6: every word of the query must match; the words may be in any order; a query with no match gives nothing",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B605",
+    "description": "M13-3c-6: sound search (SQ7)",
+    "codeLocation": "src/playback/gmNames.ts",
+    "testFile": "tests/playback/m13_sound_search.test.ts",
+    "testName": "SQ7: folding turns the Turkish letters into plain ones and keeps other text",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B606",
+    "description": "M13-3c-6: names on the metronome and master strips",
+    "codeLocation": "src/ui/toolbar/MixerPanel.tsx",
+    "testFile": "tests/ui/m13_mixer_dock.test.tsx",
+    "testName": "MD7: the metronome and master strips name their sound when they are told to, and keep an empty box otherwise",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B607",
+    "description": "M13-3c-6: keys of a list with a search box are mapped in keymap.ts",
+    "codeLocation": "src/ui/keymap.ts",
+    "testFile": "tests/ui/m13_list_keys.test.ts",
+    "testName": "LK1: arrow keys move, Enter (also the numeric one) chooses, Escape closes, every other key is left to the search box",
     "status": "DONE"
   }
 ]

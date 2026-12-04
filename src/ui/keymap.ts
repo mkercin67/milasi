@@ -141,6 +141,26 @@ export function isInputCommitEvent(e: KeyEventLike): boolean {
   return e.code === 'Enter';
 }
 
+/**
+ * What a key does in a list with a search box (the sound list of the mixer, M13-3c-6): move down or up, choose the
+ * highlighted entry, close. Any other key is left to the search box.
+ */
+export function mapListNavigationKey(e: KeyEventLike): 'next' | 'previous' | 'choose' | 'close' | null {
+  switch (e.code) {
+    case 'ArrowDown':
+      return 'next';
+    case 'ArrowUp':
+      return 'previous';
+    case 'Enter':
+    case 'NumpadEnter':
+      return 'choose';
+    case 'Escape':
+      return 'close';
+    default:
+      return null;
+  }
+}
+
 const DIGIT_DURATIONS: Record<string, BaseDurationType> = {
   Digit2: '32nd',
   Digit3: '16th',

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import React from 'react';
 import { useI18n } from '../i18n';
-import { GM_PROGRAM_NAMES, gmProgramName } from '../../playback/gmNames';
+import { mapListNavigationKey } from '../keymap';
+import { gmProgramName, searchSounds } from '../../playback/gmNames';
 import { MixerState, gainFor, isAudible, setMuted, setPartVolume, setSolo } from '../../playback/mixer';
 import { MeterLevels, NO_LEVELS } from '../../playback/meters';
 import { useMeterLevels } from '../app/useMeterLevels';
@@ -55,9 +56,9 @@ export interface MixerDockProps {
   /** Level meters; absent or all zero: the meters stay empty. */
   levels?: MeterLevels;
   /** The metronome strip: switch and volume. */
-  metronome?: { on: boolean; level: number; onToggle: () => void; onLevelChange: (level: number) => void };
+  metronome?: { on: boolean; level: number; onToggle: () => void; onLevelChange: (level: number) => void; /** Name of the click sound, shown on top of the strip. */ soundLabel?: string };
   /** The master strip: the volume of everything, its mute and the meter of the mix. */
-  master?: { volume: number; muted: boolean; onVolumeChange: (volume: number) => void; onToggleMute: () => void };
+  master?: { volume: number; muted: boolean; onVolumeChange: (volume: number) => void; onToggleMute: () => void; /** Name of the sound source (MuseScore General, the user's file, the built-in synth), shown on top of the strip. */ soundLabel?: string };
   onClose?: () => void;
 }
 
@@ -71,6 +72,17 @@ const MIXER_CSS = `
 .mx-strip.mx-silent{opacity:.6}
 .mx-sound{-webkit-appearance:none;appearance:none;width:100%;height:26px;padding:0 6px;font:inherit;font-size:12px;color:#14263a;background:#9ec5ee;border:1px solid #7ba6d6;border-radius:3px;text-align:center;text-align-last:center;text-overflow:ellipsis;cursor:pointer}
 .mx-sound:hover{background:#8dbbec}
+.mx-sound{display:block;white-space:nowrap;overflow:hidden}
+.mx-label{height:26px;line-height:24px;padding:0 6px;font-size:12px;text-align:center;color:#33465c;background:#e9edf2;border:1px solid #d0d7e0;border-radius:3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mx-pop{position:fixed;z-index:50;width:250px;display:flex;flex-direction:column;background:#fff;border:1px solid #98a6b7;border-radius:5px;box-shadow:0 6px 18px rgba(20,38,58,.28);overflow:hidden}
+.mx-pop-search{margin:6px;padding:5px 8px;font:inherit;font-size:13px;border:1px solid #98a6b7;border-radius:3px;outline:none}
+.mx-pop-search:focus{border-color:#3b82f6;box-shadow:0 0 0 2px rgba(59,130,246,.25)}
+.mx-pop-list{overflow-y:auto;padding:0 0 4px}
+.mx-opt{display:block;width:100%;padding:4px 10px;font:inherit;font-size:13px;text-align:left;color:#14263a;background:transparent;border:none;cursor:pointer}
+.mx-opt.mx-active{background:#dbeafe}
+.mx-opt.mx-selected{font-weight:700}
+.mx-opt.mx-auto{border-bottom:1px solid #e2e8f0;color:#1d4ed8}
+.mx-pop-empty{padding:8px 10px;font-size:13px;color:#64748b}
 .mx-spacer{height:26px;border-radius:3px;background:#e9edf2}
 .mx-row{display:flex;align-items:center;gap:6px;height:24px}
 .mx-readout{flex:0 0 34px;height:22px;line-height:20px;text-align:center;font-size:12px;background:#fff;border:1px solid #c3cbd6;border-radius:3px;font-variant-numeric:tabular-nums}
@@ -165,6 +177,144 @@ const PanSlider: React.FC<{ partId: string; pan: number; title: string; onCommit
   );
 };
 
+/**
+ * The sound of a part: a button with the name of the sound; it opens a small window with a search box (English and
+ * Turkish names) above a list; "Automatic" stays at the top. Arrow keys move, Enter chooses, Escape closes.
+ */
+export const SoundPicker: React.FC<{ partId: string; sound?: number; autoSound?: number; onChange: (sound: number | undefined) => void; initialOpen?: boolean }> = ({
+  partId,
+  sound,
+  autoSound,
+  onChange,
+  initialOpen = false,
+}) => {
+  const { t } = useI18n();
+  const [open, setOpen] = React.useState(initialOpen);
+  const [query, setQuery] = React.useState('');
+  const [active, setActive] = React.useState(0);
+  const [anchor, setAnchor] = React.useState<{ left: number; bottom: number; maxHeight: number } | undefined>(undefined);
+  const button = React.useRef<HTMLButtonElement>(null);
+  const popup = React.useRef<HTMLDivElement>(null);
+
+  const autoLabel = t('mixer.soundAuto', { name: autoSound === undefined ? '' : gmProgramName(autoSound) });
+  const label = sound === undefined ? autoLabel : gmProgramName(sound);
+  // The entries: "automatic" (value undefined) first, then the sounds that match the search.
+  const entries: Array<{ program: number | undefined; text: string }> = [
+    { program: undefined, text: autoLabel },
+    ...searchSounds(query).map((program) => ({ program, text: gmProgramName(program) })),
+  ];
+
+  React.useEffect(() => {
+    if (!open) return undefined;
+    const outside = (e: PointerEvent): void => {
+      const target = e.target as Node | null;
+      if (target && (popup.current?.contains(target) || button.current?.contains(target))) return;
+      setOpen(false);
+    };
+    document.addEventListener('pointerdown', outside);
+    return () => document.removeEventListener('pointerdown', outside);
+  }, [open]);
+
+  const openPopup = (): void => {
+    const rect = button.current?.getBoundingClientRect();
+    if (rect) setAnchor({ left: Math.max(4, Math.min(rect.left, window.innerWidth - 258)), bottom: window.innerHeight - rect.top + 4, maxHeight: Math.max(180, rect.top - 12) });
+    setQuery('');
+    setActive(0);
+    setOpen(true);
+  };
+
+  const choose = (program: number | undefined): void => {
+    setOpen(false);
+    onChange(program);
+    button.current?.blur();
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>): void => {
+    const action = mapListNavigationKey(e);
+    if (action === 'next') {
+      e.preventDefault();
+      setActive((a) => Math.min(entries.length - 1, a + 1));
+    } else if (action === 'previous') {
+      e.preventDefault();
+      setActive((a) => Math.max(0, a - 1));
+    } else if (action === 'choose') {
+      e.preventDefault();
+      // With a search the first sound found is highlighted; without one, "automatic" or the entry the arrows moved to.
+      const entry = entries[Math.min(active, entries.length - 1)];
+      if (entry) choose(entry.program);
+    } else if (action === 'close') {
+      e.preventDefault();
+      setOpen(false);
+      button.current?.focus();
+    }
+    // The program has keys of its own (entering notes): while the search box has the focus they stay out of it.
+    e.stopPropagation();
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        ref={button}
+        className="mx-sound"
+        data-testid={`mixer-sound-${partId}`}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={t('mixer.sound')}
+        title={`${t('mixer.sound')}: ${label}`}
+        onClick={() => (open ? setOpen(false) : openPopup())}
+      >
+        {label}
+      </button>
+      {open && (
+        <div
+          ref={popup}
+          className="mx-pop"
+          data-testid={`mixer-sound-popup-${partId}`}
+          style={anchor ? { left: anchor.left, bottom: anchor.bottom, maxHeight: anchor.maxHeight } : { left: 8, bottom: 8, maxHeight: 320 }}
+        >
+          <input
+            type="search"
+            className="mx-pop-search"
+            data-testid={`mixer-sound-search-${partId}`}
+            placeholder={t('mixer.soundSearch')}
+            aria-label={t('mixer.soundSearch')}
+            autoFocus
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              // While searching, the first sound found is highlighted; "automatic" is one key up.
+              setActive(e.target.value.trim() === '' ? 0 : 1);
+            }}
+            onKeyDown={onKeyDown}
+          />
+          <div className="mx-pop-list" role="listbox" aria-label={t('mixer.sound')}>
+            {entries.map((entry, index) => {
+              const selected = entry.program === sound;
+              const classes = ['mx-opt', index === active ? 'mx-active' : '', selected ? 'mx-selected' : '', entry.program === undefined ? 'mx-auto' : ''].filter(Boolean).join(' ');
+              return (
+                <button
+                  key={entry.program ?? 'auto'}
+                  type="button"
+                  role="option"
+                  aria-selected={selected}
+                  className={classes}
+                  data-testid={`mixer-sound-option-${partId}-${entry.program ?? 'auto'}`}
+                  onMouseEnter={() => setActive(index)}
+                  onClick={() => choose(entry.program)}
+                >
+                  {entry.text}
+                </button>
+              );
+            })}
+            {entries.length === 1 && query.trim() !== '' && <div className="mx-pop-empty">{t('mixer.soundNone')}</div>}
+          </div>
+        </div>
+      )}
+    </>
+  );
+};
+
 /** The mixer panel (M13-3c): one vertical strip per part, then the metronome and the master. Docked below the score. */
 export const MixerDock: React.FC<MixerDockProps> = ({ open, parts, mixer, onMixerChange, onPartSoundChange, onPartPanChange, levels = NO_LEVELS, metronome, master, onClose }) => {
   const { t } = useI18n();
@@ -180,25 +330,7 @@ export const MixerDock: React.FC<MixerDockProps> = ({ open, parts, mixer, onMixe
         return (
           <div key={p.id} data-testid={`mixer-row-${p.id}`} className={audible ? 'mx-strip' : 'mx-strip mx-silent'}>
             {onPartSoundChange ? (
-              <select
-                className="mx-sound"
-                data-testid={`mixer-sound-${p.id}`}
-                aria-label={t('mixer.sound')}
-                title={`${t('mixer.sound')}: ${p.sound === undefined ? t('mixer.soundAuto', { name: p.autoSound === undefined ? '' : gmProgramName(p.autoSound) }) : gmProgramName(p.sound)}`}
-                value={p.sound === undefined ? '' : String(p.sound)}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  e.target.blur();
-                  onPartSoundChange(p.id, value === '' ? undefined : parseInt(value, 10));
-                }}
-              >
-                <option value="">{t('mixer.soundAuto', { name: p.autoSound === undefined ? '' : gmProgramName(p.autoSound) })}</option>
-                {GM_PROGRAM_NAMES.map((name, program) => (
-                  <option key={program} value={String(program)}>
-                    {name}
-                  </option>
-                ))}
-              </select>
+              <SoundPicker partId={p.id} sound={p.sound} autoSound={p.autoSound} onChange={(sound) => onPartSoundChange(p.id, sound)} />
             ) : (
               <div className="mx-spacer" />
             )}
@@ -229,7 +361,13 @@ export const MixerDock: React.FC<MixerDockProps> = ({ open, parts, mixer, onMixe
 
       {metronome && (
         <div data-testid="mixer-metronome" className="mx-strip mx-narrow">
-          <div className="mx-spacer" />
+          {metronome.soundLabel ? (
+            <div className="mx-label" data-testid="mixer-metronome-sound" title={metronome.soundLabel}>
+              {metronome.soundLabel}
+            </div>
+          ) : (
+            <div className="mx-spacer" />
+          )}
           <div className="mx-row" />
           <div className="mx-faders">
             <Fader value={metronome.level} testId="mixer-metronome-volume" title={t('mixer.metronomeVolume')} onChange={(percent) => metronome.onLevelChange(percent / 100)} />
@@ -245,7 +383,13 @@ export const MixerDock: React.FC<MixerDockProps> = ({ open, parts, mixer, onMixe
 
       {master && (
         <div data-testid="mixer-master" className="mx-strip mx-narrow">
-          <div className="mx-spacer" />
+          {master.soundLabel ? (
+            <div className="mx-label" data-testid="mixer-master-sound" title={master.soundLabel}>
+              {master.soundLabel}
+            </div>
+          ) : (
+            <div className="mx-spacer" />
+          )}
           <div className="mx-row" />
           <div className="mx-faders">
             <Fader value={master.volume} testId="mixer-master-volume" title={t('toolbar.volume')} onChange={(percent) => master.onVolumeChange(percent / 100)} />

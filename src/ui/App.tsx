@@ -438,6 +438,14 @@ const EditorShell: React.FC = () => {
     return res;
   }, [activeStaffMeasure]);
 
+  // The names on top of the metronome and master strips: the click sound and the sound source in use (M13-3c-6).
+  const mixerSoundLabels = useMemo(() => {
+    if (!soundSettings) return undefined;
+    const builtin = soundSettings.source.kind === 'builtin' || soundSettings.status.phase === 'fallback';
+    const source = builtin ? t('toolbar.soundBuiltin') : soundSettings.source.kind === 'custom' ? (soundSettings.customName ?? t('toolbar.sound')) : 'MuseScore General';
+    return { click: builtin ? t('mixer.clickTone') : t('mixer.clickSound'), source };
+  }, [soundSettings, t]);
+
   const mixerParts = useMemo(
     () => score.parts.map((p) => ({ id: p.id, name: p.name, sound: p.sound, pan: p.pan, autoSound: autoProgram(p) })),
     [score.parts]
@@ -709,8 +717,9 @@ const EditorShell: React.FC = () => {
           level: practice.metronomeLevel ?? 1,
           onToggle: () => setPractice({ ...practice, metronome: !practice.metronome }),
           onLevelChange: (level) => setPractice({ ...practice, metronomeLevel: level }),
+          soundLabel: mixerSoundLabels?.click,
         }}
-        master={{ volume, muted: isMuted, onVolumeChange: handleVolumeChange, onToggleMute: handleToggleMute }}
+        master={{ volume, muted: isMuted, onVolumeChange: handleVolumeChange, onToggleMute: handleToggleMute, soundLabel: mixerSoundLabels?.source }}
         onClose={() => setIsMixerOpen(false)}
       />
 

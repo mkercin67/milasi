@@ -91,4 +91,18 @@ describe('M13-3c-4 mixer panel with strips', () => {
     expect(tr).toContain('Pan (çift tık: orta)');
     expect(render('en', { master: { volume: 1, muted: false, onVolumeChange: noop, onToggleMute: noop } })).toContain('Master');
   });
+
+  it('MD7: the metronome and master strips name their sound when they are told to, and keep an empty box otherwise', () => {
+    const metronome = (soundLabel?: string): MixerDockProps['metronome'] => ({ on: false, level: 1, onToggle: noop, onLevelChange: noop, soundLabel });
+    const master = (soundLabel?: string): MixerDockProps['master'] => ({ volume: 1, muted: false, onVolumeChange: noop, onToggleMute: noop, soundLabel });
+    const named = render('en', { metronome: metronome('Wood block'), master: master('MuseScore General') });
+    expect(named).toContain('data-testid="mixer-metronome-sound"');
+    expect(named).toContain('>Wood block</div>');
+    expect(named).toContain('data-testid="mixer-master-sound"');
+    expect(named).toContain('>MuseScore General</div>');
+    const plain = render('en', { metronome: metronome(), master: master() });
+    expect(plain).not.toContain('mixer-metronome-sound');
+    expect(plain).not.toContain('mixer-master-sound');
+    expect(plain).toContain('mx-spacer');
+  });
 });
