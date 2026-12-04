@@ -12,6 +12,11 @@ ScoreForge uses third-party open-source libraries and digital assets. This docum
 | **react** | 18.3.1 | MIT | (c) Meta Platforms, Inc. and affiliates | UI rendering engine |
 | **react-dom** | 18.3.1 | MIT | (c) Meta Platforms, Inc. and affiliates | DOM bindings for React |
 | **immer** | 10.2.0 | MIT | (c) 2017 Michel Weststrate | Immutable score state manipulation with structural sharing |
+| **spessasynth_lib** | 4.4.12 | Apache-2.0 | (c) spessasus | SoundFont player (AudioWorklet), playback of MuseScore General and user SoundFonts |
+| **spessasynth_core** | 4.4.15 | Apache-2.0 | (c) spessasus | SoundFont synthesizer core (offline WAV rendering; also used by the library) |
+| **stb-vorbis** | 0.0.8 | Apache-2.0 | (c) spessasus (WebAssembly build of stb_vorbis by Sean Barrett, public domain or MIT) | Ogg Vorbis decoding of SoundFont 3 samples (transitive via spessasynth_core) |
+| **fflate** | 0.8.3 | MIT | (c) Arjun Barrett | Compression (transitive via spessasynth_core) |
+| **MuseScore_General.sf3** (asset) | 0.2 | MIT | (c) Frank Wen 2000-02, Michael Cowgill 2014-17, S. Christian Collins 2018-20, Ethan Winer 2002, Michael Schorsch 2016 | Standard sound of playback; licence text in `public/soundfonts/MuseScore_General_License.md`; details in `docs/THIRD_PARTY.md` |
 | **tone** | 15.1.22 | MIT | (c) Yotam Mann | Web Audio playback, scheduling, and polyphonic synthesis |
 | **standardized-audio-context** | 25.3.77 | MIT | (c) Christoph Guttandin | Cross-browser Web Audio API normalization (transitive via tone) |
 | **automation-events** | 7.1.19 | MIT | (c) Christoph Guttandin | Web Audio parameter automation curves (transitive via tone) |
