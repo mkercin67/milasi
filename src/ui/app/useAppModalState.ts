@@ -13,6 +13,7 @@ import {
   setRepeatEnd,
   setRepeatStart,
   setScoreMetadata,
+  setScoreTuning,
   setSystemBreak,
   setTempo,
   setTimeSignature,
@@ -51,6 +52,8 @@ export function useAppModalState({
   const [scoreSubtitleInput, setScoreSubtitleInput] = useState<string>(score.meta.subtitle || '');
   const [scoreComposerInput, setScoreComposerInput] = useState<string>(score.meta.composer || '');
   const [scoreArrangerInput, setScoreArrangerInput] = useState<string>(score.meta.arranger || '');
+  /** The AEU tuning box of the score information dialog (M15-8). */
+  const [scoreTuningInput, setScoreTuningInput] = useState<boolean>(score.meta.tuning === 'aeu');
   const [scoreBeamGroupingInput, setScoreBeamGroupingInput] = useState<BeamGroupingMode>(
     score.layoutSettings?.beamGrouping ?? 'beat'
   );
@@ -114,9 +117,14 @@ export function useAppModalState({
     if (scoreBeamGroupingInput !== (score.layoutSettings?.beamGrouping ?? 'beat')) {
       executeCommand(setBeamGrouping(scoreBeamGroupingInput));
     }
+    if (scoreTuningInput !== (score.meta.tuning === 'aeu')) {
+      executeCommand(setScoreTuning(scoreTuningInput ? 'aeu' : undefined));
+    }
     setIsScoreInfoOpen(false);
   }, [
     executeCommand,
+    score.meta.tuning,
+    scoreTuningInput,
     score.layoutSettings?.beamGrouping,
     scoreTitleInput,
     scoreSubtitleInput,
@@ -131,8 +139,10 @@ export function useAppModalState({
     setScoreComposerInput(score.meta.composer || '');
     setScoreArrangerInput(score.meta.arranger || '');
     setScoreBeamGroupingInput(score.layoutSettings?.beamGrouping ?? 'beat');
+    setScoreTuningInput(score.meta.tuning === 'aeu');
     setIsScoreInfoOpen(true);
   }, [
+    score.meta.tuning,
     score.meta.title,
     score.meta.subtitle,
     score.meta.composer,
@@ -353,6 +363,8 @@ export function useAppModalState({
     setScoreArrangerInput,
     scoreBeamGroupingInput,
     setScoreBeamGroupingInput,
+    scoreTuningInput,
+    setScoreTuningInput,
     isPartsModalOpen,
     setIsPartsModalOpen,
     isClefModalOpen,

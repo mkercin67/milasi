@@ -39,6 +39,22 @@ export function setScoreMetadata(
 }
 
 /**
+ * Sets the tuning of the score (M15-8): 'aeu' makes the plain sharp sound as 4 komas and the plain flat as 5 komas;
+ * undefined is equal temperament and is stored as an absent field so old files stay byte-identical.
+ */
+export function setScoreTuning(tuning: 'aeu' | undefined): Command {
+  return {
+    name: 'setScoreTuning',
+    apply(score: Score): Score {
+      return produce(score, (draft) => {
+        if (tuning === 'aeu') draft.meta.tuning = 'aeu';
+        else delete draft.meta.tuning;
+      });
+    },
+  };
+}
+
+/**
  * Sets how eighth-note runs are beamed for the whole score (M7b-7).
  * 'beat' is the default and is stored as an absent field so old files stay byte-identical.
  */

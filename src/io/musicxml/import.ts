@@ -51,6 +51,7 @@ import { decomposeTicksToRests, durationTicks, measureTicks, PPQ } from '../../c
 import { validateScore } from '../../core/validate';
 import { readZip, ZipError } from '../zip';
 import { readKeyAlters, readXmlAlter, type XmlAlter } from './keyAltersXml';
+import { alterToKoma } from '../../turkish/koma';
 import type { KeyAlters } from '../../core/pitch';
 import { findChild, findChildren, parseXml, textContent, XmlError, type XmlElement } from '../xml/xml';
 
@@ -1065,11 +1066,13 @@ export function importMusicXml(text: string): ImportResult {
   };
   const title = str(findChild(findChild(root, 'work') ?? EMPTY, 'work-title')) || str(findChild(root, 'movement-title')) || credit('title') || 'Untitled Score';
   const subtitle = credit('subtitle');
+  const tuningField = findChildren(findChild(identification ?? EMPTY, 'miscellaneous') ?? EMPTY, 'miscellaneous-field').find((f) => f.attrs.name === 'milasi-tuning');
+  const tuning = tuningField && str(tuningField) === 'aeu' ? ('aeu' as const) : undefined;
   const arranger = creator('arranger') || credit('arranger');
   const score = {
     schemaVersion: 7,
     id: newId(),
-    meta: { title, composer: creator('composer') || credit('composer'), ...(subtitle ? { subtitle } : {}), ...(arranger ? { arranger } : {}) },
+    meta: { title, composer: creator('composer') || credit('composer'), ...(subtitle ? { subtitle } : {}), ...(arranger ? { arranger } : {}), ...(tuning ? { tuning } : {}) },
     parts,
     measures,
     groups,
@@ -1077,6 +1080,14 @@ export function importMusicXml(text: string): ImportResult {
   } as unknown as Score;
   const pageSetup = pageSetupFrom(findChild(root, 'defaults'), rep);
   if (pageSetup) score.pageSetup = pageSetup;
+
+  // A file with koma signs and no tuning of its own: the plain sharp and flat stay a semitone; tell the owner (M15-8)
+  if (!tuning) {
+    const hasKoma =
+      measures.some((m) => m.keyAlters !== undefined) ||
+      parts.some((pt) => pt.staves.some((st) => Object.values(st.measures).some((sm) => sm.voices.some((v) => v.events.some((e) => e.kind === 'note' && e.pitches.some((p) => alterToKoma(p.alter) !== undefined))))));
+    if (hasKoma) rep.add('tuning-hint');
+  }
 
   for (const p of validateScore(score) as Array<{ severity?: string; code?: string }>) {
     if (p.severity === 'error') rep.add('invalid-result', undefined, p.code);

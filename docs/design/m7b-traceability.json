@@ -6006,5 +6006,45 @@
     "testFile": "tests/turkish/m15_tuning.test.ts",
     "testName": "TA8: the JSON file keeps the tuning, and an old file without it stays as it was",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B752",
+    "description": "M15-8b setScoreTuning sets and clears",
+    "codeLocation": "src/core/structureCommands.ts",
+    "testFile": "tests/turkish/m15_tuning_ui.test.tsx",
+    "testName": "TB1: setScoreTuning sets and clears the tuning, leaves the old score unchanged, and clearing leaves no field",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B753",
+    "description": "M15-8b saving the dialog keeps the tuning",
+    "codeLocation": "src/core/structureCommands.ts",
+    "testFile": "tests/turkish/m15_tuning_ui.test.tsx",
+    "testName": "TB2: saving the title and names of the dialog keeps the tuning",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B754",
+    "description": "M15-8b the tuning box of the score information dialog",
+    "codeLocation": "src/ui/app/modals/ScoreInfoModal.tsx",
+    "testFile": "tests/turkish/m15_tuning_ui.test.tsx",
+    "testName": "TB3: the dialog shows the tuning box only with the Turkish tools on, or when the score already has the tuning, in both languages",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B755",
+    "description": "M15-8b MusicXML field milasi-tuning",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/turkish/m15_tuning_ui.test.tsx",
+    "testName": "TB4: MusicXML writes the tuning as a program field and reads it back; a score with no tuning writes nothing",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B756",
+    "description": "M15-8b import report hint for koma files",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/turkish/m15_tuning_ui.test.tsx",
+    "testName": "TB5: a file with koma signs and no tuning gets the hint in the import report; with the tuning, or without koma, it does not",
+    "status": "DONE"
   }
 ]

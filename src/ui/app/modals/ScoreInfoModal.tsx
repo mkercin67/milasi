@@ -16,6 +16,10 @@ export interface ScoreInfoModalProps {
   setArranger: (val: string) => void;
   beamGrouping: BeamGroupingMode;
   setBeamGrouping: (val: BeamGroupingMode) => void;
+  /** AEU tuning of the score (M15-8); the box shows with the Turkish tools on, or when the score already has it. */
+  tuningAeu?: boolean;
+  setTuningAeu?: (val: boolean) => void;
+  showTuning?: boolean;
   onSave: () => void;
 }
 
@@ -32,6 +36,9 @@ export const ScoreInfoModal: React.FC<ScoreInfoModalProps> = ({
   setArranger,
   beamGrouping,
   setBeamGrouping,
+  tuningAeu = false,
+  setTuningAeu,
+  showTuning = false,
   onSave,
 }) => {
   const { t } = useI18n();
@@ -157,6 +164,15 @@ export const ScoreInfoModal: React.FC<ScoreInfoModalProps> = ({
             <option value="half-bar">{t('dialog.scoreInfo.beamGrouping.halfBar')}</option>
           </select>
         </div>
+        {(showTuning || tuningAeu) && setTuningAeu && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.85rem', color: '#475569', fontWeight: 500, cursor: 'pointer' }}>
+              <input type="checkbox" data-testid="checkbox-tuning-aeu" checked={tuningAeu} onChange={(e) => setTuningAeu(e.target.checked)} />
+              {t('dialog.scoreInfo.tuningAeu')}
+            </label>
+            <span style={{ fontSize: '0.78rem', color: '#64748b' }}>{t('dialog.scoreInfo.tuningAeuHint')}</span>
+          </div>
+        )}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem', marginTop: '0.5rem' }}>
           <button
             type="button"

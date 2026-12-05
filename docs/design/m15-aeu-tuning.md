@@ -1,6 +1,6 @@
 # M15-8: AEU tuning (a score setting)
 
-Status: PROPOSED 05.12.2026. Nothing is built. No code is written until the owner answers "kabul" to this note.
+Status: APPROVED 05.12.2026 (owner "kabul"). M15-8a built (CI #225 green): `src/turkish/tuning.ts`, `pitchToMidi` parameter, schedule, preview, MIDI, validation, tests TA1-TA8, B744-B751. M15-8b built: `setScoreTuning`, the box of the score information dialog, MusicXML field, import hint, tests TB1-TB5, B752-B756; the owner checks the sound by ear.
 Follows Decision 6 of `m15-turkish-koma.md` ("possible later: a score-level flag, needs its own note").
 
 ## Goal

@@ -47,6 +47,8 @@ export interface AppModalsProps {
   setScoreComposerInput: (val: string) => void;
   scoreArrangerInput: string;
   setScoreArrangerInput: (val: string) => void;
+  scoreTuningInput: boolean;
+  setScoreTuningInput: (val: boolean) => void;
   scoreBeamGroupingInput: BeamGroupingMode;
   setScoreBeamGroupingInput: (val: BeamGroupingMode) => void;
   handleSaveScoreInfo: () => void;
@@ -160,6 +162,8 @@ export const AppModals: React.FC<AppModalsProps> = ({
   setScoreComposerInput,
   scoreArrangerInput,
   setScoreArrangerInput,
+  scoreTuningInput,
+  setScoreTuningInput,
   scoreBeamGroupingInput,
   setScoreBeamGroupingInput,
   handleSaveScoreInfo,
@@ -264,6 +268,9 @@ export const AppModals: React.FC<AppModalsProps> = ({
         setArranger={setScoreArrangerInput}
         beamGrouping={scoreBeamGroupingInput}
         setBeamGrouping={setScoreBeamGroupingInput}
+        tuningAeu={scoreTuningInput}
+        setTuningAeu={setScoreTuningInput}
+        showTuning={turkishTools}
         onSave={handleSaveScoreInfo}
       />
 

@@ -48,7 +48,8 @@ describe('M15-6: acceptance of the Rast phrase', () => {
     rastNotes(back.score).forEach((n, i) => expect(sameAlter(n.pitches[0].alter, rastNotes(score)[i].pitches[0].alter)).toBe(true));
     expect(back.score.measures.every((m) => m.keyAlters !== undefined && sameAlter(m.keyAlters.B ?? 0, -KOMA_SEMITONES) && m.keyAlters.F === 1)).toBe(true);
     // the only report is the note that a half-step key value is read as one koma
-    expect(back.issues.every((i) => i.code === 'koma-interpretation')).toBe(true);
+    // and the hint that the plain sharp and flat are a semitone while no AEU tuning is set (M15-8)
+    expect(back.issues.every((i) => i.code === 'koma-interpretation' || i.code === 'tuning-hint')).toBe(true);
   });
 
   it('RA4: the koma flat B sounds 22 cents below B, the other notes are in tune, and the MIDI file carries the bend', () => {

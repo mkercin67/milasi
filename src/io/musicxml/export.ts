@@ -729,7 +729,8 @@ export function scoreToMusicXml(score: Score): XmlElement {
     {},
     score.meta.composer ? leaf('creator', score.meta.composer, { type: 'composer' }) : undefined,
     score.meta.arranger ? leaf('creator', score.meta.arranger, { type: 'arranger' }) : undefined,
-    el('encoding', {}, leaf('software', 'MiLaSi'))
+    el('encoding', {}, leaf('software', 'MiLaSi')),
+    score.meta.tuning ? el('miscellaneous', {}, leaf('miscellaneous-field', score.meta.tuning, { name: 'milasi-tuning' })) : undefined
   );
   return el(
     'score-partwise',
