@@ -5910,5 +5910,37 @@
     "testFile": "tests/turkish/m15_key_alters.test.tsx",
     "testName": "KA17: with a standard key nothing changes: a note with no alter is natural, even after a sharp in the same bar",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B740",
+    "description": "M15-6 the Rast phrase is valid with the Rast key and koma B, sharp F",
+    "codeLocation": "tests/fixtures/rastOrnekOriginal.ts",
+    "testFile": "tests/turkish/m15_acceptance.test.ts",
+    "testName": "RA1: the phrase is valid, has the Rast key signature in every measure and every B is a koma flat, every F a sharp",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B741",
+    "description": "M15-6 key signature drawn once, no accidental on any note",
+    "codeLocation": "src/layout/keySignature.ts",
+    "testFile": "tests/turkish/m15_acceptance.test.ts",
+    "testName": "RA2: the layout draws the koma flat and the sharp once in the key signature and no accidental on any note",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B742",
+    "description": "M15-6 JSON and MusicXML round trip of the Rast phrase",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/turkish/m15_acceptance.test.ts",
+    "testName": "RA3: the JSON file and MusicXML bring back the same pitches and the same key signature",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B743",
+    "description": "M15-6 the koma flat B plays 22 cents low and the MIDI file has the bend",
+    "codeLocation": "src/playback/schedule.ts",
+    "testFile": "tests/turkish/m15_acceptance.test.ts",
+    "testName": "RA4: the koma flat B sounds 22 cents below B, the other notes are in tune, and the MIDI file carries the bend",
+    "status": "DONE"
   }
 ]

@@ -33,7 +33,8 @@ export function readXmlAlter(a: number, round = false): XmlAlter {
   const k = Math.round(a / KOMA_SEMITONES);
   const count = Math.abs(k);
   if (KOMA_COUNTS.includes(count) && Math.abs(a - k * KOMA_SEMITONES) <= 0.01 * count + 0.01) {
-    return { alter: komaToAlter(k), interpreted: true };
+    // an exact koma value (what MiLaSi writes itself) is not an approximation
+    return { alter: komaToAlter(k), interpreted: Math.abs(a - k * KOMA_SEMITONES) > 1e-6 };
   }
   if (round) return { alter: Math.max(-2, Math.min(2, Math.round(a) || 0)), interpreted: false, rounded: true };
   return { interpreted: false };
