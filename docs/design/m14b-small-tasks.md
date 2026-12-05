@@ -1,0 +1,31 @@
+# Small tasks before M15 (M14b), design for approval
+
+Status: PROPOSED 05.12.2026. Five small items that were left open on purpose; each is separate and can be built and checked alone.
+
+## 1. About dialog ("Hakkında")
+- Today the MuseScore General credit is only a tooltip of the sound list. A new "Hakkında" button (toolbar, end of the top row) opens a dialog with: program name and version (read from `package.json` at build time), "Melodic Layout Studio", licence GPL-3.0-or-later, the repository address, the owner's name, the dedication line (text decided by the owner), and the list of third-party parts with licences (MuseScore General, Bravura, spessasynth, Tone.js, React, immer). The list is written from `THIRD_PARTY_LICENSES.md`; a test checks that every package named there is in the dialog.
+- Turkish and English texts; closes with Esc.
+
+## 2. First play: loading indicator
+- Today the first play waits 8-10 s with only a small message in the settings row, which can be out of sight.
+- D1: the SoundFont starts loading in the background when the program is idle after opening (it needs no click), so most of the time it is ready when "Çal" is pressed.
+- D2: while loading, the "Çal" button shows "Ses yükleniyor %nn" with a thin progress bar under the transport row; if "Çal" is pressed before the end, playback starts by itself when the sound is ready (no second press).
+- D3: nothing changes for the built-in synth choice or a custom file; a failed load keeps the existing fallback message.
+
+## 3. Bundle size (main chunk is now about 2.4 MB)
+- Split by loading on demand: the audio engine (spessasynth, Tone.js) on first play or export, the file formats (MusicXML, ABC, MIDI, zip) on first open or save, print/PDF, and the gallery and diagnostics pages. The editor itself stays in the main chunk.
+- Goal: main chunk under 1.2 MB without a change in behaviour. The size is written to `docs/KNOWN_ISSUES.md` with the new figure. Tests do not change; the build warning goes away.
+
+## 4. Static SVG renderer gap
+- KNOWN_ISSUES says the static renderer omits ornaments, fermatas and tuplet numbers. The renderer draws layout items generically, so this may already be closed. First step: a test that renders a score with an ornament, a fermata, a tuplet, a pedal and figures and checks the glyphs are in the SVG. If something is missing it is added; if not, the sentence is removed from KNOWN_ISSUES.
+
+## 5. Pedal style box
+- Choosing a style in the box also changes the style of the pedal(s) under the selection (`setPedalStyle`); with no pedal under the selection it only sets the style for the next pedal, as now. One undo step.
+
+## Order and tests
+- Order: 5, 4, 1, 2, 3 (small and safe first, the bundle split last because it touches the build). Each item gets its own tests and traceability rows (B679 and up), and one commit.
+
+## Decisions I need
+1. About dialog: the dedication line (for example "Kızım Melis için yapıldı") and the owner name as it should appear.
+2. D1: background loading of the 36 MB sound at start (recommended), or only when "Çal" is first pressed.
+3. Bundle: code splitting as described (recommended).
