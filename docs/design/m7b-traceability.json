@@ -6094,5 +6094,37 @@
     "testFile": "tests/io/m15_percussion_import.test.ts",
     "testName": "PI6: the JSON file keeps the drum key",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B763",
+    "description": "M15-9b a drum part plays its key on channel 9",
+    "codeLocation": "src/playback/schedule.ts",
+    "testFile": "tests/playback/m15_drum_playback.test.ts",
+    "testName": "DP1: every note of a drum part is its key on channel 9, whatever its pitch, with no detune",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B764",
+    "description": "M15-9b no ornaments on drum notes",
+    "codeLocation": "src/playback/schedule.ts",
+    "testFile": "tests/playback/m15_drum_playback.test.ts",
+    "testName": "DP2: an ornament on a drum note is not played as a trill: one note for the half note",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B765",
+    "description": "M15-9b MIDI file drum channel",
+    "codeLocation": "src/playback/midiExport.ts",
+    "testFile": "tests/playback/m15_drum_playback.test.ts",
+    "testName": "DP3: the MIDI file has the drum key on channel 9 (0x99) and nothing of the part on its own channel",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B766",
+    "description": "M15-9b normal parts unchanged",
+    "codeLocation": "src/playback/schedule.ts",
+    "testFile": "tests/playback/m15_drum_playback.test.ts",
+    "testName": "DP4: a normal part is untouched: its own channel, its own pitches",
+    "status": "DONE"
   }
 ]

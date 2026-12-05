@@ -116,13 +116,15 @@ export function exportMidi(score: Score): Uint8Array {
   const tracks: number[][] = [track(meta, totalTicks)];
   for (const part of score.parts) {
     const evs: Ev[] = [nameEvent(part.name)];
-    if (part.midiChannel !== 9) evs.push({ tick: 0, order: 1, bytes: [0xc0 | part.midiChannel, gmProgram(part)] });
+    // a single-sound percussion part (M15-9) is always on the percussion channel
+    const partChannel = part.drumKey !== undefined ? 9 : part.midiChannel;
+    if (partChannel !== 9) evs.push({ tick: 0, order: 1, bytes: [0xc0 | partChannel, gmProgram(part)] });
     let end = 0;
     for (const n of sched.notes) {
       if (n.partId !== part.id) continue;
       const on = toTick(n.startSeconds);
       const off = Math.max(on + 1, toTick(n.startSeconds + n.durationSeconds));
-      const ch = part.midiChannel & 15;
+      const ch = partChannel & 15;
       // A note off the equal-tempered pitch (the Turkish koma, M15-3) sounds on the nearest key with a pitch bend of
       // the part's channel (the default range of two semitones), which is set before the note and reset after it.
       // Notes of one part that sound together share the bend of the channel, so a chord of koma notes is approximate.
@@ -142,7 +144,7 @@ export function exportMidi(score: Score): Uint8Array {
     // Piano pedal (M14-4): controller 64, 127 down and 0 up; at a change the up comes before the next down.
     for (const p of sched.pedals ?? []) {
       if (p.partId !== part.id) continue;
-      const ch = part.midiChannel & 15;
+      const ch = partChannel & 15;
       const down = toTick(p.downSeconds);
       const up = Math.max(down + 1, toTick(p.upSeconds));
       evs.push({ tick: down, order: 6, bytes: [0xb0 | ch, 64, 127] });

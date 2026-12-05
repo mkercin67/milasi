@@ -243,7 +243,11 @@ export function buildSchedule(
   // 2. Process each part, staff, and voice
   for (const part of score.parts) {
     /** Notes are written pitch; a transposing instrument sounds at another pitch (M9b-4). */
-    const soundingShift = soundingOffsetSemitones(part.transposition);
+    // A single-sound percussion part (M15-9) plays its key on the percussion channel: no shift, no detune, no ornaments
+    const drumKey = part.drumKey;
+    const keyOf = (p: Pitch): { midi: number; detuneCents: number } => (drumKey !== undefined ? { midi: drumKey, detuneCents: 0 } : pitchToMidi(p, tuning));
+    const partChannel = drumKey !== undefined ? 9 : part.midiChannel;
+    const soundingShift = drumKey !== undefined ? 0 : soundingOffsetSemitones(part.transposition);
     const stringInstrument = timbreFamily(part.instrument ?? 'default') === 'strings';
     for (const staff of part.staves) {
       // Collect event IDs under slurs on this staff for legato playback
@@ -441,7 +445,7 @@ export function buildSchedule(
                   let graceStart = evStartSeconds;
                   for (let gIdx = 0; gIdx < ev.graces.length; gIdx++) {
                     const gSeconds = lengths[gIdx] * secondsPerTick;
-                    const { midi: gMidi, detuneCents: gDetune } = pitchToMidi(ev.graces[gIdx].pitch, tuning);
+                    const { midi: gMidi, detuneCents: gDetune } = keyOf(ev.graces[gIdx].pitch);
                     const gSounding = gMidi + soundingShift;
                     scheduledNotes.push({
                       eventId: ev.id,
@@ -451,7 +455,7 @@ export function buildSchedule(
                       startSeconds: graceStart,
                       durationSeconds: gSeconds,
                       velocity: noteVelocity,
-                      midiChannel: part.midiChannel,
+                      midiChannel: partChannel,
                       ...styleField,
                     });
                     graceStart += gSeconds;
@@ -463,9 +467,9 @@ export function buildSchedule(
                 // Not on a tied note and not together with grace notes (v1).
                 let ornamentIndex = -1;
                 let ornamentGroup: ReturnType<typeof ornamentNotes> = null;
-                if (ev.ornament && !ev.tiedToNext && graceSeconds === 0 && ev.pitches.length > 0) {
+                if (ev.ornament && drumKey === undefined && !ev.tiedToNext && graceSeconds === 0 && ev.pitches.length > 0) {
                   ornamentIndex = ev.pitches.reduce(
-                    (best, p, i) => (pitchToMidi(p, tuning).midi > pitchToMidi(ev.pitches[best], tuning).midi ? i : best),
+                    (best, p, i) => (keyOf(p).midi > keyOf(ev.pitches[best]).midi ? i : best),
                     0
                   );
                   ornamentGroup = ornamentNotes(
@@ -481,7 +485,7 @@ export function buildSchedule(
                   const pitch = ev.pitches[pIdx];
                   if (pIdx === ornamentIndex && ornamentGroup) {
                     ornamentGroup.forEach((sub, subIdx) => {
-                      const { midi: subWritten, detuneCents: subDetune } = pitchToMidi(sub.pitch, tuning);
+                      const { midi: subWritten, detuneCents: subDetune } = keyOf(sub.pitch);
                       const subStart = evStartSeconds + sub.startTick * secondsPerTick;
                       const isLast = subIdx === ornamentGroup!.length - 1;
                       scheduledNotes.push({
@@ -494,13 +498,13 @@ export function buildSchedule(
                           ? Math.max(0.02, evStartSeconds + soundingDuration - subStart)
                           : sub.durationTicks * secondsPerTick,
                         velocity: noteVelocity,
-                        midiChannel: part.midiChannel,
+                        midiChannel: partChannel,
                         ...styleField,
                       });
                     });
                     continue;
                   }
-                  const { midi: written, detuneCents } = pitchToMidi(pitch, tuning);
+                  const { midi: written, detuneCents } = keyOf(pitch);
                   const midi = written + soundingShift;
                   const scheduled: ScheduledNote = {
                     eventId: ev.tiedToNext ? [ev.id] : ev.id,
@@ -511,7 +515,7 @@ export function buildSchedule(
                     durationSeconds:
                       graceSeconds > 0 ? Math.max(0.02, soundingDuration - graceSeconds) : soundingDuration,
                     velocity: noteVelocity,
-                    midiChannel: part.midiChannel,
+                    midiChannel: partChannel,
                     ...styleField,
                   };
                   scheduledNotes.push(scheduled);
