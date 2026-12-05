@@ -5774,5 +5774,101 @@
     "testFile": "tests/playback/m15_koma_midi.test.ts",
     "testName": "KM2: plain notes have no pitch bend in the file",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B723",
+    "description": "M15-5 the Rast signature and the lookup that prefers keyAlters",
+    "codeLocation": "src/core/pitch.ts",
+    "testFile": "tests/turkish/m15_key_alters.test.tsx",
+    "testName": "KA1: the Rast signature is B koma flat and F bakiye sharp, and the lookup uses it instead of the fifths",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B724",
+    "description": "M15-5 custom key signature drawn with koma and sharp signs",
+    "codeLocation": "src/layout/keySignature.ts",
+    "testFile": "tests/turkish/m15_key_alters.test.tsx",
+    "testName": "KA2: the key signature is drawn with a koma flat and a sharp, and the note B needs no sign of its own",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B725",
+    "description": "M15-5 tracker uses the custom signature",
+    "codeLocation": "src/layout/accidentals.ts",
+    "testFile": "tests/turkish/m15_key_alters.test.tsx",
+    "testName": "KA3: the tracker asks for a natural on B when the signature has a koma flat there, and for no sign on F sharp",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B726",
+    "description": "M15-5 note entry, staff click and ornament neighbour take the signature",
+    "codeLocation": "src/core/input.ts",
+    "testFile": "tests/turkish/m15_key_alters.test.tsx",
+    "testName": "KA4: typing a letter, clicking a staff position and an ornament neighbour take the signature",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B727",
+    "description": "M15-5 setKeyAlters and setKeySignature clearing it",
+    "codeLocation": "src/core/structureCommands.ts",
+    "testFile": "tests/turkish/m15_key_alters.test.tsx",
+    "testName": "KA5: setKeyAlters from here changes only the later measures; setKeySignature takes the custom signature away again",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B728",
+    "description": "M15-5 transposing staff ignores the custom signature",
+    "codeLocation": "src/core/transposition.ts",
+    "testFile": "tests/turkish/m15_key_alters.test.tsx",
+    "testName": "KA6: a transposing staff ignores the custom signature",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B729",
+    "description": "M15-5 validation of keyAlters",
+    "codeLocation": "src/core/validate.ts",
+    "testFile": "tests/turkish/m15_key_alters.test.tsx",
+    "testName": "KA7: validation accepts a good signature and flags a bad one",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B730",
+    "description": "M15-5 MusicXML key-step/key-alter round trip",
+    "codeLocation": "src/io/musicxml/keyAltersXml.ts",
+    "testFile": "tests/turkish/m15_key_alters.test.tsx",
+    "testName": "KA8: MusicXML writes key-step and key-alter (one koma as -0.5) and reads them back as the same signature",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B731",
+    "description": "M15-5 standard keys still written as fifths",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/turkish/m15_key_alters.test.tsx",
+    "testName": "KA9: a standard key is still written as fifths and a file without custom keys has no koma note",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B732",
+    "description": "M15-5 makam list with Rast",
+    "codeLocation": "src/turkish/makamKeys.ts",
+    "testFile": "tests/turkish/m15_key_alters.test.tsx",
+    "testName": "KA10: the makam list names Rast and finds it again from a signature",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B733",
+    "description": "M15-5 makam list in the key dialog only with the Turkish tools on",
+    "codeLocation": "src/ui/app/modals/KeySigModal.tsx",
+    "testFile": "tests/turkish/m15_key_alters.test.tsx",
+    "testName": "KA11: the key dialog shows the makam list only when the Turkish tools are on",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B734",
+    "description": "M15-5 koma flat note without a signature still gets its sign",
+    "codeLocation": "src/layout/layoutScore.ts",
+    "testFile": "tests/turkish/m15_key_alters.test.tsx",
+    "testName": "KA12: a note with a koma flat is not changed by a staff without a signature",
+    "status": "DONE"
   }
 ]

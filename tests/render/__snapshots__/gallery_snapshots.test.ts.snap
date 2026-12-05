@@ -1547,7 +1547,7 @@ exports[`H1 Regression Gallery: Golden Snapshot Tests > golden snapshot matches 
 `;
 
 exports[`H1 Regression Gallery: Golden Snapshot Tests > golden snapshot matches for case [koma-accidentals]: 41. Turkish Koma Accidentals (AEU) 1`] = `
-"<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -3 596 186" width="596px" height="186px" style="color: currentColor; overflow: visible; user-select: none;">
+"<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -3 632 186" width="632px" height="186px" style="color: currentColor; overflow: visible; user-select: none;">
   <defs>
     <path id="glyph-accidentalBakiyeFlat" d="M262-315C262-318 261-324 256-324C255-324 253-324 252-323C252-323 116-273 112-271C107-271 106-274 106-277C107-343 109-412 109-422C109-433 100-439 90-439C77-439 61-429 60-411C60-411 60-348 61-262C61-259 61-250 53-247L8-230C2-229-1-227-1-222L-1-172C-1-168 1-164 6-164C8-164 54-181 56-183C60-183 62-181 62-179C64-21 67 164 72 170C75 174 78 175 80 175C83 175 86 173 86 173C116 157 141 129 166 112C255 50 286-12 286-58C286-115 242-150 196-153C190-153 183-152 177-150C165-147 154-143 141-136C134-131 123-123 119-123C117-123 115-123 113-124C106-126 102-133 102-140C102-146 104-186 104-192C104-199 107-201 110-202C113-203 252-257 252-257C259-259 262-263 262-267M201 17C188 43 160 74 126 93C122 95 119 96 116 96C108 96 106 87 106 81C106 81 103 21 103-19C103-35 104-47 105-51C109-64 135-86 151-94C160-98 169-100 177-100C187-100 196-97 202-90C211-79 217-63 217-43C217-25 212-4 201 17" />
     <path id="glyph-accidentalBakiyeSharp" d="M237-118C244-121 249-129 249-135L249-206C249-211 246-214 242-214C240-214 239-214 237-213C237-213 217-205 212-204C205-204 198-209 198-217L198-339C198-345 192-350 184-350C174-350 168-345 168-339L168-209C167-199 164-186 155-180C143-173 109-159 92-155C83-155 80-167 80-175L80-295C80-301 73-306 66-306C56-306 50-301 50-295L50-160C50-146 44-136 38-133C32-130 12-122 12-122C5-120 0-112 0-106L0-35C0-29 3-26 8-26C9-26 11-27 12-27C12-27 27-33 34-37C35-37 36-38 37-38C44-38 50-28 50-20L50 79C50 90 45 99 39 102C33 104 12 113 12 113C5 115 0 123 0 129L0 200C0 206 3 209 8 209C9 209 11 208 12 208C12 208 26 202 35 199C36 198 37 198 38 198C45 198 50 209 50 214L50 337C50 343 56 348 63 348C73 348 80 343 80 337L80 198C80 185 85 178 90 176L151 151C152 151 154 150 155 150C163 150 168 162 168 168L168 293C168 299 174 304 181 304C192 304 198 299 198 293L198 151C198 143 202 131 209 128C216 125 237 117 237 117C244 114 249 106 249 100L249 29C249 24 246 21 242 21C240 21 239 21 237 22L211 32C205 32 198 26 198 14L198-79C198-86 203-105 211-108M168 45C162 65 115 85 92 85C86 85 81 83 80 80C78 76 77 54 77 30C77-1 78-36 80-44C82-61 128-82 153-82C160-82 166-80 168-76C170-71 172-46 172-19C172 8 170 36 168 45" />
@@ -1563,67 +1563,67 @@ exports[`H1 Regression Gallery: Golden Snapshot Tests > golden snapshot matches 
     <path id="glyph-timeSig4" d="M362 74L362-140C362-148 361-157 350-157C341-157 336-155 330-148L235-33C231-28 226-22 226-10L226 74L91 74C171 6 331-221 334-232C334-234 335-235 335-237C335-245 328-251 320-251C311-251 270-249 252-249C234-249 189-251 181-251C172-251 158-248 158-232C158-108 60 31 30 73L24 81C24 82 23 83 23 84C21 88 20 92 20 95C20 105 28 112 40 112L226 112L226 175C226 202 204 210 186 210C170 210 163 219 163 229C163 239 167 250 182 250L395 250C405 250 415 243 415 229C415 215 403 209 393 209C383 209 362 203 362 171L362 112L435 112C445 112 450 105 450 93C450 81 446 74 435 74" />
   </defs>
   <g data-system-index="0">
-    <line data-id="sys-0-staffline-4" x1="0" y1="151.5" x2="564.2" y2="151.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="butt" />
-    <line data-id="sys-0-staffline-3" x1="0" y1="141.5" x2="564.2" y2="141.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="butt" />
-    <line data-id="sys-0-staffline-2" x1="0" y1="131.5" x2="564.2" y2="131.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="butt" />
-    <line data-id="sys-0-staffline-1" x1="0" y1="121.5" x2="564.2" y2="121.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="butt" />
-    <line data-id="sys-0-staffline-0" x1="0" y1="111.5" x2="564.2" y2="111.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="butt" />
+    <line data-id="sys-0-staffline-4" x1="0" y1="151.5" x2="600.1999999999999" y2="151.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="butt" />
+    <line data-id="sys-0-staffline-3" x1="0" y1="141.5" x2="600.1999999999999" y2="141.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="butt" />
+    <line data-id="sys-0-staffline-2" x1="0" y1="131.5" x2="600.1999999999999" y2="131.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="butt" />
+    <line data-id="sys-0-staffline-1" x1="0" y1="121.5" x2="600.1999999999999" y2="121.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="butt" />
+    <line data-id="sys-0-staffline-0" x1="0" y1="111.5" x2="600.1999999999999" y2="111.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="butt" />
     <text data-id="header-title" x="350" y="32" fill="currentColor" text-anchor="middle" font-family="&quot;Times New Roman&quot;, Times, &quot;Liberation Serif&quot;, serif" font-size="22px" font-weight="bold">Koma Accidentals</text>
     <line data-id="sys-0-sys-start-barline" x1="0" y1="111.5" x2="0" y2="151.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="butt" />
     <use data-id="sys-0-clef-0.4" href="#glyph-gClef" transform="translate(4, 141.5) scale(0.04)" fill="currentColor" />
     <use data-id="timesig-num-0" href="#glyph-timeSig4" transform="translate(31.999999999999996, 121.5) scale(0.04)" fill="currentColor" />
     <use data-id="timesig-den-0" href="#glyph-timeSig4" transform="translate(31.999999999999996, 141.5) scale(0.04)" fill="currentColor" />
-    <use data-id="uuid-normalized-acc-0" data-event-id="uuid-normalized" href="#glyph-accidentalKomaSharp" transform="translate(49.99999999999999, 116.5) scale(0.04)" fill="currentColor" />
-    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(61.99999999999999, 116.5) scale(0.04)" fill="currentColor" />
-    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="61.99999999999999" y1="118.17999999999999" x2="61.99999999999999" y2="151.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
-    <use data-id="uuid-normalized-acc-0" data-event-id="uuid-normalized" href="#glyph-accidentalBakiyeSharp" transform="translate(90, 116.5) scale(0.04)" fill="currentColor" />
-    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(102, 116.5) scale(0.04)" fill="currentColor" />
-    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="102" y1="118.17999999999999" x2="102" y2="151.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
-    <use data-id="uuid-normalized-acc-0" data-event-id="uuid-normalized" href="#glyph-accidentalKucukMucennebSharp" transform="translate(130, 116.5) scale(0.04)" fill="currentColor" />
-    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(142, 116.5) scale(0.04)" fill="currentColor" />
-    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="142" y1="118.17999999999999" x2="142" y2="151.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
-    <use data-id="uuid-normalized-acc-0" data-event-id="uuid-normalized" href="#glyph-accidentalBuyukMucennebSharp" transform="translate(170, 116.5) scale(0.04)" fill="currentColor" />
-    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(182, 116.5) scale(0.04)" fill="currentColor" />
-    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="182" y1="118.17999999999999" x2="182" y2="151.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
-    <line data-id="barline-uuid-normalized" x1="220" y1="111.5" x2="220" y2="151.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="butt" />
-    <use data-id="uuid-normalized-acc-0" data-event-id="uuid-normalized" href="#glyph-accidentalKomaFlat" transform="translate(217.60000000000002, 116.5) scale(0.04)" fill="currentColor" />
-    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(229.60000000000002, 116.5) scale(0.04)" fill="currentColor" />
-    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="229.60000000000002" y1="118.17999999999999" x2="229.60000000000002" y2="151.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
-    <use data-id="uuid-normalized-acc-0" data-event-id="uuid-normalized" href="#glyph-accidentalBakiyeFlat" transform="translate(257.6, 116.5) scale(0.04)" fill="currentColor" />
-    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(269.6, 116.5) scale(0.04)" fill="currentColor" />
-    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="269.6" y1="118.17999999999999" x2="269.6" y2="151.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
-    <use data-id="uuid-normalized-acc-0" data-event-id="uuid-normalized" href="#glyph-accidentalKucukMucennebFlat" transform="translate(297.6, 116.5) scale(0.04)" fill="currentColor" />
-    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(309.6, 116.5) scale(0.04)" fill="currentColor" />
-    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="309.6" y1="118.17999999999999" x2="309.6" y2="151.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
-    <use data-id="uuid-normalized-acc-0" data-event-id="uuid-normalized" href="#glyph-accidentalBuyukMucennebFlat" transform="translate(337.6, 116.5) scale(0.04)" fill="currentColor" />
-    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(349.6, 116.5) scale(0.04)" fill="currentColor" />
-    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="349.6" y1="118.17999999999999" x2="349.6" y2="151.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
-    <line data-id="barline-uuid-normalized" x1="387.6" y1="111.5" x2="387.6" y2="151.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="butt" />
-    <use data-id="uuid-normalized-acc-0" data-event-id="uuid-normalized" href="#glyph-accidentalKomaFlat" transform="translate(385.19999999999993, 131.5) scale(0.04)" fill="currentColor" />
-    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(397.2, 131.5) scale(0.04)" fill="currentColor" />
-    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="397.2" y1="133.18" x2="397.2" y2="166.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
-    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(437.2, 131.5) scale(0.04)" fill="currentColor" />
-    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="437.2" y1="133.18" x2="437.2" y2="166.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
-    <use data-id="uuid-normalized-acc-0" data-event-id="uuid-normalized" href="#glyph-accidentalNatural" transform="translate(465.19999999999993, 131.5) scale(0.04)" fill="currentColor" />
-    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(477.2, 131.5) scale(0.04)" fill="currentColor" />
-    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="477.2" y1="133.18" x2="477.2" y2="166.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
-    <use data-id="uuid-normalized-acc-0" data-event-id="uuid-normalized" href="#glyph-accidentalBakiyeSharp" transform="translate(505.19999999999993, 131.5) scale(0.04)" fill="currentColor" />
-    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(517.2, 131.5) scale(0.04)" fill="currentColor" />
-    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="517.2" y1="133.18" x2="517.2" y2="166.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
-    <line data-id="barline-uuid-normalized-thin" x1="555.2" y1="111.5" x2="555.2" y2="151.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="butt" />
-    <line data-id="barline-uuid-normalized-thick" x1="559.2" y1="111.5" x2="559.2" y2="151.5" stroke="currentColor" stroke-width="5" stroke-linecap="butt" />
-    <rect class="event-hit-area" data-event-id="uuid-normalized" x="44.99999999999999" y="101.5" width="34" height="55" fill="transparent" pointer-events="all" style="cursor: pointer;" />
-    <rect class="event-hit-area" data-event-id="uuid-normalized" x="85" y="101.5" width="33.999999999999986" height="55" fill="transparent" pointer-events="all" style="cursor: pointer;" />
-    <rect class="event-hit-area" data-event-id="uuid-normalized" x="125" y="101.5" width="33.999999999999986" height="55" fill="transparent" pointer-events="all" style="cursor: pointer;" />
-    <rect class="event-hit-area" data-event-id="uuid-normalized" x="165" y="101.5" width="33.999999999999986" height="55" fill="transparent" pointer-events="all" style="cursor: pointer;" />
-    <rect class="event-hit-area" data-event-id="uuid-normalized" x="212.60000000000002" y="101.5" width="33.999999999999986" height="55" fill="transparent" pointer-events="all" style="cursor: pointer;" />
-    <rect class="event-hit-area" data-event-id="uuid-normalized" x="252.60000000000002" y="101.5" width="33.999999999999986" height="55" fill="transparent" pointer-events="all" style="cursor: pointer;" />
-    <rect class="event-hit-area" data-event-id="uuid-normalized" x="292.6" y="101.5" width="34.00000000000002" height="55" fill="transparent" pointer-events="all" style="cursor: pointer;" />
-    <rect class="event-hit-area" data-event-id="uuid-normalized" x="332.6" y="101.5" width="33.999999999999986" height="55" fill="transparent" pointer-events="all" style="cursor: pointer;" />
-    <rect class="event-hit-area" data-event-id="uuid-normalized" x="380.19999999999993" y="116.5" width="34.00000000000006" height="55" fill="transparent" pointer-events="all" style="cursor: pointer;" />
-    <rect class="event-hit-area" data-event-id="uuid-normalized" x="432.2" y="116.5" width="22.00000000000003" height="55" fill="transparent" pointer-events="all" style="cursor: pointer;" />
-    <rect class="event-hit-area" data-event-id="uuid-normalized" x="460.19999999999993" y="116.5" width="34.00000000000006" height="55" fill="transparent" pointer-events="all" style="cursor: pointer;" />
-    <rect class="event-hit-area" data-event-id="uuid-normalized" x="500.19999999999993" y="116.5" width="34.00000000000006" height="55" fill="transparent" pointer-events="all" style="cursor: pointer;" />
+    <use data-id="uuid-normalized-acc-0" data-event-id="uuid-normalized" href="#glyph-accidentalKomaSharp" transform="translate(62, 116.5) scale(0.04)" fill="currentColor" />
+    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(74, 116.5) scale(0.04)" fill="currentColor" />
+    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="74" y1="118.17999999999999" x2="74" y2="151.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
+    <use data-id="uuid-normalized-acc-0" data-event-id="uuid-normalized" href="#glyph-accidentalBakiyeSharp" transform="translate(102, 116.5) scale(0.04)" fill="currentColor" />
+    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(114, 116.5) scale(0.04)" fill="currentColor" />
+    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="114" y1="118.17999999999999" x2="114" y2="151.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
+    <use data-id="uuid-normalized-acc-0" data-event-id="uuid-normalized" href="#glyph-accidentalKucukMucennebSharp" transform="translate(142, 116.5) scale(0.04)" fill="currentColor" />
+    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(154, 116.5) scale(0.04)" fill="currentColor" />
+    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="154" y1="118.17999999999999" x2="154" y2="151.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
+    <use data-id="uuid-normalized-acc-0" data-event-id="uuid-normalized" href="#glyph-accidentalBuyukMucennebSharp" transform="translate(182, 116.5) scale(0.04)" fill="currentColor" />
+    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(194, 116.5) scale(0.04)" fill="currentColor" />
+    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="194" y1="118.17999999999999" x2="194" y2="151.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
+    <line data-id="barline-uuid-normalized" x1="232" y1="111.5" x2="232" y2="151.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="butt" />
+    <use data-id="uuid-normalized-acc-0" data-event-id="uuid-normalized" href="#glyph-accidentalKomaFlat" transform="translate(241.6, 116.5) scale(0.04)" fill="currentColor" />
+    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(253.6, 116.5) scale(0.04)" fill="currentColor" />
+    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="253.6" y1="118.17999999999999" x2="253.6" y2="151.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
+    <use data-id="uuid-normalized-acc-0" data-event-id="uuid-normalized" href="#glyph-accidentalBakiyeFlat" transform="translate(281.6, 116.5) scale(0.04)" fill="currentColor" />
+    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(293.6, 116.5) scale(0.04)" fill="currentColor" />
+    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="293.6" y1="118.17999999999999" x2="293.6" y2="151.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
+    <use data-id="uuid-normalized-acc-0" data-event-id="uuid-normalized" href="#glyph-accidentalKucukMucennebFlat" transform="translate(321.59999999999997, 116.5) scale(0.04)" fill="currentColor" />
+    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(333.6, 116.5) scale(0.04)" fill="currentColor" />
+    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="333.6" y1="118.17999999999999" x2="333.6" y2="151.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
+    <use data-id="uuid-normalized-acc-0" data-event-id="uuid-normalized" href="#glyph-accidentalBuyukMucennebFlat" transform="translate(361.59999999999997, 116.5) scale(0.04)" fill="currentColor" />
+    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(373.6, 116.5) scale(0.04)" fill="currentColor" />
+    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="373.6" y1="118.17999999999999" x2="373.6" y2="151.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
+    <line data-id="barline-uuid-normalized" x1="411.59999999999997" y1="111.5" x2="411.59999999999997" y2="151.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="butt" />
+    <use data-id="uuid-normalized-acc-0" data-event-id="uuid-normalized" href="#glyph-accidentalKomaFlat" transform="translate(421.2, 131.5) scale(0.04)" fill="currentColor" />
+    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(433.2, 131.5) scale(0.04)" fill="currentColor" />
+    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="433.2" y1="133.18" x2="433.2" y2="166.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
+    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(473.2, 131.5) scale(0.04)" fill="currentColor" />
+    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="473.2" y1="133.18" x2="473.2" y2="166.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
+    <use data-id="uuid-normalized-acc-0" data-event-id="uuid-normalized" href="#glyph-accidentalNatural" transform="translate(501.20000000000005, 131.5) scale(0.04)" fill="currentColor" />
+    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(513.2, 131.5) scale(0.04)" fill="currentColor" />
+    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="513.2" y1="133.18" x2="513.2" y2="166.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
+    <use data-id="uuid-normalized-acc-0" data-event-id="uuid-normalized" href="#glyph-accidentalBakiyeSharp" transform="translate(541.2, 131.5) scale(0.04)" fill="currentColor" />
+    <use data-id="uuid-normalized" data-event-id="uuid-normalized" href="#glyph-noteheadBlack" transform="translate(553.2, 131.5) scale(0.04)" fill="currentColor" />
+    <line data-id="uuid-normalized-stem" data-event-id="uuid-normalized" x1="553.2" y1="133.18" x2="553.2" y2="166.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="butt" />
+    <line data-id="barline-uuid-normalized-thin" x1="591.2" y1="111.5" x2="591.2" y2="151.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="butt" />
+    <line data-id="barline-uuid-normalized-thick" x1="595.1999999999999" y1="111.5" x2="595.1999999999999" y2="151.5" stroke="currentColor" stroke-width="5" stroke-linecap="butt" />
+    <rect class="event-hit-area" data-event-id="uuid-normalized" x="57" y="101.5" width="33.99999999999999" height="55" fill="transparent" pointer-events="all" style="cursor: pointer;" />
+    <rect class="event-hit-area" data-event-id="uuid-normalized" x="97" y="101.5" width="34" height="55" fill="transparent" pointer-events="all" style="cursor: pointer;" />
+    <rect class="event-hit-area" data-event-id="uuid-normalized" x="137" y="101.5" width="34" height="55" fill="transparent" pointer-events="all" style="cursor: pointer;" />
+    <rect class="event-hit-area" data-event-id="uuid-normalized" x="177" y="101.5" width="33.999999999999986" height="55" fill="transparent" pointer-events="all" style="cursor: pointer;" />
+    <rect class="event-hit-area" data-event-id="uuid-normalized" x="236.6" y="101.5" width="33.999999999999986" height="55" fill="transparent" pointer-events="all" style="cursor: pointer;" />
+    <rect class="event-hit-area" data-event-id="uuid-normalized" x="276.6" y="101.5" width="33.999999999999986" height="55" fill="transparent" pointer-events="all" style="cursor: pointer;" />
+    <rect class="event-hit-area" data-event-id="uuid-normalized" x="316.59999999999997" y="101.5" width="34.00000000000006" height="55" fill="transparent" pointer-events="all" style="cursor: pointer;" />
+    <rect class="event-hit-area" data-event-id="uuid-normalized" x="356.59999999999997" y="101.5" width="34.00000000000006" height="55" fill="transparent" pointer-events="all" style="cursor: pointer;" />
+    <rect class="event-hit-area" data-event-id="uuid-normalized" x="416.2" y="116.5" width="34.00000000000006" height="55" fill="transparent" pointer-events="all" style="cursor: pointer;" />
+    <rect class="event-hit-area" data-event-id="uuid-normalized" x="468.2" y="116.5" width="22.00000000000003" height="55" fill="transparent" pointer-events="all" style="cursor: pointer;" />
+    <rect class="event-hit-area" data-event-id="uuid-normalized" x="496.20000000000005" y="116.5" width="33.999999999999986" height="55" fill="transparent" pointer-events="all" style="cursor: pointer;" />
+    <rect class="event-hit-area" data-event-id="uuid-normalized" x="536.2" y="116.5" width="33.999999999999986" height="55" fill="transparent" pointer-events="all" style="cursor: pointer;" />
   </g>
 </svg>"
 `;
