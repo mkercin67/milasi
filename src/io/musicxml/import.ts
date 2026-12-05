@@ -12,6 +12,7 @@ import type {
   ChordSymbol,
   Clef,
   ClefChange,
+  FiguredBass,
   GraceNote,
   Hairpin,
   Id,
@@ -20,6 +21,7 @@ import type {
   NoteEvent,
   Part,
   PageSetup,
+  Pedal,
   Pitch,
   PitchStep,
   RestEvent,
@@ -37,6 +39,7 @@ import type {
 import { MAX_CHORD_TEXT_LENGTH, MAX_REHEARSAL_LENGTH, MAX_TEXT_MARK_LENGTH, MAX_TEXT_MARKS } from '../../core/model';
 import { isValidFinger } from '../../core/chordSymbol';
 import { MUSICXML_KIND_TEXT, MUSICXML_TO_KIND } from './chordKinds';
+import { readFiguredBass } from './figuredBassXml';
 import { normalizeRehearsal, normalizeTextMarks } from '../../core/textMarks';
 import { findInstrumentInCatalogue, resolveShortName } from '../../core/instruments';
 import { nextFreeChannel } from '../../core/ensemble';
@@ -148,6 +151,10 @@ interface RawDirection {
   text?: TextMark;
   /** A `<harmony>` (M12-4): becomes the chord symbol of the next event of the staff. */
   chord?: ChordSymbol;
+  /** A `<pedal>` (M14-5): start, stop or change; `line` is true for a pedal drawn with a line. */
+  pedal?: { type: 'start' | 'stop' | 'change'; number: string; line: boolean };
+  /** A `<figured-bass>` (M14-5): becomes the figures of the next event of the last staff. */
+  figured?: FiguredBass;
 }
 
 interface RawClef {
@@ -369,6 +376,10 @@ function readDirection(child: XmlElement, rm: RawMeasure, cursor: number, wantIn
         const type = d.attrs.type ?? '';
         if (type === 'crescendo' || type === 'diminuendo' || type === 'stop') rm.directions.push({ tick: cursor, staffNo, wedge: { type, number: d.attrs.number ?? '1' } });
         else rep.add('wedge-unsupported', where, type);
+      } else if (d.name === 'pedal') {
+        const type = d.attrs.type ?? '';
+        if (type === 'start' || type === 'stop' || type === 'change') rm.directions.push({ tick: cursor, staffNo, pedal: { type, number: d.attrs.number ?? '1', line: d.attrs.line === 'yes' } });
+        else if (type !== 'continue') rep.add('direction-unsupported', where, `pedal ${type}`);
       } else if (d.name === 'metronome') metronome = d;
       else if (d.name === 'words') {
         words = str(d);
@@ -492,7 +503,11 @@ function readPart(part: XmlElement, partNo: number, rep: Reporter, wantInfo: boo
         cursor += toTicks(num(findChild(child, 'duration')) ?? 0);
         maxEnd = Math.max(maxEnd, cursor);
       } else if (child.name === 'harmony') readHarmony(child, rm, cursor + toTicks(num(findChild(child, 'offset')) ?? 0), rep, where);
-      else if (child.name === 'figured-bass') rep.add('figured-bass', where);
+      else if (child.name === 'figured-bass') {
+        const read = readFiguredBass(child);
+        if (read.simplified) rep.add('figured-bass-simplified', where);
+        if (read.figuredBass) rm.directions.push({ tick: cursor, staffNo: 1, figured: read.figuredBass });
+      }
       else if (child.name === 'direction') readDirection(child, rm, cursor, wantInfo, rep, where);
       else if (child.name === 'note') {
         const isGrace = Boolean(findChild(child, 'grace'));
@@ -742,13 +757,39 @@ function resolveSpans(rp: RawPart, staves: Staff[], measures: MeasureDef[], leng
   if (open.size > 0) rep.add('slur-unmatched', `${partNo}`);
 
   const hairOpen = new Map<string, { type: 'crescendo' | 'diminuendo'; start: Timed }>();
+  const pedalOpen = new Map<string, { start: Timed; line: boolean }>();
   rp.measures.forEach((rm, mi) => {
     if (mi >= measures.length) return;
     for (const d of rm.directions) {
       const abs = offsets[mi] + d.tick;
       const staff = staves[d.staffNo - 1] ?? staves[0];
       const sNo = staves[d.staffNo - 1] ? d.staffNo : 1;
-      if (d.chord) {
+      if (d.figured) {
+        // figures belong to the bass: the last staff of the part, as the pedal does
+        const target = sorted.find((t) => t.staffNo === staves.length && t.abs >= abs);
+        const ev = target ? findEvent(staves, target.id) : undefined;
+        if (ev && !ev.figuredBass) ev.figuredBass = d.figured;
+        else rep.add('figured-bass-unattached', `${partNo}:${mi + 1}`);
+      } else if (d.pedal) {
+        const key = d.pedal.number;
+        const last = staves.length;
+        const here = sorted.find((t) => t.staffNo === last && t.abs >= abs);
+        const close = (endEvent: Timed | undefined): void => {
+          const o = pedalOpen.get(key);
+          pedalOpen.delete(key);
+          if (!o || !endEvent) rep.add('pedal-unclosed', `${partNo}:${mi + 1}`);
+          else (staves[last - 1].pedals ??= []).push({ id: newId(), startEventId: o.start.id, endEventId: endEvent.id, ...(o.line ? { style: 'line' } : {}) } as Pedal);
+        };
+        if (d.pedal.type === 'stop') {
+          const o = pedalOpen.get(key);
+          close(o ? sorted.filter((t) => t.staffNo === last && t.end <= abs && t.abs >= o.start.abs).pop() : undefined);
+        } else {
+          if (d.pedal.type === 'change') close(here);
+          else if (pedalOpen.has(key)) close(undefined);
+          if (here) pedalOpen.set(key, { start: here, line: d.pedal.line });
+          else rep.add('pedal-unclosed', `${partNo}:${mi + 1}`);
+        }
+      } else if (d.chord) {
         const target = sorted.find((t) => t.staffNo === sNo && t.abs >= abs);
         const ev = target ? findEvent(staves, target.id) : undefined;
         if (ev && !ev.chordSymbol) ev.chordSymbol = d.chord;
@@ -780,6 +821,7 @@ function resolveSpans(rp: RawPart, staves: Staff[], measures: MeasureDef[], leng
     }
   });
   if (hairOpen.size > 0) rep.add('hairpin-unmatched', `${partNo}`);
+  if (pedalOpen.size > 0) rep.add('pedal-unclosed', `${partNo}`);
 }
 
 /** Imports a MusicXML document (partwise) from its XML text. */

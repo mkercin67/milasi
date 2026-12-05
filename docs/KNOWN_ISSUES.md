@@ -60,7 +60,7 @@ This document lists known constraints and architectural trade-offs in the curren
 - **Hairpins:** a straight velocity ramp from the dynamic in force to a target two dynamic steps away (or the next written dynamic); no curve, no "niente".
 - **Ornaments:** trill (from the upper note, 32nds), mordent, inverted mordent and turn are approximations: neighbours are diatonic from the key signature (an accidental written above or below the sign is not supported yet); a tied note, a note with grace notes and a note too short play as written.
 - **"pizz." / "arco":** read from the text marks, per voice, for string instruments only; the plucked sound is a short synthetic pluck, not a sampled one.
-- **Not played yet:** gradual tempo changes ("rit.", "accel."), jumps (D.C., D.S., segno, coda), pedal, "tremolo".
+- **Not played yet:** gradual tempo changes ("rit.", "accel."), jumps (D.C., D.S., segno, coda), "tremolo". (Piano pedal is played since M14-4.)
 - **Practice tools:** a speed change reaches only the notes not yet handed to the engine (up to one second later); in a fermata bar the metronome keeps the written beat grid.
 - **WAV export:** always at the written tempo (speed, loop, count-in and metronome are not in the file); no progress bar; the offline render needs a real WebAudio and is checked by listening.
 

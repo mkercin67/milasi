@@ -45,8 +45,8 @@ motivated the row, so priorities follow use, not feature lists.
 | Sound of each part (General MIDI program), automatic from the part name and changeable in the mixer; saved in the score and in MusicXML `<midi-program>` | DONE (M13-3b; ABC does not keep it) | ensembles, saz and wind parts |
 | Audio file (WAV) export with the SoundFont, mixer and range selection applied | DONE (M13-4) | sharing, practice |
 | Mixer panel with strips, level meters and pan (like the MuseScore mixer), metronome and master strips | DONE (M13-3c: meters follow the notes, not the audio; pan saved with the part and in MusicXML, not in ABC; no pan in the built-in synth) | ensembles |
-| Pedal markings | PLANNED M14 | piano |
-| Figured bass | PLANNED M14 | Baroque continuo |
+| Pedal markings | DONE (M14: "Ped." with the up sign or a line, under the bottom staff of the part; a pedal change; notes ring on until the pedal comes up in playback and WAV export, controller 64 in the MIDI file; MusicXML `<pedal>` start, stop and change; ABC does not keep it; soft and sostenuto pedals and half pedal are not supported) | piano |
+| Figured bass | DONE (M14: one to four figures per note or rest, numbers 1-15 with accidentals, plus and slash, set by the "Rakam" dialog and drawn under the staff; MusicXML `<figured-bass>`; ABC does not keep it; not played back as a realized accompaniment, no continuation lines) | Baroque continuo |
 
 ## 4. Structure
 | Feature | Status | Needed by |

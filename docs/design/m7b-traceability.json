@@ -5326,5 +5326,93 @@
     "testFile": "tests/playback/m14_pedal_playback.test.ts",
     "testName": "PP10: the live player and the audio export give the notes the same lengths",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B667",
+    "description": "M14-5 pedal export: start before the first note, stop after the last, style in the line attribute",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m14_musicxml.test.ts",
+    "testName": "MX1: a pedal is written as a start before its first note and a stop after its last, with the style in the line attribute",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B668",
+    "description": "M14-5 pedal change is written as one change element",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m14_musicxml.test.ts",
+    "testName": "MX2: a pedal that ends where another starts is written as a change, and the file has one start, one change and one stop",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B669",
+    "description": "M14-5 figured bass export",
+    "codeLocation": "src/io/musicxml/figuredBassXml.ts",
+    "testFile": "tests/io/m14_musicxml.test.ts",
+    "testName": "MX3: figured bass is written before its note: prefix, number and suffix of each figure, then the duration",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B670",
+    "description": "M14-5 round trip of pedals and figures",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m14_musicxml.test.ts",
+    "testName": "MX4: export then import gives back the same pedals and figures, the file reports nothing, and a second export is identical",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B671",
+    "description": "M14-5 piano part: pedal and figures on the last staff",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m14_musicxml.test.ts",
+    "testName": "MX5: in a piano part the pedal and the figures live on the last staff and come back there",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B672",
+    "description": "M14-5 pedal of another program goes to the last staff",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m14_musicxml.test.ts",
+    "testName": "MX6: a pedal of another program on the upper staff of a piano part is put on the last staff",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B673",
+    "description": "M14-5 pedal-unclosed report",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m14_musicxml.test.ts",
+    "testName": "MX7: a pedal that is never released, or released without a start, is reported and the music still arrives",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B674",
+    "description": "M14-5 pedal change on import",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m14_musicxml.test.ts",
+    "testName": "MX8: a change in a file of another program closes the first pedal and opens the second on the same note",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B675",
+    "description": "M14-5 figured-bass-simplified report",
+    "codeLocation": "src/io/musicxml/figuredBassXml.ts",
+    "testFile": "tests/io/m14_musicxml.test.ts",
+    "testName": "MX9: figures of another program: what fits is kept and the rest is reported once; with nothing usable the note is left plain",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B676",
+    "description": "M14-5 figured-bass-unattached report",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m14_musicxml.test.ts",
+    "testName": "MX10: figures with no note to stand on, or a second set on the same note, are reported",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B677",
+    "description": "M14-5 figures on a rest survive the round trip",
+    "codeLocation": "src/io/musicxml/figuredBassXml.ts",
+    "testFile": "tests/io/m14_musicxml.test.ts",
+    "testName": "MX11: a rest can carry figures and survives the round trip",
+    "status": "DONE"
   }
 ]

@@ -8,7 +8,7 @@
  *  - A pick-up measure is numbered 0 and marked `implicit="yes"`.
  *  - Pitches are written at sounding (concert) pitch.
  */
-import type { ChordRoot, ChordSymbol, Clef, GraceNote, Hairpin, MeasureDef, NoteEvent, Part, Pitch, RestEvent, Score, ScoreEvent, Slur, Staff, StaffGroup, TextMarkStyle, Transposition, Voice } from '../../core/model';
+import type { ChordRoot, ChordSymbol, Clef, GraceNote, Hairpin, MeasureDef, NoteEvent, Part, Pedal, Pitch, RestEvent, Score, ScoreEvent, Slur, Staff, StaffGroup, TextMarkStyle, Transposition, Voice } from '../../core/model';
 import { MAX_LYRIC_VERSES } from '../../core/model';
 import { chordKindSuffix } from '../../core/chordSymbol';
 import { defaultPageSetup, paperSizeMm } from '../../core/pageSetup';
@@ -17,6 +17,7 @@ import { autoProgram } from '../../core/partSound';
 import { isTransposing, writtenKeySig } from '../../core/transposition';
 import { el, leaf, type XmlElement, writeXml } from '../xml/xml';
 import { KIND_TO_MUSICXML } from './chordKinds';
+import { figuredBassElement } from './figuredBassXml';
 
 export const MUSICXML_DOCTYPE =
   '<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">';
@@ -122,6 +123,8 @@ interface PartState {
   /** Open slurs and wedges of the part with the number each one was given. */
   slurs: Map<string, number>;
   wedges: Map<string, number>;
+  /** Open pedals of the part with the number each one was given (M14-5). */
+  pedals: Map<string, number>;
   /** Lyric state per staff, voice and verse. */
   lyrics: Map<string, LyricState>;
 }
@@ -398,7 +401,7 @@ function barlineElements(score: Score, index: number): XmlElement[] {
 }
 
 /** Slurs and hairpins of a staff indexed by the event they start and end on. */
-function spanIndex(slurs: Slur[], hairpins: Hairpin[]) {
+function spanIndex(slurs: Slur[], hairpins: Hairpin[], pedals: Pedal[]) {
   const group = <T extends { startEventId: string; endEventId: string }>(items: T[], key: 'startEventId' | 'endEventId'): Map<string, T[]> => {
     const map = new Map<string, T[]>();
     for (const it of items) map.set(it[key], [...(map.get(it[key]) ?? []), it]);
@@ -409,13 +412,35 @@ function spanIndex(slurs: Slur[], hairpins: Hairpin[]) {
     slurEnd: group(slurs, 'endEventId'),
     hairpinStart: group(hairpins, 'startEventId'),
     hairpinEnd: group(hairpins, 'endEventId'),
+    pedalStart: group(pedals, 'startEventId'),
+    pedalEnd: group(pedals, 'endEventId'),
   };
+}
+
+/**
+ * What the pedals of a staff do at one event: a pedal that ends where another starts is a change (the first comes up as
+ * the second goes down); one that starts and ends on the same event is written as a start and a stop.
+ */
+function pedalActions(starts: Pedal[], ends: Pedal[], eventId: string): { changes: Array<{ from: Pedal; to: Pedal }>; begins: Pedal[]; stops: Pedal[] } {
+  const ending = ends.filter((p) => p.startEventId !== eventId);
+  const beginning = starts.filter((p) => p.endEventId !== eventId);
+  const n = Math.min(ending.length, beginning.length);
+  return {
+    changes: ending.slice(0, n).map((from, i) => ({ from, to: beginning[i] })),
+    begins: [...beginning.slice(n), ...starts.filter((p) => p.endEventId === eventId)],
+    stops: [...ending.slice(n), ...ends.filter((p) => p.startEventId === eventId)],
+  };
+}
+
+/** `<pedal>` direction; a text pedal shows "Ped." and a line pedal also a line (the `line` attribute is what is read back). */
+function pedalElement(type: 'start' | 'stop' | 'change', number: number, style: Pedal['style'] | undefined): XmlElement {
+  return type === 'stop' ? el('pedal', { type, number }) : el('pedal', { type, number, line: style === 'line' ? 'yes' : 'no', sign: 'yes' });
 }
 
 function partElement(score: Score, part: Part, partIndex: number): XmlElement {
   const staffCount = part.staves.length;
-  const state: PartState = { tied: new Map(), slurs: new Map(), wedges: new Map(), lyrics: new Map() };
-  const staffMarks = part.staves.map((st) => spanIndex(st.slurs ?? [], st.hairpins ?? []));
+  const state: PartState = { tied: new Map(), slurs: new Map(), wedges: new Map(), pedals: new Map(), lyrics: new Map() };
+  const staffMarks = part.staves.map((st) => spanIndex(st.slurs ?? [], st.hairpins ?? [], st.pedals ?? []));
   const measures: XmlElement[] = [];
   const first = score.measures[0];
   const hasPickupFirst = first !== undefined && first.actualTicks !== undefined && first.actualTicks < measureTicks(first.timeSig);
@@ -506,6 +531,19 @@ function partElement(score: Score, part: Part, partIndex: number): XmlElement {
           for (const tm of ev.texts ?? []) {
             children.push(directionElement(leaf('words', tm.text, wordsAttributes(tm.style)), tm.placement, voiceNumber, staffNumber));
           }
+          if (ev.figuredBass) children.push(figuredBassElement(ev.figuredBass, ev.duration));
+          const pedal = pedalActions(marks.pedalStart.get(ev.id) ?? [], marks.pedalEnd.get(ev.id) ?? [], ev.id);
+          for (const c of pedal.changes) {
+            const n = state.pedals.get(c.from.id) ?? lowestFree(state.pedals.values());
+            state.pedals.delete(c.from.id);
+            state.pedals.set(c.to.id, n);
+            children.push(directionElement(pedalElement('change', n, c.to.style), 'below', voiceNumber, staffNumber));
+          }
+          for (const p of pedal.begins) {
+            const n = lowestFree(state.pedals.values());
+            state.pedals.set(p.id, n);
+            children.push(directionElement(pedalElement('start', n, p.style), 'below', voiceNumber, staffNumber));
+          }
           for (const h of marks.hairpinStart.get(ev.id) ?? []) {
             const n = lowestFree(state.wedges.values());
             state.wedges.set(h.id, n);
@@ -526,6 +564,13 @@ function partElement(score: Score, part: Part, partIndex: number): XmlElement {
             if (n !== undefined) {
               children.push(directionElement(el('wedge', { type: 'stop', number: n }), 'below', voiceNumber, staffNumber));
               state.wedges.delete(h.id);
+            }
+          }
+          for (const p of pedal.stops) {
+            const n = state.pedals.get(p.id);
+            if (n !== undefined) {
+              children.push(directionElement(pedalElement('stop', n, p.style), 'below', voiceNumber, staffNumber));
+              state.pedals.delete(p.id);
             }
           }
           cursor += ev.duration;
