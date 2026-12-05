@@ -412,6 +412,11 @@ const EditorShell: React.FC = () => {
       staffSoundingOffset(score, cursor?.staffId ?? (selectedEventId ? findEventContext(score, selectedEventId)?.staffId : undefined));
   }, [previewPlayer, score, cursor, selectedEventId]);
 
+  // The entry preview follows the score's tuning (M15-8).
+  React.useEffect(() => {
+    previewPlayer.tuning = score.meta.tuning;
+  }, [previewPlayer, score.meta.tuning]);
+
   const handlePreviewPitches = React.useCallback((pitches: Pitch[]) => {
     previewPlayer.previewPitches(pitches);
   }, [previewPlayer]);

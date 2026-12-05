@@ -31,6 +31,8 @@ export interface Score {
     composer: string;
     subtitle?: string;
     arranger?: string;
+    /** Sounding value of the plain sharp and flat (M15-8); absent = equal temperament. */
+    tuning?: 'aeu';
   };
   parts: Part[];
   measures: MeasureDef[];

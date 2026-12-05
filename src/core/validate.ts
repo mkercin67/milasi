@@ -28,6 +28,7 @@ import { isValidClef } from './clef';
 import { isPercussionInstrument } from './instruments';
 import { durationTicks, measureTicks } from './time';
 import { pageSetupProblems } from './pageSetup';
+import { isScoreTuning } from '../turkish/tuning';
 
 /** Severity level of a validation problem. */
 export type ProblemSeverity = 'error' | 'warning';
@@ -212,6 +213,14 @@ export function validateScore(score: Score): ValidationProblem[] {
 
   // Measure map for quick lookup
   const measureMap = new Map<Id, MeasureDef>();
+
+  if (score.meta.tuning !== undefined && !isScoreTuning(score.meta.tuning)) {
+    problems.push({
+      code: 'invalid-tuning',
+      message: `Unsupported tuning: ${String(score.meta.tuning)}`,
+      severity: 'error',
+    });
+  }
 
   // Validate measure definitions
   for (const mDef of score.measures) {

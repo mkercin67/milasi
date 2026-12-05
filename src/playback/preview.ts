@@ -2,6 +2,7 @@
 import { Pitch } from '../core/model';
 import { pitchToMidi } from './pitch';
 import { AudioEngine } from './types';
+import type { ScoreTuning } from '../turkish/tuning';
 
 /**
  * Manages low-latency audition / pitch preview when entering notes or changing pitch.
@@ -12,6 +13,8 @@ export class PreviewPlayer {
   private _enabled: boolean = true;
   /** Semitones the staff being edited sounds above its written pitch; set by the app from the cursor (M9b-6). */
   soundingOffset: () => number = () => 0;
+  /** The tuning of the score being edited (M15-8); set by the app. */
+  tuning: ScoreTuning | undefined = undefined;
 
   constructor(private _engine: AudioEngine) {
     try {
@@ -55,7 +58,7 @@ export class PreviewPlayer {
       .then(() => {
         const engineNow = this._engine.now();
         for (const pitch of pitches) {
-          const { midi, detuneCents } = pitchToMidi(pitch);
+          const { midi, detuneCents } = pitchToMidi(pitch, this.tuning);
           this._engine.trigger(
             {
               midi: midi + offsetSemitones,

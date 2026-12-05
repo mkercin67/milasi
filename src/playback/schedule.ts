@@ -154,6 +154,7 @@ export function buildSchedule(
   score: Score,
   options: BuildScheduleOptions = {}
 ): ScheduleResult {
+  const tuning = score.meta.tuning;
   const isDefaultOptions = !options.fromEventId;
   if (isDefaultOptions && scheduleMemoCache.has(score)) {
     return scheduleMemoCache.get(score)!;
@@ -440,7 +441,7 @@ export function buildSchedule(
                   let graceStart = evStartSeconds;
                   for (let gIdx = 0; gIdx < ev.graces.length; gIdx++) {
                     const gSeconds = lengths[gIdx] * secondsPerTick;
-                    const { midi: gMidi, detuneCents: gDetune } = pitchToMidi(ev.graces[gIdx].pitch);
+                    const { midi: gMidi, detuneCents: gDetune } = pitchToMidi(ev.graces[gIdx].pitch, tuning);
                     const gSounding = gMidi + soundingShift;
                     scheduledNotes.push({
                       eventId: ev.id,
@@ -464,7 +465,7 @@ export function buildSchedule(
                 let ornamentGroup: ReturnType<typeof ornamentNotes> = null;
                 if (ev.ornament && !ev.tiedToNext && graceSeconds === 0 && ev.pitches.length > 0) {
                   ornamentIndex = ev.pitches.reduce(
-                    (best, p, i) => (pitchToMidi(p).midi > pitchToMidi(ev.pitches[best]).midi ? i : best),
+                    (best, p, i) => (pitchToMidi(p, tuning).midi > pitchToMidi(ev.pitches[best], tuning).midi ? i : best),
                     0
                   );
                   ornamentGroup = ornamentNotes(
@@ -480,7 +481,7 @@ export function buildSchedule(
                   const pitch = ev.pitches[pIdx];
                   if (pIdx === ornamentIndex && ornamentGroup) {
                     ornamentGroup.forEach((sub, subIdx) => {
-                      const { midi: subWritten, detuneCents: subDetune } = pitchToMidi(sub.pitch);
+                      const { midi: subWritten, detuneCents: subDetune } = pitchToMidi(sub.pitch, tuning);
                       const subStart = evStartSeconds + sub.startTick * secondsPerTick;
                       const isLast = subIdx === ornamentGroup!.length - 1;
                       scheduledNotes.push({
@@ -499,7 +500,7 @@ export function buildSchedule(
                     });
                     continue;
                   }
-                  const { midi: written, detuneCents } = pitchToMidi(pitch);
+                  const { midi: written, detuneCents } = pitchToMidi(pitch, tuning);
                   const midi = written + soundingShift;
                   const scheduled: ScheduledNote = {
                     eventId: ev.tiedToNext ? [ev.id] : ev.id,

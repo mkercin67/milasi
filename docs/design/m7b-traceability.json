@@ -5942,5 +5942,69 @@
     "testFile": "tests/turkish/m15_acceptance.test.ts",
     "testName": "RA4: the koma flat B sounds 22 cents below B, the other notes are in tune, and the MIDI file carries the bend",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B744",
+    "description": "M15-8a AEU: plain sharp 4 komas, plain flat 5 komas, rest unchanged",
+    "codeLocation": "src/turkish/tuning.ts",
+    "testFile": "tests/turkish/m15_tuning.test.ts",
+    "testName": "TA1: with AEU a plain sharp is 4 komas and a plain flat 5 komas; everything else, and every score with no tuning, is unchanged",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B745",
+    "description": "M15-8a pitchToMidi with the tuning",
+    "codeLocation": "src/playback/pitch.ts",
+    "testFile": "tests/turkish/m15_tuning.test.ts",
+    "testName": "TA2: pitchToMidi: C sharp and D flat reach the same pitch (key 60 plus 89 cents) with AEU, and 61 and 62-1 as before without it",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B746",
+    "description": "M15-8a natural, double and koma signs unchanged",
+    "codeLocation": "src/playback/pitch.ts",
+    "testFile": "tests/turkish/m15_tuning.test.ts",
+    "testName": "TA3: the natural, the double signs and the koma signs sound the same with or without AEU",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B747",
+    "description": "M15-8a the schedule uses the score tuning",
+    "codeLocation": "src/playback/schedule.ts",
+    "testFile": "tests/turkish/m15_tuning.test.ts",
+    "testName": "TA4: the schedule uses the score tuning: F sharp 5 is key 77 plus 89 cents with AEU and key 78 with none",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B748",
+    "description": "M15-8a MIDI file bend with AEU",
+    "codeLocation": "src/playback/midiExport.ts",
+    "testFile": "tests/turkish/m15_tuning.test.ts",
+    "testName": "TA5: the MIDI file has the bend of the bakiye sharp with AEU and none for a plain sharp without it",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B749",
+    "description": "M15-8a entry preview follows the tuning",
+    "codeLocation": "src/playback/preview.ts",
+    "testFile": "tests/turkish/m15_tuning.test.ts",
+    "testName": "TA6: the entry preview follows the tuning of the score",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B750",
+    "description": "M15-8a validation of meta.tuning",
+    "codeLocation": "src/core/validate.ts",
+    "testFile": "tests/turkish/m15_tuning.test.ts",
+    "testName": "TA7: validation accepts AEU and no tuning and flags anything else",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B751",
+    "description": "M15-8a JSON keeps the tuning",
+    "codeLocation": "src/io/json.ts",
+    "testFile": "tests/turkish/m15_tuning.test.ts",
+    "testName": "TA8: the JSON file keeps the tuning, and an old file without it stays as it was",
+    "status": "DONE"
   }
 ]
