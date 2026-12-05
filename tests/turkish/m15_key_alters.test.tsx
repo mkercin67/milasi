@@ -16,6 +16,7 @@ import { layoutScore } from '../../src/layout/layoutScore';
 import { yToStaffPosition } from '../../src/layout/pitch';
 import { neighbourPitch } from '../../src/playback/ornamentNotes';
 import { KOMA_SEMITONES, komaToAlter, sameAlter } from '../../src/turkish/koma';
+import { readXmlAlter } from '../../src/io/musicxml/keyAltersXml';
 import { MAKAM_KEYS, makamIdFor } from '../../src/turkish/makamKeys';
 import { KeySigModal } from '../../src/ui/app/modals/KeySigModal';
 import { I18nProvider } from '../../src/ui/i18n';
@@ -152,5 +153,84 @@ describe('M15-5 custom key signatures', () => {
     const out = layoutScore(score, { width: 200 }).systems[0].items.filter((it) => it.glyph === 'accidentalKomaFlat' && it.eventId);
     expect(out.length).toBe(1);
     expect((score.parts[0].staves[0].measures[score.measures[0].id].voices[0].events[0] as NoteEvent).pitches[0].alter).toBeCloseTo(-KOMA_SEMITONES, 6);
+  });
+});
+
+describe('M15-5b fractional alter values in MusicXML notes', () => {
+  const wrapNote = (alter: string): string =>
+    `<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>T</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>2</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>B</step><alter>${alter}</alter><octave>4</octave></pitch><duration>8</duration><type>whole</type></note></measure></part></score-partwise>`;
+  const firstAlter = (alter: string): number | undefined => {
+    const ev = importMusicXml(wrapNote(alter)).score.parts[0].staves[0].measures;
+    const e = Object.values(ev)[0].voices[0].events[0] as NoteEvent;
+    return e.kind === 'note' ? e.pitches[0].alter : undefined;
+  };
+
+  it('KA13: 53-TET values (-0.226, 0.906) and quarter tones (±0.5) become the nearest koma sign, whole values stay', () => {
+    expect(sameAlter(readXmlAlter(-0.226).alter ?? 9, komaToAlter(-1))).toBe(true);
+    expect(sameAlter(readXmlAlter(0.906).alter ?? 9, komaToAlter(4))).toBe(true);
+    expect(sameAlter(readXmlAlter(0.5).alter ?? 9, komaToAlter(1))).toBe(true);
+    expect(readXmlAlter(1).alter).toBe(1);
+    expect(readXmlAlter(0.3).alter).toBeUndefined();
+    expect(readXmlAlter(Number.NaN).alter).toBeUndefined();
+  });
+
+  it('KA14: a note with a 53-TET alter stays a note with the koma sign and the report says so; a value with no sign keeps the note at the nearest whole semitone', () => {
+    const r = importMusicXml(wrapNote('-0.226'));
+    expect(sameAlter(firstAlter('-0.226') ?? 9, komaToAlter(-1))).toBe(true);
+    expect(r.issues.map((i) => i.code)).toContain('koma-interpretation');
+    // a value with no sign is no longer a rest: the note stays, at the nearest whole semitone, and the report says so
+    const odd = importMusicXml(wrapNote('0.3'));
+    expect(odd.issues.map((i) => i.code)).toContain('alter-rounded');
+    expect(odd.issues.map((i) => i.code)).not.toContain('pitch-invalid');
+    expect(firstAlter('0.3')).toBe(0);
+    expect(firstAlter('0.039')).toBe(0);
+    expect(firstAlter('-0.432')).toBe(0);
+    expect(readXmlAlter(0.3, true).alter).toBe(0);
+  });
+
+  it('KA15: a quarter-tone sign with no usable meaning (three quarters) is reported, not lost silently', () => {
+    const xml = wrapNote('0').replace('<type>whole</type>', '<type>whole</type><accidental>three-quarters-flat</accidental>');
+    expect(importMusicXml(xml).issues.map((i) => i.code)).toContain('quarter-sign-ignored');
+    expect(importMusicXml(wrapNote('0')).issues.map((i) => i.code)).not.toContain('quarter-sign-ignored');
+    const withAlter = wrapNote('-0.5').replace('<type>whole</type>', '<type>whole</type><accidental>quarter-flat</accidental>');
+    expect(importMusicXml(withAlter).issues.map((i) => i.code)).not.toContain('quarter-sign-ignored');
+  });
+
+  // a MuseScore Rast file: the key has B quarter flat and F sharp, and notes under it carry no alter
+  const museScore = (keyXml: string, notes: string): string =>
+    `<?xml version="1.0"?><score-partwise version="3.1"><part-list><score-part id="P1"><part-name>T</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions>${keyXml}<time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>${notes}</measure></part></score-partwise>`;
+  const KEY = '<key><key-step>B</key-step><key-alter>-0.5</key-alter><key-accidental>quarter-flat</key-accidental><key-step>F</key-step><key-alter>1</key-alter><key-accidental>sharp</key-accidental></key>';
+  const n = (step: string, extra = '', oct = 4): string => `<note><pitch><step>${step}</step>${extra.includes('<alter>') ? extra.match(/<alter>[^<]*<\/alter>/)![0] : ''}<octave>${oct}</octave></pitch><duration>1</duration><type>quarter</type>${extra.replace(/<alter>[^<]*<\/alter>/, '')}</note>`;
+  const altersOf = (xml: string): number[] => {
+    const m = Object.values(importMusicXml(xml).score.parts[0].staves[0].measures)[0];
+    return m.voices[0].events.flatMap((e) => (e.kind === 'note' ? [e.pitches[0].alter] : []));
+  };
+
+  it('KA16: under a koma key a note with no alter and no sign takes the key; a natural sign and the bar memory keep it natural; slash signs are komas', () => {
+    const notes = [
+      n('B'), // no alter, no sign: the key's koma flat
+      n('F', '<alter>1</alter>'), // explicit
+      n('B', '<accidental>natural</accidental>'), // natural
+      n('B'), // later in the bar: still natural
+      n('B', '<accidental>slash-flat</accidental>'), // koma flat sign with no alter
+      n('A', '<accidental>slash-quarter-sharp</accidental>'), // koma sharp
+      n('B', '', 5), // other octave: the key again
+    ].join('');
+    const a = altersOf(museScore(KEY, notes));
+    expect(sameAlter(a[0], komaToAlter(-1))).toBe(true);
+    expect(a[1]).toBe(1);
+    expect(a[2]).toBe(0);
+    expect(a[3]).toBe(0);
+    expect(sameAlter(a[4], komaToAlter(-1))).toBe(true);
+    expect(sameAlter(a[5], komaToAlter(1))).toBe(true);
+    expect(sameAlter(a[6], komaToAlter(-1))).toBe(true);
+    const r = importMusicXml(museScore(KEY, notes));
+    expect(r.issues.map((i) => i.code)).toContain('koma-interpretation');
+    expect(r.issues.map((i) => i.code)).not.toContain('quarter-sign-ignored');
+  });
+
+  it('KA17: with a standard key nothing changes: a note with no alter is natural, even after a sharp in the same bar', () => {
+    const notes = n('F', '<alter>1</alter>') + n('F');
+    expect(altersOf(museScore('<key><fifths>0</fifths></key>', notes))).toEqual([1, 0]);
   });
 });

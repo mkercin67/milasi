@@ -5870,5 +5870,45 @@
     "testFile": "tests/turkish/m15_key_alters.test.tsx",
     "testName": "KA12: a note with a koma flat is not changed by a staff without a signature",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B735",
+    "description": "M15-5b fractional MusicXML alter read as the nearest koma sign",
+    "codeLocation": "src/io/musicxml/keyAltersXml.ts",
+    "testFile": "tests/turkish/m15_key_alters.test.tsx",
+    "testName": "KA13: 53-TET values (-0.226, 0.906) and quarter tones (±0.5) become the nearest koma sign, whole values stay",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B736",
+    "description": "M15-5b a note with a fractional alter stays a note",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/turkish/m15_key_alters.test.tsx",
+    "testName": "KA14: a note with a 53-TET alter stays a note with the koma sign and the report says so; a value with no sign keeps the note at the nearest whole semitone",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B737",
+    "description": "M15-5b a quarter-tone sign with no usable meaning is reported on import",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/turkish/m15_key_alters.test.tsx",
+    "testName": "KA15: a quarter-tone sign with no usable meaning (three quarters) is reported, not lost silently",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B738",
+    "description": "M15-5b MuseScore koma key: notes with no alter take the key, the bar memory or the slash sign",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/turkish/m15_key_alters.test.tsx",
+    "testName": "KA16: under a koma key a note with no alter and no sign takes the key; a natural sign and the bar memory keep it natural; slash signs are komas",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B739",
+    "description": "M15-5b standard keys are read as before",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/turkish/m15_key_alters.test.tsx",
+    "testName": "KA17: with a standard key nothing changes: a note with no alter is natural, even after a sharp in the same bar",
+    "status": "DONE"
   }
 ]
