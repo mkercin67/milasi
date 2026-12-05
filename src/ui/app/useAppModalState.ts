@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { useCallback, useState } from 'react';
+import { MAKAM_KEYS, makamIdFor } from '../../turkish/makamKeys';
 import { BarlineType, BeamGroupingMode, PageSetup, Score } from '../../core/model';
 import {
   setBeamGrouping,
   setEndBarline,
   setKeySignature,
+  setKeyAlters,
   setPageBreak,
   setPageSetup,
   setPickup,
@@ -64,6 +66,8 @@ export function useAppModalState({
   // M6c Modals State
   const [isKeySigModalOpen, setIsKeySigModalOpen] = useState<boolean>(false);
   const [keySigInput, setKeySigInput] = useState<number>(0);
+  /** Chosen makam id ('' = a normal key signature), M15-5. */
+  const [makamInput, setMakamInput] = useState<string>('');
   const [keySigScope, setKeySigScope] = useState<'from-here' | 'score'>('from-here');
 
   const [isTimeSigModalOpen, setIsTimeSigModalOpen] = useState<boolean>(false);
@@ -164,6 +168,7 @@ export function useAppModalState({
     const targetMeasure =
       score.measures.find((m) => m.id === selectedEventInfo?.measureId) ?? score.measures[0];
     setKeySigInput(targetMeasure?.keySig ?? 0);
+    setMakamInput(makamIdFor(targetMeasure?.keyAlters));
     setIsKeySigModalOpen(true);
   }, [score.measures, selectedEventInfo?.measureId]);
 
@@ -171,10 +176,15 @@ export function useAppModalState({
     const targetMeasure =
       score.measures.find((m) => m.id === selectedEventInfo?.measureId) ?? score.measures[0];
     if (targetMeasure) {
-      executeCommand(setKeySignature(targetMeasure.id, keySigInput, keySigScope));
+      const makam = MAKAM_KEYS.find((k) => k.id === makamInput);
+      executeCommand(
+        makam
+          ? setKeyAlters(targetMeasure.id, makam.keyAlters, keySigScope)
+          : setKeySignature(targetMeasure.id, keySigInput, keySigScope)
+      );
     }
     setIsKeySigModalOpen(false);
-  }, [executeCommand, keySigInput, keySigScope, score.measures, selectedEventInfo?.measureId]);
+  }, [executeCommand, keySigInput, makamInput, keySigScope, score.measures, selectedEventInfo?.measureId]);
 
   const handleOpenTimeSigModal = useCallback(() => {
     const targetMeasure =
@@ -355,6 +365,8 @@ export function useAppModalState({
     setIsKeySigModalOpen,
     keySigInput,
     setKeySigInput,
+    makamInput,
+    setMakamInput,
     keySigScope,
     setKeySigScope,
     isTimeSigModalOpen,

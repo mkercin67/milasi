@@ -14,7 +14,7 @@ import {
   StaffMeasure,
 } from '../core/model';
 import { PPQ } from '../core/time';
-import { MeasureAccidentalTracker } from './accidentals';
+import { hasAccidentalSign, MeasureAccidentalTracker } from './accidentals';
 import { getBeamGroupStemDirection } from './beamLayout';
 import { groupBeams } from './beams';
 import {
@@ -27,9 +27,12 @@ import {
 } from './clefLayout';
 import { GracePlan, planGraceGroup } from './graceLayout';
 import {
+  getCustomKeyChangeAccidentals,
   getKeySignatureAlter,
   getKeySignatureChangeAccidentals,
+  keyAltersKey,
 } from './keySignature';
+import { sameAlter } from '../turkish/koma';
 import {
   applyEventAnchors,
   BARLINE_THICKNESS,
@@ -271,13 +274,8 @@ function layoutPolyphonicEvents(
         const ne = entry.event as NoteEvent;
         if (ne.pitches.length > 1 && ne.pitches.some((p) => p.fingering !== undefined)) hasChordFinger = true;
         for (const p of ne.pitches) {
-          const activeAlter = getKeySignatureAlter(p.step, mDef.keySig);
-          if (
-            (p.alter !== activeAlter || ne.showAccidental === true) &&
-            Number.isInteger(p.alter) &&
-            p.alter >= -2 &&
-            p.alter <= 2
-          ) {
+          const activeAlter = getKeySignatureAlter(p.step, mDef.keySig, mDef.keyAlters);
+          if ((!sameAlter(p.alter, activeAlter) || ne.showAccidental === true) && hasAccidentalSign(p.alter)) {
             hasAccidental = true;
           }
         }
@@ -810,10 +808,10 @@ export function layoutSingleMeasure(
   }
 
   const prevKey = prevMDef
-    ? `${prevMDef.keySig}_${prevMDef.timeSig.num}/${prevMDef.timeSig.den}${effectiveTimeSigDisplay(prevMDef)}`
+    ? `${prevMDef.keySig}${keyAltersKey(prevMDef)}_${prevMDef.timeSig.num}/${prevMDef.timeSig.den}${effectiveTimeSigDisplay(prevMDef)}`
     : 'none';
   const barlineType = mDef.endBarline ?? (isLastMeasure ? 'final' : 'single');
-  const cacheKey = `${mDef.id}_${mDef.keySig}_${mDef.timeSig.num}/${mDef.timeSig.den}${effectiveTimeSigDisplay(mDef)}_${clef.sign}${clef.line}${clef.octaveShift ?? ''}_${isFirstMeasure}_${isLastMeasure}_${prevKey}_${mDef.actualTicks ?? 'full'}_${barlineType}_${mDef.repeatStart ? 'rs' : ''}_${mDef.repeatEnd ? 're' : ''}_${mDef.volta?.number ?? 'none'}_${eventsHash}${alignment ? `_al${alignmentKey(alignment)}` : ''}${idScope ? `_sc${idScope}` : ''}${beamGrouping === 'beat' ? '' : `_bg${beamGrouping}`}${noteLabels ? `_nl${noteLabels}` : ''}${clefInfoKey(clefInfo)}`;
+  const cacheKey = `${mDef.id}_${mDef.keySig}${keyAltersKey(mDef)}_${mDef.timeSig.num}/${mDef.timeSig.den}${effectiveTimeSigDisplay(mDef)}_${clef.sign}${clef.line}${clef.octaveShift ?? ''}_${isFirstMeasure}_${isLastMeasure}_${prevKey}_${mDef.actualTicks ?? 'full'}_${barlineType}_${mDef.repeatStart ? 'rs' : ''}_${mDef.repeatEnd ? 're' : ''}_${mDef.volta?.number ?? 'none'}_${eventsHash}${alignment ? `_al${alignmentKey(alignment)}` : ''}${idScope ? `_sc${idScope}` : ''}${beamGrouping === 'beat' ? '' : `_bg${beamGrouping}`}${noteLabels ? `_nl${noteLabels}` : ''}${clefInfoKey(clefInfo)}`;
 
   if (staffMeasure) {
     const existing = measureChunkCache.get(staffMeasure);
@@ -829,7 +827,7 @@ export function layoutSingleMeasure(
   const columns = new Map<number, number>();
   let alignShift = 0;
   let tickAcc = 0;
-  const tracker = new MeasureAccidentalTracker(mDef.keySig);
+  const tracker = new MeasureAccidentalTracker(mDef.keySig, mDef.keyAlters);
   const measureItems: MeasureItemEntry[] = [];
   const eventAnchors = new Map<string, number>();
   let relX = 0;
@@ -885,12 +883,11 @@ export function layoutSingleMeasure(
   }
 
   // Key signature change mid-score
-  if (!isFirstMeasure && prevMDef && prevMDef.keySig !== mDef.keySig) {
-    const keyChangeAccidentals = getKeySignatureChangeAccidentals(
-      prevMDef.keySig,
-      mDef.keySig,
-      clef
-    );
+  if (!isFirstMeasure && prevMDef && (prevMDef.keySig !== mDef.keySig || keyAltersKey(prevMDef) !== keyAltersKey(mDef))) {
+    const keyChangeAccidentals =
+      prevMDef.keyAlters || mDef.keyAlters
+        ? getCustomKeyChangeAccidentals(prevMDef, mDef, clef)
+        : getKeySignatureChangeAccidentals(prevMDef.keySig, mDef.keySig, clef);
     let curKeyX = relX;
     for (let i = 0; i < keyChangeAccidentals.length; i++) {
       const acc = keyChangeAccidentals[i];
@@ -998,20 +995,15 @@ export function layoutSingleMeasure(
 
     // Grace notes (M7c-3b): planned first, so their accidentals reach the bar's tracker before the main note's.
     const gracePlan: GracePlan | null =
-      ev.kind === 'note' ? planGraceGroup(ev as NoteEvent, mDef.keySig, evClef, tracker) : null;
+      ev.kind === 'note' ? planGraceGroup(ev as NoteEvent, mDef.keySig, evClef, tracker, mDef.keyAlters) : null;
     const graceReserve = gracePlan ? gracePlan.width : 0;
 
     let firstEventAccidentalPadding = 0;
     if (eIdx === 0 && ev.kind === 'note' && !gracePlan) {
       const noteEv = ev as NoteEvent;
       const hasAccidental = noteEv.pitches.some((p) => {
-        const activeAlter = getKeySignatureAlter(p.step, mDef.keySig);
-        return (
-          (p.alter !== activeAlter || noteEv.showAccidental === true) &&
-          Number.isInteger(p.alter) &&
-          p.alter >= -2 &&
-          p.alter <= 2
-        );
+        const activeAlter = getKeySignatureAlter(p.step, mDef.keySig, mDef.keyAlters);
+        return (!sameAlter(p.alter, activeAlter) || noteEv.showAccidental === true) && hasAccidentalSign(p.alter);
       });
       if (hasAccidental) {
         firstEventAccidentalPadding = 1.2;

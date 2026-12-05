@@ -14,7 +14,7 @@ import { computeCursorPosition } from '../../layout/cursor';
 import { GhostNoteData } from './types';
 import { durationTicks } from '../../core/time';
 import { clefAtPosition } from '../../core/clef';
-import { staffKeySig } from '../../core/transposition';
+import { staffKeyAlters, staffKeySig } from '../../core/transposition';
 
 export function useGhostNote(
   score: Score,
@@ -95,7 +95,7 @@ export function useGhostNote(
     // The clef in force at the hovered place (M7c-5: a clef change inside the staff counts)
     const clef = clefAtPosition(score, staffId, targetCursor?.measureId ?? mDef?.id, targetCursor?.tick ?? 0);
 
-    const hoveredPitch = yToStaffPosition(clef, systemRelY, keySig);
+    const hoveredPitch = yToStaffPosition(clef, systemRelY, keySig, staffKeyAlters(score, staffId, targetCursor?.measureId));
     const hoveredMeasureIdx = score.measures.findIndex((m) => m.id === targetCursor?.measureId);
     const hoveredMeasureNumber = hoveredMeasureIdx >= 0 ? hoveredMeasureIdx + 1 : 1;
 
@@ -165,7 +165,7 @@ export function useGhostNote(
     const mDef = score.measures.find((m) => m.id === clickedCursor?.measureId) ?? score.measures[0];
     const keySig = staffKeySig(score, staffId, clickedCursor?.measureId);
     const clef = clefAtPosition(score, staffId, clickedCursor?.measureId ?? mDef?.id, clickedCursor?.tick ?? 0);
-    const clickedPitch = yToStaffPosition(clef, sysRelY, keySig);
+    const clickedPitch = yToStaffPosition(clef, sysRelY, keySig, staffKeyAlters(score, staffId, clickedCursor?.measureId));
 
     // The active voice (Tab / toolbar) receives the note; a missing voice is created by entry.
     if (clickedCursor) {

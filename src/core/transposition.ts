@@ -5,6 +5,7 @@
  * See docs/design/transposing-instruments.md.
  */
 import type { Id, MeasureDef, Part, Score, Transposition } from './model';
+import type { KeyAlters } from './pitch';
 
 const mod = (a: number, n: number): number => ((a % n) + n) % n;
 
@@ -87,6 +88,8 @@ export function staffMeasureDef(t: Transposition | undefined, m: MeasureDef): Me
   let d = byKey.get(written);
   if (!d) {
     d = { ...m, keySig: written };
+    // A custom signature (M15-5) is written for concert pitch; a transposing staff shows the fifths of its own key.
+    delete d.keyAlters;
     byKey.set(written, d);
   }
   return d;
@@ -102,6 +105,13 @@ export function staffKeySig(score: Score, staffId: Id | undefined | null, measur
   if (!measure) return 0;
   const part = score.parts.find((p) => p.staves.some((s) => s.id === staffId));
   return part ? writtenKeySig(part, measure) : measure.keySig;
+}
+
+/** The custom key signature (M15-5) of a measure for a staff; none for a transposing staff, which shows its own fifths. */
+export function staffKeyAlters(score: Score, staffId: Id | undefined | null, measureId?: Id | null): KeyAlters | undefined {
+  const measure = score.measures.find((m) => m.id === measureId) ?? score.measures[0];
+  const part = score.parts.find((p) => p.staves.some((s) => s.id === staffId));
+  return measure && !isTransposing(part?.transposition) ? measure.keyAlters : undefined;
 }
 
 /** The semitones a staff sounds above its written pitch (0 for an unknown staff or a concert instrument). */

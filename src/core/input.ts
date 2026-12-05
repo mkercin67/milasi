@@ -19,7 +19,7 @@ import {
 } from './model';
 import { createMeasure, createNote, createRest, inheritTimeSigDisplay, newId } from './factory';
 import { durationTicks, fillMeasureWithRests, measureTicks, PPQ } from './time';
-import { getKeySignatureAlter } from './pitch';
+import { getKeySignatureAlter, type KeyAlters } from './pitch';
 import { clefMiddleLinePitch } from './clef';
 import { Command } from './commands';
 import { findStaff, firstStaff } from './staffLookup';
@@ -794,7 +794,8 @@ export function pitchFromLetter(
   letter: string,
   previousPitch: Pitch | null,
   clef: Clef,
-  keySig: number
+  keySig: number,
+  keyAlters?: KeyAlters
 ): Pitch {
   const step = letter.toUpperCase() as PitchStep;
   // First note of a staff: start from the note on the middle line of the clef (B4 treble, D3 bass, C4 alto)
@@ -819,7 +820,7 @@ export function pitchFromLetter(
     }
   }
 
-  const alter = getKeySignatureAlter(step, keySig);
+  const alter = getKeySignatureAlter(step, keySig, keyAlters);
   return {
     step,
     octave: bestOctave,
@@ -876,12 +877,12 @@ export function findNoteBeforeCursor(score: Score, cursor: ScoreCursor | null): 
  * The pitch with the given letter that lies directly above the top pitch of a chord (strictly higher
  * in diatonic steps, at most an octave above). The accidental comes from the key signature.
  */
-export function chordPitchAbove(top: Pitch, letter: string, keySig: number): Pitch {
+export function chordPitchAbove(top: Pitch, letter: string, keySig: number, keyAlters?: KeyAlters): Pitch {
   const step = letter.toUpperCase() as PitchStep;
   const topDiatonic = top.octave * 7 + STEP_DIATONIC[top.step];
   let octave = top.octave;
   while (octave * 7 + STEP_DIATONIC[step] <= topDiatonic) octave += 1;
-  return { step, octave, alter: getKeySignatureAlter(step, keySig) };
+  return { step, octave, alter: getKeySignatureAlter(step, keySig, keyAlters) };
 }
 
 /** Highest pitch of a list by diatonic position, then by alteration. */

@@ -83,6 +83,12 @@ export interface MeasureDef {
   /** Display style of the time signature; absent = numeric. 'common' needs 4/4, 'cut' needs 2/2. */
   timeSigDisplay?: TimeSigDisplay;
   keySig: number; // -7..7 on circle of fifths (0 = C major / A minor)
+  /**
+   * A key signature that is not on the circle of fifths, such as a makam signature with koma signs (M15-5): the
+   * alteration in semitones of each letter that has one. When present it replaces `keySig` for the signs, the notes
+   * entered and the accidentals of the bar; absent, `keySig` decides (every file made before M15-5).
+   */
+  keyAlters?: Partial<Record<PitchStep, number>>;
   tempo?: {
     bpm: number;
     beatUnit: number;

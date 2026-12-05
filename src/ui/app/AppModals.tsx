@@ -68,6 +68,8 @@ export interface AppModalsProps {
   setIsKeySigModalOpen: (open: boolean) => void;
   keySigInput: number;
   setKeySigInput: (val: number) => void;
+  makamInput: string;
+  setMakamInput: (val: string) => void;
   keySigScope: 'from-here' | 'score';
   setKeySigScope: (val: 'from-here' | 'score') => void;
   handleApplyKeySig: () => void;
@@ -176,6 +178,8 @@ export const AppModals: React.FC<AppModalsProps> = ({
   setIsKeySigModalOpen,
   keySigInput,
   setKeySigInput,
+  makamInput,
+  setMakamInput,
   keySigScope,
   setKeySigScope,
   handleApplyKeySig,
@@ -236,7 +240,7 @@ export const AppModals: React.FC<AppModalsProps> = ({
   setIsDiagnosticsOpen,
   perfSamples,
 }) => {
-  const { t } = useI18n();
+  const { t, turkishTools } = useI18n();
 
   return (
     <>
@@ -293,6 +297,9 @@ export const AppModals: React.FC<AppModalsProps> = ({
         onClose={() => setIsKeySigModalOpen(false)}
         keySigInput={keySigInput}
         setKeySigInput={setKeySigInput}
+        makamInput={makamInput}
+        setMakamInput={setMakamInput}
+        showMakams={turkishTools}
         keySigScope={keySigScope}
         setKeySigScope={setKeySigScope}
         onApply={handleApplyKeySig}

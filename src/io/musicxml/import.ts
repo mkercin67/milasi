@@ -50,6 +50,8 @@ import { pageSetupProblems } from '../../core/pageSetup';
 import { decomposeTicksToRests, durationTicks, measureTicks, PPQ } from '../../core/time';
 import { validateScore } from '../../core/validate';
 import { readZip, ZipError } from '../zip';
+import { readKeyAlters } from './keyAltersXml';
+import type { KeyAlters } from '../../core/pitch';
 import { findChild, findChildren, parseXml, textContent, XmlError, type XmlElement } from '../xml/xml';
 
 export interface ImportIssue {
@@ -172,6 +174,8 @@ interface RawMeasure {
   contentTicks: number;
   time?: { num: number; den: number; display?: TimeSigDisplay };
   keySig?: number;
+  /** A custom key signature (M15-5); present together with keySig = 0. */
+  keyAlters?: KeyAlters;
   tempo?: MeasureDef['tempo'];
   rehearsal?: string;
   repeatStart: boolean;
@@ -462,8 +466,14 @@ function readPart(part: XmlElement, partNo: number, rep: Reporter, wantInfo: boo
         const key = findChild(child, 'key');
         if (key) {
           const fifths = num(findChild(key, 'fifths'));
+          const custom = readKeyAlters(key);
           if (fifths !== undefined && Number.isInteger(fifths) && fifths >= -7 && fifths <= 7) rm.keySig = fifths;
-          else if (wantInfo) rep.add('key-unsupported', where);
+          else if (custom.keyAlters) {
+            rm.keySig = 0;
+            rm.keyAlters = custom.keyAlters;
+            if (custom.komaRead) rep.add('koma-interpretation', where);
+            if (custom.unsupported && wantInfo) rep.add('key-unsupported', where);
+          } else if (wantInfo) rep.add('key-unsupported', where);
         }
         const time = findChild(child, 'time');
         if (time && wantInfo) {
@@ -883,6 +893,7 @@ export function importMusicXml(text: string): ImportResult {
   const measures: MeasureDef[] = [];
   const lengths: number[] = [];
   let key = 0;
+  let keyAlters: KeyAlters | undefined;
   let time = { num: 4, den: 4 };
   let timeDisplay: TimeSigDisplay | undefined;
   for (let i = 0; i < measureCount; i++) {
@@ -890,7 +901,10 @@ export function importMusicXml(text: string): ImportResult {
     // The concert key comes from the first part that does not transpose (its key is concert); with only transposing
     // parts it is the first part's written key moved back by its interval (M9b-5).
     const written = rawParts[keyPart].measures[i]?.keySig;
-    if (written !== undefined) key = concertKeyFifths(written, rawParts[keyPart].transposition);
+    if (written !== undefined) {
+      key = concertKeyFifths(written, rawParts[keyPart].transposition);
+      keyAlters = rawParts[keyPart].measures[i]?.keyAlters;
+    }
     if (rm?.time) {
       time = { num: rm.time.num, den: rm.time.den };
       timeDisplay = rm.time.display;
@@ -909,6 +923,7 @@ export function importMusicXml(text: string): ImportResult {
       timeSig: { ...time },
       ...(timeDisplay ? { timeSigDisplay: timeDisplay } : {}),
       keySig: key,
+      ...(keyAlters ? { keyAlters: { ...keyAlters } } : {}),
       ...(rm?.tempo ? { tempo: rm.tempo } : {}),
       ...(rehearsal ? { rehearsal } : {}),
       ...(actual !== undefined ? { actualTicks: actual } : {}),

@@ -8,7 +8,7 @@
  */
 
 import type { OrnamentType, Pitch, PitchStep } from '../core/model';
-import { getKeySignatureAlter } from '../core/pitch';
+import { getKeySignatureAlter, type KeyAlters } from '../core/pitch';
 
 const STEPS: readonly PitchStep[] = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 
@@ -27,7 +27,7 @@ export interface OrnamentNote {
 }
 
 /** The scale note one step above (`dir` 1) or below (-1) the pitch, spelled by the key signature. */
-export function neighbourPitch(pitch: Pitch, dir: 1 | -1, keySig: number): Pitch {
+export function neighbourPitch(pitch: Pitch, dir: 1 | -1, keySig: number, keyAlters?: KeyAlters): Pitch {
   let index = STEPS.indexOf(pitch.step) + dir;
   let octave = pitch.octave;
   if (index > 6) {
@@ -38,7 +38,7 @@ export function neighbourPitch(pitch: Pitch, dir: 1 | -1, keySig: number): Pitch
     octave -= 1;
   }
   const step = STEPS[index];
-  return { step, octave, alter: getKeySignatureAlter(step, keySig) };
+  return { step, octave, alter: getKeySignatureAlter(step, keySig, keyAlters) };
 }
 
 /**
@@ -56,10 +56,11 @@ export function ornamentNotes(
   main: Pitch,
   ornament: OrnamentType,
   keySig: number,
-  durationTicks: number
+  durationTicks: number,
+  keyAlters?: KeyAlters
 ): OrnamentNote[] | null {
-  const upper = neighbourPitch(main, 1, keySig);
-  const lower = neighbourPitch(main, -1, keySig);
+  const upper = neighbourPitch(main, 1, keySig, keyAlters);
+  const lower = neighbourPitch(main, -1, keySig, keyAlters);
   const unit = ORNAMENT_NOTE_TICKS;
 
   if (ornament === 'trill') {

@@ -7,6 +7,7 @@
 
 import { clefBottomLineDiatonic } from '../core/clef';
 import { Clef, Pitch, PitchStep } from '../core/model';
+import type { KeyAlters } from '../core/pitch';
 import { getKeySignatureAlter } from './keySignature';
 
 const STEP_INDEX: Record<PitchStep, number> = {
@@ -108,9 +109,10 @@ export function getStemDirection(stepPos: number): 'up' | 'down' {
  * @param clef - Active clef (determines bottom line reference).
  * @param ySpaces - Vertical offset in staff spaces from the top staff line (y=0).
  * @param keySig - Key signature alter count (-7..+7), defaults to 0.
+ * @param keyAlters - A custom key signature (M15-5), when the measure has one.
  * @returns Pitch object with step, octave, and optional alter from keySig.
  */
-export function yToStaffPosition(clef: Clef, ySpaces: number, keySig = 0): Pitch {
+export function yToStaffPosition(clef: Clef, ySpaces: number, keySig = 0, keyAlters?: KeyAlters): Pitch {
   // 1. Convert y coordinate in staff spaces to stepPos
   const rawStepPos = Math.round((4 - ySpaces) * 2);
 
@@ -127,6 +129,6 @@ export function yToStaffPosition(clef: Clef, ySpaces: number, keySig = 0): Pitch
   const stepIdx = ((pitchDiatonic % 7) + 7) % 7;
   const step = DIATONIC_STEPS[stepIdx];
 
-  const alter = getKeySignatureAlter(step, keySig);
+  const alter = getKeySignatureAlter(step, keySig, keyAlters);
   return { step, alter, octave };
 }

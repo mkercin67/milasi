@@ -18,6 +18,7 @@ import { isTransposing, writtenKeySig } from '../../core/transposition';
 import { el, leaf, type XmlElement, writeXml } from '../xml/xml';
 import { KIND_TO_MUSICXML } from './chordKinds';
 import { figuredBassElement } from './figuredBassXml';
+import { keyAltersElement } from './keyAltersXml';
 
 export const MUSICXML_DOCTYPE =
   '<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">';
@@ -463,7 +464,12 @@ function partElement(score: Score, part: Part, partIndex: number): XmlElement {
     if (mi === 0) attrs.push(leaf('divisions', PPQ));
     // a transposing part is written in its own key (M9b-5): the concert key moved by the part's interval
     const writtenKey = writtenKeySig(part, m);
-    if (mi === 0 || writtenKey !== (prev ? writtenKeySig(part, prev) : undefined)) attrs.push(el('key', {}, leaf('fifths', writtenKey)));
+    const keyAlters = isTransposing(part.transposition) ? undefined : m.keyAlters;
+    const prevAlters = prev && !isTransposing(part.transposition) ? prev.keyAlters : undefined;
+    const keyChanged = JSON.stringify(keyAlters ?? null) !== JSON.stringify(prevAlters ?? null);
+    if (mi === 0 || writtenKey !== (prev ? writtenKeySig(part, prev) : undefined) || keyChanged) {
+      attrs.push(keyAlters ? keyAltersElement(keyAlters) : el('key', {}, leaf('fifths', writtenKey)));
+    }
     if (mi === 0 || (prev && !sameTime(m, prev))) attrs.push(timeElement(m));
     if (mi === 0) {
       if (staffCount > 1) attrs.push(leaf('staves', staffCount));

@@ -7,7 +7,7 @@ import { addGraceNote, removeGraceNote, setGracePitch } from '../../core/notatio
 import { Command } from '../../core/commands';
 import { pitchFromLetter } from '../../core/input';
 import { clefAtPosition } from '../../core/clef';
-import { staffKeySig } from '../../core/transposition';
+import { staffKeyAlters, staffKeySig } from '../../core/transposition';
 import { findEventContext } from '../../core/selection';
 import { GraceKeyIntent, KeyEventLike, mapGraceKey } from '../keymap';
 import {
@@ -78,7 +78,8 @@ export function graceKeyResult(
     intent.step,
     note.pitches[0],
     clefAtPosition(score, ctx.staffId, ctx.measureId, ctx.tick),
-    keySig
+    keySig,
+    staffKeyAlters(score, ctx.staffId, ctx.measureId)
   );
   return {
     kind: 'command',

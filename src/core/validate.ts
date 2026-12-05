@@ -223,6 +223,23 @@ export function validateScore(score: Score): ValidationProblem[] {
         measureId: mDef.id,
       });
     }
+    if (mDef.keyAlters !== undefined) {
+      const ka = mDef.keyAlters as unknown;
+      const ok =
+        typeof ka === 'object' &&
+        ka !== null &&
+        Object.entries(ka as Record<string, unknown>).every(
+          ([k, v]) => 'CDEFGAB'.includes(k) && k.length === 1 && typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= 2
+        );
+      if (!ok) {
+        problems.push({
+          code: 'invalid-key-alters',
+          message: `Measure ${mDef.id} has an invalid custom key signature`,
+          severity: 'error',
+          measureId: mDef.id,
+        });
+      }
+    }
     if (mDef.timeSigDisplay !== undefined) {
       if (!['numeric', 'common', 'cut'].includes(mDef.timeSigDisplay)) {
         problems.push({

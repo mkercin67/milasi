@@ -63,6 +63,9 @@ export function getPitchMidi(pitch: Pitch): number {
 const KEY_SIG_SHARP_STEPS: Pitch['step'][] = ['F', 'C', 'G', 'D', 'A', 'E', 'B'];
 const KEY_SIG_FLAT_STEPS: Pitch['step'][] = ['B', 'E', 'A', 'D', 'G', 'C', 'F'];
 
+/** The alterations of a custom key signature, by letter (see `MeasureDef.keyAlters`). */
+export type KeyAlters = Partial<Record<Pitch['step'], number>>;
+
 /**
  * Returns the default alteration for a pitch step according to the key signature.
  *
@@ -70,7 +73,9 @@ const KEY_SIG_FLAT_STEPS: Pitch['step'][] = ['B', 'E', 'A', 'D', 'G', 'C', 'F'];
  * @param keySig - Circle of fifths value (-7..7).
  * @returns Semitone alteration (-1, 0, or 1).
  */
-export function getKeySignatureAlter(step: Pitch['step'], keySig: number): number {
+export function getKeySignatureAlter(step: Pitch['step'], keySig: number, keyAlters?: KeyAlters): number {
+  // A custom signature (M15-5) names every altered letter; a letter it does not name is natural.
+  if (keyAlters) return keyAlters[step] ?? 0;
   if (keySig > 0) {
     const sharps = KEY_SIG_SHARP_STEPS.slice(0, Math.min(keySig, 7));
     return sharps.includes(step) ? 1 : 0;

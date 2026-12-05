@@ -6,20 +6,28 @@
  */
 
 import { Pitch } from '../core/model';
+import type { KeyAlters } from '../core/pitch';
 import { komaGlyphFor, sameAlter } from '../turkish/koma';
 import { getKeySignatureAlter } from './keySignature';
+
+/** True when an alteration has a sign to print: the Western signs (whole, -2..2) and the Turkish koma signs (M15-5). */
+export function hasAccidentalSign(alter: number): boolean {
+  return (Number.isInteger(alter) && alter >= -2 && alter <= 2) || komaGlyphFor(alter) !== undefined;
+}
 
 /**
  * Manages active chromatic alterations for pitches within a single measure.
  */
 export class MeasureAccidentalTracker {
   private keySig: number;
+  private keyAlters: KeyAlters | undefined;
   private currentAlter: Map<string, number> = new Map();
   /** True when the last processPitch call printed an accidental only because it was forced. */
   lastWasCourtesy = false;
 
-  constructor(keySig: number = 0) {
+  constructor(keySig: number = 0, keyAlters?: KeyAlters) {
     this.keySig = keySig;
+    this.keyAlters = keyAlters;
   }
 
   /**
@@ -34,7 +42,7 @@ export class MeasureAccidentalTracker {
     const pitchKey = `${pitch.step}${pitch.octave}`;
     const activeAlter = this.currentAlter.has(pitchKey)
       ? this.currentAlter.get(pitchKey)!
-      : getKeySignatureAlter(pitch.step, this.keySig);
+      : getKeySignatureAlter(pitch.step, this.keySig, this.keyAlters);
 
     if (sameAlter(pitch.alter, activeAlter) && !force) {
       return null;

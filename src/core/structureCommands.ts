@@ -7,6 +7,7 @@ import { produce } from 'immer';
 import { BarlineType, BeamGroupingMode, Clef, ClefChange, Id, MeasureDef, PageSetup, Score, Staff, TimeSigDisplay, VoltaDef } from './model';
 import { clefAt, isValidClef, sameClef } from './clef';
 import { Command } from './commandTypes';
+import type { KeyAlters } from './pitch';
 import { createMeasure, createRest, inheritTimeSigDisplay, newId } from './factory';
 import { fillMeasureWithRests, measureTicks } from './time';
 import { defaultPageSetup, pageSetupProblems } from './pageSetup';
@@ -189,12 +190,33 @@ export function setKeySignature(
         if (scope === 'score') {
           for (const m of draft.measures) {
             m.keySig = clamped;
+            delete m.keyAlters; // a standard key replaces a custom one (M15-5)
           }
         } else {
           for (let i = targetIdx; i < draft.measures.length; i++) {
             draft.measures[i].keySig = clamped;
+            delete draft.measures[i].keyAlters;
           }
         }
+      });
+    },
+  };
+}
+
+/**
+ * Gives a measure onwards ('from-here') or the whole score ('score') a custom key signature (M15-5), such as the
+ * signature of a makam with koma signs. The circle-of-fifths value is kept as it is (it is not used while the custom
+ * signature is present).
+ */
+export function setKeyAlters(fromMeasureId: Id, keyAlters: KeyAlters, scope: 'score' | 'from-here' = 'from-here'): Command {
+  return {
+    name: 'setKeyAlters',
+    apply(score: Score): Score {
+      return produce(score, (draft) => {
+        const targetIdx = draft.measures.findIndex((m) => m.id === fromMeasureId);
+        if (targetIdx === -1) return;
+        const from = scope === 'score' ? 0 : targetIdx;
+        for (let i = from; i < draft.measures.length; i++) draft.measures[i].keyAlters = { ...keyAlters };
       });
     },
   };

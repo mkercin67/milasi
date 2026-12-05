@@ -10,7 +10,9 @@
  * the stem of an acciaccatura). They are a first proposal and stay UNVERIFIED until compared with a printed edition.
  */
 import { Clef, GraceNote, NoteEvent } from '../core/model';
-import { MeasureAccidentalTracker } from './accidentals';
+import type { KeyAlters } from '../core/pitch';
+import { sameAlter } from '../turkish/koma';
+import { hasAccidentalSign, MeasureAccidentalTracker } from './accidentals';
 import { getKeySignatureAlter } from './keySignature';
 import { LEDGER_THICKNESS, MeasureItemEntry, NOTEHEAD_WIDTH, STEM_THICKNESS } from './layoutPrimitives';
 import { getLedgerLineYs, pitchToStaffPosition, staffPositionToY } from './pitch';
@@ -50,13 +52,9 @@ export interface GracePlan {
 }
 
 /** True when the main note prints an accidental in front of it (used only to reserve room). */
-function mainNeedsAccidental(ev: NoteEvent, keySig: number): boolean {
+function mainNeedsAccidental(ev: NoteEvent, keySig: number, keyAlters?: KeyAlters): boolean {
   return ev.pitches.some(
-    (p) =>
-      (p.alter !== getKeySignatureAlter(p.step, keySig) || ev.showAccidental === true) &&
-      Number.isInteger(p.alter) &&
-      p.alter >= -2 &&
-      p.alter <= 2
+    (p) => (!sameAlter(p.alter, getKeySignatureAlter(p.step, keySig, keyAlters)) || ev.showAccidental === true) && hasAccidentalSign(p.alter)
   );
 }
 
@@ -69,7 +67,8 @@ export function planGraceGroup(
   ev: NoteEvent,
   keySig: number,
   clef: Clef,
-  tracker: MeasureAccidentalTracker
+  tracker: MeasureAccidentalTracker,
+  keyAlters?: KeyAlters
 ): GracePlan | null {
   const graces = ev.graces;
   if (!graces || graces.length === 0) return null;
@@ -86,7 +85,7 @@ export function planGraceGroup(
     offsets.push(width);
     width += GRACE_PITCH;
   }
-  width += GRACE_TAIL + (mainNeedsAccidental(ev, keySig) ? MAIN_ACC_W : 0);
+  width += GRACE_TAIL + (mainNeedsAccidental(ev, keySig, keyAlters) ? MAIN_ACC_W : 0);
 
   const build = (startX: number): MeasureItemEntry[] => {
     const entries: MeasureItemEntry[] = [];

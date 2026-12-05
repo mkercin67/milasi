@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { PPQ, measureTicks } from '../core/time';
 import { Pitch, Score } from '../core/model';
-import { soundingOffsetSemitones, staffKeySig } from '../core/transposition';
+import { soundingOffsetSemitones, staffKeyAlters, staffKeySig } from '../core/transposition';
 import { timbreFamily } from './mixer';
 import { ornamentNotes } from './ornamentNotes';
 import { buildPedals, shiftPedals } from './pedal';
@@ -471,7 +471,8 @@ export function buildSchedule(
                     ev.pitches[ornamentIndex],
                     ev.ornament,
                     staffKeySig(score, staff.id, mDef.id),
-                    evDurationSeconds / secondsPerTick
+                    evDurationSeconds / secondsPerTick,
+                    staffKeyAlters(score, staff.id, mDef.id)
                   );
                 }
 

@@ -7,9 +7,11 @@
 
 import { clefBottomLineDiatonic } from '../core/clef';
 import { Clef, PitchStep } from '../core/model';
+import type { KeyAlters } from '../core/pitch';
+import { komaGlyphFor, sameAlter } from '../turkish/koma';
 
 export interface KeySigAccidental {
-  glyph: 'accidentalSharp' | 'accidentalFlat' | 'accidentalNatural';
+  glyph: string;
   y: number; // Y coordinate in staff spaces
   step: PitchStep;
 }
@@ -106,6 +108,59 @@ export function getKeySignatureAccidentals(keySig: number, clef: Clef): KeySigAc
   }
 
   return result;
+}
+
+/** The glyph of an alteration in a key signature: the Western signs and the Turkish koma signs; undefined for others. */
+function keySigGlyph(alter: number): string | undefined {
+  if (sameAlter(alter, 1)) return 'accidentalSharp';
+  if (sameAlter(alter, -1)) return 'accidentalFlat';
+  if (sameAlter(alter, 2)) return 'accidentalDoubleSharp';
+  if (sameAlter(alter, -2)) return 'accidentalDoubleFlat';
+  return komaGlyphFor(alter);
+}
+
+/**
+ * The signs of a custom key signature (M15-5): the letters that are lowered first, then those that are raised, each in
+ * the order of the circle of fifths and at the height the standard signs of that letter have. A letter with a value that
+ * has no sign (or none) is left out.
+ */
+export function getCustomKeyAccidentals(keyAlters: KeyAlters, clef: Clef): KeySigAccidental[] {
+  const { sharpYs, flatYs } = tablesFor(clef);
+  const result: KeySigAccidental[] = [];
+  const add = (steps: PitchStep[], ys: number[], wantLowered: boolean): void => {
+    steps.forEach((step, i) => {
+      const alter = keyAlters[step];
+      if (alter === undefined || alter === 0 || alter < 0 !== wantLowered) return;
+      const glyph = keySigGlyph(alter);
+      if (glyph) result.push({ glyph, y: ys[i], step });
+    });
+  };
+  add(FLAT_STEPS, flatYs, true);
+  add(SHARP_STEPS, sharpYs, false);
+  return result;
+}
+
+/** Tells two key signatures with custom alterations apart in a cache key; empty for the standard ones. */
+export function keyAltersKey(m: { keyAlters?: KeyAlters }): string {
+  return m.keyAlters ? `~${JSON.stringify(m.keyAlters)}` : '';
+}
+
+/**
+ * The signs of a key change when the old or the new signature is a custom one (M15-5): the new signature is drawn whole;
+ * going back to a standard key, the letters the custom one altered get a natural first (unless the new key alters them).
+ */
+export function getCustomKeyChangeAccidentals(
+  prev: { keySig: number; keyAlters?: KeyAlters },
+  next: { keySig: number; keyAlters?: KeyAlters },
+  clef: Clef
+): KeySigAccidental[] {
+  if (next.keyAlters) return getCustomKeyAccidentals(next.keyAlters, clef);
+  const standard = getKeySignatureAccidentals(next.keySig, clef);
+  const kept = new Set(standard.map((a) => a.step));
+  const naturals: KeySigAccidental[] = getCustomKeyAccidentals(prev.keyAlters ?? {}, clef)
+    .filter((a) => !kept.has(a.step))
+    .map((a) => ({ glyph: 'accidentalNatural', y: a.y, step: a.step }));
+  return [...naturals, ...standard];
 }
 
 /**

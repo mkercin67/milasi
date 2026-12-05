@@ -26,7 +26,7 @@ import { useGhostNote } from './useGhostNote';
 import { firstStaff } from '../../core/staffLookup';
 import { clefOfEvent as coreClefOfEvent } from '../../core/clef';
 import { findEventContext } from '../../core/selection';
-import { staffKeySig } from '../../core/transposition';
+import { staffKeyAlters, staffKeySig } from '../../core/transposition';
 
 /** Clef of the staff that holds the event (pitch maths of a drag must use it, not staff 0's). */
 function clefOfEvent(score: Score, eventId: string): Clef {
@@ -376,6 +376,7 @@ export function useScoreInteractions({
     if (dragMode === 'select' && isNote && startStepPositions.length > 0) {
       const clef = clefOfEvent(score, eventId);
       const keySig = staffKeySig(score, findEventContext(score, eventId)?.staffId, measureId);
+      const keyAlters = staffKeyAlters(score, findEventContext(score, eventId)?.staffId, measureId);
 
       const deltaYSpaces = deltaPxY / staffSpacePx;
       const stepDelta = Math.round(-deltaYSpaces * 2);
@@ -385,7 +386,7 @@ export function useScoreInteractions({
       const clampedStepDelta = Math.max(-3 - minSp, Math.min(11 - maxSp, stepDelta));
 
       const targetPitches = startStepPositions.map((sp) =>
-        yToStaffPosition(clef, staffPositionToY(sp + clampedStepDelta), keySig)
+        yToStaffPosition(clef, staffPositionToY(sp + clampedStepDelta), keySig, keyAlters)
       );
       if (dragStateRef.current.stepDelta !== clampedStepDelta) {
         onPreviewPitches?.(targetPitches);

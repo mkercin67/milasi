@@ -123,9 +123,13 @@ export function createPart(nameOrOptions?: string | CreatePartOptions): Part {
   };
 }
 
-/** A measure that follows another one keeps its time-signature display (C stays C when measures are added). */
+/**
+ * A measure that follows another one keeps its time-signature display (C stays C when measures are added) and its
+ * custom key signature (M15-5).
+ */
 export function inheritTimeSigDisplay(from: MeasureDef | undefined, to: MeasureDef): MeasureDef {
   if (from?.timeSigDisplay) to.timeSigDisplay = from.timeSigDisplay;
+  if (from?.keyAlters) to.keyAlters = { ...from.keyAlters };
   return to;
 }
 

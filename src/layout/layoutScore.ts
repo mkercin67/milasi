@@ -12,7 +12,8 @@ import { applySkylineSpacing } from './skylineSpacing';
 import { clefAt, clefAtMeasureStart, sameClef } from '../core/clef';
 import { Clef, Score, Staff } from '../core/model';
 import { clefGlyphName, clefLineY, MeasureClefInfo } from './clefLayout';
-import { getKeySignatureAccidentals } from './keySignature';
+import type { KeyAlters } from '../core/pitch';
+import { getCustomKeyAccidentals, getKeySignatureAccidentals } from './keySignature';
 import {
   LayoutItem,
   LayoutOptions,
@@ -147,8 +148,8 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
     };
   }
 
-  function createKeySigItems(startX: number, keySig: number, clefToUse: Clef): { items: LayoutItem[]; width: number } {
-    const accidentals = getKeySignatureAccidentals(keySig, clefToUse);
+  function createKeySigItems(startX: number, keySig: number, clefToUse: Clef, keyAlters?: KeyAlters): { items: LayoutItem[]; width: number } {
+    const accidentals = keyAlters ? getCustomKeyAccidentals(keyAlters, clefToUse) : getKeySignatureAccidentals(keySig, clefToUse);
     if (accidentals.length === 0) {
       return { items: [], width: 0 };
     }
@@ -358,7 +359,7 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
 
     const firstDef = score.measures[firstMIdx];
     const keySigToUse = firstDef ? defOf(0, firstDef).keySig : 0;
-    const keySigLayout = createKeySigItems(startX, keySigToUse, headerClef);
+    const keySigLayout = createKeySigItems(startX, keySigToUse, headerClef, firstDef ? defOf(0, firstDef).keyAlters : undefined);
     items.push(...keySigLayout.items);
     startX += keySigLayout.width;
 
@@ -369,7 +370,7 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
       for (let k = 1; k < staffCount; k++) {
         const stClef = measureStartClef(staves[k], score.measures[firstMIdx]?.id ?? '');
         const cl = createClefItems(afterBarlineX, stClef);
-        const ks = createKeySigItems(afterBarlineX + cl.width, firstDef ? defOf(k, firstDef).keySig : 0, stClef);
+        const ks = createKeySigItems(afterBarlineX + cl.width, firstDef ? defOf(k, firstDef).keySig : 0, stClef, firstDef ? defOf(k, firstDef).keyAlters : undefined);
         for (const it of [...cl.items, ...ks.items]) {
           items.push({ ...it, id: `s${k}-${it.id}`, y: it.y + staffOffsets[k], staffId: staves[k].id });
         }

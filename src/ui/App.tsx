@@ -878,6 +878,8 @@ const EditorShell: React.FC = () => {
         setIsKeySigModalOpen={modalState.setIsKeySigModalOpen}
         keySigInput={modalState.keySigInput}
         setKeySigInput={modalState.setKeySigInput}
+        makamInput={modalState.makamInput}
+        setMakamInput={modalState.setMakamInput}
         keySigScope={modalState.keySigScope}
         setKeySigScope={modalState.setKeySigScope}
         handleApplyKeySig={modalState.handleApplyKeySig}
