@@ -28,7 +28,7 @@ import {
   toggleHairpin,
   toggleShowAccidental,
 } from '../../core/commands';
-import { togglePedal } from '../../core/notationCommands';
+import { setPedalStyleInSelection, togglePedal } from '../../core/notationCommands';
 import type { PedalStyle } from '../../core/model';
 import { Selection, findEventContext } from '../../core/selection';
 import { ScoreCursor } from '../../core/input';
@@ -130,6 +130,15 @@ export function useEditorNotations({
     (style: PedalStyle) => {
       const target = targetSelection();
       if (target) executeCommand(togglePedal(target, style));
+    },
+    [executeCommand, targetSelection]
+  );
+
+  // The pedal style box changes the pedals under the selection, if there are any (M14b)
+  const applyPedalStyle = useCallback(
+    (style: PedalStyle) => {
+      const target = targetSelection();
+      if (target) executeCommand(setPedalStyleInSelection(target, style));
     },
     [executeCommand, targetSelection]
   );
@@ -279,6 +288,7 @@ export function useEditorNotations({
     applyCourtesyAccidental,
     applyFermata,
     applyPedal,
+    applyPedalStyle,
     applyOrnament,
     applyBowing,
     applyPhraseMark,

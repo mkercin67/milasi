@@ -20,6 +20,7 @@ import {
   Pitch,
   PhraseMark,
   Score,
+  Staff,
   ScoreEvent,
   TextMark,
 } from './model';
@@ -1110,6 +1111,28 @@ export function setPedalStyle(pedalId: Id, style: PedalStyle): Command {
 }
 
 /**
+ * The staff a pedal for this selection lives on (the lower staff of the part) and the time span of the selection, or
+ * undefined when nothing usable is selected.
+ */
+function pedalSpanOf(score: Score, selection: Selection): { target: Staff; from: number; to: number } | undefined {
+  let sourceStaffId: Id | undefined;
+  let selectedIds: Id[] = [];
+  if (selection.kind === 'range') {
+    sourceStaffId = selection.staffId;
+    selectedIds = eventsInRange(score, selection).map((e) => e.id);
+  } else if (selection.kind === 'event') {
+    sourceStaffId = findEventContext(score, selection.id)?.staffId;
+    selectedIds = [selection.id];
+  }
+  if (!sourceStaffId || selectedIds.length === 0) return undefined;
+  const part = score.parts.find((p) => p.staves.some((st) => st.id === sourceStaffId));
+  if (!part) return undefined;
+  const source = timedStaffEvents(score, sourceStaffId).filter((t) => selectedIds.includes(t.event.id));
+  if (source.length === 0) return undefined;
+  return { target: part.staves[part.staves.length - 1], from: Math.min(...source.map((t) => t.startTick)), to: Math.max(...source.map((t) => t.endTick)) };
+}
+
+/**
  * Toggles a pedal for the selection (M14-3): a range of events, or one event. The pedal goes on the lower staff of the
  * part (the piano convention), over the events of that staff that start inside the time span of the selection. The
  * same span again removes the pedal. Nothing selected, or no event of the lower staff inside the span: the score is
@@ -1119,24 +1142,9 @@ export function togglePedal(selection: Selection, style: PedalStyle = 'text'): C
   return {
     name: 'Toggle Pedal',
     apply(score: Score): Score {
-      let sourceStaffId: Id | undefined;
-      let selectedIds: Id[] = [];
-      if (selection.kind === 'range') {
-        sourceStaffId = selection.staffId;
-        selectedIds = eventsInRange(score, selection).map((e) => e.id);
-      } else if (selection.kind === 'event') {
-        sourceStaffId = findEventContext(score, selection.id)?.staffId;
-        selectedIds = [selection.id];
-      }
-      if (!sourceStaffId || selectedIds.length === 0) return score;
-      const part = score.parts.find((p) => p.staves.some((st) => st.id === sourceStaffId));
-      if (!part) return score;
-      const target = part.staves[part.staves.length - 1];
-
-      const source = timedStaffEvents(score, sourceStaffId).filter((t) => selectedIds.includes(t.event.id));
-      if (source.length === 0) return score;
-      const from = Math.min(...source.map((t) => t.startTick));
-      const to = Math.max(...source.map((t) => t.endTick));
+      const span = pedalSpanOf(score, selection);
+      if (!span) return score;
+      const { target, from, to } = span;
       const inside = timedStaffEvents(score, target.id)
         .filter((t) => t.startTick >= from && t.startTick < to)
         .sort((a, b) => a.startTick - b.startTick || a.voiceIndex - b.voiceIndex);
@@ -1147,6 +1155,42 @@ export function togglePedal(selection: Selection, style: PedalStyle = 'text'): C
       const existing = target.pedals?.find((p) => p.startEventId === startId && p.endEventId === endId);
       if (existing) return removePedal(existing.id).apply(score);
       return addPedal(target.id, startId, endId, style).apply(score);
+    },
+  };
+}
+
+/**
+ * Changes the style of the pedals that touch the selection (M14b), in one step. A pedal touches the selection when its
+ * events overlap the time span of the selection. Nothing selected, or no pedal there: the score is left as it is.
+ */
+export function setPedalStyleInSelection(selection: Selection, style: PedalStyle): Command {
+  return {
+    name: 'Set Pedal Style',
+    apply(score: Score): Score {
+      if (!PEDAL_STYLES.includes(style)) return score;
+      const span = pedalSpanOf(score, selection);
+      if (!span) return score;
+      const timed = timedStaffEvents(score, span.target.id);
+      const at = new Map(timed.map((t) => [t.event.id, t] as const));
+      const touching = (span.target.pedals ?? []).filter((p) => {
+        const a = at.get(p.startEventId);
+        const b = at.get(p.endEventId);
+        return a !== undefined && b !== undefined && a.startTick < span.to && b.endTick > span.from && (p.style ?? 'text') !== style;
+      });
+      if (touching.length === 0) return score;
+      const ids = new Set(touching.map((p) => p.id));
+      return produce(score, (draft) => {
+        for (const part of draft.parts) {
+          for (const staff of part.staves) {
+            if (staff.id !== span.target.id) continue;
+            for (const p of staff.pedals ?? []) {
+              if (!ids.has(p.id)) continue;
+              if (style === 'text') delete p.style;
+              else p.style = style;
+            }
+          }
+        }
+      });
     },
   };
 }

@@ -5422,5 +5422,21 @@
     "testFile": "tests/core/m14_pedal_toggle.test.ts",
     "testName": "TP6: with no selection but a selected event, the target is that event and the pedal is added (the button and the command agree)",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B679",
+    "description": "M14b the pedal style box restyles the pedals under the selection in one step",
+    "codeLocation": "src/core/notationCommands.ts",
+    "testFile": "tests/core/m14_pedal_toggle.test.ts",
+    "testName": "TP7: the style change turns the pedals under the selection to the new style in one step, and leaves the others alone",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B680",
+    "description": "M14b the style change does nothing without a pedal under the selection",
+    "codeLocation": "src/core/notationCommands.ts",
+    "testFile": "tests/core/m14_pedal_toggle.test.ts",
+    "testName": "TP8: with no pedal under the selection, or the style already the same, the score is left as it is",
+    "status": "DONE"
   }
 ]

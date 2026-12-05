@@ -13,10 +13,12 @@ export interface UseAppBelowMarksParams {
   executeCommand: (cmd: Command) => Score;
   /** Toggles a pedal on the target of the notation marks (selection, selected event, the note just entered). */
   applyPedal: (style: PedalStyle) => void;
+  /** Changes the style of the pedals under the selection; does nothing when there are none. */
+  applyPedalStyle: (style: PedalStyle) => void;
 }
 
 /** State and handlers of the figured bass dialog and the pedal button (M14-3). */
-export function useAppBelowMarks({ selection, selectedEventInfo, executeCommand, applyPedal }: UseAppBelowMarksParams) {
+export function useAppBelowMarks({ selection, selectedEventInfo, executeCommand, applyPedal, applyPedalStyle }: UseAppBelowMarksParams) {
   const [isFiguredOpen, setIsFiguredOpen] = useState<boolean>(false);
   const [figuredEventId, setFiguredEventId] = useState<string | null>(null);
   const [figuredInput, setFiguredInput] = useState<string>('');
@@ -43,6 +45,15 @@ export function useAppBelowMarks({ selection, selectedEventInfo, executeCommand,
     applyPedal(pedalStyle);
   }, [applyPedal, pedalStyle]);
 
+  // The style box sets the style of the next pedal and also restyles the pedals under the selection (M14b)
+  const changePedalStyle = useCallback(
+    (style: PedalStyle) => {
+      setPedalStyle(style);
+      applyPedalStyle(style);
+    },
+    [applyPedalStyle]
+  );
+
   return {
     isFiguredOpen,
     setIsFiguredOpen,
@@ -53,7 +64,7 @@ export function useAppBelowMarks({ selection, selectedEventInfo, executeCommand,
     handleApplyFigured,
     handleRemoveFigured,
     pedalStyle,
-    setPedalStyle,
+    changePedalStyle,
     handleTogglePedal,
     canTogglePedal: selection.kind === 'range' || selectedEventInfo !== null,
   };

@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { createEmptyScore, createNote, createPitch, createRest } from '../../src/core/factory';
 import type { Score } from '../../src/core/model';
-import { togglePedal } from '../../src/core/notationCommands';
+import { setPedalStyleInSelection, togglePedal } from '../../src/core/notationCommands';
 import type { Selection } from '../../src/core/selection';
 import { validateScore } from '../../src/core/validate';
 import { resolveNotationTarget } from '../../src/ui/editor/notationTarget';
@@ -79,5 +79,26 @@ describe('M14-3: pedal toggle', () => {
     const a = togglePedal(target as Selection, 'line').apply(score);
     expect(a.parts[0].staves[0].pedals).toHaveLength(1);
     expect(a.parts[0].staves[0].pedals![0]).toMatchObject({ startEventId: ev[1].id, endEventId: ev[1].id, style: 'line' });
+  });
+  it('TP7: the style change turns the pedals under the selection to the new style in one step, and leaves the others alone', () => {
+    const score = single();
+    const ev = eventsOf(score, 0);
+    let a = togglePedal(range(score, 0, 0, 0, 1), 'text').apply(score);
+    a = togglePedal(range(a, 0, 0, 3, 4), 'text').apply(a);
+    const b = setPedalStyleInSelection(range(a, 0, 0, 0, 1), 'line').apply(a);
+    const styles = b.parts[0].staves[0].pedals!.map((p) => [p.startEventId, p.style ?? 'text']);
+    expect(styles).toEqual([[ev[0].id, 'line'], [ev[3].id, 'text']]);
+    expect(validateScore(b).filter((p) => p.severity === 'error')).toEqual([]);
+    const back = setPedalStyleInSelection(range(b, 0, 0, 0, 1), 'text').apply(b);
+    expect(back.parts[0].staves[0].pedals![0].style).toBeUndefined();
+  });
+
+  it('TP8: with no pedal under the selection, or the style already the same, the score is left as it is', () => {
+    const score = single();
+    const sel = range(score, 0, 0, 0, 1);
+    expect(setPedalStyleInSelection(sel, 'line').apply(score)).toBe(score);
+    const a = togglePedal(sel, 'line').apply(score);
+    expect(setPedalStyleInSelection(sel, 'line').apply(a)).toBe(a);
+    expect(setPedalStyleInSelection({ kind: 'none' }, 'line').apply(a)).toBe(a);
   });
 });

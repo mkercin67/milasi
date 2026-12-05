@@ -1,6 +1,6 @@
 # Small tasks before M15 (M14b), design for approval
 
-Status: PROPOSED 05.12.2026. Five small items that were left open on purpose; each is separate and can be built and checked alone.
+Status: APPROVED 05.12.2026 ("önerilenle kabul": order 5, 4, 1, 2, 3; sound loads in the background at start; code splitting; dedication line "Kızım Melis için yapıldı" and owner name "Murat Kerçin" as proposed). Progress: item 5 (pedal style box) done, tests TP7-TP8, B679-B680. Five small items that were left open on purpose; each is separate and can be built and checked alone.
 
 ## 1. About dialog ("Hakkında")
 - Today the MuseScore General credit is only a tooltip of the sound list. A new "Hakkında" button (toolbar, end of the top row) opens a dialog with: program name and version (read from `package.json` at build time), "Melodic Layout Studio", licence GPL-3.0-or-later, the repository address, the owner's name, the dedication line (text decided by the owner), and the list of third-party parts with licences (MuseScore General, Bravura, spessasynth, Tone.js, React, immer). The list is written from `THIRD_PARTY_LICENSES.md`; a test checks that every package named there is in the dialog.

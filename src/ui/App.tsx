@@ -170,6 +170,7 @@ const EditorShell: React.FC = () => {
     handleGraceKey,
     clearNotations,
     applyPedal,
+    applyPedalStyle,
   } = useEditor();
 
   const [isDiagnosticsOpen, setIsDiagnosticsOpen] = useState<boolean>(false);
@@ -257,7 +258,7 @@ const EditorShell: React.FC = () => {
   // Chord symbols and fingering (M12-3)
   const chordState = useAppChords({ score, selectedEventInfo, executeCommand });
   // Figured bass and piano pedal (M14-3)
-  const belowState = useAppBelowMarks({ selection, selectedEventInfo, executeCommand, applyPedal });
+  const belowState = useAppBelowMarks({ selection, selectedEventInfo, executeCommand, applyPedal, applyPedalStyle });
 
   // Verification states (?state=...)
   useAppVerificationStates({
@@ -587,7 +588,7 @@ const EditorShell: React.FC = () => {
         onTogglePedal={belowState.handleTogglePedal}
         canTogglePedal={belowState.canTogglePedal}
         pedalStyle={belowState.pedalStyle}
-        onChangePedalStyle={belowState.setPedalStyle}
+        onChangePedalStyle={belowState.changePedalStyle}
         onOpenFingering={chordState.handleOpenFingering}
         canOpenFingering={Boolean(selectedEventInfo?.isNote)}
         hasFingering={Boolean(selectedEventInfo?.pitches.some((p) => p.fingering !== undefined))}
