@@ -5534,5 +5534,29 @@
     "testFile": "tests/ui/m14b_play_loading.test.tsx",
     "testName": "PL3: not loading, or playing, the button is the usual one",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B693",
+    "description": "M14b the sound code is loaded at the first ready()",
+    "codeLocation": "src/ui/app/soundEngines.ts LazyEngine",
+    "testFile": "tests/ui/m14b_lazy_engine.test.ts",
+    "testName": "LZ1: nothing is loaded before the first ready(), and a note then does nothing",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B694",
+    "description": "M14b volume set before the sound code is loaded",
+    "codeLocation": "src/ui/app/soundEngines.ts LazyEngine",
+    "testFile": "tests/ui/m14b_lazy_engine.test.ts",
+    "testName": "LZ2: a volume set before loading is given to the real engine",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B695",
+    "description": "M14b a failed sound load can be retried",
+    "codeLocation": "src/ui/app/soundEngines.ts LazyEngine",
+    "testFile": "tests/ui/m14b_lazy_engine.test.ts",
+    "testName": "LZ3: a failed load can be tried again",
+    "status": "DONE"
   }
 ]

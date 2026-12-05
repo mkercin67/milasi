@@ -29,3 +29,6 @@ Status: APPROVED 05.12.2026 ("önerilenle kabul": order 5, 4, 1, 2, 3; sound loa
 1. About dialog: the dedication line (for example "Kızım Melis için yapıldı") and the owner name as it should appear.
 2. D1: background loading of the 36 MB sound at start (recommended), or only when "Çal" is first pressed.
 3. Bundle: code splitting as described (recommended).
+
+## Progress: item 3
+- Done: Tone.js and the SoundFont synthesizer (the only large third-party code besides React) are now loaded by a dynamic import at the first `ready()` (`LazyEngine` in `src/ui/app/soundEngines.ts`, real engines in `soundEnginesImpl.ts`) and at the first audio export. `ToneEngine` is no longer exported from the `playback` barrel. File formats and print are our own small code and stay in the main chunk. Tests LZ1-LZ3 (B693-B695). The new chunk sizes come from the owner's build output.

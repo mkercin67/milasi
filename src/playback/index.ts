@@ -6,7 +6,6 @@ export * from './mixer';
 export * from './player';
 export * from './preview';
 export * from './fakeEngine';
-export * from './toneEngine';
 export * from './wav';
 export * from './exportAudio';
 export * from './sampleSynth';

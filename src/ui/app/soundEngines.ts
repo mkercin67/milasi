@@ -1,60 +1,82 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import soundFontWorkletUrl from 'spessasynth_lib/dist/spessasynth_processor.min.js?url';
-import { SoundFontEngine, ToneEngine, type AudioEngine, type SoundSource } from '../../playback';
+import type { AudioEngine, SoundSource, TriggerNote } from '../../playback';
 import type { AudioTrigger } from '../../playback/exportAudio';
-import { loadSoundFontFile } from '../../playback/soundFontLoader';
-import { renderTriggersOffline, SpessaSampleSynth } from '../../playback/spessaSynth';
 import type { SoundFontStore } from '../../playback/soundStore';
-import { EXPORT_SAMPLE_RATE, EXPORT_TAIL_SECONDS, renderNotesOffline } from '../../playback/toneEngine';
 
-/** The file of the standard sound (M13-0); the browser keeps it in its cache after the first load. */
-export const STANDARD_SOUND_FONT_FILE = 'soundfonts/MuseScore_General.sf3';
+/**
+ * An engine whose real parts (Tone.js, the SoundFont synthesizer) are loaded at the first `ready()` (M14b-3), so the
+ * editor starts without them. Before that the notes cannot sound, which cannot happen: the player waits for `ready()`.
+ */
+export class LazyEngine implements AudioEngine {
+  private inner: AudioEngine | undefined;
+  private loading: Promise<AudioEngine> | undefined;
+  private volume = 0.8;
+  private disposed = false;
 
-/** Gives the bytes of the SoundFont of a source (a fresh copy every time: the synthesizer takes the buffer). */
-function bankLoader(source: SoundSource, progress: (fraction: number | undefined) => void, store: SoundFontStore): () => Promise<ArrayBuffer> {
-  return async () => {
-    if (source.kind === 'standard') return loadSoundFontFile(`${import.meta.env.BASE_URL}${STANDARD_SOUND_FONT_FILE}`, progress);
-    const file = await store.load();
-    if (!file) throw new Error('The SoundFont file of the user is not in the browser any more');
-    progress(1);
-    // A copy, because the synthesizer takes the buffer it is given and the next export needs the file again.
-    return file.data.slice(0);
-  };
+  constructor(private readonly load: () => Promise<AudioEngine>) {}
+
+  async ready(): Promise<void> {
+    this.loading ??= this.load().then((engine) => {
+      engine.setVolume(this.volume);
+      if (this.disposed) engine.dispose();
+      this.inner = engine;
+      return engine;
+    });
+    try {
+      await (await this.loading).ready();
+    } catch (error) {
+      // A failed load may be tried again at the next `ready()` (the network may be back).
+      if (!this.inner) this.loading = undefined;
+      throw error;
+    }
+  }
+
+  trigger(note: TriggerNote, atSeconds: number): void {
+    this.inner?.trigger(note, atSeconds);
+  }
+
+  click(accent: boolean, atSeconds: number, level?: number): void {
+    this.inner?.click(accent, atSeconds, level);
+  }
+
+  stopAll(): void {
+    this.inner?.stopAll();
+  }
+
+  setVolume(v: number): void {
+    this.volume = v;
+    this.inner?.setVolume(v);
+  }
+
+  mixerChanged(silenceChannels: readonly number[]): boolean {
+    return this.inner?.mixerChanged?.(silenceChannels) ?? false;
+  }
+
+  now(): number {
+    return this.inner?.now() ?? 0;
+  }
+
+  dispose(): void {
+    this.disposed = true;
+    this.inner?.dispose();
+  }
 }
 
-/** Makes the engine of a sound source: sampled sounds from a SoundFont, or the built-in synth. */
+/** Makes the engine of a sound source: sampled sounds from a SoundFont, or the built-in synth (loaded when first needed). */
 export function createSoundEngine(
   source: SoundSource,
   progress: (fraction: number | undefined) => void,
   store: SoundFontStore
 ): AudioEngine {
-  if (source.kind === 'builtin') return new ToneEngine();
-  return new SoundFontEngine(new SpessaSampleSynth({ workletUrl: soundFontWorkletUrl, loadBank: bankLoader(source, progress, store) }));
+  return new LazyEngine(async () => (await import('./soundEnginesImpl')).createRealEngine(source, progress, store));
 }
 
-/**
- * Renders the notes of an audio export with the chosen sounds (M13-4). If the SoundFont cannot be used the built-in
- * sounds render the file instead, and `fellBack` says so.
- */
+/** Renders the notes of an audio export with the chosen sounds (M13-4); the sound code is loaded when first needed. */
 export async function renderExportAudio(
   triggers: readonly AudioTrigger[],
   totalSeconds: number,
   source: SoundSource,
   store: SoundFontStore
 ): Promise<{ channels: Float32Array[]; sampleRate: number; fellBack: boolean }> {
-  if (source.kind !== 'builtin') {
-    try {
-      const rendered = await renderTriggersOffline(triggers, totalSeconds, {
-        loadBank: bankLoader(source, () => undefined, store),
-        sampleRate: EXPORT_SAMPLE_RATE,
-        volume: 0.8,
-        tailSeconds: EXPORT_TAIL_SECONDS,
-      });
-      return { ...rendered, fellBack: false };
-    } catch (error) {
-      console.warn('The SoundFont could not render the audio file, the built-in sounds are used:', error);
-      return { ...(await renderNotesOffline(triggers, totalSeconds)), fellBack: true };
-    }
-  }
-  return { ...(await renderNotesOffline(triggers, totalSeconds)), fellBack: false };
+  return (await import('./soundEnginesImpl')).renderExportAudioNow(triggers, totalSeconds, source, store);
 }
