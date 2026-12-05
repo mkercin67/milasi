@@ -32,3 +32,4 @@ Status: APPROVED 05.12.2026 ("önerilenle kabul": order 5, 4, 1, 2, 3; sound loa
 
 ## Progress: item 3
 - Done: Tone.js and the SoundFont synthesizer (the only large third-party code besides React) are now loaded by a dynamic import at the first `ready()` (`LazyEngine` in `src/ui/app/soundEngines.ts`, real engines in `soundEnginesImpl.ts`) and at the first audio export. `ToneEngine` is no longer exported from the `playback` barrel. File formats and print are our own small code and stay in the main chunk. Tests LZ1-LZ3 (B693-B695). The new chunk sizes come from the owner's build output.
+- Build result 1: main chunk 1,485 kB, sound chunk 959 kB. The rest of the main chunk was mostly SMuFL data (`bravura_metadata.json` and `glyphnames.json`, about 800 kB when built). `src/layout/smufl.ts` now loads `src/fonts/smufl_slim.json` (only the used parts, 479 kB; test SL1 / B696 keeps it equal to the full files).

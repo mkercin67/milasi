@@ -5558,5 +5558,13 @@
     "testFile": "tests/ui/m14b_lazy_engine.test.ts",
     "testName": "LZ3: a failed load can be tried again",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B696",
+    "description": "M14b the slim SMuFL data equals the full files",
+    "codeLocation": "src/layout/smufl.ts, src/fonts/smufl_slim.json",
+    "testFile": "tests/render/m14b_smufl_slim.test.ts",
+    "testName": "SL1: codepoints, widths, anchors, boxes and defaults equal the full files",
+    "status": "DONE"
   }
 ]

@@ -6,13 +6,9 @@
  * No codepoints are hard-coded.
  */
 
-import glyphNamesData from '../fonts/glyphnames.json';
-import bravuraMetadata from '../fonts/bravura_metadata.json';
-
-interface GlyphEntry {
-  codepoint: string;
-  description?: string;
-}
+// Only the parts of the SMuFL files that are used (M14b-3): `smufl_slim.json` is made from `glyphnames.json` and
+// `bravura_metadata.json` (codepoints, advance widths, anchors, boxes, engraving defaults); a test compares them.
+import slim from '../fonts/smufl_slim.json';
 
 interface Anchors {
   [anchorName: string]: [number, number];
@@ -23,14 +19,11 @@ export interface BBox {
   bBoxSW: [number, number];
 }
 
-const glyphs = glyphNamesData as unknown as Record<string, GlyphEntry>;
-const advanceWidths = bravuraMetadata.glyphAdvanceWidths as unknown as Record<string, number>;
-const anchors = (bravuraMetadata.glyphsWithAnchors ?? {}) as unknown as Record<string, Anchors>;
-const bBoxes = (bravuraMetadata.glyphBBoxes ?? {}) as unknown as Record<string, BBox>;
-const engravingDefaults = (bravuraMetadata.engravingDefaults ?? {}) as unknown as Record<
-  string,
-  number
->;
+const codepoints = slim.codepoints as unknown as Record<string, string>;
+const advanceWidths = slim.advanceWidths as unknown as Record<string, number>;
+const anchors = slim.anchors as unknown as Record<string, Anchors>;
+const bBoxes = slim.bBoxes as unknown as Record<string, BBox>;
+const engravingDefaults = slim.engravingDefaults as unknown as Record<string, number>;
 
 /**
  * Returns the SMuFL canonical codepoint string (e.g. 'U+E050') for a glyph name.
@@ -39,11 +32,11 @@ const engravingDefaults = (bravuraMetadata.engravingDefaults ?? {}) as unknown a
  * @returns Codepoint string.
  */
 export function getGlyphCodepoint(name: string): string {
-  const entry = glyphs[name];
-  if (!entry || !entry.codepoint) {
+  const codepoint = codepoints[name];
+  if (!codepoint) {
     throw new Error(`Unknown SMuFL glyph name: ${name}`);
   }
-  return entry.codepoint;
+  return codepoint;
 }
 
 /**
