@@ -5566,5 +5566,61 @@
     "testFile": "tests/render/m14b_smufl_slim.test.ts",
     "testName": "SL1: codepoints, widths, anchors, boxes and defaults equal the full files",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B697",
+    "description": "M15 koma size 2/9 semitone",
+    "codeLocation": "src/turkish/koma.ts komaToAlter",
+    "testFile": "tests/turkish/m15_koma.test.ts",
+    "testName": "KO1: a koma is 2/9 of a semitone, so 9 komas are a whole tone and 4 komas are 8/9 of a semitone",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B698",
+    "description": "M15 alterations compared with a tolerance",
+    "codeLocation": "src/turkish/koma.ts sameAlter",
+    "testFile": "tests/turkish/m15_koma.test.ts",
+    "testName": "KO2: sameAlter ignores rounding but separates different signs",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B699",
+    "description": "M15 the eight AEU signs map both ways",
+    "codeLocation": "src/turkish/koma.ts alterToKoma, komaGlyphFor",
+    "testFile": "tests/turkish/m15_koma.test.ts",
+    "testName": "KO3: the eight AEU signs map both ways; whole and other values have no koma sign",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B700",
+    "description": "M15 every sign is in the font data and has a path",
+    "codeLocation": "src/turkish/koma.ts, src/render/glyphPaths.generated.ts",
+    "testFile": "tests/turkish/m15_koma.test.ts",
+    "testName": "KO4: every sign exists in the font data and has a drawn path",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B701",
+    "description": "M15 tracker returns koma signs and natural cancels",
+    "codeLocation": "src/layout/accidentals.ts",
+    "testFile": "tests/turkish/m15_koma.test.ts",
+    "testName": "KO5: the tracker returns the sign, repeats nothing in the bar, and a natural cancels it",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B702",
+    "description": "M15 koma sign over a key signature, other microtones unchanged",
+    "codeLocation": "src/layout/accidentals.ts",
+    "testFile": "tests/turkish/m15_koma.test.ts",
+    "testName": "KO6: a sign shows on a note even where the key signature has a sharp, and the old microtone warning stays for other values",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B703",
+    "description": "M15 the layout draws koma signs",
+    "codeLocation": "src/layout/accidentals.ts, src/layout/measureLayout.ts",
+    "testFile": "tests/turkish/m15_koma.test.ts",
+    "testName": "KO7: the layout draws the koma sign before the note, once per bar for a repeated pitch",
+    "status": "DONE"
   }
 ]

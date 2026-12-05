@@ -90,54 +90,55 @@ export const RegressionGallery: React.FC = () => {
         color: '#0f172a',
       }}
     >
-      <header style={{ marginBottom: '2rem' }}>
+      <header style={{ marginBottom: '1.5rem' }}>
         <h1 style={{ fontSize: '1.75rem', fontWeight: 700, margin: '0 0 0.5rem 0' }}>
           MiLaSi Notation Regression Gallery
         </h1>
-        <p style={{ color: '#64748b', margin: '0 0 1rem 0' }}>
+        <p style={{ color: '#64748b', margin: 0 }}>
           Standard notation test cases built exclusively through score commands.
         </p>
 
-        {/* Filter buttons */}
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            onClick={() => setSelectedCaseId('all')}
-            style={{
-              padding: '0.4rem 0.8rem',
-              borderRadius: '6px',
-              border: '1px solid #cbd5e1',
-              backgroundColor: selectedCaseId === 'all' ? '#2563eb' : '#ffffff',
-              color: selectedCaseId === 'all' ? '#ffffff' : '#334155',
-              cursor: 'pointer',
-              fontWeight: 500,
-            }}
-          >
-            All Cases
-          </button>
-          {cases.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => setSelectedCaseId(c.id)}
-              style={{
-                padding: '0.4rem 0.8rem',
-                borderRadius: '6px',
-                border: '1px solid #cbd5e1',
-                backgroundColor: selectedCaseId === c.id ? '#2563eb' : '#ffffff',
-                color: selectedCaseId === c.id ? '#ffffff' : '#334155',
-                cursor: 'pointer',
-                fontWeight: 500,
-              }}
-            >
-              {c.title}
-            </button>
-          ))}
-        </div>
       </header>
 
+      <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'flex-start' }}>
+      {/* The list of cases: one under the other on the left; the chosen case is shown on the right. */}
+      <nav
+        data-testid="gallery-list"
+        style={{
+          flex: '0 0 300px',
+          position: 'sticky',
+          top: '1rem',
+          maxHeight: 'calc(100vh - 2rem)',
+          overflowY: 'auto',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '0.35rem',
+        }}
+      >
+        {[{ id: 'all', title: 'All Cases' }, ...renderedCases.map((c) => ({ id: c.id, title: c.title }))].map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setSelectedCaseId(item.id)}
+            style={{
+              padding: '0.45rem 0.8rem',
+              borderRadius: '6px',
+              border: '1px solid #cbd5e1',
+              backgroundColor: selectedCaseId === item.id ? '#2563eb' : '#ffffff',
+              color: selectedCaseId === item.id ? '#ffffff' : '#334155',
+              cursor: 'pointer',
+              fontWeight: 500,
+              textAlign: 'left',
+            }}
+          >
+            {item.title}
+          </button>
+        ))}
+      </nav>
       <div
         style={{
+          flex: '1 1 0',
+          minWidth: 0,
           display: 'grid',
           gridTemplateColumns: selectedCaseId === 'all' ? 'repeat(auto-fit, minmax(560px, 1fr))' : '1fr',
           gap: '2rem',
@@ -269,6 +270,7 @@ export const RegressionGallery: React.FC = () => {
             )}
           </div>
         ))}
+      </div>
       </div>
     </div>
   );

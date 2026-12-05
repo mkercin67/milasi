@@ -6,6 +6,7 @@
  */
 
 import { Pitch } from '../core/model';
+import { komaGlyphFor, sameAlter } from '../turkish/koma';
 import { getKeySignatureAlter } from './keySignature';
 
 /**
@@ -35,11 +36,19 @@ export class MeasureAccidentalTracker {
       ? this.currentAlter.get(pitchKey)!
       : getKeySignatureAlter(pitch.step, this.keySig);
 
-    if (pitch.alter === activeAlter && !force) {
+    if (sameAlter(pitch.alter, activeAlter) && !force) {
       return null;
     }
 
-    // Non-integer alterations (microtones) are not rendered as standard accidentals yet
+    // The Turkish koma signs (M15-1); the sign carries through the bar like any other accidental.
+    const komaGlyph = komaGlyphFor(pitch.alter);
+    if (komaGlyph) {
+      this.lastWasCourtesy = force && sameAlter(pitch.alter, activeAlter);
+      this.currentAlter.set(pitchKey, pitch.alter);
+      return komaGlyph;
+    }
+
+    // Other non-integer alterations (microtones) have no sign yet
     if (!Number.isInteger(pitch.alter) || pitch.alter < -2 || pitch.alter > 2) {
       console.warn(
         `[ScoreForge layout] Microtonal accidental not yet supported: alter=${pitch.alter}`
@@ -47,7 +56,7 @@ export class MeasureAccidentalTracker {
       return null;
     }
 
-    this.lastWasCourtesy = force && pitch.alter === activeAlter;
+    this.lastWasCourtesy = force && sameAlter(pitch.alter, activeAlter);
     this.currentAlter.set(pitchKey, pitch.alter);
 
     switch (pitch.alter) {

@@ -29,6 +29,7 @@ import {
   setRehearsal,
 } from '../core/commands';
 import { addPedal, setChordSymbol, setFiguredBass, setFingering, setTextMarks, toggleBowing } from '../core/notationCommands';
+import { komaToAlter } from '../turkish/koma';
 import {
   setMeasureEventsViaCommands,
   qNote,
@@ -746,6 +747,24 @@ export function getGalleryCases(): GalleryCase[] {
         score = addPedal(staffId, m1[0].id, m1[2].id).apply(score);
         score = addPedal(staffId, m1[2].id, m1[3].id).apply(score);
         score = addPedal(staffId, m2[0].id, m2[2].id, 'line').apply(score);
+        return score;
+      },
+    },
+    {
+      id: 'koma-accidentals',
+      title: '41. Turkish Koma Accidentals (AEU)',
+      description: 'The eight Arel-Ezgi-Uzdilek signs: koma, bakiye, küçük mücenneb and büyük mücenneb, sharp and flat; a sign carries through the bar and a natural cancels it.',
+      build: () => {
+        let score = createEmptyScore({ title: 'Koma Accidentals', measures: 3 });
+        const signs = [1, 4, 5, 8];
+        score = setMeasureEventsViaCommands(score, 0, signs.map((k) => qNote('E', 5, komaToAlter(k))));
+        score = setMeasureEventsViaCommands(score, 1, signs.map((k) => qNote('E', 5, komaToAlter(-k))));
+        score = setMeasureEventsViaCommands(score, 2, [
+          qNote('B', 4, komaToAlter(-1)),
+          qNote('B', 4, komaToAlter(-1)),
+          qNote('B', 4, 0),
+          qNote('B', 4, komaToAlter(4)),
+        ]);
         return score;
       },
     },
