@@ -1,6 +1,6 @@
 # Piano pedal and figured bass (milestone M14), design for approval
 
-Status: APPROVED 05.12.2026 ("önerilenle kabul", all three recommendations of section 7). Written 05.12.2026. Progress: M14-1 core done (types, `figuredBass.ts`, validation, commands, clean-up, paste; tests FB1-FB7, PD1-PD8, B619-B633). M14-2 layout and render done (`src/layout/belowMarks.ts`, gallery card 40, tests LB1-LB7, PL1-PL5, BR1, B634-B646). Next: M14-3.
+Status: APPROVED 05.12.2026 ("önerilenle kabul", all three recommendations of section 7). Written 05.12.2026. Progress: M14-1 core done (types, `figuredBass.ts`, validation, commands, clean-up, paste; tests FB1-FB7, PD1-PD8, B619-B633). M14-2 layout and render done (`src/layout/belowMarks.ts`, gallery card 40, tests LB1-LB7, PL1-PL5, BR1, B634-B646). M14-3 interface done ("Rakam" dialog, "Pedal" button with style choice, `togglePedal`; tests TP1-TP5, BU1-BU5, B647-B656). Next: M14-4.
 
 M12 added chord symbols and fingering; M13 gave playback a real sound. M14 adds the two marks the editions of piano and Baroque music cannot do without, and that earlier notes put off on purpose (`docs/design/feature-parity.md`, `m9-musicxml.md` section on what is not written, `m11-playback.md`): the **piano pedal** and the **figured bass** (continuo numbers).
 

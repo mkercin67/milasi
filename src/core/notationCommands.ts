@@ -29,7 +29,7 @@ import { isValidFinger, parseChordSymbol } from './chordSymbol';
 import { parseFiguredBass } from './figuredBass';
 import { normalizeTextMarks } from './textMarks';
 import { writtenKeySig } from './transposition';
-import { eventsInRange, Selection } from './selection';
+import { eventsInRange, findEventContext, Selection, timedStaffEvents } from './selection';
 
 export function toggleTie(eventId: string, pitchIndex: number = 0): Command {
   return {
@@ -1105,6 +1105,48 @@ export function setPedalStyle(pedalId: Id, style: PedalStyle): Command {
           }
         }
       });
+    },
+  };
+}
+
+/**
+ * Toggles a pedal for the selection (M14-3): a range of events, or one event. The pedal goes on the lower staff of the
+ * part (the piano convention), over the events of that staff that start inside the time span of the selection. The
+ * same span again removes the pedal. Nothing selected, or no event of the lower staff inside the span: the score is
+ * left as it is.
+ */
+export function togglePedal(selection: Selection, style: PedalStyle = 'text'): Command {
+  return {
+    name: 'Toggle Pedal',
+    apply(score: Score): Score {
+      let sourceStaffId: Id | undefined;
+      let selectedIds: Id[] = [];
+      if (selection.kind === 'range') {
+        sourceStaffId = selection.staffId;
+        selectedIds = eventsInRange(score, selection).map((e) => e.id);
+      } else if (selection.kind === 'event') {
+        sourceStaffId = findEventContext(score, selection.id)?.staffId;
+        selectedIds = [selection.id];
+      }
+      if (!sourceStaffId || selectedIds.length === 0) return score;
+      const part = score.parts.find((p) => p.staves.some((st) => st.id === sourceStaffId));
+      if (!part) return score;
+      const target = part.staves[part.staves.length - 1];
+
+      const source = timedStaffEvents(score, sourceStaffId).filter((t) => selectedIds.includes(t.event.id));
+      if (source.length === 0) return score;
+      const from = Math.min(...source.map((t) => t.startTick));
+      const to = Math.max(...source.map((t) => t.endTick));
+      const inside = timedStaffEvents(score, target.id)
+        .filter((t) => t.startTick >= from && t.startTick < to)
+        .sort((a, b) => a.startTick - b.startTick || a.voiceIndex - b.voiceIndex);
+      if (inside.length === 0) return score;
+      const startId = inside[0].event.id;
+      const endId = inside[inside.length - 1].event.id;
+
+      const existing = target.pedals?.find((p) => p.startEventId === startId && p.endEventId === endId);
+      if (existing) return removePedal(existing.id).apply(score);
+      return addPedal(target.id, startId, endId, style).apply(score);
     },
   };
 }

@@ -5166,5 +5166,85 @@
     "testFile": "tests/render/m14_below_marks_render.test.ts",
     "testName": "BR1: the gallery card for figured bass and pedals is valid and draws every figure and pedal sign",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B647",
+    "description": "M14-3 a range gets a pedal from its first to its last event, and the same range again takes it away",
+    "codeLocation": "src/core/notationCommands.ts",
+    "testFile": "tests/core/m14_pedal_toggle.test.ts",
+    "testName": "TP1: a range gets a pedal from its first to its last event, and the same range again takes it away",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B648",
+    "description": "M14-3 one selected event gets a pedal over that event alone, and the style is kept",
+    "codeLocation": "src/core/notationCommands.ts",
+    "testFile": "tests/core/m14_pedal_toggle.test.ts",
+    "testName": "TP2: one selected event gets a pedal over that event alone, and the style is kept",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B649",
+    "description": "M14-3 a range in the upper staff of a piano puts the pedal on the lower staff, over the events that start in the same time span",
+    "codeLocation": "src/core/notationCommands.ts",
+    "testFile": "tests/core/m14_pedal_toggle.test.ts",
+    "testName": "TP3: a range in the upper staff of a piano puts the pedal on the lower staff, over the events that start in the same time span",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B650",
+    "description": "M14-3 a range in the lower staff of a piano gets the pedal on that staff, and a single-staff part in an ensemble keeps its own staff",
+    "codeLocation": "src/core/notationCommands.ts",
+    "testFile": "tests/core/m14_pedal_toggle.test.ts",
+    "testName": "TP4: a range in the lower staff of a piano gets the pedal on that staff, and a single-staff part in an ensemble keeps its own staff",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B651",
+    "description": "M14-3 no selection, or an unknown event, leaves the score as it is",
+    "codeLocation": "src/core/notationCommands.ts",
+    "testFile": "tests/core/m14_pedal_toggle.test.ts",
+    "testName": "TP5: no selection, or an unknown event, leaves the score as it is",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B652",
+    "description": "M14-3 the dialog shows the figures as a stack in canonical form and offers the common figures",
+    "codeLocation": "src/ui/app/modals/FiguredBassModal.tsx",
+    "testFile": "tests/ui/m14_below_marks_ui.test.tsx",
+    "testName": "BU1: the dialog shows the figures as a stack in canonical form and offers the common figures",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B653",
+    "description": "M14-3 text that is not a figure is listed as not kept, the figures before it stay in the preview",
+    "codeLocation": "src/ui/app/modals/FiguredBassModal.tsx",
+    "testFile": "tests/ui/m14_below_marks_ui.test.tsx",
+    "testName": "BU2: text that is not a figure is listed as not kept, the figures before it stay in the preview",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B654",
+    "description": "M14-3 the remove button is there only to be used when the note has figures",
+    "codeLocation": "src/ui/app/modals/FiguredBassModal.tsx",
+    "testFile": "tests/ui/m14_below_marks_ui.test.tsx",
+    "testName": "BU3: the remove button is there only to be used when the note has figures",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B655",
+    "description": "M14-3 the toolbar has the figured bass button, and the pedal button with its style choice, in both languages",
+    "codeLocation": "src/ui/app/modals/FiguredBassModal.tsx",
+    "testFile": "tests/ui/m14_below_marks_ui.test.tsx",
+    "testName": "BU4: the toolbar has the figured bass button, and the pedal button with its style choice, in both languages",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B656",
+    "description": "M14-3 the buttons are off while nothing is selected, and the figured bass button shows when the note has figures",
+    "codeLocation": "src/ui/app/modals/FiguredBassModal.tsx",
+    "testFile": "tests/ui/m14_below_marks_ui.test.tsx",
+    "testName": "BU5: the buttons are off while nothing is selected, and the figured bass button shows when the note has figures",
+    "status": "DONE"
   }
 ]

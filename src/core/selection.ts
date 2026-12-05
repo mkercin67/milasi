@@ -108,7 +108,7 @@ interface TimedEvent {
 }
 
 /** Every event of a staff (all voices) with absolute start/end ticks counted from the first measure. */
-function timedStaffEvents(score: Score, staffId: string): TimedEvent[] {
+export function timedStaffEvents(score: Score, staffId: string): TimedEvent[] {
   const result: TimedEvent[] = [];
   for (const part of score.parts) {
     for (const staff of part.staves) {

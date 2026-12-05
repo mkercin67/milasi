@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import React from 'react';
-import { ArticulationType, BowingType, DynamicType, GraceKind, HairpinType, OrnamentType, PhraseMark } from '../../core/model';
+import { ArticulationType, BowingType, DynamicType, GraceKind, HairpinType, OrnamentType, PedalStyle, PhraseMark } from '../../core/model';
 import { useI18n } from '../i18n';
 
 export interface ToolbarNotationsProps {
@@ -30,6 +30,13 @@ export interface ToolbarNotationsProps {
   onOpenFingering?: () => void;
   canOpenFingering?: boolean;
   hasFingering?: boolean;
+  onOpenFiguredBass?: () => void;
+  canOpenFiguredBass?: boolean;
+  hasFiguredBass?: boolean;
+  onTogglePedal?: () => void;
+  canTogglePedal?: boolean;
+  pedalStyle?: PedalStyle;
+  onChangePedalStyle?: (style: PedalStyle) => void;
   graceEntry?: GraceKind | null;
   onToggleGraceEntry?: (kind: GraceKind) => void;
   onClearGraces?: () => void;
@@ -111,6 +118,13 @@ export const ToolbarNotations: React.FC<ToolbarNotationsProps> = ({
   onOpenFingering,
   canOpenFingering = false,
   hasFingering = false,
+  onOpenFiguredBass,
+  canOpenFiguredBass = false,
+  hasFiguredBass = false,
+  onTogglePedal,
+  canTogglePedal = false,
+  pedalStyle = 'text',
+  onChangePedalStyle,
   graceEntry = null,
   onToggleGraceEntry,
   onClearGraces,
@@ -414,6 +428,54 @@ export const ToolbarNotations: React.FC<ToolbarNotationsProps> = ({
           <span style={{ fontFamily: 'serif', marginRight: '0.25rem' }}>3</span>
           {t('toolbar.fingering')}
         </button>
+      )}
+      {/* Figured bass and piano pedal (M14-3) */}
+      {onOpenFiguredBass && (
+        <button
+          type="button"
+          data-testid="btn-figured-bass"
+          aria-pressed={hasFiguredBass}
+          disabled={!canOpenFiguredBass}
+          onClick={handleButtonClick(onOpenFiguredBass)}
+          onMouseDown={(e) => e.preventDefault()}
+          title={t('toolbar.figuredBassTitle')}
+          style={{ ...MARK_BUTTON_STYLE, ...(hasFiguredBass ? ACTIVE_MARK_STYLE : {}), ...(canOpenFiguredBass ? {} : { opacity: 0.45, cursor: 'default' }) }}
+        >
+          <span style={{ fontFamily: 'serif', marginRight: '0.25rem' }}>6 4</span>
+          {t('toolbar.figuredBass')}
+        </button>
+      )}
+      {onTogglePedal && (
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.2rem' }}>
+          <button
+            type="button"
+            data-testid="btn-pedal"
+            disabled={!canTogglePedal}
+            onClick={handleButtonClick(onTogglePedal)}
+            onMouseDown={(e) => e.preventDefault()}
+            title={t('toolbar.pedalTitle')}
+            style={{ ...MARK_BUTTON_STYLE, ...(canTogglePedal ? {} : { opacity: 0.45, cursor: 'default' }) }}
+          >
+            <span style={{ fontFamily: 'serif', fontStyle: 'italic', marginRight: '0.25rem' }}>Ped.</span>
+            {t('toolbar.pedal')}
+          </button>
+          {onChangePedalStyle && (
+            <select
+              data-testid="select-pedal-style"
+              aria-label={t('toolbar.pedalStyle')}
+              title={t('toolbar.pedalStyle')}
+              value={pedalStyle}
+              onChange={(e) => {
+                onChangePedalStyle(e.target.value === 'line' ? 'line' : 'text');
+                e.target.blur();
+              }}
+              style={{ padding: '0.25rem 0.3rem', fontSize: '0.8rem', borderRadius: '6px', border: '1px solid #cbd5e1', backgroundColor: '#ffffff', color: '#334155' }}
+            >
+              <option value="text">{t('toolbar.pedalStyleText')}</option>
+              <option value="line">{t('toolbar.pedalStyleLine')}</option>
+            </select>
+          )}
+        </span>
       )}
       {onToggleBowing &&
         (['down', 'up'] as const).map((b) => (

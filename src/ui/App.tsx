@@ -27,9 +27,11 @@ import { useAppStorage } from './app/useAppStorage';
 import { useAppKeyboard } from './app/useAppKeyboard';
 import { useAppModalState } from './app/useAppModalState';
 import { useAppChords } from './app/useAppChords';
+import { useAppBelowMarks } from './app/useAppBelowMarks';
 import { useAppTextMarks } from './app/useAppTextMarks';
 import { RehearsalModal } from './app/modals/RehearsalModal';
 import { ChordSymbolModal } from './app/modals/ChordSymbolModal';
+import { FiguredBassModal } from './app/modals/FiguredBassModal';
 import { FingeringModal } from './app/modals/FingeringModal';
 import { TextMarkModal } from './app/modals/TextMarkModal';
 import { useAppLyrics } from './app/useAppLyrics';
@@ -253,6 +255,8 @@ const EditorShell: React.FC = () => {
   const textMarkState = useAppTextMarks({ score, selectedEventInfo, executeCommand });
   // Chord symbols and fingering (M12-3)
   const chordState = useAppChords({ score, selectedEventInfo, executeCommand });
+  // Figured bass and piano pedal (M14-3)
+  const belowState = useAppBelowMarks({ selection, selectedEventInfo, executeCommand });
 
   // Verification states (?state=...)
   useAppVerificationStates({
@@ -576,6 +580,13 @@ const EditorShell: React.FC = () => {
         onOpenChordSymbol={chordState.handleOpenChord}
         canOpenChordSymbol={Boolean(selectedEventInfo)}
         hasChordSymbol={Boolean(selectedEventInfo?.event.chordSymbol)}
+        onOpenFiguredBass={belowState.handleOpenFigured}
+        canOpenFiguredBass={Boolean(selectedEventInfo)}
+        hasFiguredBass={Boolean(selectedEventInfo?.event.figuredBass)}
+        onTogglePedal={belowState.handleTogglePedal}
+        canTogglePedal={belowState.canTogglePedal}
+        pedalStyle={belowState.pedalStyle}
+        onChangePedalStyle={belowState.setPedalStyle}
         onOpenFingering={chordState.handleOpenFingering}
         canOpenFingering={Boolean(selectedEventInfo?.isNote)}
         hasFingering={Boolean(selectedEventInfo?.pitches.some((p) => p.fingering !== undefined))}
@@ -785,6 +796,17 @@ const EditorShell: React.FC = () => {
         hasSymbol={Boolean(selectedEventInfo?.event.chordSymbol)}
         onApply={chordState.handleApplyChord}
         onRemove={chordState.handleRemoveChord}
+      />
+
+      <FiguredBassModal
+        isOpen={belowState.isFiguredOpen}
+        onClose={() => belowState.setIsFiguredOpen(false)}
+        text={belowState.figuredInput}
+        setText={belowState.setFiguredInput}
+        common={belowState.commonFigures}
+        hasFigures={Boolean(selectedEventInfo?.event.figuredBass)}
+        onApply={belowState.handleApplyFigured}
+        onRemove={belowState.handleRemoveFigured}
       />
 
       <FingeringModal

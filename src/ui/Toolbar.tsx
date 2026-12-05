@@ -13,6 +13,7 @@ import {
   HairpinType,
   BowingType,
   OrnamentType,
+  PedalStyle,
   PhraseMark,
 } from '../core/model';
 import { EditorMode } from './keymap';
@@ -102,6 +103,13 @@ export interface ToolbarProps {
   onOpenChordSymbol?: () => void;
   canOpenChordSymbol?: boolean;
   hasChordSymbol?: boolean;
+  onOpenFiguredBass?: () => void;
+  canOpenFiguredBass?: boolean;
+  hasFiguredBass?: boolean;
+  onTogglePedal?: () => void;
+  canTogglePedal?: boolean;
+  pedalStyle?: PedalStyle;
+  onChangePedalStyle?: (style: PedalStyle) => void;
   onOpenFingering?: () => void;
   canOpenFingering?: boolean;
   hasFingering?: boolean;
@@ -206,6 +214,13 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   onOpenChordSymbol,
   canOpenChordSymbol,
   hasChordSymbol,
+  onOpenFiguredBass,
+  canOpenFiguredBass,
+  hasFiguredBass,
+  onTogglePedal,
+  canTogglePedal,
+  pedalStyle,
+  onChangePedalStyle,
   onOpenFingering,
   canOpenFingering,
   hasFingering,
@@ -371,6 +386,13 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           onOpenChordSymbol={onOpenChordSymbol}
           canOpenChordSymbol={canOpenChordSymbol}
           hasChordSymbol={hasChordSymbol}
+          onOpenFiguredBass={onOpenFiguredBass}
+          canOpenFiguredBass={canOpenFiguredBass}
+          hasFiguredBass={hasFiguredBass}
+          onTogglePedal={onTogglePedal}
+          canTogglePedal={canTogglePedal}
+          pedalStyle={pedalStyle}
+          onChangePedalStyle={onChangePedalStyle}
           onOpenFingering={onOpenFingering}
           canOpenFingering={canOpenFingering}
           hasFingering={hasFingering}

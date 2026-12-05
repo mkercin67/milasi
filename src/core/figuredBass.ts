@@ -103,3 +103,6 @@ export function isValidFiguredBass(value: unknown): boolean {
   const figures = (value as { figures?: unknown }).figures;
   return Array.isArray(figures) && figures.length >= 1 && figures.length <= MAX_FIGURES && figures.every(isValidFigure);
 }
+
+/** The figures the dialog offers as buttons (M14-3). */
+export const COMMON_FIGURES: readonly string[] = ['6', '6 4', '7', '♯', '♭', '4 3', '6 5'];
