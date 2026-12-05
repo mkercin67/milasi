@@ -12,11 +12,36 @@
 
 import { LayoutItem, LayoutResult, LayoutSystem } from '../layout/types';
 import { computeLayoutBoundingBox } from '../layout/boundingBox';
-import { layoutArticulations, layoutDynamics, layoutGraceSlurs, layoutHairpins, layoutSlurs } from '../layout/notations';
+import {
+  buildNoteheadIndex,
+  layoutArticulations,
+  layoutDynamics,
+  layoutFermatas,
+  layoutGraceSlurs,
+  layoutHairpins,
+  layoutOrnaments,
+  layoutSlurs,
+  layoutTuplets,
+} from '../layout/notations';
 import { layoutTies } from '../layout/ties';
 import { Score } from '../core/model';
 import { getGlyphChar } from './smufl';
 import { getGlyphPath, UNITS_PER_EM } from './glyphPaths.generated';
+
+/**
+ * Everything that is drawn as a glyph over the notes besides dynamics: articulations, ornaments, fermatas and tuplet
+ * numbers (M14b-4; the screen view has always drawn them, the page view and the print did not).
+ */
+function layoutMarkGlyphs(score: Score, layout: LayoutResult): LayoutItem[] {
+  const noteheadIndex = buildNoteheadIndex(layout);
+  const articulations = layoutArticulations(score, layout, noteheadIndex);
+  return [
+    ...articulations,
+    ...layoutOrnaments(score, layout, noteheadIndex, articulations),
+    ...layoutFermatas(score, layout, noteheadIndex),
+    ...layoutTuplets(score, layout, noteheadIndex),
+  ];
+}
 
 /** SVG `scale(...)` argument of a glyph: the base scale, stretched vertically by `scaleY` and shrunk by `glyphScale`. */
 export function glyphScaleAttr(item: { scaleY?: number; glyphScale?: number }, scale: number): string {
@@ -120,7 +145,7 @@ export function renderSvg(
       for (const d of layoutDynamics(scoreForDefs, layout)) {
         if (d.glyph) usedGlyphs.add(d.glyph);
       }
-      for (const a of layoutArticulations(scoreForDefs, layout)) {
+      for (const a of layoutMarkGlyphs(scoreForDefs, layout)) {
         if (a.glyph) usedGlyphs.add(a.glyph);
       }
     }
@@ -210,7 +235,7 @@ export function renderSvg(
     ? [...layoutSlurs(score, layout), ...layoutHairpins(score, layout), ...layoutGraceSlurs(score, layout)]
     : [];
   const dynamics = score ? layoutDynamics(score, layout) : [];
-  const articulations = score ? layoutArticulations(score, layout) : [];
+  const articulations = score ? layoutMarkGlyphs(score, layout) : [];
 
   for (const t of ties) {
     const sys = layout.systems[t.systemIndex];
@@ -450,7 +475,7 @@ export function renderSvgToString(
       for (const d of layoutDynamics(scoreForDefs, layout)) {
         if (d.glyph) usedGlyphs.add(d.glyph);
       }
-      for (const a of layoutArticulations(scoreForDefs, layout)) {
+      for (const a of layoutMarkGlyphs(scoreForDefs, layout)) {
         if (a.glyph) usedGlyphs.add(a.glyph);
       }
     }
@@ -553,7 +578,7 @@ export function renderSvgToString(
     ? [...layoutSlurs(score, layout), ...layoutHairpins(score, layout), ...layoutGraceSlurs(score, layout)]
     : [];
   const dynamics = score ? layoutDynamics(score, layout) : [];
-  const articulations = score ? layoutArticulations(score, layout) : [];
+  const articulations = score ? layoutMarkGlyphs(score, layout) : [];
 
   for (const t of ties) {
     const sys = layout.systems[t.systemIndex];

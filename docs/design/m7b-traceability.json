@@ -5438,5 +5438,21 @@
     "testFile": "tests/core/m14_pedal_toggle.test.ts",
     "testName": "TP8: with no pedal under the selection, or the style already the same, the score is left as it is",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B681",
+    "description": "M14b the static SVG renderer draws ornaments, fermatas and tuplet numbers",
+    "codeLocation": "src/render/renderSvg.ts",
+    "testFile": "tests/render/m14b_static_svg.test.ts",
+    "testName": "SV1: ornaments, fermatas and tuplet numbers are in the SVG",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B682",
+    "description": "M14b a plain score draws no ornament, fermata or tuplet glyph",
+    "codeLocation": "src/render/renderSvg.ts",
+    "testFile": "tests/render/m14b_static_svg.test.ts",
+    "testName": "SV2: without a score nothing is added, and a plain score draws no ornament, fermata or tuplet glyph",
+    "status": "DONE"
   }
 ]
