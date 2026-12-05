@@ -55,6 +55,8 @@ export class SwitchableEngine implements AudioEngine {
   }
 
   async ready(): Promise<void> {
+    // Already loaded: nothing to do, and no "loading" report (the play button would flash it at every press, M14b-2).
+    if (this.status.phase === 'ready') return;
     const generation = this.generation;
     const inner = this.inner;
     if (this.chosen.kind !== 'builtin') this.report({ phase: 'loading' });
@@ -101,6 +103,8 @@ export class SwitchableEngine implements AudioEngine {
 
   dispose(): void {
     this.inner.dispose();
+    // the inner engine starts anew at the next `ready()`
+    this.status = { phase: 'idle' };
   }
 
   private make(source: SoundSource): AudioEngine {

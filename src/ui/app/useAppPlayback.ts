@@ -30,6 +30,9 @@ export interface UseAppPlaybackParams {
   executeCommand: (cmd: Command) => Score;
 }
 
+/** How long after the first touch the sounds start loading, in milliseconds. */
+const WARM_UP_DELAY_MS = 400;
+
 interface AudioTestWindow extends Window {
   __audioLog?: unknown[];
   __audioEngine?: AudioEngine;
@@ -189,6 +192,27 @@ export function useAppPlayback({
     setPlaybackSeconds(0);
   }, [player]);
 
+  // M14b-2: the sounds start loading at the first touch of the page (a browser lets audio start only after one), so
+  // most of the time they are ready when "Çal" is pressed. A short delay keeps the first click from stuttering.
+  useEffect(() => {
+    if (!soundEngine || typeof window === 'undefined') return undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const warmUp = (): void => {
+      window.removeEventListener('pointerdown', warmUp, true);
+      window.removeEventListener('keydown', warmUp, true);
+      timer = setTimeout(() => {
+        soundEngine.ready().catch(() => undefined);
+      }, WARM_UP_DELAY_MS);
+    };
+    window.addEventListener('pointerdown', warmUp, true);
+    window.addEventListener('keydown', warmUp, true);
+    return () => {
+      window.removeEventListener('pointerdown', warmUp, true);
+      window.removeEventListener('keydown', warmUp, true);
+      if (timer !== undefined) clearTimeout(timer);
+    };
+  }, [soundEngine]);
+
   const applySoundSource = useCallback(
     (source: SoundSource) => {
       if (!soundEngine) return;
@@ -198,6 +222,8 @@ export function useAppPlayback({
       setActivePlaybackEventIds([]);
       setPlaybackSeconds(0);
       soundEngine.setSource(source);
+      // the user has just touched the page, so the new sounds can load at once
+      soundEngine.ready().catch(() => undefined);
       setSoundSource(source);
       writeSoundSource(typeof window === 'undefined' ? undefined : window.localStorage, source);
     },

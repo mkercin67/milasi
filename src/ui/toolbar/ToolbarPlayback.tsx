@@ -26,6 +26,8 @@ export interface ToolbarPlaybackProps {
   onToggleMixer?: () => void;
   practice?: PracticeSettings;
   onPracticeChange?: (next: PracticeSettings) => void;
+  /** The sounds are loading (M14b-2): the play button says so and shows the progress (absent progress: not known). */
+  soundLoading?: { progress?: number };
   handleButtonClick: (cb: () => void) => (e: React.MouseEvent<HTMLButtonElement>) => void;
 }
 
@@ -49,9 +51,12 @@ export const ToolbarPlayback: React.FC<ToolbarPlaybackProps> = ({
   onToggleMixer,
   practice,
   onPracticeChange,
+  soundLoading,
   handleButtonClick,
 }) => {
   const { t } = useI18n();
+  const loading = soundLoading !== undefined && !isPlaying;
+  const loadingPercent = soundLoading?.progress === undefined ? undefined : Math.max(0, Math.min(100, Math.round(soundLoading.progress * 100)));
   const [localTempo, setLocalTempo] = React.useState<string>(String(tempoBpm));
 
   React.useEffect(() => {
@@ -102,9 +107,22 @@ export const ToolbarPlayback: React.FC<ToolbarPlaybackProps> = ({
           border: isPlaying ? '1px solid #15803d' : '1px solid #cbd5e1',
           borderRadius: '5px',
           cursor: 'pointer',
+          position: 'relative',
+          overflow: 'hidden',
         }}
       >
-        {isPlaying ? `⏸ ${t('toolbar.pause')}` : `▶ ${t('toolbar.play')}`}
+        {isPlaying
+          ? `⏸ ${t('toolbar.pause')}`
+          : loading
+            ? `⏳ ${loadingPercent === undefined ? t('toolbar.soundLoading') : t('toolbar.soundLoadingPercent', { percent: loadingPercent })}`
+            : `▶ ${t('toolbar.play')}`}
+        {loading && (
+          <span
+            data-testid="play-loading-bar"
+            aria-hidden="true"
+            style={{ position: 'absolute', left: 0, bottom: 0, height: '3px', width: `${loadingPercent ?? 100}%`, backgroundColor: '#2563eb', opacity: loadingPercent === undefined ? 0.35 : 1 }}
+          />
+        )}
       </button>
 
       <button

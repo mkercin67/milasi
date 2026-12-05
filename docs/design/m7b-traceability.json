@@ -5486,5 +5486,53 @@
     "testFile": "tests/ui/m14b_about.test.tsx",
     "testName": "AB4: the toolbar has the About button when it can open the dialog, in both languages",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B687",
+    "description": "M14b the sound engine reports loading once; a second ready() does nothing",
+    "codeLocation": "src/playback/switchableEngine.ts",
+    "testFile": "tests/playback/m14b_warm_up.test.ts",
+    "testName": "WU1: the first ready() reports loading and then ready; a second one does nothing and reports nothing",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B688",
+    "description": "M14b a new source or a dispose loads again",
+    "codeLocation": "src/playback/switchableEngine.ts",
+    "testFile": "tests/playback/m14b_warm_up.test.ts",
+    "testName": "WU2: a new sound source, or a dispose, loads again at the next ready()",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B689",
+    "description": "M14b the early load and the play button can wait at the same time",
+    "codeLocation": "src/playback/switchableEngine.ts",
+    "testFile": "tests/playback/m14b_warm_up.test.ts",
+    "testName": "WU3: two ready() calls at the same time (the early load and the play button) load once and both finish",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B690",
+    "description": "M14b the play button shows the percent and a bar while loading",
+    "codeLocation": "src/ui/toolbar/ToolbarPlayback.tsx",
+    "testFile": "tests/ui/m14b_play_loading.test.tsx",
+    "testName": "PL1: loading with a known progress shows the percent and a bar of that width",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B691",
+    "description": "M14b the play button with unknown progress",
+    "codeLocation": "src/ui/toolbar/ToolbarPlayback.tsx",
+    "testFile": "tests/ui/m14b_play_loading.test.tsx",
+    "testName": "PL2: loading with no known progress says loading and shows a faint full bar",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B692",
+    "description": "M14b the play button is the usual one when not loading or playing",
+    "codeLocation": "src/ui/toolbar/ToolbarPlayback.tsx",
+    "testFile": "tests/ui/m14b_play_loading.test.tsx",
+    "testName": "PL3: not loading, or playing, the button is the usual one",
+    "status": "DONE"
   }
 ]

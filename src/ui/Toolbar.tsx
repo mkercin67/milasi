@@ -331,6 +331,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           onToggleMute={onToggleMute}
           previewSound={previewSound}
           onTogglePreviewSound={onTogglePreviewSound}
+          soundLoading={sound?.status.phase === 'loading' ? { progress: sound.status.progress } : undefined}
           mixerParts={mixerParts}
           mixer={mixer}
           onMixerChange={onMixerChange}
