@@ -519,11 +519,11 @@
   "toolbar.koma": "Koma:",
   "koma.buttonTitle": "{name}: give the selected notes this sign",
   "koma.sign.1": "Koma sharp (1 koma)",
-  "koma.sign.4": "Bakiye sharp (4 komas)",
+  "koma.sign.4": "Bakiye sharp (4 komas; the ♯ of Turkish music)",
   "koma.sign.5": "Küçük mücenneb sharp (5 komas)",
   "koma.sign.8": "Büyük mücenneb sharp (8 komas)",
   "koma.sign.-1": "Koma flat (1 koma)",
   "koma.sign.-4": "Bakiye flat (4 komas)",
-  "koma.sign.-5": "Küçük mücenneb flat (5 komas)",
+  "koma.sign.-5": "Küçük mücenneb flat (5 komas; the ♭ of Turkish music)",
   "koma.sign.-8": "Büyük mücenneb flat (8 komas)"
 }

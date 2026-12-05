@@ -519,11 +519,11 @@
   "toolbar.koma": "Koma:",
   "koma.buttonTitle": "{name}: seçili notalara bu işareti verir",
   "koma.sign.1": "Koma diyez (1 koma)",
-  "koma.sign.4": "Bakiye diyez (4 koma)",
+  "koma.sign.4": "Bakiye diyez (4 koma; Türk müziğinde ♯ budur)",
   "koma.sign.5": "Küçük mücenneb diyez (5 koma)",
   "koma.sign.8": "Büyük mücenneb diyez (8 koma)",
   "koma.sign.-1": "Koma bemol (1 koma)",
   "koma.sign.-4": "Bakiye bemol (4 koma)",
-  "koma.sign.-5": "Küçük mücenneb bemol (5 koma)",
+  "koma.sign.-5": "Küçük mücenneb bemol (5 koma; Türk müziğinde ♭ budur)",
   "koma.sign.-8": "Büyük mücenneb bemol (8 koma)"
 }
