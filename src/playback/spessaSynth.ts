@@ -6,7 +6,7 @@
  */
 import { SoundBankLoader, SpessaSynthProcessor } from 'spessasynth_core';
 import { WorkletSynthesizer } from 'spessasynth_lib';
-import type { SampleSynth } from './sampleSynth';
+import { pitchWheelValue, type SampleSynth } from './sampleSynth';
 import { handOverAll } from './soundFontEngine';
 import type { TriggerNote } from './types';
 
@@ -17,6 +17,8 @@ interface SpessaOptions {
   loadBank: () => Promise<ArrayBuffer>;
 }
 
+/** How many channels are added for notes with a pitch bend of their own (M15-3): up to eight koma notes at once. */
+const SPARE_CHANNEL_COUNT = 8;
 /** MIDI controller 120: all sound off. */
 const ALL_SOUND_OFF = 120 as Controller;
 type Controller = Parameters<WorkletSynthesizer['controllerChange']>[1];
@@ -26,6 +28,7 @@ export class SpessaSampleSynth implements SampleSynth {
   private synth: WorkletSynthesizer | undefined;
   private starting: Promise<void> | undefined;
   private volume = 0.8;
+  private spare: number[] = [];
   /** Raised by `dispose()`, so a start that is still running knows it is no longer wanted. */
   private generation = 0;
 
@@ -51,12 +54,17 @@ export class SpessaSampleSynth implements SampleSynth {
     synth.connect(context.destination);
     await synth.isReady;
     stillWanted();
+    // Extra channels (after the sixteen of MIDI; none of them is a percussion channel) for the notes of the koma.
+    const first = synth.midiChannels.length;
+    for (let i = 0; i < SPARE_CHANNEL_COUNT; i++) synth.addNewChannel();
+    const spare = Array.from({ length: SPARE_CHANNEL_COUNT }, (_, i) => first + i).filter((c) => c % 16 !== 9);
     const bank = await this.options.loadBank();
     stillWanted();
     await synth.soundBankManager.addSoundBank(bank, 'main');
     stillWanted();
     synth.setSystemParameter('gain', this.volume);
     this.synth = synth;
+    this.spare = spare;
   }
 
   now(): number {
@@ -89,6 +97,14 @@ export class SpessaSampleSynth implements SampleSynth {
     this.synth?.controllerChange(channel, ALL_SOUND_OFF, 0);
   }
 
+  spareChannels(): readonly number[] {
+    return this.synth ? this.spare : [];
+  }
+
+  pitchBend(channel: number, cents: number): void {
+    this.synth?.pitchWheel(channel, pitchWheelValue(cents));
+  }
+
   setMasterVolume(volume: number): void {
     this.volume = volume;
     this.synth?.setSystemParameter('gain', volume);
@@ -100,6 +116,7 @@ export class SpessaSampleSynth implements SampleSynth {
     this.starting = undefined;
     this.synth?.destroy();
     this.synth = undefined;
+    this.spare = [];
     void this.context?.close();
     this.context = undefined;
   }
@@ -141,6 +158,10 @@ export async function renderTriggersOffline(
     synth.soundBankManager.addSoundBank(SoundBankLoader.fromArrayBuffer(await options.loadBank()), 'main');
     await synth.ready;
     synth.setSystemParameter('gain', options.volume);
+    // The same spare channels as the live synthesizer, for the notes of the koma.
+    const firstSpare = synth.midiChannels.length;
+    for (let i = 0; i < SPARE_CHANNEL_COUNT; i++) synth.createMIDIChannel();
+    const spare = Array.from({ length: SPARE_CHANNEL_COUNT }, (_, i) => firstSpare + i).filter((c) => c % 16 !== 9);
 
     // Collect the messages with their frames (handOverAll gives them in time order).
     const messages: Array<{ frame: number; send: () => void }> = [];
@@ -158,6 +179,8 @@ export async function renderTriggersOffline(
         allSoundOff: () => undefined,
         channelSoundOff: () => undefined,
         setMasterVolume: () => undefined,
+        spareChannels: () => spare,
+        pitchBend: (channel, cents, at) => add(at, () => synth.pitchWheel(channel, pitchWheelValue(cents))),
         dispose: () => undefined,
       },
       triggers

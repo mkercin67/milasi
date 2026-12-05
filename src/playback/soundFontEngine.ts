@@ -4,7 +4,8 @@
  * a program change when the instrument of a channel changes, the channel volume from the mixer, note on and note off
  * at their times. The synthesizer itself sits behind `SampleSynth`.
  *
- * Not done in M13: `detuneCents` (microtonal playback is M15) and percussion parts.
+ * Notes with a pitch off the equal-tempered one (`detuneCents`, the Turkish koma, M15-3) sound on a spare channel of the
+ * synthesizer with a pitch bend of its own, because the bend of a MIDI channel is one for all its notes. Not done: percussion parts.
  */
 import type { SampleSynth } from './sampleSynth';
 import { TimedQueue } from './timedQueue';
@@ -18,6 +19,10 @@ const PERCUSSION_CHANNEL = 9;
 const CLICK_KEY_ACCENT = 76;
 const CLICK_KEY = 77;
 const CLICK_SECONDS = 0.06;
+/** A detune smaller than this (cents) is not heard and is not played as a bend. */
+const MIN_DETUNE_CENTS = 2;
+/** A spare channel is kept this long after its note ends, for the release of the sound. */
+const SPARE_RELEASE_SECONDS = 1;
 const CC_VOLUME = 7;
 const CC_PAN = 10;
 /** MIDI pan value of the centre; -1 is 1 and 1 is 127. */
@@ -40,9 +45,10 @@ type Action =
   | { kind: 'volume'; channel: number; value: number }
   | { kind: 'pan'; channel: number; value: number }
   | { kind: 'program'; channel: number; program: number }
+  | { kind: 'bend'; channel: number; cents: number }
   | { kind: 'noteOn'; channel: number; key: number; velocity: number };
 
-const PRIORITY: Record<Action['kind'], number> = { noteOff: 0, volume: 1, pan: 2, program: 3, noteOn: 4 };
+const PRIORITY: Record<Action['kind'], number> = { noteOff: 0, volume: 1, pan: 2, program: 3, bend: 4, noteOn: 5 };
 
 export interface Pump {
   start(callback: () => void, intervalMs: number): unknown;
@@ -64,6 +70,8 @@ export class SoundFontEngine implements AudioEngine {
   private pans = new Map<number, number>();
   /** Pan the synthesizer really has (what was handed over): a stop or a mixer change drops the queue, not this. */
   private readonly panSent = new Map<number, number>();
+  /** The times (start, end) each spare channel is taken by a note, with the channel the note belongs to. */
+  private readonly spareUse = new Map<number, Array<{ from: number; to: number; owner: number }>>();
   private handle: unknown;
   /** False from `dispose()` until the next `ready()`; triggers in between are ignored. */
   private active = true;
@@ -81,8 +89,22 @@ export class SoundFontEngine implements AudioEngine {
 
   trigger(note: TriggerNote, atSeconds: number): void {
     if (!this.active) return;
-    const channel = clampChannel(note.midiChannel);
-    const key = Math.max(0, Math.min(127, Math.round(note.midi)));
+    const base = clampChannel(note.midiChannel);
+    let channel = base;
+    let midi = Math.round(note.midi);
+    let bend = 0;
+    const detune = note.detuneCents ?? 0;
+    if (Math.abs(detune) >= MIN_DETUNE_CENTS) {
+      // The nearest key keeps the bend small: 0..50 cents up from the key, 51..99 cents down from the next one.
+      midi = note.midi + (detune > 50 ? 1 : 0);
+      const end = atSeconds + Math.max(0.01, note.durationSeconds);
+      const spare = this.takeSpare(base, atSeconds, end);
+      if (spare !== undefined) {
+        channel = spare;
+        bend = detune > 50 ? detune - 100 : detune;
+      }
+    }
+    const key = Math.max(0, Math.min(127, midi));
     const velocity = Math.max(1, Math.min(127, Math.round(note.velocity * 127)));
     const program = note.style === 'plucked' ? PIZZICATO_PROGRAM : (note.program ?? 0);
     const volume = Math.max(0, Math.min(127, Math.round((note.gain ?? 1) * 127)));
@@ -101,8 +123,23 @@ export class SoundFontEngine implements AudioEngine {
       this.programs.set(channel, program);
       this.add(atSeconds, { kind: 'program', channel, program });
     }
+    if (channel !== base) this.add(atSeconds, { kind: 'bend', channel, cents: bend });
     this.add(atSeconds, { kind: 'noteOn', channel, key, velocity });
     this.add(atSeconds + Math.max(0.01, note.durationSeconds), { kind: 'noteOff', channel, key });
+  }
+
+  /** A spare channel that is free from `from` to `to` (plus the release), marked as taken; undefined when none is. */
+  private takeSpare(owner: number, from: number, to: number): number | undefined {
+    const wanted = this.synth.spareChannels?.() ?? [];
+    const until = to + SPARE_RELEASE_SECONDS;
+    for (const channel of wanted) {
+      const uses = this.spareUse.get(channel) ?? [];
+      if (uses.some((u) => u.from < until && from < u.to)) continue;
+      uses.push({ from, to: until, owner });
+      this.spareUse.set(channel, uses);
+      return channel;
+    }
+    return undefined;
   }
 
   click(accent: boolean, atSeconds: number, level: number = 1): void {
@@ -115,6 +152,7 @@ export class SoundFontEngine implements AudioEngine {
 
   stopAll(): void {
     this.queue.clear();
+    this.spareUse.clear();
     this.programs.clear();
     this.volumes.clear();
     this.pans = new Map(this.panSent);
@@ -126,6 +164,14 @@ export class SoundFontEngine implements AudioEngine {
     if (!this.active) return false;
     const now = this.synth.now();
     const silenced = new Set(silenceChannels.map(clampChannel));
+    // The spare channels of a silenced part are silenced with it. The notes still waiting are dropped below, so their
+    // channels are free again; the notes that already sound keep theirs until they end.
+    for (const [spare, uses] of this.spareUse) {
+      if (uses.some((u) => silenced.has(u.owner))) silenced.add(spare);
+      const sounding = silenced.has(spare) ? [] : uses.filter((u) => u.from <= now);
+      if (sounding.length > 0) this.spareUse.set(spare, sounding);
+      else this.spareUse.delete(spare);
+    }
     // What is waiting is handed out again by the player; the ends of notes that already sound stay, so they do not hang.
     this.queue.removeWhere(({ at, action }) => (at > now && action.kind !== 'noteOff') || ('channel' in action && silenced.has(action.channel)));
     // The synthesizer no longer has what was queued for the channels, so program and volume are sent again with the next note.
@@ -153,6 +199,7 @@ export class SoundFontEngine implements AudioEngine {
     if (this.handle !== undefined) this.pump.stop(this.handle);
     this.handle = undefined;
     this.queue.clear();
+    this.spareUse.clear();
     this.programs.clear();
     this.volumes.clear();
     this.pans.clear();
@@ -171,6 +218,7 @@ export class SoundFontEngine implements AudioEngine {
         this.panSent.set(a.channel, a.value);
         this.synth.controlChange(a.channel, CC_PAN, a.value, at);
       }
+      else if (a.kind === 'bend') this.synth.pitchBend?.(a.channel, a.cents, at);
       else this.synth.programChange(a.channel, a.program, at);
     }
   }
@@ -197,6 +245,8 @@ export function handOverAll(synth: SampleSynth, triggers: ReadonlyArray<{ note: 
     allSoundOff: () => synth.allSoundOff(),
     channelSoundOff: (c) => synth.channelSoundOff(c),
     setMasterVolume: (v) => synth.setMasterVolume(v),
+    ...(synth.spareChannels ? { spareChannels: () => synth.spareChannels?.() ?? [] } : {}),
+    ...(synth.pitchBend ? { pitchBend: (c: number, cents: number, at: number) => synth.pitchBend?.(c, cents, at) } : {}),
     dispose: () => synth.dispose(),
   };
   const engine = new SoundFontEngine(everything, { start: () => 0, stop: () => undefined });

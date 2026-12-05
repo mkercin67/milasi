@@ -23,7 +23,7 @@ MiLaSi notaları **MuseScore General** SoundFont'u ile çalar (MIT lisanslı, pr
 `Dışa aktar` → ses dosyası (WAV). Dosya, seçili ses kaynağıyla yapılır; mikserdeki sustur/solo/ses ayarları ve seçili aralık dosyaya yansır. SoundFont yüklenemezse yerleşik seslerle yapılır ve bunu bildirir.
 
 ### Bilinen sınırlar
-`docs/KNOWN_ISSUES.md` bölüm 2: koma/mikrotonal sesler henüz çalınmaz (M15), vurmalı çalgı yok, gizli sekmede zamanlama bozulabilir.
+`docs/KNOWN_ISSUES.md` bölüm 2: koma/mikrotonal sesler çalınır (en çok 8 koma notası aynı anda; fazlası en yakın yarım sesle), vurmalı çalgı yok, gizli sekmede zamanlama bozulabilir.
 
 ### Lisans
 MuseScore General: © Frank Wen, Michael Cowgill, S. Christian Collins ve diğerleri, MIT lisansı. Ayrıntı: `docs/THIRD_PARTY.md`.
@@ -51,7 +51,7 @@ MiLaSi plays with the **MuseScore General** SoundFont (MIT licence, shipped with
 `Export` → audio file (WAV). It uses the chosen sound source; the mixer's mute/solo/volume and a selected range apply. If the SoundFont cannot be loaded, the built-in sounds are used and a message says so.
 
 ### Known limits
-`docs/KNOWN_ISSUES.md` section 2: koma/microtonal pitches are not played yet (M15), no percussion, timing can drift in a hidden tab.
+`docs/KNOWN_ISSUES.md` section 2: koma/microtonal pitches are played (at most 8 koma notes at once, more at the nearest semitone), no percussion, timing can drift in a hidden tab.
 
 ### Licence
 MuseScore General: (c) Frank Wen, Michael Cowgill, S. Christian Collins and others, MIT licence. Details: `docs/THIRD_PARTY.md`.

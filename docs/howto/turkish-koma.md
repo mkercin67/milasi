@@ -8,7 +8,7 @@
 5. Kutu kapalıyken koma içeren bir dosya yine doğru görünür ve çalınır; yalnızca düzenleme araçları gizlenir.
 6. Not adlarında koma sayısı adın yanında görünür (örnek: Mi+4).
 
-Çalma: SoundFont (örnekli, standart) sesler koma perdelerini henüz çalmaz, en yakın yarım sesi çalar; bu M15-3'te yapılacaktır. Yerleşik (Tone) sesler çalar.
+Çalma: hem yerleşik hem SoundFont sesleri koma perdelerini çalar (SoundFont'ta aynı anda en çok 8 koma notası; fazlası en yakın yarım sesle). MIDI dosyasına koma perdeleri "pitch bend" olarak yazılır; aynı parçada aynı anda duyulan koma notaları tek bend'i paylaşır.
 
 ## English
 1. Tick **Turkish music tools** in the settings row (off by default; remembered in the browser).
@@ -18,4 +18,4 @@
 5. With the box off, a file with koma signs is still shown and played correctly; only the editing tools are hidden.
 6. Note names show the koma count after the name (for example Mi+4).
 
-Playback: the built-in sounds play the koma pitches; SoundFont (sampled) sounds still play the nearest semitone until M15-3.
+Playback: both the built-in and the SoundFont sounds play the koma pitches (SoundFont: at most 8 koma notes at once, more at the nearest semitone). In a MIDI file the koma pitches are pitch bends; koma notes of one part that sound together share one bend.

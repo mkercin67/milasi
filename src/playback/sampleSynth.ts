@@ -21,5 +21,17 @@ export interface SampleSynth {
   channelSoundOff(channel: number): void;
   /** 0..1. */
   setMasterVolume(volume: number): void;
+  /**
+   * Optional (M15-3). The channels beyond the sixteen of MIDI that notes with a pitch of their own (koma) may use, each
+   * with a bend of its own. Absent or empty: such notes sound at the nearest equal-tempered pitch.
+   */
+  spareChannels?(): readonly number[];
+  /** Optional (M15-3). Bends one channel by `cents` (the range is two semitones up and down) at the given time. */
+  pitchBend?(channel: number, cents: number, atSeconds: number): void;
   dispose(): void;
+}
+
+/** The 14-bit value of a pitch wheel for a bend in cents; the range is two semitones (200 cents) each way. */
+export function pitchWheelValue(cents: number): number {
+  return Math.max(0, Math.min(16383, Math.round(8192 + (cents / 200) * 8192)));
 }

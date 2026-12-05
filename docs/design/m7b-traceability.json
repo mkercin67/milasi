@@ -5686,5 +5686,93 @@
     "testFile": "tests/turkish/m15_koma_tools.test.tsx",
     "testName": "KT8: a note label shows the koma count after the name",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B712",
+    "description": "M15-3 a koma note sounds bent on a spare channel",
+    "codeLocation": "src/playback/soundFontEngine.ts trigger",
+    "testFile": "tests/playback/m15_koma_playback.test.ts",
+    "testName": "KP1: a note 89 cents above its key sounds on the next key, bent 11 cents down, on a spare channel, the bend before the note",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B713",
+    "description": "M15-3 small detune keeps the key",
+    "codeLocation": "src/playback/soundFontEngine.ts trigger",
+    "testFile": "tests/playback/m15_koma_playback.test.ts",
+    "testName": "KP2: a note 40 cents above its key keeps the key and is bent 40 cents up",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B714",
+    "description": "M15-3 plain notes are not bent",
+    "codeLocation": "src/playback/soundFontEngine.ts trigger",
+    "testFile": "tests/playback/m15_koma_playback.test.ts",
+    "testName": "KP3: a note with no detune, or under 2 cents, stays on its own channel with no bend",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B715",
+    "description": "M15-3 spare channels are shared by time",
+    "codeLocation": "src/playback/soundFontEngine.ts takeSpare",
+    "testFile": "tests/playback/m15_koma_playback.test.ts",
+    "testName": "KP4: two koma notes that sound together use two spare channels; a later one reuses the first",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B716",
+    "description": "M15-3 no spare channel left falls back",
+    "codeLocation": "src/playback/soundFontEngine.ts takeSpare",
+    "testFile": "tests/playback/m15_koma_playback.test.ts",
+    "testName": "KP5: with no spare channel left the note sounds at the nearest key on its own channel, with no bend",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B717",
+    "description": "M15-3 synthesizer without spare channels",
+    "codeLocation": "src/playback/soundFontEngine.ts",
+    "testFile": "tests/playback/m15_koma_playback.test.ts",
+    "testName": "KP6: a synthesizer with no spare channels plays koma notes at the nearest key",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B718",
+    "description": "M15-3 mute silences the spare channel",
+    "codeLocation": "src/playback/soundFontEngine.ts mixerChanged",
+    "testFile": "tests/playback/m15_koma_playback.test.ts",
+    "testName": "KP7: muting a part silences its spare channel too",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B719",
+    "description": "M15-3 pitch wheel value",
+    "codeLocation": "src/playback/sampleSynth.ts pitchWheelValue",
+    "testFile": "tests/playback/m15_koma_playback.test.ts",
+    "testName": "KP8: the bend value is 8192 at no bend and spans two semitones each way",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B720",
+    "description": "M15-3 file export uses the same bends",
+    "codeLocation": "src/playback/soundFontEngine.ts handOverAll, src/playback/spessaSynth.ts",
+    "testFile": "tests/playback/m15_koma_playback.test.ts",
+    "testName": "KP9: the file export hands over the same bends (handOverAll)",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B721",
+    "description": "M15-3 koma note in the MIDI file with a pitch bend",
+    "codeLocation": "src/playback/midiExport.ts",
+    "testFile": "tests/playback/m15_koma_midi.test.ts",
+    "testName": "KM1: a bakiye sharp is the next key bent 11 cents down, the bend is reset after the note",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B722",
+    "description": "M15-3 plain notes have no bend in the MIDI file",
+    "codeLocation": "src/playback/midiExport.ts",
+    "testFile": "tests/playback/m15_koma_midi.test.ts",
+    "testName": "KM2: plain notes have no pitch bend in the file",
+    "status": "DONE"
   }
 ]

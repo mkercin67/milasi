@@ -7,9 +7,12 @@
 import type { MeasureDef, Score } from '../core/model';
 import { gmProgram } from '../core/partSound';
 import { measureTicks, PPQ } from '../core/time';
+import { pitchWheelValue } from './sampleSynth';
 import { buildSchedule } from './schedule';
 
 const DEFAULT_TEMPO = { bpm: 120, beatUnit: 1 };
+/** A detune smaller than this (cents) is not written as a pitch bend. */
+const MIN_DETUNE_CENTS = 2;
 
 export { autoProgram, gmProgram } from '../core/partSound';
 
@@ -120,8 +123,18 @@ export function exportMidi(score: Score): Uint8Array {
       const on = toTick(n.startSeconds);
       const off = Math.max(on + 1, toTick(n.startSeconds + n.durationSeconds));
       const ch = part.midiChannel & 15;
-      const key = Math.max(0, Math.min(127, Math.round(n.midi)));
+      // A note off the equal-tempered pitch (the Turkish koma, M15-3) sounds on the nearest key with a pitch bend of
+      // the part's channel (the default range of two semitones), which is set before the note and reset after it.
+      // Notes of one part that sound together share the bend of the channel, so a chord of koma notes is approximate.
+      const detune = n.detuneCents ?? 0;
+      const bent = Math.abs(detune) >= MIN_DETUNE_CENTS;
+      const key = Math.max(0, Math.min(127, Math.round(n.midi) + (bent && detune > 50 ? 1 : 0)));
       const vel = Math.max(1, Math.min(127, Math.round(n.velocity * 127)));
+      if (bent) {
+        const wheel = pitchWheelValue(detune > 50 ? detune - 100 : detune);
+        evs.push({ tick: on, order: 4.5, bytes: [0xe0 | ch, wheel & 127, wheel >> 7] });
+        evs.push({ tick: off, order: 4.2, bytes: [0xe0 | ch, 0, 64] });
+      }
       evs.push({ tick: on, order: 5, bytes: [0x90 | ch, key, vel] });
       evs.push({ tick: off, order: 4, bytes: [0x80 | ch, key, 0] });
       end = Math.max(end, off);
