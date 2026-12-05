@@ -41,6 +41,8 @@ export type UserAction =
   | 'cycle-accidental-up'
   | 'cycle-accidental-down'
   | 'reset-accidental'
+  | 'koma-up'
+  | 'koma-down'
   | 'clear-selection'
   | 'undo'
   | 'redo'
@@ -268,6 +270,9 @@ export function mapKeyEvent(
     if (e.code === 'KeyY') {
       return 'redo';
     }
+    // Turkish koma signs (M15-2): one step up or down the signs of the selected notes (no Alt: AltGr on Turkish keyboards)
+    if (e.code === 'ArrowUp' && isShift) return 'koma-up';
+    if (e.code === 'ArrowDown' && isShift) return 'koma-down';
     if (e.code === 'ArrowUp' && !isShift) {
       return 'transpose-octave-up';
     }
@@ -570,6 +575,8 @@ export function getCompleteKeyTable(): KeyTableEntry[] {
     { key: 'Z', code: 'KeyZ', modifiers: 'Ctrl', mode: 'all', action: 'undo' },
     { key: 'Z', code: 'KeyZ', modifiers: 'Ctrl+Shift', mode: 'all', action: 'redo' },
     { key: 'Y', code: 'KeyY', modifiers: 'Ctrl', mode: 'all', action: 'redo' },
+    { key: 'Up', code: 'ArrowUp', modifiers: 'Ctrl+Shift', mode: 'all', action: 'koma-up' },
+    { key: 'Down', code: 'ArrowDown', modifiers: 'Ctrl+Shift', mode: 'all', action: 'koma-down' },
     { key: 'Up', code: 'ArrowUp', modifiers: 'Ctrl', mode: 'all', action: 'transpose-octave-up' },
     { key: 'Down', code: 'ArrowDown', modifiers: 'Ctrl', mode: 'all', action: 'transpose-octave-down' },
     { key: '0', code: 'Digit0', modifiers: 'Ctrl', mode: 'all', action: 'reset-override' },

@@ -80,7 +80,7 @@ declare global {
 }
 
 const EditorShell: React.FC = () => {
-  const { t } = useI18n();
+  const { t, turkishTools } = useI18n();
   const {
     score,
     canUndo,
@@ -149,6 +149,7 @@ const EditorShell: React.FC = () => {
     deleteSelection,
     transposeSelection,
     cycleAccidentalSelection,
+    applyKoma,
     resetAccidentalSelection,
     toggleTieSelection,
     isDirty,
@@ -352,6 +353,7 @@ const EditorShell: React.FC = () => {
     handleDeleteMeasureWithPrompt: modalState.handleDeleteMeasureWithPrompt,
     extendSelectionDirection,
     cycleAccidentalSelection,
+    applyKoma: turkishTools ? applyKoma : undefined,
     resetAccidentalSelection,
     toggleTieSelection,
     applySlur,
@@ -573,6 +575,7 @@ const EditorShell: React.FC = () => {
         onCycleFermata={applyFermata}
         onToggleHairpin={applyHairpin}
         onToggleCourtesyAccidental={applyCourtesyAccidental}
+        onApplyKoma={turkishTools ? applyKoma : undefined}
         onTogglePhraseMark={applyPhraseMark}
         onToggleOrnament={applyOrnament}
         onToggleBowing={applyBowing}

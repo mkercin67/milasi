@@ -513,5 +513,17 @@
   "mixer.soundAuto": "Automatic ({name})",
   "export.wavRendering": "Preparing the audio file... (the first time the SoundFont is loaded, which takes a few seconds)",
   "export.wavFallback": "The SoundFont could not be used: the audio file was made with the built-in sounds.",
-  "export.wavFailed": "The audio file could not be made."
+  "export.wavFailed": "The audio file could not be made.",
+  "toolbar.turkishTools": "Turkish music tools",
+  "toolbar.turkishToolsTitle": "Shows the koma signs and their buttons (Ctrl+Shift+Up/Down: moves the sign of the selected note one step). Files with koma signs are still shown and played correctly while this is off.",
+  "toolbar.koma": "Koma:",
+  "koma.buttonTitle": "{name}: give the selected notes this sign",
+  "koma.sign.1": "Koma sharp (1 koma)",
+  "koma.sign.4": "Bakiye sharp (4 komas)",
+  "koma.sign.5": "Küçük mücenneb sharp (5 komas)",
+  "koma.sign.8": "Büyük mücenneb sharp (8 komas)",
+  "koma.sign.-1": "Koma flat (1 koma)",
+  "koma.sign.-4": "Bakiye flat (4 komas)",
+  "koma.sign.-5": "Küçük mücenneb flat (5 komas)",
+  "koma.sign.-8": "Büyük mücenneb flat (8 komas)"
 }

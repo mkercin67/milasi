@@ -5622,5 +5622,69 @@
     "testFile": "tests/turkish/m15_koma.test.ts",
     "testName": "KO7: the layout draws the koma sign before the note, once per bar for a repeated pitch",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B704",
+    "description": "M15-2 the command that gives a koma sign",
+    "codeLocation": "src/turkish/komaCommands.ts setPitchAlter",
+    "testFile": "tests/turkish/m15_koma_tools.test.tsx",
+    "testName": "KT1: setPitchAlter gives the exact value of a sign and leaves the old score unchanged",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B705",
+    "description": "M15-2 the sign steps up in order of size",
+    "codeLocation": "src/turkish/koma.ts stepAlter",
+    "testFile": "tests/turkish/m15_koma_tools.test.tsx",
+    "testName": "KT2: stepping up from natural passes the koma signs and the sharp in the order of their size, and stops at the double sharp",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B706",
+    "description": "M15-2 the command that steps the sign",
+    "codeLocation": "src/turkish/komaCommands.ts stepPitchAlter",
+    "testFile": "tests/turkish/m15_koma_tools.test.tsx",
+    "testName": "KT3: stepPitchAlter moves one note one sign down from natural to the koma flat",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B707",
+    "description": "M15-2 the Turkish tools are off by default",
+    "codeLocation": "src/ui/i18n/context.tsx turkishTools",
+    "testFile": "tests/turkish/m15_koma_tools.test.tsx",
+    "testName": "KT4: the Turkish music tools are off by default",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B708",
+    "description": "M15-2 the switch in the settings",
+    "codeLocation": "src/ui/toolbar/ToolbarSettings.tsx",
+    "testFile": "tests/turkish/m15_koma_tools.test.tsx",
+    "testName": "KT5: the settings show the switch, unchecked",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B709",
+    "description": "M15-2 the koma buttons",
+    "codeLocation": "src/ui/toolbar/ToolbarKoma.tsx, src/ui/toolbar/ToolbarNotations.tsx",
+    "testFile": "tests/turkish/m15_koma_tools.test.tsx",
+    "testName": "KT6: the eight koma buttons show only when the editor hands over the koma action",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B710",
+    "description": "M15-2 the koma keys",
+    "codeLocation": "src/ui/keymap.ts",
+    "testFile": "tests/turkish/m15_koma_tools.test.tsx",
+    "testName": "KT7: Ctrl+Shift+Up and Down step the koma signs; Ctrl+Up still moves an octave; the key table lists both",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B711",
+    "description": "M15-2 koma count in note labels",
+    "codeLocation": "src/layout/noteLabels.ts",
+    "testFile": "tests/turkish/m15_koma_tools.test.tsx",
+    "testName": "KT8: a note label shows the koma count after the name",
+    "status": "DONE"
   }
 ]

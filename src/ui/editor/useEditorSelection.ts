@@ -12,6 +12,8 @@ import {
   transposeRange,
 } from '../../core/commands';
 import { NoteEvent, Pitch, Score, ScoreEvent } from '../../core/model';
+import { komaToAlter } from '../../turkish/koma';
+import { setPitchAlter, stepPitchAlter } from '../../turkish/komaCommands';
 import {
   Selection,
   RangeSelection,
@@ -390,6 +392,27 @@ export function useEditorSelection({
     [selectedEventId, selection, rangeEvents, mode, cursor, score, executeCommand]
   );
 
+  /** The Turkish koma signs (M15-2): give the selected notes a sign, or move their sign one step up or down. */
+  const applyKoma = useCallback(
+    (action: { type: 'set'; komas: number } | { type: 'step'; direction: 1 | -1 }) => {
+      const command = (id: string): Command =>
+        action.type === 'set' ? setPitchAlter(id, komaToAlter(action.komas), 0) : stepPitchAlter(id, action.direction, 0);
+      if (selectedEventId) {
+        executeCommand(command(selectedEventId));
+      } else if (selection.kind === 'range') {
+        for (const ev of rangeEvents) {
+          if (ev.kind === 'note') executeCommand(command(ev.id));
+        }
+      } else if (mode === 'input' && cursor) {
+        const sm = findStaff(score, cursor.staffId)?.measures[cursor.measureId];
+        const v = sm?.voices.find((vo) => vo.voiceIndex === cursor.voiceIndex);
+        const lastNote = v ? [...v.events].reverse().find((e) => e.kind === 'note') : undefined;
+        if (lastNote) executeCommand(command(lastNote.id));
+      }
+    },
+    [selectedEventId, selection, rangeEvents, mode, cursor, score, executeCommand]
+  );
+
   const resetAccidentalSelection = useCallback(() => {
     if (selectedEventId) {
       executeCommand(resetAccidentalToKeySig(selectedEventId, 0));
@@ -604,6 +627,7 @@ export function useEditorSelection({
     transposeSelection,
     toggleTieSelection,
     cycleAccidentalSelection,
+    applyKoma,
     resetAccidentalSelection,
     copySelection,
     cutSelection,

@@ -513,5 +513,17 @@
   "mixer.soundAuto": "Otomatik ({name})",
   "export.wavRendering": "Ses dosyası hazırlanıyor... (SoundFont ilk kez yüklenirken birkaç saniye sürer)",
   "export.wavFallback": "SoundFont kullanılamadı: ses dosyası yerleşik seslerle yapıldı.",
-  "export.wavFailed": "Ses dosyası yapılamadı."
+  "export.wavFailed": "Ses dosyası yapılamadı.",
+  "toolbar.turkishTools": "Türk müziği araçları",
+  "toolbar.turkishToolsTitle": "Koma işaretlerini ve ilgili düğmeleri gösterir (Ctrl+Shift+Yukarı/Aşağı: seçili notanın işaretini bir basamak değiştirir). Kapalıyken de koma içeren dosyalar doğru görünür ve çalınır.",
+  "toolbar.koma": "Koma:",
+  "koma.buttonTitle": "{name}: seçili notalara bu işareti verir",
+  "koma.sign.1": "Koma diyez (1 koma)",
+  "koma.sign.4": "Bakiye diyez (4 koma)",
+  "koma.sign.5": "Küçük mücenneb diyez (5 koma)",
+  "koma.sign.8": "Büyük mücenneb diyez (8 koma)",
+  "koma.sign.-1": "Koma bemol (1 koma)",
+  "koma.sign.-4": "Bakiye bemol (4 koma)",
+  "koma.sign.-5": "Küçük mücenneb bemol (5 koma)",
+  "koma.sign.-8": "Büyük mücenneb bemol (8 koma)"
 }

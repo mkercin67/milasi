@@ -14,7 +14,7 @@ export interface ToolbarSettingsProps {
 }
 
 export const ToolbarSettings: React.FC<ToolbarSettingsProps> = ({ viewMode = 'continuous', onChangeViewMode, sound }) => {
-  const { t, language, setLanguage, noteNameStyle, setNoteNameStyle, zoom, setZoom, measuresPerLine, setMeasuresPerLine } = useI18n();
+  const { t, language, setLanguage, noteNameStyle, setNoteNameStyle, zoom, setZoom, measuresPerLine, setMeasuresPerLine, turkishTools, setTurkishTools } = useI18n();
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
@@ -164,6 +164,22 @@ export const ToolbarSettings: React.FC<ToolbarSettingsProps> = ({ viewMode = 'co
           <option value="en">{t('toolbar.langEn')}</option>
         </select>
       </div>
+
+      <label
+        title={t('toolbar.turkishToolsTitle')}
+        style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.825rem', color: '#64748b', cursor: 'pointer' }}
+      >
+        <input
+          type="checkbox"
+          data-testid="turkish-tools-toggle"
+          checked={turkishTools}
+          onChange={(e) => {
+            e.target.blur();
+            setTurkishTools(e.target.checked);
+          }}
+        />
+        {t('toolbar.turkishTools')}
+      </label>
     </div>
   );
 };

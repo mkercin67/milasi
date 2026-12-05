@@ -5,6 +5,7 @@
  */
 
 import type { Pitch } from '../core/model';
+import { komaLabelSuffix } from '../turkish/koma';
 import type { NoteLabelStyle } from './types';
 
 const SOLFEGE: Record<Pitch['step'], string> = {
@@ -22,7 +23,7 @@ const ACCIDENTAL: Record<number, string> = { [-2]: '𝄫', [-1]: '♭', [1]: '�
 /** Label of one pitch, e.g. "Fa♯" or "B♭" (octave is intentionally left out). */
 function pitchLabel(pitch: Pitch, style: NoteLabelStyle): string {
   const name = style === 'solfege' ? SOLFEGE[pitch.step] : pitch.step;
-  return `${name}${ACCIDENTAL[pitch.alter] ?? ''}`;
+  return `${name}${ACCIDENTAL[pitch.alter] ?? komaLabelSuffix(pitch.alter) ?? ''}`;
 }
 
 /** Label of a note: chord tones are listed bottom to top, separated by "/". */

@@ -22,6 +22,7 @@ const STORAGE_LANG_KEY = 'scoreforge_language';
 const STORAGE_NOTENAME_KEY = 'scoreforge_notename_style';
 const STORAGE_ZOOM_KEY = 'scoreforge_zoom';
 const STORAGE_MEASURES_KEY = 'scoreforge_measures_per_line';
+const STORAGE_TURKISH_KEY = 'milasi_turkish_tools';
 
 /** The choices of the "measures per line" setting; 0 is automatic (as many as fit). */
 export const MEASURES_PER_LINE_CHOICES = [0, 2, 3, 4, 5, 6] as const;
@@ -96,6 +97,9 @@ export interface I18nContextValue {
   /** The most measures a line of the continuous view holds; 0 is automatic. Kept in the browser, never in the score. */
   measuresPerLine: number;
   setMeasuresPerLine: (n: number) => void;
+  /** Shows the Turkish music tools (koma signs, M15); off by default. Kept in the browser, never in the score. */
+  turkishTools: boolean;
+  setTurkishTools: (on: boolean) => void;
   t: (key: string, params?: Record<string, string | number>) => string;
 }
 
@@ -169,6 +173,13 @@ export const I18nProvider: React.FC<I18nProviderProps> = ({
     writeStoredSetting(STORAGE_MEASURES_KEY, String(value));
   };
 
+  const [turkishTools, setTurkishToolsState] = useState<boolean>(() => readStoredSetting<string>(STORAGE_TURKISH_KEY, 'off') === 'on');
+
+  const setTurkishTools = (on: boolean) => {
+    setTurkishToolsState(on);
+    writeStoredSetting(STORAGE_TURKISH_KEY, on ? 'on' : 'off');
+  };
+
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
     writeStoredSetting(STORAGE_LANG_KEY, lang);
@@ -200,9 +211,11 @@ export const I18nProvider: React.FC<I18nProviderProps> = ({
       setZoom,
       measuresPerLine,
       setMeasuresPerLine,
+      turkishTools,
+      setTurkishTools,
       t,
     }),
-    [language, noteNameStyle, zoom, measuresPerLine, t]
+    [language, noteNameStyle, zoom, measuresPerLine, turkishTools, t]
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

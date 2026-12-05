@@ -47,3 +47,21 @@ export function komaGlyphFor(alter: number): string | undefined {
   const count = alterToKoma(alter);
   return KOMA_GLYPHS.find(([c]) => c === count)?.[1];
 }
+
+/** Every alteration that has a sign (the Western ones and the AEU ones), lowest first: the steps of the koma keys. */
+export const ALTER_LADDER: readonly number[] = [-2, -1, 0, 1, 2, ...KOMA_COUNTS.map(komaToAlter)].sort((a, b) => a - b);
+
+/** The next sign above (direction 1) or below (direction -1) an alteration; at the end of the ladder it stays. */
+export function stepAlter(alter: number, direction: 1 | -1): number {
+  const candidates = direction > 0 ? ALTER_LADDER.filter((a) => a > alter && !sameAlter(a, alter)) : ALTER_LADDER.filter((a) => a < alter && !sameAlter(a, alter)).reverse();
+  return candidates[0] ?? alter;
+}
+
+/** The short name of a koma alteration for note labels, such as "+4" or "-1"; undefined for other values. */
+export function komaLabelSuffix(alter: number): string | undefined {
+  const count = alterToKoma(alter);
+  return count === undefined ? undefined : `${count > 0 ? '+' : ''}${count}`;
+}
+
+/** What the editor does to the selected notes with the koma signs: give a sign, or move one step up or down. */
+export type KomaAction = (action: { type: 'set'; komas: number } | { type: 'step'; direction: 1 | -1 }) => void;

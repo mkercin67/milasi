@@ -269,6 +269,7 @@ export function useEditor(initialScore?: Score) {
     transposeSelection: selectionHook.transposeSelection,
     toggleTieSelection: selectionHook.toggleTieSelection,
     cycleAccidentalSelection: selectionHook.cycleAccidentalSelection,
+    applyKoma: selectionHook.applyKoma,
     resetAccidentalSelection: selectionHook.resetAccidentalSelection,
     copySelection: selectionHook.copySelection,
     cutSelection: selectionHook.cutSelection,

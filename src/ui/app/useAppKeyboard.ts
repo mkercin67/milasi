@@ -47,6 +47,8 @@ export interface UseAppKeyboardParams {
   handleDeleteMeasureWithPrompt: () => void;
   extendSelectionDirection: (direction: 'prev' | 'next') => void;
   cycleAccidentalSelection: (delta: number) => void;
+  /** The Turkish koma signs (M15-2); absent while the Turkish music tools are off. */
+  applyKoma?: (action: { type: 'set'; komas: number } | { type: 'step'; direction: 1 | -1 }) => void;
   resetAccidentalSelection: () => void;
   toggleTieSelection: () => void;
   applySlur: () => void;
@@ -131,6 +133,7 @@ export function useAppKeyboard(params: UseAppKeyboardParams) {
     handleDeleteMeasureWithPrompt,
     extendSelectionDirection,
     cycleAccidentalSelection,
+    applyKoma,
     resetAccidentalSelection,
     toggleTieSelection,
     applySlur,
@@ -353,6 +356,12 @@ export function useAppKeyboard(params: UseAppKeyboardParams) {
             break;
           case 'cycle-accidental-down':
             cycleAccidentalSelection(-1);
+            break;
+          case 'koma-up':
+            applyKoma?.({ type: 'step', direction: 1 });
+            break;
+          case 'koma-down':
+            applyKoma?.({ type: 'step', direction: -1 });
             break;
           case 'reset-accidental':
             resetAccidentalSelection();
@@ -616,6 +625,7 @@ export function useAppKeyboard(params: UseAppKeyboardParams) {
     handleDeleteMeasureWithPrompt,
     extendSelectionDirection,
     cycleAccidentalSelection,
+    applyKoma,
     resetAccidentalSelection,
     toggleTieSelection,
     applySlur,

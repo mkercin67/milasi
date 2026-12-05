@@ -17,6 +17,8 @@
 | `Z` | `KeyZ` | `Ctrl` | undo |
 | `Z` | `KeyZ` | `Ctrl+Shift` | redo |
 | `Y` | `KeyY` | `Ctrl` | redo |
+| `Up` | `ArrowUp` | `Ctrl+Shift` | koma-up |
+| `Down` | `ArrowDown` | `Ctrl+Shift` | koma-down |
 | `Up` | `ArrowUp` | `Ctrl` | transpose-octave-up |
 | `Down` | `ArrowDown` | `Ctrl` | transpose-octave-down |
 | `0` | `Digit0` | `Ctrl` | reset-override |
