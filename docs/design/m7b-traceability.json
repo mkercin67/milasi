@@ -5454,5 +5454,37 @@
     "testFile": "tests/render/m14b_static_svg.test.ts",
     "testName": "SV2: without a score nothing is added, and a plain score draws no ornament, fermata or tuplet glyph",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B683",
+    "description": "M14b the About dialog shows name, version, licence, owner, dedication and repository",
+    "codeLocation": "src/ui/app/modals/AboutModal.tsx",
+    "testFile": "tests/ui/m14b_about.test.tsx",
+    "testName": "AB1: the dialog shows name, version, licence, owner, dedication and the repository link, and is absent when closed",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B684",
+    "description": "M14b the third-party list equals THIRD_PARTY_LICENSES.md",
+    "codeLocation": "src/ui/app/aboutData.ts",
+    "testFile": "tests/ui/m14b_about.test.tsx",
+    "testName": "AB2: the third-party list is the table of THIRD_PARTY_LICENSES.md, name for name and licence for licence",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B685",
+    "description": "M14b the shown version is the version of package.json",
+    "codeLocation": "src/version.ts",
+    "testFile": "tests/ui/m14b_about.test.tsx",
+    "testName": "AB3: the version in the dialog is the version of package.json",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B686",
+    "description": "M14b the toolbar has the About button",
+    "codeLocation": "src/ui/toolbar/ToolbarFileHistory.tsx",
+    "testFile": "tests/ui/m14b_about.test.tsx",
+    "testName": "AB4: the toolbar has the About button when it can open the dialog, in both languages",
+    "status": "DONE"
   }
 ]

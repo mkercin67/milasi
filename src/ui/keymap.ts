@@ -134,6 +134,11 @@ export function isCancelDragEvent(e: KeyEventLike): boolean {
   return e.code === 'Escape';
 }
 
+/** True for the Escape key: closes a dialog (every key test lives in this file, see the architecture test). */
+export function isEscapeEvent(e: KeyEventLike): boolean {
+  return e.code === 'Escape';
+}
+
 /**
  * Helper to check if an event commits a text input (Enter).
  */

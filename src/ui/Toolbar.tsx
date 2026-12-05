@@ -42,6 +42,7 @@ export interface ToolbarProps {
   onSave?: () => void;
   onSaveAs?: () => void;
   onOpenScoreInfo?: () => void;
+  onOpenAbout?: () => void;
   onInsertMeasure?: () => void;
   onDeleteMeasure?: () => void;
   mode: EditorMode;
@@ -157,6 +158,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   onSave,
   onSaveAs,
   onOpenScoreInfo,
+  onOpenAbout,
   onInsertMeasure,
   onDeleteMeasure,
   mode,
@@ -283,6 +285,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         onSave={onSave}
         onSaveAs={onSaveAs}
         onOpenScoreInfo={onOpenScoreInfo}
+        onOpenAbout={onOpenAbout}
         onOpenClef={onOpenClef}
         onOpenParts={onOpenParts}
         onOpenKeySig={onOpenKeySig}

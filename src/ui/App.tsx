@@ -32,6 +32,7 @@ import { useAppTextMarks } from './app/useAppTextMarks';
 import { RehearsalModal } from './app/modals/RehearsalModal';
 import { ChordSymbolModal } from './app/modals/ChordSymbolModal';
 import { FiguredBassModal } from './app/modals/FiguredBassModal';
+import { AboutModal } from './app/modals/AboutModal';
 import { FingeringModal } from './app/modals/FingeringModal';
 import { TextMarkModal } from './app/modals/TextMarkModal';
 import { useAppLyrics } from './app/useAppLyrics';
@@ -174,6 +175,7 @@ const EditorShell: React.FC = () => {
   } = useEditor();
 
   const [isDiagnosticsOpen, setIsDiagnosticsOpen] = useState<boolean>(false);
+  const [isAboutOpen, setIsAboutOpen] = useState<boolean>(false);
   const [isMixerOpen, setIsMixerOpen] = useState<boolean>(false);
   const perfSamplesRef = useRef<PerfSample[]>([]);
   const [perfSamples, setPerfSamples] = useState<PerfSample[]>([]);
@@ -521,6 +523,7 @@ const EditorShell: React.FC = () => {
         onSave={() => handleSave(false)}
         onSaveAs={() => handleSave(true)}
         onOpenScoreInfo={modalState.handleOpenScoreInfo}
+        onOpenAbout={() => setIsAboutOpen(true)}
         mode={mode}
         onChangeMode={setMode}
         activeVoiceIndex={cursor?.voiceIndex ?? 1}
@@ -821,6 +824,7 @@ const EditorShell: React.FC = () => {
         onApply={chordState.handleApplyFingering}
       />
 
+      <AboutModal isOpen={isAboutOpen} onClose={() => setIsAboutOpen(false)} />
       <RehearsalModal
         isOpen={textMarkState.isRehearsalOpen}
         onClose={() => textMarkState.setIsRehearsalOpen(false)}

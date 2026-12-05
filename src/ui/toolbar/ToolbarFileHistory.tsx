@@ -9,6 +9,7 @@ export interface ToolbarFileHistoryProps {
   onSave?: () => void;
   onSaveAs?: () => void;
   onOpenScoreInfo?: () => void;
+  onOpenAbout?: () => void;
   onOpenClef?: () => void;
   onOpenParts?: () => void;
   onOpenKeySig?: () => void;
@@ -46,6 +47,7 @@ export const ToolbarFileHistory: React.FC<ToolbarFileHistoryProps> = ({
   onSave,
   onSaveAs,
   onOpenScoreInfo,
+  onOpenAbout,
   onOpenClef,
   onOpenParts,
   onOpenKeySig,
@@ -195,6 +197,28 @@ export const ToolbarFileHistory: React.FC<ToolbarFileHistoryProps> = ({
           }}
         >
           ℹ {t('toolbar.scoreInfo')}
+        </button>
+      )}
+
+      {onOpenAbout && (
+        <button
+          type="button"
+          data-testid="btn-about"
+          onClick={handleButtonClick(onOpenAbout)}
+          onMouseDown={(e) => e.preventDefault()}
+          title={t('about.title')}
+          style={{
+            padding: '0.4rem 0.7rem',
+            fontSize: '0.85rem',
+            fontWeight: 500,
+            color: '#1e293b',
+            backgroundColor: '#f1f5f9',
+            border: '1px solid #cbd5e1',
+            borderRadius: '6px',
+            cursor: 'pointer',
+          }}
+        >
+          {t('about.button')}
         </button>
       )}
 
