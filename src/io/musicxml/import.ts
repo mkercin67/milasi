@@ -50,7 +50,7 @@ import { pageSetupProblems } from '../../core/pageSetup';
 import { decomposeTicksToRests, durationTicks, measureTicks, PPQ } from '../../core/time';
 import { validateScore } from '../../core/validate';
 import { readZip, ZipError } from '../zip';
-import { readKeyAlters } from './keyAltersXml';
+import { readKeyAlters, readXmlAlter, type XmlAlter } from './keyAltersXml';
 import type { KeyAlters } from '../../core/pitch';
 import { findChild, findChildren, parseXml, textContent, XmlError, type XmlElement } from '../xml/xml';
 
@@ -209,6 +209,12 @@ interface PartInfo {
 const DYNAMIC_MAP: Record<string, string> = { pp: 'pp', p: 'p', mp: 'mp', mf: 'mf', f: 'f', ff: 'ff', sfz: 'sfz', fp: 'fp', ppp: 'pp', fff: 'ff', sf: 'sfz', sfp: 'fp', fz: 'sfz', rfz: 'sfz' };
 const ORNAMENTS: Record<string, NoteEvent['ornament']> = { 'trill-mark': 'trill', mordent: 'mordent', 'inverted-mordent': 'invertedMordent', turn: 'turn' };
 const ARTICULATIONS: Record<string, string> = { accent: 'accent', 'strong-accent': 'marcato', staccato: 'staccato', tenuto: 'tenuto', staccatissimo: 'staccato' };
+/** `<accidental>` values that stand for a quarter-tone family sign; MiLaSi has no sign for them (Arabic quarter tones). */
+const QUARTER_TONE_ACCIDENTALS = new Set(['quarter-flat', 'quarter-sharp', 'three-quarters-flat', 'three-quarters-sharp', 'slash-flat', 'slash-quarter-sharp', 'slash-sharp', 'double-slash-flat', 'sori', 'koron']);
+
+/** Quarter-tone signs written without an alter (MuseScore) and the half step they stand for; MiLaSi reads ±0.5 as one koma. */
+const QUARTER_SIGN_ALTER: Record<string, number> = { 'quarter-flat': -0.5, 'slash-flat': -0.5, koron: -0.5, 'quarter-sharp': 0.5, 'slash-quarter-sharp': 0.5, sori: 0.5 };
+
 const LAYOUT_ONLY = new Set(['stem', 'beam', 'notehead', 'notehead-text', 'footnote', 'level', 'instrument', 'play', 'accidental', 'tie', 'type', 'dot', 'duration', 'voice', 'staff', 'pitch', 'rest', 'chord', 'grace', 'time-modification', 'lyric', 'notations', 'cue', 'unpitched']);
 
 function tempoFrom(metronome: XmlElement | undefined, sound: XmlElement | undefined, words: string): MeasureDef['tempo'] | undefined {
@@ -416,8 +422,12 @@ function readPart(part: XmlElement, partNo: number, rep: Reporter, wantInfo: boo
   let divisions = 1;
   let transposeReported = false;
   const pendingGraces = new Map<string, GraceNote[]>();
+  /** The koma key signature in force (undefined with a standard key). */
+  let curKeyAlters: KeyAlters | undefined;
 
   findChildren(part, 'measure').forEach((m, mi) => {
+    /** What each pitch (letter and octave) was altered to earlier in this bar, for a koma key. */
+    const measureAlters = new Map<string, number>();
     const where = `${partNo}:${m.attrs.number ?? mi + 1}`;
     const rm: RawMeasure = {
       attrNumber: m.attrs.number ?? String(mi + 1),
@@ -467,10 +477,13 @@ function readPart(part: XmlElement, partNo: number, rep: Reporter, wantInfo: boo
         if (key) {
           const fifths = num(findChild(key, 'fifths'));
           const custom = readKeyAlters(key);
-          if (fifths !== undefined && Number.isInteger(fifths) && fifths >= -7 && fifths <= 7) rm.keySig = fifths;
-          else if (custom.keyAlters) {
+          if (fifths !== undefined && Number.isInteger(fifths) && fifths >= -7 && fifths <= 7) {
+            rm.keySig = fifths;
+            curKeyAlters = undefined;
+          } else if (custom.keyAlters) {
             rm.keySig = 0;
             rm.keyAlters = custom.keyAlters;
+            curKeyAlters = custom.keyAlters;
             if (custom.komaRead) rep.add('koma-interpretation', where);
             if (custom.unsupported && wantInfo) rep.add('key-unsupported', where);
           } else if (wantInfo) rep.add('key-unsupported', where);
@@ -543,9 +556,24 @@ function readPart(part: XmlElement, partNo: number, rep: Reporter, wantInfo: boo
         if (pitchEl) {
           const step = str(findChild(pitchEl, 'step'));
           const octave = num(findChild(pitchEl, 'octave'));
-          const alter = num(findChild(pitchEl, 'alter')) ?? 0;
-          if (STEPS.has(step) && octave !== undefined && Number.isInteger(octave) && Number.isInteger(alter)) pitch = { step: step as PitchStep, octave, alter };
-          else rep.add('pitch-invalid', where);
+          const alterEl = findChild(pitchEl, 'alter');
+          const sign = str(findChild(child, 'accidental'));
+          const memKey = `${step}${octave}`;
+          let alterRead: XmlAlter;
+          if (alterEl) alterRead = readXmlAlter(num(alterEl) ?? 0, true);
+          else if (QUARTER_SIGN_ALTER[sign] !== undefined) alterRead = readXmlAlter(QUARTER_SIGN_ALTER[sign], true);
+          else if (sign === '' && curKeyAlters) {
+            // a koma key signature (MuseScore): a note with no alter and no sign keeps what the bar or the key says
+            alterRead = { alter: measureAlters.get(memKey) ?? curKeyAlters[step as PitchStep] ?? 0, interpreted: false };
+          } else alterRead = { alter: 0, interpreted: false };
+          if (STEPS.has(step) && octave !== undefined && Number.isInteger(octave) && alterRead.alter !== undefined) {
+            pitch = { step: step as PitchStep, octave, alter: alterRead.alter };
+            if (curKeyAlters) measureAlters.set(memKey, alterRead.alter);
+            if (alterRead.interpreted) rep.add('koma-interpretation', where);
+            if (alterRead.rounded) rep.add('alter-rounded', where);
+          } else rep.add('pitch-invalid', where);
+          // a quarter-tone sign with no usable meaning (three quarters, ...) would be lost without a word
+          if (Number.isInteger(num(alterEl) ?? 0) && QUARTER_TONE_ACCIDENTALS.has(sign) && QUARTER_SIGN_ALTER[sign] === undefined) rep.add('quarter-sign-ignored', where, sign);
         }
         const tieStart = findChildren(child, 'tie').some((t) => t.attrs.type === 'start') || findChildren(findChild(child, 'notations') ?? EMPTY, 'tied').some((t) => t.attrs.type === 'start');
         if (pitch && tieStart) pitch.tiedToNext = true;
