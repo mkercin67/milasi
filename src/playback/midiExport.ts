@@ -126,6 +126,16 @@ export function exportMidi(score: Score): Uint8Array {
       evs.push({ tick: off, order: 4, bytes: [0x80 | ch, key, 0] });
       end = Math.max(end, off);
     }
+    // Piano pedal (M14-4): controller 64, 127 down and 0 up; at a change the up comes before the next down.
+    for (const p of sched.pedals ?? []) {
+      if (p.partId !== part.id) continue;
+      const ch = part.midiChannel & 15;
+      const down = toTick(p.downSeconds);
+      const up = Math.max(down + 1, toTick(p.upSeconds));
+      evs.push({ tick: down, order: 6, bytes: [0xb0 | ch, 64, 127] });
+      evs.push({ tick: up, order: 3, bytes: [0xb0 | ch, 64, 0] });
+      end = Math.max(end, up);
+    }
     tracks.push(track(evs, Math.max(end, totalTicks)));
   }
   return new Uint8Array([...text('MThd'), ...u32(6), ...u16(1), ...u16(tracks.length), ...u16(PPQ), ...tracks.flat()]);

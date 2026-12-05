@@ -5246,5 +5246,85 @@
     "testFile": "tests/ui/m14_below_marks_ui.test.tsx",
     "testName": "BU5: the buttons are off while nothing is selected, and the figured bass button shows when the note has figures",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B657",
+    "description": "M14-4 a pedal is down from the start of its first event to the end of its last, in seconds",
+    "codeLocation": "src/playback/pedal.ts",
+    "testFile": "tests/playback/m14_pedal_playback.test.ts",
+    "testName": "PP1: a pedal is down from the start of its first event to the end of its last, in seconds",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B658",
+    "description": "M14-4 the notes under the pedal ring on until it comes up, the others keep their length, the schedule itself is not changed",
+    "codeLocation": "src/playback/pedal.ts",
+    "testFile": "tests/playback/m14_pedal_playback.test.ts",
+    "testName": "PP2: the notes under the pedal ring on until it comes up, the others keep their length, the schedule itself is not changed",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B659",
+    "description": "M14-4 at a change the first pedal comes up where the second goes down, and nothing carries over",
+    "codeLocation": "src/playback/pedal.ts",
+    "testFile": "tests/playback/m14_pedal_playback.test.ts",
+    "testName": "PP3: at a change the first pedal comes up where the second goes down, and nothing carries over",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B660",
+    "description": "M14-4 a pedal acts on the notes of its own part only, on both staves of a piano",
+    "codeLocation": "src/playback/pedal.ts",
+    "testFile": "tests/playback/m14_pedal_playback.test.ts",
+    "testName": "PP4: a pedal acts on the notes of its own part only, on both staves of a piano",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B661",
+    "description": "M14-4 a note that is sounding when the pedal goes down is held too, and a note that ended before it is not",
+    "codeLocation": "src/playback/pedal.ts",
+    "testFile": "tests/playback/m14_pedal_playback.test.ts",
+    "testName": "PP5: a note that is sounding when the pedal goes down is held too, and a note that ended before it is not",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B662",
+    "description": "M14-4 starting from an event moves the pedal with it",
+    "codeLocation": "src/playback/pedal.ts",
+    "testFile": "tests/playback/m14_pedal_playback.test.ts",
+    "testName": "PP6: starting from an event moves the pedal with it",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B663",
+    "description": "M14-4 a score without a pedal has no pedal in its schedule, and its notes are the very same array",
+    "codeLocation": "src/playback/pedal.ts",
+    "testFile": "tests/playback/m14_pedal_playback.test.ts",
+    "testName": "PP7: a score without a pedal has no pedal in its schedule, and its notes are the very same array",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B664",
+    "description": "M14-4 the audio export uses the held lengths",
+    "codeLocation": "src/playback/pedal.ts",
+    "testFile": "tests/playback/m14_pedal_playback.test.ts",
+    "testName": "PP8: the audio export uses the held lengths",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B665",
+    "description": "M14-4 the MIDI file has sustain pedal down (controller 64, 127) and up (0) on the channel of the part, and note lengths as written",
+    "codeLocation": "src/playback/pedal.ts",
+    "testFile": "tests/playback/m14_pedal_playback.test.ts",
+    "testName": "PP9: the MIDI file has sustain pedal down (controller 64, 127) and up (0) on the channel of the part, and note lengths as written",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B666",
+    "description": "M14-4 the live player and the audio export give the notes the same lengths",
+    "codeLocation": "src/playback/pedal.ts",
+    "testFile": "tests/playback/m14_pedal_playback.test.ts",
+    "testName": "PP10: the live player and the audio export give the notes the same lengths",
+    "status": "DONE"
   }
 ]

@@ -26,6 +26,13 @@ export interface ScheduledNote {
   style?: NoteStyle;
 }
 
+/** A piano pedal as played (M14-4): down and up times in seconds, for the notes of one part. */
+export interface ScheduledPedal {
+  partId: string;
+  downSeconds: number;
+  upSeconds: number;
+}
+
 export interface MeasureStartTime {
   measureId: string;
   startSeconds: number;
@@ -37,6 +44,8 @@ export interface ScheduleResult {
   measureStarts: MeasureStartTime[];
   eventTimes: Map<string, { startSeconds: number; endSeconds: number }>;
   eventRanges?: Map<string, Array<{ startSeconds: number; endSeconds: number }>>;
+  /** Piano pedals, sorted by their start; absent when the score has none (M14-4). */
+  pedals?: ScheduledPedal[];
 }
 
 export interface BuildScheduleOptions {

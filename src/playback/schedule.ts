@@ -4,6 +4,7 @@ import { Pitch, Score } from '../core/model';
 import { soundingOffsetSemitones, staffKeySig } from '../core/transposition';
 import { timbreFamily } from './mixer';
 import { ornamentNotes } from './ornamentNotes';
+import { buildPedals, shiftPedals } from './pedal';
 import { pitchToMidi } from './pitch';
 import { expandRepeats } from './repeats';
 import { defaultHairpinTarget, hairpinVelocity } from './hairpinVelocity';
@@ -529,6 +530,9 @@ export function buildSchedule(
     }
   }
 
+  // Piano pedals (M14-4), from the played times of their events.
+  const pedals = buildPedals(score, eventRanges);
+
   // 3. Sort all notes chronologically by startSeconds, then midi
   scheduledNotes.sort((a, b) => {
     if (Math.abs(a.startSeconds - b.startSeconds) > 1e-6) {
@@ -575,12 +579,15 @@ export function buildSchedule(
       }
     }
 
+    const shiftedPedals = shiftPedals(pedals, offset);
+
     return {
       notes: filteredNotes,
       totalSeconds: Math.max(0, rawTotalSeconds - offset),
       measureStarts: adjustedMeasureStarts,
       eventTimes: adjustedEventTimes,
       eventRanges: adjustedEventRanges,
+      ...(shiftedPedals.length > 0 ? { pedals: shiftedPedals } : {}),
     };
   }
 
@@ -590,6 +597,7 @@ export function buildSchedule(
     measureStarts,
     eventTimes,
     eventRanges,
+    ...(pedals.length > 0 ? { pedals } : {}),
   };
   if (isDefaultOptions) {
     scheduleMemoCache.set(score, res);

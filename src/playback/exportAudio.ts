@@ -7,6 +7,7 @@ import type { Part, Score } from '../core/model';
 import { exportBaseName } from '../io/musicxml/files';
 import { EMPTY_MIXER, MixerState, gainFor, isAudible, timbreFamily } from './mixer';
 import { gmProgram } from './midiExport';
+import { notesWithPedal } from './pedal';
 import { buildSchedule } from './schedule';
 import type { TriggerNote } from './types';
 
@@ -49,7 +50,7 @@ export function audioTriggers(
   const instrumentOf = new Map(score.parts.map((p) => [p.id, p.instrument]));
   const partOf = new Map(score.parts.map((p) => [p.id, p]));
   const triggers: AudioTrigger[] = [];
-  for (const note of schedule.notes) {
+  for (const note of notesWithPedal(schedule)) {
     if (ranged && note.startSeconds >= totalSeconds - 1e-6) continue;
     if (!isAudible(mixer, note.partId) || gainFor(mixer, note.partId) <= 0) continue;
     triggers.push({

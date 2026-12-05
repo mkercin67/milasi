@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { Score } from '../core/model';
 import { validateScore } from '../core/validate';
+import { notesWithPedal } from './pedal';
 import { buildSchedule } from './schedule';
 import { EMPTY_MIXER, MixerState, gainFor, isAudible, timbreFamily } from './mixer';
 import { MeterIndex, MeterLevels, NO_LEVELS, createMeterIndex, meterLevels } from './meters';
@@ -316,7 +317,7 @@ export class Player {
     if (this._items && this._itemsSchedule === sched && this._itemsMetronome === this._metronomeOn) {
       return this._items;
     }
-    const items: PlayItem[] = sched.notes.map((note) => ({ t: note.startSeconds, note }));
+    const items: PlayItem[] = notesWithPedal(sched).map((note) => ({ t: note.startSeconds, note }));
     if (this._metronomeOn) {
       for (const click of clickTimes(this._score, sched)) items.push({ t: click.t, accent: click.accent });
       items.sort((a, b) => a.t - b.t);
