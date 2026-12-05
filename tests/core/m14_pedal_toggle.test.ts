@@ -6,6 +6,7 @@ import type { Score } from '../../src/core/model';
 import { togglePedal } from '../../src/core/notationCommands';
 import type { Selection } from '../../src/core/selection';
 import { validateScore } from '../../src/core/validate';
+import { resolveNotationTarget } from '../../src/ui/editor/notationTarget';
 import { buildClarinetPianoPhrase } from '../fixtures/clarinetPianoOriginal';
 
 const eventsOf = (s: Score, staffIdx: number, partIdx = 0) => s.measures.flatMap((m) => s.parts[partIdx].staves[staffIdx].measures[m.id].voices[0].events);
@@ -69,5 +70,14 @@ describe('M14-3: pedal toggle', () => {
     const score = single();
     expect(togglePedal({ kind: 'none' }).apply(score)).toBe(score);
     expect(togglePedal({ kind: 'event', id: 'missing' }).apply(score)).toBe(score);
+  });
+  it('TP6: with no selection but a selected event, the target is that event and the pedal is added (the button and the command agree)', () => {
+    const score = single();
+    const ev = eventsOf(score, 0);
+    const target = resolveNotationTarget(score, { kind: 'none' }, ev[1].id, 'select', null);
+    expect(target).toEqual({ kind: 'event', id: ev[1].id });
+    const a = togglePedal(target as Selection, 'line').apply(score);
+    expect(a.parts[0].staves[0].pedals).toHaveLength(1);
+    expect(a.parts[0].staves[0].pedals![0]).toMatchObject({ startEventId: ev[1].id, endEventId: ev[1].id, style: 'line' });
   });
 });

@@ -5414,5 +5414,13 @@
     "testFile": "tests/io/m14_musicxml.test.ts",
     "testName": "MX11: a rest can carry figures and survives the round trip",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B678",
+    "description": "M14 the pedal button finds its target like the other marks (selection, selected event, note just entered)",
+    "codeLocation": "src/ui/editor/useEditorNotations.ts",
+    "testFile": "tests/core/m14_pedal_toggle.test.ts",
+    "testName": "TP6: with no selection but a selected event, the target is that event and the pedal is added (the button and the command agree)",
+    "status": "DONE"
   }
 ]

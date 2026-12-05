@@ -280,6 +280,7 @@ export function useEditor(initialScore?: Score) {
     applyArticulation: notationsHook.applyArticulation,
     applySlur: notationsHook.applySlur,
     applyFermata: notationsHook.applyFermata,
+    applyPedal: notationsHook.applyPedal,
     applyHairpin: notationsHook.applyHairpin,
     applyCourtesyAccidental: notationsHook.applyCourtesyAccidental,
     applyPhraseMark: notationsHook.applyPhraseMark,
