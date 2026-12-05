@@ -273,7 +273,9 @@ function noteElements(
   tuplet: 'start' | 'stop' | undefined,
   incomingTies: Set<string>,
   firstNotations: XmlElement[],
-  lyricEls: XmlElement[]
+  lyricEls: XmlElement[],
+  /** The instrument id of a single-sound percussion part (M15-9): its notes are written as unpitched notes. */
+  drumInstrumentId?: string
 ): { elements: XmlElement[]; outgoing: Set<string> } {
   const out: XmlElement[] = [];
   const outgoing = new Set<string>();
@@ -300,10 +302,13 @@ function noteElements(
         'note',
         {},
         k > 0 ? el('chord') : undefined,
-        el('pitch', {}, leaf('step', p.step), p.alter !== 0 ? leaf('alter', p.alter) : undefined, leaf('octave', p.octave)),
+        drumInstrumentId !== undefined
+          ? el('unpitched', {}, leaf('display-step', p.step), leaf('display-octave', p.octave))
+          : el('pitch', {}, leaf('step', p.step), p.alter !== 0 ? leaf('alter', p.alter) : undefined, leaf('octave', p.octave)),
         leaf('duration', ev.duration),
         tieStop ? el('tie', { type: 'stop' }) : undefined,
         tieStart ? el('tie', { type: 'start' }) : undefined,
+        drumInstrumentId !== undefined ? el('instrument', { id: drumInstrumentId }) : undefined,
         leaf('voice', voiceNumber),
         leaf('type', ev.baseType),
         ...Array.from({ length: ev.dots }, () => el('dot')),
@@ -557,7 +562,7 @@ function partElement(score: Score, part: Part, partIndex: number): XmlElement {
           }
           if (ev.kind === 'note') {
             if (ev.graces && ev.graces.length > 0) children.push(...graceElements(ev.graces, voiceNumber, staffNumber));
-            const r = noteElements(ev, voiceNumber, staffNumber, bracket, incoming, firstNotations, lyricElements(ev, `${partIndex}:${lyricKey}`, state.lyrics));
+            const r = noteElements(ev, voiceNumber, staffNumber, bracket, incoming, firstNotations, lyricElements(ev, `${partIndex}:${lyricKey}`, state.lyrics), part.drumKey !== undefined ? `P${partIndex + 1}-I1` : undefined);
             children.push(...r.elements);
             incoming = r.outgoing;
           } else {
@@ -632,9 +637,11 @@ function partListElements(score: Score): XmlElement[] {
         el(
           'midi-instrument',
           { id: `P${pi + 1}-I1` },
-          leaf('midi-channel', part.midiChannel + 1),
+          leaf('midi-channel', (part.drumKey !== undefined ? 9 : part.midiChannel) + 1),
           // M13-3b: a sound the user chose; the automatic one needs no entry.
           part.sound !== undefined && part.sound !== autoProgram(part) ? leaf('midi-program', part.sound + 1) : undefined,
+          // M15-9: the percussion key of a single-sound percussion part (1..128 in the file)
+          part.drumKey !== undefined ? leaf('midi-unpitched', part.drumKey + 1) : undefined,
           // M13-3c: stereo position in degrees (-90 left, 90 right); the centre needs no entry.
           part.pan !== undefined && part.pan !== 0 ? leaf('pan', Math.round(part.pan * 90)) : undefined
         )

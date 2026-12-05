@@ -6126,5 +6126,21 @@
     "testFile": "tests/playback/m15_drum_playback.test.ts",
     "testName": "DP4: a normal part is untouched: its own channel, its own pitches",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B767",
+    "description": "M15-9c a drum part is written as unpitched notes and comes back",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m15_percussion_import.test.ts",
+    "testName": "PE1: a drum part is written as unpitched notes with its key and comes back as the same drum part",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B768",
+    "description": "M15-9c a normal part is still written with pitches",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/io/m15_percussion_import.test.ts",
+    "testName": "PE2: a normal part is still written with pitches and has no percussion key",
+    "status": "DONE"
   }
 ]

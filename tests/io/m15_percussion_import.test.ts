@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { NoteEvent, Score, ScoreEvent } from '../../src/core/model';
 import { validateScore } from '../../src/core/validate';
 import { deserializeScore, serializeScore } from '../../src/io/json';
+import { exportMusicXml } from '../../src/io/musicxml/export';
 import { importMusicXml } from '../../src/io/musicxml/import';
 
 const unpitched = (instrument: string, dur: number, type: string): string =>
@@ -74,5 +75,28 @@ describe('M15-9a percussion staves', () => {
   it('PI6: the JSON file keeps the drum key', () => {
     const r = importMusicXml(file('', TEF_NOTES, TEF_INSTRUMENT + TEF_MIDI));
     expect(deserializeScore(serializeScore(r.score)).parts[1].drumKey).toBe(54);
+  });
+});
+
+describe('M15-9c percussion staves in MusicXML export', () => {
+  it('PE1: a drum part is written as unpitched notes with its key and comes back as the same drum part', () => {
+    const first = importMusicXml(file('', TEF_NOTES, TEF_INSTRUMENT + TEF_MIDI)).score;
+    const xml = exportMusicXml(first).replace(/>\s+</g, '><');
+    const tefXml = xml.slice(xml.indexOf('<part id="P2">'));
+    expect(tefXml).toContain('<unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched>');
+    expect(tefXml).not.toContain('<pitch>');
+    expect(xml).toContain('<midi-unpitched>55</midi-unpitched>');
+    const back = importMusicXml(xml);
+    expect(back.score.parts[1].drumKey).toBe(54);
+    expect(eventsOf(back.score, 1).map((e) => [e.kind, e.baseType])).toEqual([['note', 'half'], ['note', 'quarter'], ['note', 'quarter']]);
+    expect(back.issues.map((i) => i.code)).not.toContain('unpitched-notes');
+  });
+
+  it('PE2: a normal part is still written with pitches and has no percussion key', () => {
+    const xml = exportMusicXml(importMusicXml(file('', TEF_NOTES, TEF_INSTRUMENT + TEF_MIDI)).score).replace(/>\s+</g, '><');
+    const bendirXml = xml.slice(xml.indexOf('<part id="P1">'), xml.indexOf('<part id="P2">'));
+    expect(bendirXml).toContain('<pitch>');
+    expect(bendirXml).not.toContain('<unpitched>');
+    expect(xml.split('<midi-unpitched>')).toHaveLength(2);
   });
 });
