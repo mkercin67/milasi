@@ -182,6 +182,13 @@ export function validateScore(score: Score): ValidationProblem[] {
   }
 
   for (const part of Array.isArray(score.parts) ? score.parts : []) {
+    if (part.drumKey !== undefined && !(Number.isInteger(part.drumKey) && part.drumKey >= 0 && part.drumKey <= 127)) {
+      problems.push({
+        code: 'invalid-drum-key',
+        message: `Part ${part.id} has an invalid drumKey: ${String(part.drumKey)}`,
+        severity: 'error',
+      });
+    }
     if (part.sound !== undefined && !(Number.isInteger(part.sound) && part.sound >= 0 && part.sound <= 127)) {
       problems.push({
         code: 'invalid-part-sound',

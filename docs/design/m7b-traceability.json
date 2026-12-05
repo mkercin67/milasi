@@ -6046,5 +6046,53 @@
     "testFile": "tests/turkish/m15_tuning_ui.test.tsx",
     "testName": "TB5: a file with koma signs and no tuning gets the hint in the import report; with the tuning, or without koma, it does not",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B757",
+    "description": "M15-9a a one-sound percussion staff becomes a drum part",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m15_percussion_import.test.ts",
+    "testName": "PI1: a staff of one percussion sound becomes a drum part: key 54 (the 1-based 55 of the file), the rhythm kept, notes at the display position",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B758",
+    "description": "M15-9a the pitched part next to it is untouched",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m15_percussion_import.test.ts",
+    "testName": "PI2: the pitched part next to it is untouched and has no drum key",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B759",
+    "description": "M15-9a several sounds in one staff are left out and reported",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m15_percussion_import.test.ts",
+    "testName": "PI3: several percussion sounds in one staff are left out and reported, as before; the gap is filled with a rest",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B760",
+    "description": "M15-9a an unknown percussion key leaves the notes out",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m15_percussion_import.test.ts",
+    "testName": "PI4: unpitched notes of an instrument with no known percussion key are left out and reported",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B761",
+    "description": "M15-9a validation of drumKey",
+    "codeLocation": "src/core/validate.ts",
+    "testFile": "tests/io/m15_percussion_import.test.ts",
+    "testName": "PI5: validation accepts a key from 0 to 127 and flags anything else",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B762",
+    "description": "M15-9a JSON keeps the drum key",
+    "codeLocation": "src/io/json.ts",
+    "testFile": "tests/io/m15_percussion_import.test.ts",
+    "testName": "PI6: the JSON file keeps the drum key",
+    "status": "DONE"
   }
 ]

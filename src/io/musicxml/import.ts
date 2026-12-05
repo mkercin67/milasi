@@ -143,6 +143,8 @@ interface RawEvent {
   slurStarts: Array<{ number: string; placement?: 'above' | 'below' }>;
   slurStops: string[];
   dropped?: boolean;
+  /** A note read from an `<unpitched>` element (M15-9): its pitch is the display position. */
+  unpitched?: boolean;
 }
 
 interface RawDirection {
@@ -193,6 +195,8 @@ interface RawPart {
   measures: RawMeasure[];
   /** From <transpose> (written to sounding); the key in this part is then a written key. */
   transposition?: Transposition;
+  /** The instrument ids of the unpitched notes of the part (M15-9). */
+  unpitchedIds: Set<string>;
 }
 
 interface PartInfo {
@@ -205,6 +209,8 @@ interface PartInfo {
   midiProgram?: number;
   /** Stereo position -1..1 from `<pan>` (degrees -90..90 in the file; other values are clamped). */
   pan?: number;
+  /** General MIDI percussion keys 0..127 by instrument id, from `<midi-unpitched>` (1..128 in the file) (M15-9). */
+  unpitchedKeys: Map<string, number>;
 }
 
 const DYNAMIC_MAP: Record<string, string> = { pp: 'pp', p: 'p', mp: 'mp', mf: 'mf', f: 'f', ff: 'ff', sfz: 'sfz', fp: 'fp', ppp: 'pp', fff: 'ff', sf: 'sfz', sfp: 'fp', fz: 'sfz', rfz: 'sfz' };
@@ -419,7 +425,7 @@ function readDirection(child: XmlElement, rm: RawMeasure, cursor: number, wantIn
 }
 
 function readPart(part: XmlElement, partNo: number, rep: Reporter, wantInfo: boolean): RawPart {
-  const raw: RawPart = { id: part.attrs.id ?? '', staffCount: 1, measures: [] };
+  const raw: RawPart = { id: part.attrs.id ?? '', staffCount: 1, measures: [], unpitchedIds: new Set() };
   let divisions = 1;
   let transposeReported = false;
   const pendingGraces = new Map<string, GraceNote[]>();
@@ -543,14 +549,6 @@ function readPart(part: XmlElement, partNo: number, rep: Reporter, wantInfo: boo
           rep.add('cue-notes', where);
           continue;
         }
-        if (findChild(child, 'unpitched')) {
-          rep.add('unpitched-notes', where);
-          if (!isChord && !isGrace) {
-            cursor += toTicks(num(findChild(child, 'duration')) ?? 0);
-            maxEnd = Math.max(maxEnd, cursor);
-          }
-          continue;
-        }
         for (const c of elements(child)) if (!LAYOUT_ONLY.has(c.name)) rep.add('note-element-ignored', where, c.name);
         const pitchEl = findChild(child, 'pitch');
         let pitch: Pitch | undefined;
@@ -575,6 +573,16 @@ function readPart(part: XmlElement, partNo: number, rep: Reporter, wantInfo: boo
           } else rep.add('pitch-invalid', where);
           // a quarter-tone sign with no usable meaning (three quarters, ...) would be lost without a word
           if (Number.isInteger(num(alterEl) ?? 0) && QUARTER_TONE_ACCIDENTALS.has(sign) && QUARTER_SIGN_ALTER[sign] === undefined) rep.add('quarter-sign-ignored', where, sign);
+        }
+        // an unpitched note (a percussion staff, M15-9) is read at its display position; the part decides later what it is
+        const unpitchedEl = findChild(child, 'unpitched');
+        if (!pitchEl && unpitchedEl) {
+          const dStep = str(findChild(unpitchedEl, 'display-step')) || 'E';
+          const dOctave = num(findChild(unpitchedEl, 'display-octave')) ?? 4;
+          if (STEPS.has(dStep) && Number.isInteger(dOctave)) {
+            pitch = { step: dStep as PitchStep, octave: dOctave, alter: 0 };
+            raw.unpitchedIds.add(findChild(child, 'instrument')?.attrs.id ?? '');
+          } else rep.add('pitch-invalid', where);
         }
         const tieStart = findChildren(child, 'tie').some((t) => t.attrs.type === 'start') || findChildren(findChild(child, 'notations') ?? EMPTY, 'tied').some((t) => t.attrs.type === 'start');
         if (pitch && tieStart) pitch.tiedToNext = true;
@@ -619,6 +627,7 @@ function readPart(part: XmlElement, partNo: number, rep: Reporter, wantInfo: boo
           lyrics: [],
           slurStarts: [],
           slurStops: [],
+          ...(unpitchedEl ? { unpitched: true } : {}),
         };
         const gl = pendingGraces.get(`${staffNo}:${voiceNo}`);
         if (gl && gl.length > 0) {
@@ -886,6 +895,11 @@ export function importMusicXml(text: string): ImportResult {
   if (!partList) throw new MusicXmlImportError('The file has no part list');
   for (const el of elements(partList)) {
     if (el.name === 'score-part') {
+      const unpitchedKeys = new Map<string, number>();
+      for (const m of findChildren(el, 'midi-instrument')) {
+        const k = num(findChild(m, 'midi-unpitched'));
+        if (k !== undefined && Number.isInteger(k) && k >= 1 && k <= 128) unpitchedKeys.set(m.attrs.id ?? '', k - 1);
+      }
       const mi = findChild(el, 'midi-instrument');
       const ch = num(mi ? findChild(mi, 'midi-channel') : undefined);
       const pr = num(mi ? findChild(mi, 'midi-program') : undefined);
@@ -898,6 +912,7 @@ export function importMusicXml(text: string): ImportResult {
         midiChannel: ch !== undefined && Number.isInteger(ch) && ch >= 1 && ch <= 16 ? ch - 1 : undefined,
         midiProgram: pr !== undefined && Number.isInteger(pr) && pr >= 1 && pr <= 128 ? pr - 1 : undefined,
         pan: pn !== undefined && Number.isFinite(pn) ? Math.max(-90, Math.min(90, pn)) / 90 : undefined,
+        unpitchedKeys,
       });
     } else if (el.name === 'part-group') {
       const number = el.attrs.number ?? '1';
@@ -980,12 +995,25 @@ export function importMusicXml(text: string): ImportResult {
   const usedChannels: number[] = [];
   const parts: Part[] = [];
   rawParts.forEach((rp, pi) => {
-    const info: PartInfo = infos.find((x) => x.id === rp.id) ?? infos[pi] ?? { id: rp.id, name: '', abbreviation: '', instrumentName: '' };
+    const info: PartInfo = infos.find((x) => x.id === rp.id) ?? infos[pi] ?? { id: rp.id, name: '', abbreviation: '', instrumentName: '', unpitchedKeys: new Map() };
     const name = info.name || `Part ${pi + 1}`;
     const instrument = findInstrumentInCatalogue(name)?.id ?? findInstrumentInCatalogue(info.instrumentName)?.id ?? 'default';
     let channel = info.midiChannel;
     if (channel === undefined || usedChannels.includes(channel)) channel = nextFreeChannel(usedChannels);
     usedChannels.push(channel);
+
+    // Percussion staff (M15-9): one sound in the part makes a drum part; several sounds, or none known, leave the notes out
+    let drumKey: number | undefined;
+    if (rp.unpitchedIds.size > 0) {
+      const only = rp.unpitchedIds.size === 1 ? [...rp.unpitchedIds][0] : undefined;
+      drumKey = only !== undefined ? (info.unpitchedKeys.get(only) ?? (only === '' && info.unpitchedKeys.size === 1 ? [...info.unpitchedKeys.values()][0] : undefined)) : undefined;
+      if (drumKey === undefined) {
+        for (const rm of rp.measures) {
+          for (const ev of rm.events) if (ev.unpitched) rep.add('unpitched-notes', `${pi + 1}`);
+          rm.events = rm.events.filter((e) => !e.unpitched);
+        }
+      } else channel = 9;
+    }
 
     const voiceMaps: Array<Map<string, number>> = [];
     for (let s = 1; s <= rp.staffCount; s++) {
@@ -1033,7 +1061,7 @@ export function importMusicXml(text: string): ImportResult {
       });
     }
     resolveSpans(rp, staves, measures, lengths, rep, pi + 1);
-    const part = { id: newId(), name, staves, instrument, midiChannel: channel, shortName: info.abbreviation || resolveShortName(name), ...(rp.transposition ? { transposition: rp.transposition } : {}) } as Part;
+    const part = { id: newId(), name, staves, instrument, midiChannel: channel, shortName: info.abbreviation || resolveShortName(name), ...(rp.transposition ? { transposition: rp.transposition } : {}), ...(drumKey !== undefined ? { drumKey } : {}) } as Part;
     // M13-3b: keep the sound the file asks for, unless it is the one MiLaSi would choose anyway.
     if (info.midiProgram !== undefined && info.midiProgram !== autoProgram(part) && (ownFile || info.midiProgram !== 0)) part.sound = info.midiProgram;
     if (info.pan !== undefined && info.pan !== 0) part.pan = info.pan;

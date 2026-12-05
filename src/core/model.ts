@@ -147,6 +147,11 @@ export interface Part {
   sound?: number;
   /** Stereo position, -1 (left) to 1 (right); absent or 0: centre (M13-3c). */
   pan?: number;
+  /**
+   * A single-sound percussion part (M15-9): the General MIDI percussion key (0..127) every note plays on the percussion
+   * channel; the notes are ordinary notes whose pitch is only the staff position. Absent: a normal pitched part.
+   */
+  drumKey?: number;
 }
 
 /** A musical slur connecting two events in the same staff. */
