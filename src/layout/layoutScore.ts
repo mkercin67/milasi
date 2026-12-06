@@ -10,7 +10,7 @@ import { addMarkItems, liftRehearsalBoxes } from './markLayout';
 import { addBelowMarkItems, scanBelowMarks } from './belowMarks';
 import { applySkylineSpacing } from './skylineSpacing';
 import { clefAt, clefAtMeasureStart, sameClef } from '../core/clef';
-import { Clef, Score, Staff } from '../core/model';
+import { Clef, JumpType, Score, Staff } from '../core/model';
 import { clefGlyphName, clefLineY, MeasureClefInfo } from './clefLayout';
 import type { KeyAlters } from '../core/pitch';
 import { getCustomKeyAccidentals, getKeySignatureAccidentals } from './keySignature';
@@ -64,6 +64,20 @@ const STAFF_GAP_SP = 7.0; // between two staves of one part (grand staff)
 const REHEARSAL_FONT_SIZE = 1.8;
 const REHEARSAL_CHAR_WIDTH = 1.3;
 const REHEARSAL_BOX_PADDING = 0.65;
+/** Navigation marks (M23): baseline of the segno / coda sign (alone, with a tempo, with a rehearsal box) and of the text row. */
+const NAV_SIGN_Y = -1.2;
+const NAV_SIGN_Y_TEMPO = -4.0;
+const NAV_SIGN_Y_REHEARSAL = -7.6;
+const NAV_TEXT_Y = -1.0;
+const JUMP_LABELS: Record<JumpType, string> = {
+  dc: 'D.C.',
+  dcAlFine: 'D.C. al Fine',
+  dcAlCoda: 'D.C. al Coda',
+  ds: 'D.S.',
+  dsAlFine: 'D.S. al Fine',
+  dsAlCoda: 'D.S. al Coda',
+};
+const round2 = (n: number): number => Number(n.toFixed(2));
 const REHEARSAL_BOX_HEIGHT = 2.6;
 const REHEARSAL_BOX_LINE = 0.14;
 const REHEARSAL_BOX_BOTTOM = -2.2;
@@ -517,7 +531,7 @@ function layoutScoreImpl(score: Score, options: LayoutOptions): LayoutResult {
       mKeys += (i === 0 ? '' : ';') + (plan.measures[i].cacheKey ?? plan.measures[i].measureDefId);
       // Tempo and rehearsal marks are drawn by the system loop, so they belong to the system cache key.
       const planDef = score.measures[plan.measureIndices[i]];
-      mKeys += `|t${planDef?.tempo ? JSON.stringify(planDef.tempo) : ''}|r${planDef?.rehearsal ?? ''}`;
+      mKeys += `|t${planDef?.tempo ? JSON.stringify(planDef.tempo) : ''}|r${planDef?.rehearsal ?? ''}|n${planDef?.navigation ? JSON.stringify(planDef.navigation) : ''}`;
     }
     if (plan.staffChunks) {
       for (const list of plan.staffChunks) {
@@ -698,6 +712,38 @@ function layoutScoreImpl(score: Score, options: LayoutOptions): LayoutResult {
               type: 'rehearsal',
             }
           );
+        }
+
+        // Navigation marks (M23): segno and coda signs at the start of the measure, Fine / To Coda / D.C. / D.S. at its end,
+        // above the top staff and clear of the tempo and the rehearsal box of the same measure.
+        if (mDef?.navigation) {
+          const nav = mDef.navigation;
+          const signY = mDef.rehearsal ? NAV_SIGN_Y_REHEARSAL : tempo ? NAV_SIGN_Y_TEMPO : NAV_SIGN_Y;
+          const sign = (glyph: 'segno' | 'coda'): void => {
+            systemItems.push({ id: `nav-${glyph}-${mDef.id}`, kind: 'glyph', glyph, type: 'navigation', x: round2(contentOffset + 0.3), y: signY, scale: 0.9 });
+          };
+          if (nav.segno) sign('segno');
+          if (nav.coda) sign('coda');
+          const endX = contentOffset + chunk.naturalWidth * stretchRatio - 0.5;
+          const labels: string[] = [];
+          if (nav.toCoda) labels.push('To Coda \u2295');
+          if (nav.fine) labels.push('Fine');
+          if (nav.jump) labels.push(JUMP_LABELS[nav.jump]);
+          labels.forEach((text, k) => {
+            systemItems.push({
+              id: `nav-text-${k}-${mDef.id}`,
+              kind: 'text',
+              text,
+              type: 'navigation',
+              x: round2(endX),
+              y: NAV_TEXT_Y - k * 1.7,
+              fontSize: 1.3,
+              fontStyle: 'italic',
+              fontWeight: 'bold',
+              textAnchor: 'end',
+              fontFamily: '"Times New Roman", Times, "Liberation Serif", serif',
+            });
+          });
         }
 
         const placeStaffItems = (stChunk: MeasureLayoutChunk, staffIdx: number) => {

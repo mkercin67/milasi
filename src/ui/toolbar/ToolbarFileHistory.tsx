@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import React from 'react';
+import type { JumpType } from '../../core/model';
 import { useI18n } from '../i18n';
 import { EditorMode } from '../keymap';
 
@@ -19,6 +20,7 @@ export interface ToolbarFileHistoryProps {
   onOpenBarline?: () => void;
   isRepeatStart?: boolean;
   onToggleRepeatStart?: () => void;
+  onSetNavigation?: (key: 'segno' | 'coda' | 'fine' | 'toCoda' | JumpType | 'clear') => void;
   isRepeatEnd?: boolean;
   onToggleRepeatEnd?: () => void;
   onOpenPageSetup?: () => void;
@@ -58,6 +60,7 @@ export const ToolbarFileHistory: React.FC<ToolbarFileHistoryProps> = ({
   onOpenBarline,
   isRepeatStart = false,
   onToggleRepeatStart,
+  onSetNavigation,
   isRepeatEnd = false,
   onToggleRepeatEnd,
   onOpenPageSetup,
@@ -399,6 +402,26 @@ export const ToolbarFileHistory: React.FC<ToolbarFileHistoryProps> = ({
           >
             |: {t('toolbar.repeatStart')}
           </button>
+        )}
+
+        {onSetNavigation && (
+          <select
+            data-testid="select-navigation"
+            value=""
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v) onSetNavigation(v as 'segno' | 'coda' | 'fine' | 'toCoda' | JumpType | 'clear');
+            }}
+            title={t('toolbar.navigationTitle')}
+            style={{ padding: '0.4rem 0.4rem', fontSize: '0.85rem', borderRadius: '6px', border: '1px solid #cbd5e1', backgroundColor: '#f1f5f9' }}
+          >
+            <option value="">{t('toolbar.navigation')}</option>
+            {(['segno', 'coda', 'fine', 'toCoda', 'dc', 'dcAlFine', 'dcAlCoda', 'ds', 'dsAlFine', 'dsAlCoda', 'clear'] as const).map((k) => (
+              <option key={k} value={k}>
+                {t(`toolbar.navigation.${k}`)}
+              </option>
+            ))}
+          </select>
         )}
 
         {onToggleRepeatEnd && (

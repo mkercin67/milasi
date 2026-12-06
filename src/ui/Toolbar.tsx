@@ -13,6 +13,7 @@ import {
   GraceKind,
   HairpinType,
   OttavaType,
+  JumpType,
   ArpeggioType,
   GlissandoType,
   BowingType,
@@ -141,6 +142,7 @@ export interface ToolbarProps {
   onOpenBarline?: () => void;
   isRepeatStart?: boolean;
   onToggleRepeatStart?: () => void;
+  onSetNavigation?: (key: 'segno' | 'coda' | 'fine' | 'toCoda' | JumpType | 'clear') => void;
   isRepeatEnd?: boolean;
   onToggleRepeatEnd?: () => void;
   onOpenPageSetup?: () => void;
@@ -261,6 +263,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   onOpenBarline,
   isRepeatStart = false,
   onToggleRepeatStart,
+  onSetNavigation,
   isRepeatEnd = false,
   onToggleRepeatEnd,
   onOpenPageSetup,
@@ -318,6 +321,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         onOpenBarline={onOpenBarline}
         isRepeatStart={isRepeatStart}
         onToggleRepeatStart={onToggleRepeatStart}
+        onSetNavigation={onSetNavigation}
         isRepeatEnd={isRepeatEnd}
         onToggleRepeatEnd={onToggleRepeatEnd}
         onOpenPageSetup={onOpenPageSetup}

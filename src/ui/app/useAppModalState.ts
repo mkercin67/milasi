@@ -12,6 +12,7 @@ import {
   setPickup,
   setRepeatEnd,
   setRepeatStart,
+  toggleNavigation,
   setScoreMetadata,
   setKomaReminder,
   setMultiMeasureRests,
@@ -332,6 +333,14 @@ export function useAppModalState({
     }
   }, [executeCommand, score.measures, selectedEventInfo?.measureId]);
 
+  const handleSetNavigation = useCallback(
+    (key: Parameters<typeof toggleNavigation>[1]) => {
+      const targetMeasure = score.measures.find((m) => m.id === selectedEventInfo?.measureId) ?? score.measures[0];
+      if (targetMeasure) executeCommand(toggleNavigation(targetMeasure.id, key));
+    },
+    [executeCommand, score.measures, selectedEventInfo?.measureId]
+  );
+
   const handleToggleSystemBreak = useCallback(() => {
     const targetMeasure =
       score.measures.find((m) => m.id === selectedEventInfo?.measureId) ?? score.measures[0];
@@ -466,6 +475,7 @@ export function useAppModalState({
     handleApplyBarline,
     handleToggleRepeatStart,
     handleToggleRepeatEnd,
+    handleSetNavigation,
     handleCreateNewScore,
   };
 }

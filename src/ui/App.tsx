@@ -638,6 +638,7 @@ const EditorShell: React.FC = () => {
           (score.measures.find((m) => m.id === selectedEventInfo?.measureId) ?? score.measures[0])?.repeatEnd
         )}
         onToggleRepeatEnd={modalState.handleToggleRepeatEnd}
+        onSetNavigation={modalState.handleSetNavigation}
         onOpenPageSetup={() => modalState.setIsPageSetupOpen(true)}
         onPrint={() => setIsPrinting(true)}
         onOpenExport={() => setIsExportOpen(true)}

@@ -111,12 +111,26 @@ export interface MeasureDef {
   repeatStart?: boolean;
   repeatEnd?: boolean;
   volta?: VoltaDef;
+  /** Segno, coda, Fine, To Coda and D.C. / D.S. jumps of this measure (M23). */
+  navigation?: Navigation;
   /** Layout only, never saved: this measure stands for that many empty measures drawn as one multi-measure rest (M19). */
   multiRestCount?: number;
   /** A new system must start with this measure (M7d). A break only ever shortens a system. */
   systemBreakBefore?: boolean;
   /** A new page must start with this measure (M7d). Only the paged view and print use it. */
   pageBreakBefore?: boolean;
+}
+
+/** The jump written at the end of a measure (M23): back to the start (D.C.) or to the segno (D.S.), optionally to the Fine or the coda. */
+export type JumpType = 'dc' | 'dcAlFine' | 'dcAlCoda' | 'ds' | 'dsAlFine' | 'dsAlCoda';
+export const JUMP_TYPES: readonly JumpType[] = ['dc', 'dcAlFine', 'dcAlCoda', 'ds', 'dsAlFine', 'dsAlCoda'];
+/** Navigation marks of one measure (M23). Segno and coda signs stand at its start, Fine, To Coda and the jump at its end. */
+export interface Navigation {
+  segno?: true;
+  coda?: true;
+  fine?: true;
+  toCoda?: true;
+  jump?: JumpType;
 }
 
 /** Supported clef sign symbols. */

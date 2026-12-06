@@ -4,7 +4,7 @@
  */
 
 import { produce } from 'immer';
-import { BarlineType, BeamGroupingMode, Clef, ClefChange, Id, MeasureDef, PageSetup, Score, Staff, TimeSigDisplay, VoltaDef } from './model';
+import { BarlineType, BeamGroupingMode, Clef, ClefChange, Id, JumpType, MeasureDef, PageSetup, Score, Staff, TimeSigDisplay, VoltaDef } from './model';
 import { clefAt, isValidClef, sameClef } from './clef';
 import { Command } from './commandTypes';
 import type { KeyAlters } from './pitch';
@@ -665,6 +665,34 @@ export function setVolta(measureId: Id, volta: VoltaDef | undefined): Command {
             delete m.volta;
           }
         }
+      });
+    },
+  };
+}
+
+/**
+ * Adds or removes one navigation mark of a measure (M23): segno, coda, fine, toCoda, or a jump (a measure has one jump:
+ * a second jump replaces the first, the same jump again removes it). 'clear' removes every mark of the measure.
+ */
+export function toggleNavigation(measureId: Id, key: 'segno' | 'coda' | 'fine' | 'toCoda' | JumpType | 'clear'): Command {
+  return {
+    name: `Toggle Navigation ${key}`,
+    apply(score: Score): Score {
+      return produce(score, (draft) => {
+        const m = draft.measures.find((meas) => meas.id === measureId);
+        if (!m) return;
+        if (key === 'clear') {
+          delete m.navigation;
+          return;
+        }
+        const nav = m.navigation ?? {};
+        if (key === 'segno' || key === 'coda' || key === 'fine' || key === 'toCoda') {
+          if (nav[key]) delete nav[key];
+          else nav[key] = true;
+        } else if (nav.jump === key) delete nav.jump;
+        else nav.jump = key;
+        if (Object.keys(nav).length === 0) delete m.navigation;
+        else m.navigation = nav;
       });
     },
   };

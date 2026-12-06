@@ -50,6 +50,7 @@ const whitelist = new Set([
   'articMarcatoAbove', 'articMarcatoBelow',
   'metNoteQuarterUp', 'metNote8thUp', 'metNoteHalfUp', 'metAugmentationDot',
   'repeatLeft', 'repeatRight', 'repeatRightLeft', 'repeatDots',
+  'segno', 'coda',
 ]);
 
 // Scan src directory for glyph mentions

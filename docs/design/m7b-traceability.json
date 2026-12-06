@@ -6822,5 +6822,77 @@
     "testFile": "tests/layout/m22_line_marks.test.ts",
     "testName": "VL1: the marks survive JSON; wrong values and broken trill lines are errors",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B854",
+    "description": "M23 navigation marks: the command adds and removes marks; a second jump replaces the first; clear removes everything",
+    "codeLocation": "src/playback/repeats.ts",
+    "testFile": "tests/playback/m23_navigation.test.ts",
+    "testName": "NV1: the command adds and removes marks; a second jump replaces the first; clear removes everything",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B855",
+    "description": "M23 navigation marks: D.C. al Fine plays back to the start and stops at the Fine",
+    "codeLocation": "src/playback/repeats.ts",
+    "testFile": "tests/playback/m23_navigation.test.ts",
+    "testName": "NV2: D.C. al Fine plays back to the start and stops at the Fine",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B856",
+    "description": "M23 navigation marks: D.S. al Coda goes to the segno, leaves at To Coda for the coda",
+    "codeLocation": "src/playback/repeats.ts",
+    "testFile": "tests/playback/m23_navigation.test.ts",
+    "testName": "NV3: D.S. al Coda goes to the segno, leaves at To Coda for the coda",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B857",
+    "description": "M23 navigation marks: a plain D.C. plays the piece again and ends with the measure that carries it",
+    "codeLocation": "src/playback/repeats.ts",
+    "testFile": "tests/playback/m23_navigation.test.ts",
+    "testName": "NV4: a plain D.C. plays the piece again and ends with the measure that carries it",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B858",
+    "description": "M23 navigation marks: repeats are taken before the jump and not after it",
+    "codeLocation": "src/playback/repeats.ts",
+    "testFile": "tests/playback/m23_navigation.test.ts",
+    "testName": "NV5: repeats are taken before the jump and not after it",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B859",
+    "description": "M23 navigation marks: after the jump the first ending is left out",
+    "codeLocation": "src/playback/repeats.ts",
+    "testFile": "tests/playback/m23_navigation.test.ts",
+    "testName": "NV6: after the jump the first ending is left out",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B860",
+    "description": "M23 navigation marks: a score without jumps plays as before, and the schedule follows the jump",
+    "codeLocation": "src/playback/repeats.ts",
+    "testFile": "tests/playback/m23_navigation.test.ts",
+    "testName": "NV7: a score without jumps plays as before, and the schedule follows the jump",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B861",
+    "description": "M23 navigation marks: the signs and the texts are drawn; a score without marks draws none",
+    "codeLocation": "src/playback/repeats.ts",
+    "testFile": "tests/playback/m23_navigation.test.ts",
+    "testName": "NV8: the signs and the texts are drawn; a score without marks draws none",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B862",
+    "description": "M23 navigation marks: missing targets are warnings, a bad value is an error, and the marks survive JSON",
+    "codeLocation": "src/playback/repeats.ts",
+    "testFile": "tests/playback/m23_navigation.test.ts",
+    "testName": "NV9: missing targets are warnings, a bad value is an error, and the marks survive JSON",
+    "status": "DONE"
   }
 ]

@@ -165,7 +165,7 @@ export function buildSchedule(
 
   scheduleBuildCounter++;
   // 1. Calculate measure start times and per-measure tempo (expanding repeats if present)
-  const hasRepeats = score.measures.some((m) => m.repeatStart || m.repeatEnd || m.volta);
+  const hasRepeats = score.measures.some((m) => m.repeatStart || m.repeatEnd || m.volta || m.navigation?.jump);
   const sequence = hasRepeats
     ? expandRepeats(score)
     : score.measures.map((m, idx) => ({ id: m.id, measureIndex: idx, measureDef: m, pass: 1 }));

@@ -54,7 +54,7 @@ motivated the row, so priorities follow use, not feature lists.
 | Barlines: single, double, final, repeat | DONE | all |
 | Volta endings (1st and 2nd time) | DONE (M6d model field `volta`) | all |
 | Rehearsal marks, measure numbers | DONE (M10: boxed rehearsal mark of free text up to 24 characters; measure numbers at system starts are drawn) | Barge BWV 1030 (rehearsal "A"), ensemble parts |
-| D.C., D.S., coda, segno | PLANNED M23 | all |
+| D.C., D.S., coda, segno, Fine, To Coda | DONE (M23): toolbar list on the selected measure, drawn, played with jumps; not in MusicXML/ABC | all |
 | Staves and parts: grand staff, voices 1 to 4 | DONE | piano, SATB on two staves |
 | Four-staff ensembles, groups, brackets, templates | DONE v1 (M7c-6); see KNOWN_ISSUES for bracket ends and part labels | string quartet, choir |
 | Part extraction from a score | PLANNED M27 | ensembles |

@@ -15,6 +15,7 @@ import {
   ALLOWED_DYNAMICS,
   ARPEGGIO_TYPES,
   GLISSANDO_TYPES,
+  JUMP_TYPES,
   Id,
   isValidLyricVerse,
   MAX_GRACE_NOTES,
@@ -107,9 +108,32 @@ export function resetValidateRunCounter(): void {
  * @param score - The score to validate.
  * @returns An array of detected validation problems. An empty array means valid.
  */
+/** Jumps whose target is missing, and signs that appear twice (M23): warnings, the score still plays. */
+function navigationProblems(score: Score): ValidationProblem[] {
+  const out: ValidationProblem[] = [];
+  const warn = (code: string, message: string, measureId: Id): void => {
+    out.push({ code, message, severity: 'warning', measureId });
+  };
+  const withSegno = score.measures.filter((m) => m.navigation?.segno);
+  const withCoda = score.measures.filter((m) => m.navigation?.coda);
+  const withFine = score.measures.filter((m) => m.navigation?.fine);
+  const withToCoda = score.measures.filter((m) => m.navigation?.toCoda);
+  const jumps = score.measures.filter((m) => m.navigation?.jump);
+  if (withSegno.length > 1) warn('navigation-duplicate-segno', 'More than one segno: a D.S. goes to the first', withSegno[1].id);
+  if (withCoda.length > 1) warn('navigation-duplicate-coda', 'More than one coda sign: To Coda goes to the first', withCoda[1].id);
+  if (jumps.length > 1) warn('navigation-several-jumps', 'More than one D.C. / D.S.: only the first one is played', jumps[1].id);
+  for (const m of jumps) {
+    const j = m.navigation!.jump!;
+    if (j.startsWith('ds') && withSegno.length === 0) warn('navigation-no-segno', 'A D.S. needs a segno in the score', m.id);
+    if (j.endsWith('AlFine') && withFine.length === 0) warn('navigation-no-fine', 'A jump "al Fine" needs a Fine in the score', m.id);
+    if (j.endsWith('AlCoda') && (withToCoda.length === 0 || withCoda.length === 0)) warn('navigation-no-coda', 'A jump "al Coda" needs a To Coda and a coda sign in the score', m.id);
+  }
+  return out;
+}
+
 export function validateScore(score: Score): ValidationProblem[] {
   validateRunCounter++;
-  const problems: ValidationProblem[] = [];
+  const problems: ValidationProblem[] = [...navigationProblems(score)];
 
   // Schema version check (1, 2, 3, 4, 5, 6, or 7)
   if (
@@ -302,6 +326,14 @@ export function validateScore(score: Score): ValidationProblem[] {
         severity: 'error',
         measureId: mDef.id,
       });
+    }
+    if (mDef.navigation !== undefined) {
+      const nav = mDef.navigation as Record<string, unknown>;
+      const known = ['segno', 'coda', 'fine', 'toCoda', 'jump'];
+      const bad = Object.keys(nav).some((k) => !known.includes(k)) || (nav.jump !== undefined && !(JUMP_TYPES as readonly unknown[]).includes(nav.jump));
+      if (bad) {
+        problems.push({ code: 'invalid-navigation', message: `Measure ${mDef.id} has an unsupported navigation mark`, severity: 'error', measureId: mDef.id });
+      }
     }
     if (mDef.rehearsal !== undefined && !isValidRehearsalText(mDef.rehearsal)) {
       problems.push({
