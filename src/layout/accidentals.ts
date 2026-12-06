@@ -59,11 +59,16 @@ export class MeasureAccidentalTracker {
   /** The folk-set digit to print above the glyph the last processPitch call returned (M15-7), else undefined. */
   lastFolkDigit: number | undefined;
   private signSet: SignSet;
+  /** M17: draw a koma sign again on later notes of the same pitch in the bar. */
+  private komaReminder: boolean;
+  /** Pitches that already had a koma sign in this bar. */
+  private komaPrinted = new Set<string>();
 
-  constructor(keySig: number = 0, keyAlters?: KeyAlters, signSet: SignSet = 'aeu') {
+  constructor(keySig: number = 0, keyAlters?: KeyAlters, signSet: SignSet = 'aeu', komaReminder: boolean = false) {
     this.keySig = keySig;
     this.keyAlters = keyAlters;
     this.signSet = signSet;
+    this.komaReminder = komaReminder;
   }
 
   /**
@@ -81,7 +86,10 @@ export class MeasureAccidentalTracker {
       ? this.currentAlter.get(pitchKey)!
       : getKeySignatureAlter(pitch.step, this.keySig, this.keyAlters);
 
-    if (sameAlter(pitch.alter, activeAlter) && !force) {
+    // The koma reminder (M17): a later note of a pitch that already had a koma sign in this bar gets the sign again
+    // (not drawn as a courtesy sign: no parentheses).
+    const reminder = this.komaReminder && Math.abs(pitch.alter - Math.round(pitch.alter)) > 1e-6 && this.komaPrinted.has(pitchKey);
+    if (sameAlter(pitch.alter, activeAlter) && !force && !reminder) {
       return null;
     }
 
@@ -91,6 +99,7 @@ export class MeasureAccidentalTracker {
       this.lastWasCourtesy = force && sameAlter(pitch.alter, activeAlter);
       this.lastFolkDigit = folk.digit;
       this.currentAlter.set(pitchKey, pitch.alter);
+      this.komaPrinted.add(pitchKey);
       return folk.glyph;
     }
 
@@ -99,6 +108,7 @@ export class MeasureAccidentalTracker {
     if (komaGlyph) {
       this.lastWasCourtesy = force && sameAlter(pitch.alter, activeAlter);
       this.currentAlter.set(pitchKey, pitch.alter);
+      this.komaPrinted.add(pitchKey);
       return komaGlyph;
     }
 

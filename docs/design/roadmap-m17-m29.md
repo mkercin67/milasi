@@ -10,7 +10,7 @@ the note, and builds. Closed so far: M1-M16 (M15 Turkish koma closed 06.12.2026,
 
 | Milestone | Work | Why here |
 |---|---|---|
-| M17 | Small tasks: courtesy koma signs setting (optional reminder sign for a repeated koma note in a bar) | Finishes M15 loose ends; tiny |
+| M17 | Koma reminder setting (optional repeat of a koma sign in a bar) - BUILT, see `m17-koma-reminder.md` | Finishes M15 loose ends; tiny |
 | M18 | Transpose the whole score by an interval (and selection) | Most used by students and folk-song work; small; touches only pitches and key signatures; koma notes move by whole semitones and keep their koma alter |
 | M19 | Multi-measure rests (rest of N bars, number above) | Needed by ensemble parts; layout only plus playback length |
 | M20 | Ottava lines (8va, 8vb, 15ma) | Flute and piano high register; a line over notes with sounding transposition |

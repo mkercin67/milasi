@@ -55,6 +55,22 @@ export function setScoreTuning(tuning: 'aeu' | undefined): Command {
 }
 
 /**
+ * Turns the koma reminder on or off (M17): when on, a koma sign is drawn again on every later note of the same pitch in
+ * a bar, not only on the first. Drawing only; sounds and file notes do not change.
+ */
+export function setKomaReminder(on: boolean): Command {
+  return {
+    name: 'setKomaReminder',
+    apply(score: Score): Score {
+      return produce(score, (draft) => {
+        if (on) draft.meta.komaReminder = true;
+        else delete draft.meta.komaReminder;
+      });
+    },
+  };
+}
+
+/**
  * Sets the sign set of the score (M15-7): 'folk' draws koma alterations as the ordinary sharp or flat with a digit above
  * it (Turkish folk music); undefined is the default, the AEU signs of art music. Sounds and file data do not change.
  */

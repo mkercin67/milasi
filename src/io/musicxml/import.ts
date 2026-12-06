@@ -941,6 +941,7 @@ export function importMusicXml(text: string): ImportResult {
   const flagged = findChildren(findChild(findChild(root, 'identification') ?? EMPTY, 'miscellaneous') ?? EMPTY, 'miscellaneous-field').some((f) => f.attrs.name === 'milasi-sign-set' && str(f) === 'folk');
   const detected = !flagged && hasFolkOnlyAlter(root);
   const folk = flagged || detected;
+  const komaReminder = findChildren(findChild(findChild(root, 'identification') ?? EMPTY, 'miscellaneous') ?? EMPTY, 'miscellaneous-field').some((f) => f.attrs.name === 'milasi-koma-reminder' && str(f) === 'true');
   if (detected) rep.add('sign-set-detected');
   const rawParts = partEls.map((p, i) => readPart(p, i + 1, rep, i === 0, folk));
   const measureCount = Math.max(...rawParts.map((p) => p.measures.length));
@@ -1116,7 +1117,7 @@ export function importMusicXml(text: string): ImportResult {
   const score = {
     schemaVersion: 7,
     id: newId(),
-    meta: { title, composer: creator('composer') || credit('composer'), ...(subtitle ? { subtitle } : {}), ...(arranger ? { arranger } : {}), ...(tuning ? { tuning } : {}), ...(folk ? { signSet: 'folk' as const } : {}) },
+    meta: { title, composer: creator('composer') || credit('composer'), ...(subtitle ? { subtitle } : {}), ...(arranger ? { arranger } : {}), ...(tuning ? { tuning } : {}), ...(folk ? { signSet: 'folk' as const } : {}), ...(komaReminder ? { komaReminder: true as const } : {}) },
     parts,
     measures,
     groups,

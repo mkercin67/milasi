@@ -237,6 +237,14 @@ export function validateScore(score: Score): ValidationProblem[] {
     });
   }
 
+  if (score.meta.komaReminder !== undefined && score.meta.komaReminder !== true) {
+    problems.push({
+      code: 'invalid-koma-reminder',
+      message: `Unsupported koma reminder value: ${String(score.meta.komaReminder)}`,
+      severity: 'error',
+    });
+  }
+
   // Validate measure definitions
   for (const mDef of score.measures) {
     if (mDef.timeSig.num <= 0 || mDef.timeSig.den <= 0) {

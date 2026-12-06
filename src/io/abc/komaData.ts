@@ -4,7 +4,7 @@
  * values travel in application directives (`%%milasi:koma ...`, section 11 of the standard; other programs ignore them).
  * The ABC notes themselves are written as the nearest semitone. See docs/design/m15-abc-koma.md.
  *
- *   %%milasi:koma 1 sign=folk tuning=aeu      sign set and tuning of the score (both optional)
+ *   %%milasi:koma 1 sign=folk tuning=aeu reminder=1   sign set, tuning and koma reminder of the score (all optional)
  *   %%milasi:koma key 3 B=-0.444444           key alters of measure 3 (1-based)
  *   %%milasi:koma note 1 12.0 B4 -0.444444    stream 1 (1-based), note 12 (0-based, notes only), pitch 0, name, alter
  */
@@ -48,10 +48,11 @@ export function komaHeaderLines(score: Score, streams: readonly KomaStream[]): s
   });
   const sign = score.meta.signSet === 'folk' ? ' sign=folk' : '';
   const tuning = score.meta.tuning === 'aeu' ? ' tuning=aeu' : '';
-  if (notes.length === 0 && keys.length === 0 && sign === '' && tuning === '') return [];
+  const reminder = score.meta.komaReminder === true ? ' reminder=1' : '';
+  if (notes.length === 0 && keys.length === 0 && sign === '' && tuning === '' && reminder === '') return [];
   const out: string[] = [];
   if (rounded > 0) out.push(`% MiLaSi: ${rounded} koma note(s) are written as the nearest semitone because ABC has no koma signs; the exact values are in the %%milasi:koma lines.`);
-  out.push(`${PREFIX} 1${sign}${tuning}`, ...keys, ...notes);
+  out.push(`${PREFIX} 1${sign}${tuning}${reminder}`, ...keys, ...notes);
   return out;
 }
 
@@ -66,6 +67,7 @@ export function applyKomaData(lines: readonly string[], score: Score, rep: Repor
   if (data.length === 0) return;
   let signFolk = false;
   let tuningAeu = false;
+  let reminder = false;
   const keys: Array<[number, Array<[string, number]>]> = [];
   const notes: Array<{ stream: number; note: number; pitch: number; name: string; alter: number }> = [];
   for (const line of data.slice(0, MAX_ENTRIES)) {
@@ -73,6 +75,7 @@ export function applyKomaData(lines: readonly string[], score: Score, rep: Repor
     if (t[0] === '1') {
       signFolk = t.includes('sign=folk');
       tuningAeu = t.includes('tuning=aeu');
+      reminder = t.includes('reminder=1');
     } else if (t[0] === 'key' && /^\d+$/.test(t[1] ?? '')) {
       const pairs: Array<[string, number]> = [];
       for (const kv of t.slice(2)) {
@@ -103,4 +106,5 @@ export function applyKomaData(lines: readonly string[], score: Score, rep: Repor
   for (const [no, pairs] of keys) score.measures[no - 1].keyAlters = Object.fromEntries(pairs.filter(([k]) => STEPS.includes(k)));
   if (signFolk) score.meta.signSet = 'folk';
   if (tuningAeu) score.meta.tuning = 'aeu';
+  if (reminder) score.meta.komaReminder = true;
 }

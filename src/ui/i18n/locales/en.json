@@ -536,6 +536,8 @@
   "koma.sign.-4": "Bakiye flat (4 komas)",
   "koma.sign.-5": "Küçük mücenneb flat (5 komas; the ♭ of Turkish music)",
   "koma.sign.-8": "Büyük mücenneb flat (8 komas)",
+  "dialog.scoreInfo.komaReminder": "Repeat the koma sign on later notes of the same pitch in a bar",
+  "dialog.scoreInfo.komaReminderHint": "Off: the sign is drawn only on the first note, as in Western notation. On: every later note of that pitch in the bar gets the sign again (drawing only, sounds do not change).",
   "dialog.scoreInfo.signSet": "Koma signs",
   "dialog.scoreInfo.signSet.aeu": "Art music (AEU signs)",
   "dialog.scoreInfo.signSet.folk": "Folk music (numbered signs)",

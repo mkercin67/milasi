@@ -23,6 +23,9 @@ export interface ScoreInfoModalProps {
   /** Folk music sign set of the score (M15-7): digits over a sharp or flat instead of the AEU signs. */
   signSetFolk?: boolean;
   setSignSetFolk?: (val: boolean) => void;
+  /** Koma reminder (M17): draw a koma sign again on later notes of the same pitch in a bar. */
+  komaReminder?: boolean;
+  setKomaReminder?: (val: boolean) => void;
   onSave: () => void;
 }
 
@@ -44,6 +47,8 @@ export const ScoreInfoModal: React.FC<ScoreInfoModalProps> = ({
   showTuning = false,
   signSetFolk = false,
   setSignSetFolk,
+  komaReminder = false,
+  setKomaReminder,
   onSave,
 }) => {
   const { t } = useI18n();
@@ -194,6 +199,15 @@ export const ScoreInfoModal: React.FC<ScoreInfoModalProps> = ({
               <option value="folk">{t('dialog.scoreInfo.signSet.folk')}</option>
             </select>
             <span style={{ fontSize: '0.78rem', color: '#64748b' }}>{t('dialog.scoreInfo.signSetHint')}</span>
+          </div>
+        )}
+        {(showTuning || komaReminder) && setKomaReminder && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.9rem', color: '#334155' }}>
+              <input type="checkbox" data-testid="checkbox-koma-reminder" checked={komaReminder} onChange={(e) => setKomaReminder(e.target.checked)} />
+              {t('dialog.scoreInfo.komaReminder')}
+            </label>
+            <span style={{ fontSize: '0.78rem', color: '#64748b' }}>{t('dialog.scoreInfo.komaReminderHint')}</span>
           </div>
         )}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem', marginTop: '0.5rem' }}>

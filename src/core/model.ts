@@ -35,6 +35,8 @@ export interface Score {
     tuning?: 'aeu';
     /** Turkish folk music sign set (M15-7): koma values are drawn as an ordinary sharp or flat with a digit above. */
     signSet?: 'folk';
+    /** Draw a koma sign again on a later note of the same pitch in a bar (M17); drawing only. */
+    komaReminder?: true;
   };
   parts: Part[];
   measures: MeasureDef[];

@@ -96,6 +96,7 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
 
   const beamGrouping = score.layoutSettings?.beamGrouping === 'half-bar' ? 'half-bar' : 'beat';
   const signSet: SignSet = score.meta.signSet === 'folk' ? 'folk' : 'aeu';
+  const komaReminder = score.meta.komaReminder === true;
   const noteLabels = score.layoutSettings?.showNoteNames
     ? (options.noteNameStyle ?? 'solfege')
     : undefined;
@@ -227,7 +228,8 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
         beamGrouping,
         noteLabels,
         measureClefInfo(st, mDefIn.id),
-        signSet
+        signSet,
+        komaReminder
       )
     );
     const al = alignStaffColumns(
@@ -261,7 +263,8 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
         beamGrouping,
         noteLabels,
         measureClefInfo(staves[k], mDefIn.id),
-        signSet
+        signSet,
+        komaReminder
       );
     });
   }
@@ -291,7 +294,8 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
         beamGrouping,
         noteLabels,
         staff ? measureClefInfo(staff, mDef.id) : undefined,
-        signSet
+        signSet,
+        komaReminder
       )
     );
   }

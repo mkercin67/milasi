@@ -51,6 +51,8 @@ export interface AppModalsProps {
   setScoreTuningInput: (val: boolean) => void;
   scoreSignSetFolkInput: boolean;
   setScoreSignSetFolkInput: (val: boolean) => void;
+  scoreKomaReminderInput: boolean;
+  setScoreKomaReminderInput: (val: boolean) => void;
   scoreBeamGroupingInput: BeamGroupingMode;
   setScoreBeamGroupingInput: (val: BeamGroupingMode) => void;
   handleSaveScoreInfo: () => void;
@@ -168,6 +170,8 @@ export const AppModals: React.FC<AppModalsProps> = ({
   setScoreTuningInput,
   scoreSignSetFolkInput,
   setScoreSignSetFolkInput,
+  scoreKomaReminderInput,
+  setScoreKomaReminderInput,
   scoreBeamGroupingInput,
   setScoreBeamGroupingInput,
   handleSaveScoreInfo,
@@ -277,6 +281,8 @@ export const AppModals: React.FC<AppModalsProps> = ({
         showTuning={turkishTools}
         signSetFolk={scoreSignSetFolkInput}
         setSignSetFolk={setScoreSignSetFolkInput}
+        komaReminder={scoreKomaReminderInput}
+        setKomaReminder={setScoreKomaReminderInput}
         onSave={handleSaveScoreInfo}
       />
 

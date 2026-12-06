@@ -6414,5 +6414,53 @@
     "testFile": "tests/io/m15_abc_koma.test.ts",
     "testName": "AK7: the koma lines do not add the generic directive-ignored report",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B803",
+    "description": "M17 koma reminder: off, the sign is drawn once; on, on every note of that pitch (3 times); plain C5 has none",
+    "codeLocation": "src/layout/accidentals.ts",
+    "testFile": "tests/turkish/m17_koma_reminder.test.ts",
+    "testName": "RM1: off, the sign is drawn once; on, on every note of that pitch (3 times); plain C5 has none",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B804",
+    "description": "M17 koma reminder: a reminder sign is not a courtesy sign (no parentheses)",
+    "codeLocation": "src/layout/accidentals.ts",
+    "testFile": "tests/turkish/m17_koma_reminder.test.ts",
+    "testName": "RM2: a reminder sign is not a courtesy sign (no parentheses)",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B805",
+    "description": "M17 koma reminder: the key signature koma is not repeated: a koma in the key never makes a reminder sign",
+    "codeLocation": "src/layout/accidentals.ts",
+    "testFile": "tests/turkish/m17_koma_reminder.test.ts",
+    "testName": "RM3: the key signature koma is not repeated: a koma in the key never makes a reminder sign",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B806",
+    "description": "M17 koma reminder: the command turns it on and off and the score stays valid",
+    "codeLocation": "src/layout/accidentals.ts",
+    "testFile": "tests/turkish/m17_koma_reminder.test.ts",
+    "testName": "RM4: the command turns it on and off and the score stays valid",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B807",
+    "description": "M17 koma reminder: the setting survives JSON, MusicXML and ABC",
+    "codeLocation": "src/layout/accidentals.ts",
+    "testFile": "tests/turkish/m17_koma_reminder.test.ts",
+    "testName": "RM5: the setting survives JSON, MusicXML and ABC",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B808",
+    "description": "M17 koma reminder: an invalid value is reported by the validator",
+    "codeLocation": "src/layout/accidentals.ts",
+    "testFile": "tests/turkish/m17_koma_reminder.test.ts",
+    "testName": "RM6: an invalid value is reported by the validator",
+    "status": "DONE"
   }
 ]

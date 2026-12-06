@@ -753,7 +753,8 @@ export function layoutSingleMeasure(
   beamGrouping: BeamGroupingMode = 'beat',
   noteLabels?: NoteLabelStyle,
   clefInfo?: MeasureClefInfo,
-  signSet: SignSet = 'aeu'
+  signSet: SignSet = 'aeu',
+  komaReminder: boolean = false
 ): MeasureLayoutChunk {
   measureLayoutCacheStats.calls++;
 
@@ -817,7 +818,7 @@ export function layoutSingleMeasure(
     ? `${prevMDef.keySig}${keyAltersKey(prevMDef)}_${prevMDef.timeSig.num}/${prevMDef.timeSig.den}${effectiveTimeSigDisplay(prevMDef)}`
     : 'none';
   const barlineType = mDef.endBarline ?? (isLastMeasure ? 'final' : 'single');
-  const cacheKey = `${mDef.id}_${mDef.keySig}${keyAltersKey(mDef)}_${mDef.timeSig.num}/${mDef.timeSig.den}${effectiveTimeSigDisplay(mDef)}_${clef.sign}${clef.line}${clef.octaveShift ?? ''}_${isFirstMeasure}_${isLastMeasure}_${prevKey}_${mDef.actualTicks ?? 'full'}_${barlineType}_${mDef.repeatStart ? 'rs' : ''}_${mDef.repeatEnd ? 're' : ''}_${mDef.volta?.number ?? 'none'}_${eventsHash}${alignment ? `_al${alignmentKey(alignment)}` : ''}${idScope ? `_sc${idScope}` : ''}${beamGrouping === 'beat' ? '' : `_bg${beamGrouping}`}${noteLabels ? `_nl${noteLabels}` : ''}${clefInfoKey(clefInfo)}${signSet === 'folk' ? '_ssfolk' : ''}`;
+  const cacheKey = `${mDef.id}_${mDef.keySig}${keyAltersKey(mDef)}_${mDef.timeSig.num}/${mDef.timeSig.den}${effectiveTimeSigDisplay(mDef)}_${clef.sign}${clef.line}${clef.octaveShift ?? ''}_${isFirstMeasure}_${isLastMeasure}_${prevKey}_${mDef.actualTicks ?? 'full'}_${barlineType}_${mDef.repeatStart ? 'rs' : ''}_${mDef.repeatEnd ? 're' : ''}_${mDef.volta?.number ?? 'none'}_${eventsHash}${alignment ? `_al${alignmentKey(alignment)}` : ''}${idScope ? `_sc${idScope}` : ''}${beamGrouping === 'beat' ? '' : `_bg${beamGrouping}`}${noteLabels ? `_nl${noteLabels}` : ''}${clefInfoKey(clefInfo)}${signSet === 'folk' ? '_ssfolk' : ''}${komaReminder ? '_kr' : ''}`;
 
   if (staffMeasure) {
     const existing = measureChunkCache.get(staffMeasure);
@@ -833,7 +834,7 @@ export function layoutSingleMeasure(
   const columns = new Map<number, number>();
   let alignShift = 0;
   let tickAcc = 0;
-  const tracker = new MeasureAccidentalTracker(mDef.keySig, mDef.keyAlters, signSet);
+  const tracker = new MeasureAccidentalTracker(mDef.keySig, mDef.keyAlters, signSet, komaReminder);
   const measureItems: MeasureItemEntry[] = [];
   const eventAnchors = new Map<string, number>();
   let relX = 0;

@@ -536,6 +536,8 @@
   "koma.sign.-4": "Bakiye bemol (4 koma)",
   "koma.sign.-5": "Küçük mücenneb bemol (5 koma; Türk müziğinde ♭ budur)",
   "koma.sign.-8": "Büyük mücenneb bemol (8 koma)",
+  "dialog.scoreInfo.komaReminder": "Koma işaretini aynı perdedeki sonraki notalarda da yaz",
+  "dialog.scoreInfo.komaReminderHint": "Kapalı: işaret yalnızca ölçüdeki ilk notaya yazılır (Batı notasyonu gibi). Açık: ölçüde aynı perdedeki sonraki notalara da işaret yazılır (yalnızca çizim, ses değişmez).",
   "dialog.scoreInfo.signSet": "Koma işaretleri",
   "dialog.scoreInfo.signSet.aeu": "Sanat müziği (AEU işaretleri)",
   "dialog.scoreInfo.signSet.folk": "Halk müziği (rakamlı işaretler)",
