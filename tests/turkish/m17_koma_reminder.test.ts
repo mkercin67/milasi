@@ -14,12 +14,12 @@ import { importMusicXml } from '../../src/io/musicxml/import';
 import { layoutScore } from '../../src/layout/layoutScore';
 import { komaToAlter } from '../../src/turkish/koma';
 
-/** One measure, four quarter notes: B4 with 2 komas flat, B4 natural-key note, B4 with 2 komas flat again, C5 plain. */
+/** One measure, four quarter notes: B4 with 4 komas flat (an AEU sign), B4 natural-key note, B4 with 2 komas flat again, C5 plain. */
 function scoreOf(on: boolean): Score {
   let score = createEmptyScore({ measures: 1 });
   if (on) score = setKomaReminder(true).apply(score);
   score = structuredClone(score);
-  const alters = [komaToAlter(-2), komaToAlter(-2), komaToAlter(-2), 0];
+  const alters = [komaToAlter(-4), komaToAlter(-4), komaToAlter(-4), 0];
   const steps: Array<['B' | 'C', number]> = [['B', 4], ['B', 4], ['B', 4], ['C', 5]];
   score.parts[0].staves[0].measures[score.measures[0].id].voices[0].events = steps.map(([s, o], i) =>
     createNote({ pitches: [createPitch(s, o, alters[i])], baseType: 'quarter' })
@@ -44,7 +44,7 @@ describe('M17: koma reminder', () => {
   it('RM3: the key signature koma is not repeated: a koma in the key never makes a reminder sign', () => {
     let score = scoreOf(true);
     score = structuredClone(score);
-    score.measures[0].keyAlters = { B: komaToAlter(-2) };
+    score.measures[0].keyAlters = { B: komaToAlter(-4) };
     expect(signs(score)).toBe(0);
   });
 
