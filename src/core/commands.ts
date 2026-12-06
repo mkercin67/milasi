@@ -114,6 +114,7 @@ export function deleteEvent(eventId: Id): Command {
                       duration: target.duration,
                       dots: target.dots,
                       tuplet: target.tuplet,
+                      tupletStart: target.tupletStart === true,
                     });
                     delete draft.overrides[target.id];
                   } else {
@@ -367,6 +368,7 @@ export function convertToRest(eventId: Id): Command {
                       baseType: ev.baseType,
                       dots: ev.dots,
                       tuplet: ev.tuplet ? { ...ev.tuplet } : undefined,
+                      ...(ev.tuplet && ev.tupletStart ? { tupletStart: true as const } : {}),
                     };
                     voice.events[idx] = rest;
                     delete draft.overrides[eventId];
@@ -523,6 +525,7 @@ export function deleteRange(range: RangeSelection): Command {
                       // Keep the tuplet ratio so a deleted triplet slot stays a triplet rest
                       // (the group remains complete and the measure total stays correct).
                       tuplet: ev.tuplet,
+                      tupletStart: ev.tupletStart === true,
                     });
                     delete draft.overrides[ev.id];
                   }

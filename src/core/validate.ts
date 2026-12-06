@@ -26,6 +26,7 @@ import {
   Score,
 } from './model';
 import { isValidClef } from './clef';
+import { tupletRanges } from './tupletGroups';
 import { isPercussionInstrument } from './instruments';
 import { durationTicks, measureTicks } from './time';
 import { pageSetupProblems } from './pageSetup';
@@ -47,8 +48,9 @@ export interface ValidationProblem {
 }
 
 /**
- * Tuplet rules (M7c-2b): a sane ratio, a duration that matches value and ratio, and complete groups.
- * A run of events with the same ratio and value must be a multiple of `actual` events long.
+ * Tuplet rules (M7c-2b, M21b): a sane ratio, a duration that matches value and ratio, and complete groups.
+ * A group is complete when its events add up to `actual` equal plain units (see `src/core/tupletGroups.ts`): equal
+ * events need `actual` of them, an unequal group (a quarter and an eighth in a triplet) is judged by its summed length.
  */
 function tupletProblems(
   voice: { id: Id; events: Array<{ id: Id; duration: number; baseType: string; dots: number; tuplet?: { actual: number; normal: number } }> },
@@ -58,34 +60,13 @@ function tupletProblems(
 ): ValidationProblem[] {
   const out: ValidationProblem[] = [];
   const base = { partId, staffId, measureId, voiceId: voice.id };
-  let runKey = '';
-  let runLen = 0;
-  let runActual = 0;
-  let runLastId: Id = '';
-  const closeRun = () => {
-    if (runLen > 0 && runLen % runActual !== 0) {
-      out.push({
-        code: 'incomplete-tuplet',
-        message: `A tuplet group of ${runActual} is incomplete (${runLen} events)`,
-        severity: 'warning',
-        ...base,
-        eventId: runLastId,
-      });
-    }
-    runKey = '';
-    runLen = 0;
-  };
   for (const ev of voice.events) {
     const tp = ev.tuplet;
-    if (!tp) {
-      closeRun();
-      continue;
-    }
+    if (!tp) continue;
     const sane =
       Number.isInteger(tp.actual) && Number.isInteger(tp.normal) && tp.actual >= 2 && tp.normal >= 1 && tp.actual !== tp.normal;
     if (!sane) {
       out.push({ code: 'invalid-tuplet', message: `Event ${ev.id} has an invalid tuplet ratio`, severity: 'error', ...base, eventId: ev.id });
-      closeRun();
       continue;
     }
     const expected = durationTicks(ev.baseType as never, ev.dots, tp);
@@ -98,14 +79,17 @@ function tupletProblems(
         eventId: ev.id,
       });
     }
-    const key = `${tp.actual}:${tp.normal}:${ev.baseType}:${ev.dots}`;
-    if (key !== runKey) closeRun();
-    runKey = key;
-    runActual = tp.actual;
-    runLen++;
-    runLastId = ev.id;
   }
-  closeRun();
+  for (const r of tupletRanges(voice.events)) {
+    if (r.complete) continue;
+    out.push({
+      code: 'incomplete-tuplet',
+      message: `A tuplet group of ${r.actual} is incomplete (${r.end - r.start} events)`,
+      severity: 'warning',
+      ...base,
+      eventId: voice.events[r.end - 1].id,
+    });
+  }
   return out;
 }
 

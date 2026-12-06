@@ -7,6 +7,7 @@
 
 import { BaseDurationType, BeamGroupingMode, MeasureDef, ScoreEvent } from '../core/model';
 import { PPQ } from '../core/time';
+import { tupletRanges } from '../core/tupletGroups';
 
 export type TimeSig = MeasureDef['timeSig'];
 
@@ -113,6 +114,10 @@ export function groupBeams(
   let currentIds: string[] = [];
   let currentBeat = -1;
   let currentTupletKey: string | null = null;
+  // Tuplet groups of the voice (M21b: unequal groups): a beam group never crosses the edge of one
+  const tupRanges = tupletRanges(voiceEvents);
+  const tupStarts = new Set(tupRanges.map((r) => r.start));
+  const tupEnds = new Set(tupRanges.map((r) => r.end - 1));
 
   const flushGroup = () => {
     if (currentIds.length >= 2) {
@@ -142,16 +147,15 @@ export function groupBeams(
     if (currentIds.length > 0 && (eventBeat !== currentBeat || tupletKey !== currentTupletKey)) {
       flushGroup();
     }
-    // A tuplet group is one beam group of `actual` notes (two sixteenth triplets in a beat are two groups)
-    if (ev.tuplet && currentIds.length >= ev.tuplet.actual) {
-      flushGroup();
-    }
+    // A tuplet group is one beam group (two sixteenth triplets in a beat are two groups)
+    if (ev.tuplet && tupStarts.has(i) && currentIds.length > 0) flushGroup();
 
     if (currentIds.length === 0) {
       currentBeat = eventBeat;
       currentTupletKey = tupletKey;
     }
     currentIds.push(ev.id);
+    if (ev.tuplet && tupEnds.has(i)) flushGroup();
   }
 
   flushGroup();

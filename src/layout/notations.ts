@@ -11,6 +11,7 @@
  */
 
 import { OrnamentType, Score } from '../core/model';
+import { tupletRanges } from '../core/tupletGroups';
 import { NOTEHEAD_WIDTH } from './layoutPrimitives';
 import { isStaffMeasurePolyphonic } from './measureLayout';
 import { LayoutItem, LayoutResult, StemDirection } from './types';
@@ -488,38 +489,15 @@ function collectTupletGroups(score: Score, index: Map<string, NoteheadInfo>): Tu
         const sm = staff.measures[mDef.id];
         if (!sm) continue;
         for (const v of sm.voices) {
-          let run: Array<{ id: string; kind: string; baseType: string }> = [];
-          let runKey = '';
-          let runActual = 0;
-          const flush = () => {
-            run = [];
-            runKey = '';
-          };
-          const emit = () => {
-            const infos = run.map((r) => index.get(r.id));
-            if (infos.some((i) => !i)) return;
-            const firstNote = run.findIndex((r) => r.kind === 'note');
+          for (const r of tupletRanges(v.events)) {
+            if (!r.complete || r.actual > 9) continue;
+            const run = v.events.slice(r.start, r.end);
+            const infos = run.map((e) => index.get(e.id));
+            if (infos.some((i) => !i)) continue;
+            const firstNote = run.findIndex((e) => e.kind === 'note');
             const dir = firstNote >= 0 ? infos[firstNote]!.stemDirection : 'up';
-            const beamed = run.every((r) => r.kind === 'note' && (r.baseType === 'eighth' || r.baseType === '16th' || r.baseType === '32nd'));
-            groups.push({ firstId: run[0].id, actual: runActual, infos: infos as NoteheadInfo[], above: dir === 'up', bracket: !beamed });
-          };
-          for (const ev of v.events) {
-            const tp = ev.tuplet;
-            if (!tp || tp.actual < 2 || tp.actual > 9) {
-              flush();
-              continue;
-            }
-            const key = `${tp.actual}:${tp.normal}:${ev.baseType}:${ev.dots}`;
-            if (key !== runKey) {
-              flush();
-              runKey = key;
-              runActual = tp.actual;
-            }
-            run.push({ id: ev.id, kind: ev.kind, baseType: ev.baseType });
-            if (run.length === runActual) {
-              emit();
-              flush();
-            }
+            const beamed = run.every((e) => e.kind === 'note' && (e.baseType === 'eighth' || e.baseType === '16th' || e.baseType === '32nd'));
+            groups.push({ firstId: run[0].id, actual: r.actual, infos: infos as NoteheadInfo[], above: dir === 'up', bracket: !beamed });
           }
         }
       }

@@ -768,6 +768,7 @@ export function layoutSingleMeasure(
       const ev = voiceEvents[i];
       eventsHash = (eventsHash * 31 + ev.duration + (ev.kind === 'note' && ev.tiedToNext ? 1 : 0)) | 0;
       if (ev.tuplet) eventsHash = (eventsHash * 31 + ev.tuplet.actual * 17 + ev.tuplet.normal) | 0;
+      if (ev.tupletStart) eventsHash = (eventsHash * 31 + 7) | 0;
       if (ev.kind === 'note' && ev.showAccidental) eventsHash = (eventsHash * 31 + 977) | 0;
       if (ev.kind === 'note') {
         for (let j = 0; j < ev.pitches.length; j++) {

@@ -407,6 +407,8 @@ export interface BaseEvent {
     actual: number; // Number of notes played in the time of 'normal'
     normal: number; // Number of notes normally occupying this duration
   };
+  /** First event of a tuplet group (M21b). Groups without it (imported files) are found by their summed lengths. */
+  tupletStart?: true;
 }
 
 /** Syllable specification for lyrics (Milestone 6d). */

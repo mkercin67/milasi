@@ -6710,5 +6710,61 @@
     "testFile": "tests/layout/m21_tuplet_bracket.test.ts",
     "testName": "TB6: a ratio that does not fall on the tick grid (7:4) is refused",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B840",
+    "description": "M21b unequal tuplet groups: a group is complete when its written lengths make `actual` equal plain units",
+    "codeLocation": "src/core/tupletGroups.ts",
+    "testFile": "tests/core/m21_unequal_tuplets.test.ts",
+    "testName": "UG1: a group is complete when its written lengths make `actual` equal plain units",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B841",
+    "description": "M21b unequal tuplet groups: a quarter entered on the second slot of an eighth triplet takes both rests; the group stays complete",
+    "codeLocation": "src/core/tupletGroups.ts",
+    "testFile": "tests/core/m21_unequal_tuplets.test.ts",
+    "testName": "UG2: a quarter entered on the second slot of an eighth triplet takes both rests; the group stays complete",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B842",
+    "description": "M21b unequal tuplet groups: a shorter value splits the rest: what is left stays a rest of the same ratio",
+    "codeLocation": "src/core/tupletGroups.ts",
+    "testFile": "tests/core/m21_unequal_tuplets.test.ts",
+    "testName": "UG3: a shorter value splits the rest: what is left stays a rest of the same ratio",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B843",
+    "description": "M21b unequal tuplet groups: a value that runs past the end of the group is refused",
+    "codeLocation": "src/core/tupletGroups.ts",
+    "testFile": "tests/core/m21_unequal_tuplets.test.ts",
+    "testName": "UG4: a value that runs past the end of the group is refused",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B844",
+    "description": "M21b unequal tuplet groups: a note slot cannot be refined, only rests can",
+    "codeLocation": "src/core/tupletGroups.ts",
+    "testFile": "tests/core/m21_unequal_tuplets.test.ts",
+    "testName": "UG5: a note slot cannot be refined, only rests can",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B845",
+    "description": "M21b unequal tuplet groups: an unequal group of notes is one beam group",
+    "codeLocation": "src/core/tupletGroups.ts",
+    "testFile": "tests/core/m21_unequal_tuplets.test.ts",
+    "testName": "UG6: an unequal group of notes is one beam group",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B846",
+    "description": "M21b unequal tuplet groups: an unequal group draws one number and one bracket",
+    "codeLocation": "src/core/tupletGroups.ts",
+    "testFile": "tests/core/m21_unequal_tuplets.test.ts",
+    "testName": "UG7: an unequal group draws one number and one bracket",
+    "status": "DONE"
   }
 ]

@@ -19,6 +19,7 @@ import {
 } from './model';
 import { createMeasure, createNote, createRest, inheritTimeSigDisplay, newId } from './factory';
 import { durationTicks, fillMeasureWithRests, measureTicks, PPQ } from './time';
+import { plainRestTypes, tupletRanges } from './tupletGroups';
 import { getKeySignatureAlter, type KeyAlters } from './pitch';
 import { clefMiddleLinePitch } from './clef';
 import { Command } from './commands';
@@ -122,6 +123,58 @@ export type PlanResult =
     };
 
 /**
+ * Unequal tuplet groups (M21b). The cursor stands on a REST of a tuplet group and the entered value differs from the slot:
+ * the new event takes the place of the rests it covers inside that group and what is left of the last rest is filled with
+ * rests of the same ratio, so the group keeps its length. Returns null when the cursor is not on such a slot (the caller
+ * then enters a new group as before), or a refusal when the value does not fit inside the group.
+ */
+function planRefine(
+  events: ReadonlyArray<ScoreEvent>,
+  tick: number,
+  spec: InputNoteSpec,
+  tuplet: { actual: number; normal: number },
+  mLength: number
+): PlanResult | null {
+  const dots = spec.dots ?? 0;
+  let t = 0;
+  let idx = -1;
+  const starts: number[] = [];
+  events.forEach((ev, i) => {
+    starts.push(t);
+    if (t === tick) idx = i;
+    t += ev.duration;
+  });
+  if (idx < 0) return null;
+  const slot = events[idx];
+  if (!slot.tuplet || slot.tuplet.actual !== tuplet.actual || slot.tuplet.normal !== tuplet.normal || slot.kind !== 'rest') return null;
+  const range = tupletRanges(events).find((r) => idx >= r.start && idx < r.end);
+  if (!range) return null;
+  const unit = durationTicks(spec.baseType, dots, tuplet);
+  const spanEnd = tick + unit;
+  const groupEnd = starts[range.end - 1] + events[range.end - 1].duration;
+  if (spanEnd > groupEnd || spanEnd > mLength) return { ok: false, reason: 'tuplet' };
+  const removedIds: string[] = [];
+  let lastRemovedEnd = spanEnd;
+  for (let i = idx; i < range.end; i++) {
+    if (starts[i] >= spanEnd) break;
+    const ev = events[i];
+    if (ev.kind !== 'rest') return { ok: false, reason: 'tuplet' };
+    removedIds.push(ev.id);
+    lastRemovedEnd = Math.max(lastRemovedEnd, starts[i] + ev.duration);
+  }
+  const remainder = lastRemovedEnd - spanEnd;
+  const written = (remainder * tuplet.actual) / tuplet.normal;
+  const types = remainder === 0 ? [] : Number.isInteger(written) ? plainRestTypes(written) : null;
+  if (types === null) return { ok: false, reason: 'tuplet' };
+  const remainderRests = types.map((rt) => createRest({ baseType: rt, tuplet }));
+  const newEvent: ScoreEvent =
+    spec.kind === 'note'
+      ? createNote({ id: spec.eventId, baseType: spec.baseType, dots, pitches: spec.pitch ? [{ ...spec.pitch }] : [], tuplet, tupletStart: slot.tupletStart === true })
+      : createRest({ id: spec.eventId, baseType: spec.baseType, dots, tuplet, tupletStart: slot.tupletStart === true });
+  return { ok: true, newEvent, remainderRests, removedIds, leadingRests: [], groupRests: [], spanTicks: unit, mLength };
+}
+
+/**
  * Plans the replacement of musical events at a cursor position.
  *
  * Validates measure boundary fit and tuplet restrictions, calculates replaced
@@ -159,6 +212,7 @@ export function planEnter(
 
   // Tuplet entry on a slot of the same tuplet value replaces only that slot; anywhere else it creates a group.
   let replacesSlot = false;
+  let slotWasStart = false;
   if (tuplet) {
     let t0 = 0;
     for (const ev of events) {
@@ -171,12 +225,20 @@ export function planEnter(
         ev.dots === dots
       ) {
         replacesSlot = true;
+        slotWasStart = ev.tupletStart === true;
       }
       t0 += ev.duration;
     }
   }
+  // A different value on a rest slot of a group of the same ratio refines that group (M21b, unequal groups).
+  if (tuplet && !replacesSlot) {
+    const refined = planRefine(events, cursor.tick, spec, tuplet, mLength);
+    if (refined) return refined;
+  }
   const groupSize = tuplet && !replacesSlot ? tuplet.actual : 1;
   const newDuration = unitTicks * groupSize;
+  // A new group starts with a marked event (M21b); a replaced slot keeps the mark it had.
+  const tupletStart = !!tuplet && (replacesSlot ? slotWasStart : true);
 
   if (cursor.tick + newDuration > mLength) {
     return { ok: false, reason: 'doesNotFit' };
@@ -246,12 +308,14 @@ export function planEnter(
           dots,
           pitches: spec.pitch ? [{ ...spec.pitch }] : [],
           tuplet,
+          tupletStart,
         })
       : createRest({
           id: spec.eventId,
           baseType: spec.baseType,
           dots,
           tuplet,
+          tupletStart,
         });
 
   const groupRests: RestEvent[] = [];

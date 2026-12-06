@@ -165,6 +165,8 @@ export interface CreateNoteOptions {
   baseType?: BaseDurationType;
   dots?: number;
   tuplet?: { actual: number; normal: number };
+  /** Marks the first event of a tuplet group (M21b). */
+  tupletStart?: boolean;
   articulations?: string[];
   dynamic?: string;
   tiedToNext?: boolean;
@@ -187,6 +189,7 @@ export function createNote(options: CreateNoteOptions): NoteEvent {
     baseType,
     dots,
     tuplet: options.tuplet ? { ...options.tuplet } : undefined,
+    ...(options.tuplet && options.tupletStart ? { tupletStart: true as const } : {}),
     duration,
     pitches: options.pitches.map((p) => ({ ...p })),
     articulations: options.articulations ? [...options.articulations] : [],
@@ -201,6 +204,8 @@ export interface CreateRestOptions {
   baseType?: BaseDurationType;
   dots?: number;
   tuplet?: { actual: number; normal: number };
+  /** Marks the first event of a tuplet group (M21b). */
+  tupletStart?: boolean;
   duration?: number;
   wholeMeasure?: boolean;
 }
@@ -226,6 +231,7 @@ export function createRest(options?: CreateRestOptions): RestEvent {
     baseType,
     dots,
     tuplet: options?.tuplet ? { ...options.tuplet } : undefined,
+    ...(options?.tuplet && options.tupletStart ? { tupletStart: true as const } : {}),
     duration,
     wholeMeasure: wholeMeasure ? true : undefined,
   };

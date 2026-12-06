@@ -10,7 +10,7 @@ motivated the row, so priorities follow use, not feature lists.
 | Feature | Status | Needed by |
 |---|---|---|
 | Notes, rests, dots, ties, chords, beams, beam grouping | DONE | all |
-| Tuplets: triplet entry, number, beaming | DONE v1 (M7c-2b); bracket and ratios 2:3 to 6:4 DONE (M21a); unequal groups are PLANNED M21b; 7:x and 9:x are refused (tick grid) | Barge BWV 1030 m. 2 |
+| Tuplets: triplet entry, number, beaming | DONE v1 (M7c-2b); bracket and ratios 2:3 to 6:4 DONE (M21a); unequal groups DONE (M21b: refine the rest slots of a group); 7:x and 9:x are refused (tick grid) | Barge BWV 1030 m. 2 |
 | Grace notes (appoggiatura, acciaccatura) | DONE v1 (M7c-3b): small notes with slash/beam/slur, entry through the main note, playback convention; single-voice measures only | Baroque flute and keyboard |
 | Pickup (anacrusis) measure | DONE | BWV 1030 |
 | Multi-measure rests | DONE (M19): score setting (default off) draws runs of empty measures as one bar with a number; a view, the measures stay; merged measures are not editable until the setting is turned off. Not yet: MusicXML `<multiple-rest>` | orchestral parts, flute parts |
