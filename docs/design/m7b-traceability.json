@@ -6230,5 +6230,53 @@
     "testFile": "tests/turkish/m15_folk_draw.test.ts",
     "testName": "FD6: switching the sign set changes the drawing of the same measures (the layout cache does not hide it)",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B780",
+    "description": "M15-7c dialog shows the sign set choice",
+    "codeLocation": "src/ui/app/modals/ScoreInfoModal.tsx",
+    "testFile": "tests/turkish/m15_folk_ui.test.tsx",
+    "testName": "FU1: the dialog shows the sign set choice with the Turkish tools on or when the score is folk, in both languages",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B781",
+    "description": "M15-7c koma buttons by sign set",
+    "codeLocation": "src/ui/app/modals/ScoreInfoModal.tsx",
+    "testFile": "tests/turkish/m15_folk_ui.test.tsx",
+    "testName": "FU2: the koma buttons are the eight AEU signs, or the digits 1 to 7 on a sharp and a flat in the folk set",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B782",
+    "description": "M15-7c key dialog lists folk key or makams",
+    "codeLocation": "src/ui/app/modals/ScoreInfoModal.tsx",
+    "testFile": "tests/turkish/m15_folk_ui.test.tsx",
+    "testName": "FU3: the key dialog lists the folk key signature for a folk score and the makams for an art music score",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B783",
+    "description": "M15-7c the folk key signature is found by its signature",
+    "codeLocation": "src/ui/app/modals/ScoreInfoModal.tsx",
+    "testFile": "tests/turkish/m15_folk_ui.test.tsx",
+    "testName": "FU4: the folk key signature is B flat with 2 komas and is found again by its signature",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B784",
+    "description": "M15-7c sign step follows the sign set",
+    "codeLocation": "src/ui/app/modals/ScoreInfoModal.tsx",
+    "testFile": "tests/turkish/m15_folk_ui.test.tsx",
+    "testName": "FU5: stepping the sign of a note goes by the sign set: 1 koma goes up to 4 komas in art music and to 2 komas in folk music",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B785",
+    "description": "M15-7c choosing folk keeps all pitches",
+    "codeLocation": "src/ui/app/modals/ScoreInfoModal.tsx",
+    "testFile": "tests/turkish/m15_folk_ui.test.tsx",
+    "testName": "FU6: choosing the folk set keeps every pitch of the score and a score without the choice stays art music",
+    "status": "DONE"
   }
 ]

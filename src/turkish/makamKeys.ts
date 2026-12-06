@@ -22,14 +22,21 @@ export interface MakamKey {
  */
 export const MAKAM_KEYS: readonly MakamKey[] = [{ id: 'rast', keyAlters: { B: komaToAlter(-1), F: 1 } }];
 
+/**
+ * Folk music key signatures (M15-7): signatures of Turkish folk music scores in the numbered-koma set. Source: the TRT
+ * Müzik Dairesi THM repertoire pages the owner checked (Çanakkale İçinde, Uca Dağların Başında, Dost Dost Diye and
+ * others): a B flat with the digit 2 in the key signature. More are added only from a source the owner has checked.
+ */
+export const FOLK_KEYS: readonly MakamKey[] = [{ id: 'folk-b2', keyAlters: { B: komaToAlter(-2) } }];
+
 function sameKeyAlters(a: KeyAlters, b: KeyAlters): boolean {
   const steps = new Set([...Object.keys(a), ...Object.keys(b)] as PitchStep[]);
   for (const s of steps) if (!sameAlter(a[s] ?? 0, b[s] ?? 0)) return false;
   return true;
 }
 
-/** The makam whose signature is exactly `keyAlters`, if any. */
+/** The makam (or folk key) whose signature is exactly `keyAlters`, if any. */
 export function makamIdFor(keyAlters: KeyAlters | undefined): string {
   if (!keyAlters) return '';
-  return MAKAM_KEYS.find((m) => sameKeyAlters(m.keyAlters, keyAlters))?.id ?? '';
+  return [...MAKAM_KEYS, ...FOLK_KEYS].find((m) => sameKeyAlters(m.keyAlters, keyAlters))?.id ?? '';
 }

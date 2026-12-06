@@ -49,6 +49,8 @@ export interface AppModalsProps {
   setScoreArrangerInput: (val: string) => void;
   scoreTuningInput: boolean;
   setScoreTuningInput: (val: boolean) => void;
+  scoreSignSetFolkInput: boolean;
+  setScoreSignSetFolkInput: (val: boolean) => void;
   scoreBeamGroupingInput: BeamGroupingMode;
   setScoreBeamGroupingInput: (val: BeamGroupingMode) => void;
   handleSaveScoreInfo: () => void;
@@ -164,6 +166,8 @@ export const AppModals: React.FC<AppModalsProps> = ({
   setScoreArrangerInput,
   scoreTuningInput,
   setScoreTuningInput,
+  scoreSignSetFolkInput,
+  setScoreSignSetFolkInput,
   scoreBeamGroupingInput,
   setScoreBeamGroupingInput,
   handleSaveScoreInfo,
@@ -271,6 +275,8 @@ export const AppModals: React.FC<AppModalsProps> = ({
         tuningAeu={scoreTuningInput}
         setTuningAeu={setScoreTuningInput}
         showTuning={turkishTools}
+        signSetFolk={scoreSignSetFolkInput}
+        setSignSetFolk={setScoreSignSetFolkInput}
         onSave={handleSaveScoreInfo}
       />
 
@@ -307,6 +313,7 @@ export const AppModals: React.FC<AppModalsProps> = ({
         makamInput={makamInput}
         setMakamInput={setMakamInput}
         showMakams={turkishTools}
+        folk={score.meta.signSet === 'folk'}
         keySigScope={keySigScope}
         setKeySigScope={setKeySigScope}
         onApply={handleApplyKeySig}

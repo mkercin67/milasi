@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { useCallback, useState } from 'react';
-import { MAKAM_KEYS, makamIdFor } from '../../turkish/makamKeys';
+import { FOLK_KEYS, MAKAM_KEYS, makamIdFor } from '../../turkish/makamKeys';
 import { BarlineType, BeamGroupingMode, PageSetup, Score } from '../../core/model';
 import {
   setBeamGrouping,
@@ -13,6 +13,7 @@ import {
   setRepeatEnd,
   setRepeatStart,
   setScoreMetadata,
+  setScoreSignSet,
   setScoreTuning,
   setSystemBreak,
   setTempo,
@@ -54,6 +55,8 @@ export function useAppModalState({
   const [scoreArrangerInput, setScoreArrangerInput] = useState<string>(score.meta.arranger || '');
   /** The AEU tuning box of the score information dialog (M15-8). */
   const [scoreTuningInput, setScoreTuningInput] = useState<boolean>(score.meta.tuning === 'aeu');
+  /** The sign set choice of the score information dialog (M15-7): true = folk music (digits over a sharp or flat). */
+  const [scoreSignSetFolkInput, setScoreSignSetFolkInput] = useState<boolean>(score.meta.signSet === 'folk');
   const [scoreBeamGroupingInput, setScoreBeamGroupingInput] = useState<BeamGroupingMode>(
     score.layoutSettings?.beamGrouping ?? 'beat'
   );
@@ -120,11 +123,16 @@ export function useAppModalState({
     if (scoreTuningInput !== (score.meta.tuning === 'aeu')) {
       executeCommand(setScoreTuning(scoreTuningInput ? 'aeu' : undefined));
     }
+    if (scoreSignSetFolkInput !== (score.meta.signSet === 'folk')) {
+      executeCommand(setScoreSignSet(scoreSignSetFolkInput ? 'folk' : undefined));
+    }
     setIsScoreInfoOpen(false);
   }, [
     executeCommand,
     score.meta.tuning,
+    score.meta.signSet,
     scoreTuningInput,
+    scoreSignSetFolkInput,
     score.layoutSettings?.beamGrouping,
     scoreTitleInput,
     scoreSubtitleInput,
@@ -140,9 +148,11 @@ export function useAppModalState({
     setScoreArrangerInput(score.meta.arranger || '');
     setScoreBeamGroupingInput(score.layoutSettings?.beamGrouping ?? 'beat');
     setScoreTuningInput(score.meta.tuning === 'aeu');
+    setScoreSignSetFolkInput(score.meta.signSet === 'folk');
     setIsScoreInfoOpen(true);
   }, [
     score.meta.tuning,
+    score.meta.signSet,
     score.meta.title,
     score.meta.subtitle,
     score.meta.composer,
@@ -186,7 +196,7 @@ export function useAppModalState({
     const targetMeasure =
       score.measures.find((m) => m.id === selectedEventInfo?.measureId) ?? score.measures[0];
     if (targetMeasure) {
-      const makam = MAKAM_KEYS.find((k) => k.id === makamInput);
+      const makam = [...MAKAM_KEYS, ...FOLK_KEYS].find((k) => k.id === makamInput);
       executeCommand(
         makam
           ? setKeyAlters(targetMeasure.id, makam.keyAlters, keySigScope)
@@ -365,6 +375,8 @@ export function useAppModalState({
     setScoreBeamGroupingInput,
     scoreTuningInput,
     setScoreTuningInput,
+    scoreSignSetFolkInput,
+    setScoreSignSetFolkInput,
     isPartsModalOpen,
     setIsPartsModalOpen,
     isClefModalOpen,

@@ -3,7 +3,7 @@
 import { produce } from 'immer';
 import type { Command } from '../core/commandTypes';
 import type { Pitch, Score } from '../core/model';
-import { stepAlter } from './koma';
+import { stepAlter, type SignSet } from './koma';
 
 function editPitch(score: Score, eventId: string, pitchIndex: number, change: (p: Pitch) => void): Score {
   return produce(score, (draft) => {
@@ -36,9 +36,9 @@ export function setPitchAlter(eventId: string, alter: number, pitchIndex: number
 }
 
 /** Moves the alteration of a pitch to the next sign above (1) or below (-1), Western signs included. */
-export function stepPitchAlter(eventId: string, direction: 1 | -1, pitchIndex: number = 0): Command {
+export function stepPitchAlter(eventId: string, direction: 1 | -1, pitchIndex: number = 0, set: SignSet = 'aeu'): Command {
   return {
     name: 'Step Koma Accidental',
-    apply: (score) => editPitch(score, eventId, pitchIndex, (p) => (p.alter = stepAlter(p.alter, direction))),
+    apply: (score) => editPitch(score, eventId, pitchIndex, (p) => (p.alter = stepAlter(p.alter, direction, set))),
   };
 }

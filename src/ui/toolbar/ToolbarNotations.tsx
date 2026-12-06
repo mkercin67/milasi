@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import React from 'react';
 import { ArticulationType, BowingType, DynamicType, GraceKind, HairpinType, OrnamentType, PedalStyle, PhraseMark } from '../../core/model';
-import type { KomaAction } from '../../turkish/koma';
+import type { KomaAction, SignSet } from '../../turkish/koma';
 import { useI18n } from '../i18n';
 import { ToolbarKoma } from './ToolbarKoma';
 
@@ -18,6 +18,7 @@ export interface ToolbarNotationsProps {
   onToggleHairpin?: (type: HairpinType) => void;
   onToggleCourtesyAccidental?: () => void;
   onApplyKoma?: KomaAction;
+  komaSignSet?: SignSet;
   onTogglePhraseMark?: (mark: PhraseMark) => void;
   onToggleOrnament?: (ornament: OrnamentType) => void;
   onToggleBowing?: (bowing: BowingType) => void;
@@ -107,6 +108,7 @@ export const ToolbarNotations: React.FC<ToolbarNotationsProps> = ({
   onToggleHairpin,
   onToggleCourtesyAccidental,
   onApplyKoma,
+  komaSignSet,
   onTogglePhraseMark,
   onToggleOrnament,
   onToggleBowing,
@@ -293,7 +295,7 @@ export const ToolbarNotations: React.FC<ToolbarNotationsProps> = ({
       )}
 
       {/* The Turkish koma signs (M15-2); only while the Turkish music tools are on */}
-      {onApplyKoma && <ToolbarKoma onApplyKoma={onApplyKoma} handleButtonClick={handleButtonClick} />}
+      {onApplyKoma && <ToolbarKoma onApplyKoma={onApplyKoma} signSet={komaSignSet} handleButtonClick={handleButtonClick} />}
 
       {/* Crescendo / diminuendo hairpins (M7c-2c) */}
       {onToggleHairpin && (

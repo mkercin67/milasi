@@ -534,5 +534,13 @@
   "koma.sign.-1": "Koma flat (1 koma)",
   "koma.sign.-4": "Bakiye flat (4 komas)",
   "koma.sign.-5": "Küçük mücenneb flat (5 komas; the ♭ of Turkish music)",
-  "koma.sign.-8": "Büyük mücenneb flat (8 komas)"
+  "koma.sign.-8": "Büyük mücenneb flat (8 komas)",
+  "dialog.scoreInfo.signSet": "Koma signs",
+  "dialog.scoreInfo.signSet.aeu": "Art music (AEU signs)",
+  "dialog.scoreInfo.signSet.folk": "Folk music (numbered signs)",
+  "dialog.scoreInfo.signSetHint": "In folk music a koma is shown by a digit over a sharp or flat (1–7). Only the drawing changes; the sounds and the saved pitches stay the same.",
+  "dialog.keySig.folkKey": "Folk music key signature",
+  "makam.folk-b2": "B flat with 2 komas (folk music key signature)",
+  "koma.folk.sharp": "{n}-koma sharp (numbered)",
+  "koma.folk.flat": "{n}-koma flat (numbered)"
 }

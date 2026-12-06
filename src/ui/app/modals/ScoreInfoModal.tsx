@@ -20,6 +20,9 @@ export interface ScoreInfoModalProps {
   tuningAeu?: boolean;
   setTuningAeu?: (val: boolean) => void;
   showTuning?: boolean;
+  /** Folk music sign set of the score (M15-7): digits over a sharp or flat instead of the AEU signs. */
+  signSetFolk?: boolean;
+  setSignSetFolk?: (val: boolean) => void;
   onSave: () => void;
 }
 
@@ -39,6 +42,8 @@ export const ScoreInfoModal: React.FC<ScoreInfoModalProps> = ({
   tuningAeu = false,
   setTuningAeu,
   showTuning = false,
+  signSetFolk = false,
+  setSignSetFolk,
   onSave,
 }) => {
   const { t } = useI18n();
@@ -171,6 +176,24 @@ export const ScoreInfoModal: React.FC<ScoreInfoModalProps> = ({
               {t('dialog.scoreInfo.tuningAeu')}
             </label>
             <span style={{ fontSize: '0.78rem', color: '#64748b' }}>{t('dialog.scoreInfo.tuningAeuHint')}</span>
+          </div>
+        )}
+        {(showTuning || signSetFolk) && setSignSetFolk && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+            <label htmlFor="scoreinfo-sign-set" style={{ fontSize: '0.85rem', color: '#475569', fontWeight: 500 }}>
+              {t('dialog.scoreInfo.signSet')}
+            </label>
+            <select
+              id="scoreinfo-sign-set"
+              data-testid="select-sign-set"
+              value={signSetFolk ? 'folk' : 'aeu'}
+              onChange={(e) => setSignSetFolk(e.target.value === 'folk')}
+              style={{ padding: '0.45rem 0.65rem', fontSize: '0.9rem', border: '1px solid #cbd5e1', borderRadius: '6px', backgroundColor: '#ffffff' }}
+            >
+              <option value="aeu">{t('dialog.scoreInfo.signSet.aeu')}</option>
+              <option value="folk">{t('dialog.scoreInfo.signSet.folk')}</option>
+            </select>
+            <span style={{ fontSize: '0.78rem', color: '#64748b' }}>{t('dialog.scoreInfo.signSetHint')}</span>
           </div>
         )}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem', marginTop: '0.5rem' }}>

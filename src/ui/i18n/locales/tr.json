@@ -534,5 +534,13 @@
   "koma.sign.-1": "Koma bemol (1 koma)",
   "koma.sign.-4": "Bakiye bemol (4 koma)",
   "koma.sign.-5": "Küçük mücenneb bemol (5 koma; Türk müziğinde ♭ budur)",
-  "koma.sign.-8": "Büyük mücenneb bemol (8 koma)"
+  "koma.sign.-8": "Büyük mücenneb bemol (8 koma)",
+  "dialog.scoreInfo.signSet": "Koma işaretleri",
+  "dialog.scoreInfo.signSet.aeu": "Sanat müziği (AEU işaretleri)",
+  "dialog.scoreInfo.signSet.folk": "Halk müziği (rakamlı işaretler)",
+  "dialog.scoreInfo.signSetHint": "Halk müziğinde koma, diyez ya da bemolün üstüne yazılan rakamla gösterilir (1–7). Yalnızca çizim değişir; sesler ve kayıtlı perdeler aynı kalır.",
+  "dialog.keySig.folkKey": "Halk müziği donanımı",
+  "makam.folk-b2": "Si♭ ve 2 koma (halk müziği donanımı)",
+  "koma.folk.sharp": "{n} koma diyez (rakamlı)",
+  "koma.folk.flat": "{n} koma bemol (rakamlı)"
 }

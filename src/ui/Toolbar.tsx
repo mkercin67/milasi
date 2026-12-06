@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import type { KomaAction } from '../turkish/koma';
+import type { KomaAction, SignSet } from '../turkish/koma';
 import {
   ArticulationType,
   BaseDurationType,
@@ -95,6 +95,7 @@ export interface ToolbarProps {
   onToggleCourtesyAccidental?: () => void;
   /** The Turkish koma signs (M15-2); absent while the Turkish music tools are off. */
   onApplyKoma?: KomaAction;
+  komaSignSet?: SignSet;
   onTogglePhraseMark?: (mark: PhraseMark) => void;
   onToggleOrnament?: (ornament: OrnamentType) => void;
   onToggleBowing?: (bowing: BowingType) => void;
@@ -208,6 +209,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   onToggleHairpin,
   onToggleCourtesyAccidental,
   onApplyKoma,
+  komaSignSet,
   onTogglePhraseMark,
   onToggleOrnament,
   onToggleBowing,
@@ -383,6 +385,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           onToggleHairpin={onToggleHairpin}
           onToggleCourtesyAccidental={onToggleCourtesyAccidental}
           onApplyKoma={onApplyKoma}
+          komaSignSet={komaSignSet}
           onTogglePhraseMark={onTogglePhraseMark}
           onToggleOrnament={onToggleOrnament}
           onToggleBowing={onToggleBowing}

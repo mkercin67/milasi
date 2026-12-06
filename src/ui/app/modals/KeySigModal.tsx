@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import React from 'react';
 import { useI18n } from '../../i18n';
-import { MAKAM_KEYS } from '../../../turkish/makamKeys';
+import { FOLK_KEYS, MAKAM_KEYS } from '../../../turkish/makamKeys';
 
 export interface KeySigModalProps {
   isOpen: boolean;
@@ -13,6 +13,8 @@ export interface KeySigModalProps {
   setMakamInput?: (val: string) => void;
   /** The makam list is shown only with the Turkish tools on. */
   showMakams?: boolean;
+  /** The score uses the folk sign set (M15-7): the list holds the folk key signatures instead of the makams. */
+  folk?: boolean;
   keySigScope: 'from-here' | 'score';
   setKeySigScope: (val: 'from-here' | 'score') => void;
   onApply: () => void;
@@ -28,6 +30,7 @@ export const KeySigModal: React.FC<KeySigModalProps> = ({
   makamInput = '',
   setMakamInput,
   showMakams = false,
+  folk = false,
   keySigScope,
   setKeySigScope,
   onApply,
@@ -110,7 +113,7 @@ export const KeySigModal: React.FC<KeySigModalProps> = ({
         {(showMakams || makamInput !== '') && setMakamInput && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
             <label htmlFor="keysig-dialog-makam" style={{ fontSize: '0.85rem', color: '#475569', fontWeight: 500 }}>
-              {t('dialog.keySig.makam')}
+              {t(folk ? 'dialog.keySig.folkKey' : 'dialog.keySig.makam')}
             </label>
             <select
               id="keysig-dialog-makam"
@@ -120,7 +123,7 @@ export const KeySigModal: React.FC<KeySigModalProps> = ({
               style={{ padding: '0.45rem 0.65rem', fontSize: '0.9rem', border: '1px solid #cbd5e1', borderRadius: '6px', backgroundColor: '#ffffff' }}
             >
               <option value="">{t('dialog.keySig.makamNone')}</option>
-              {MAKAM_KEYS.map((m) => (
+              {(folk ? FOLK_KEYS : MAKAM_KEYS).map((m) => (
                 <option key={m.id} value={m.id}>
                   {t(`makam.${m.id}`)}
                 </option>

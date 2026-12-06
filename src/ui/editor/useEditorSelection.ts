@@ -396,7 +396,7 @@ export function useEditorSelection({
   const applyKoma = useCallback(
     (action: { type: 'set'; komas: number } | { type: 'step'; direction: 1 | -1 }) => {
       const command = (id: string): Command =>
-        action.type === 'set' ? setPitchAlter(id, komaToAlter(action.komas), 0) : stepPitchAlter(id, action.direction, 0);
+        action.type === 'set' ? setPitchAlter(id, komaToAlter(action.komas), 0) : stepPitchAlter(id, action.direction, 0, score.meta.signSet === 'folk' ? 'folk' : 'aeu');
       if (selectedEventId) {
         executeCommand(command(selectedEventId));
       } else if (selection.kind === 'range') {

@@ -581,6 +581,7 @@ const EditorShell: React.FC = () => {
         onToggleHairpin={applyHairpin}
         onToggleCourtesyAccidental={applyCourtesyAccidental}
         onApplyKoma={turkishTools ? applyKoma : undefined}
+        komaSignSet={score.meta.signSet === 'folk' ? 'folk' : 'aeu'}
         onTogglePhraseMark={applyPhraseMark}
         onToggleOrnament={applyOrnament}
         onToggleBowing={applyBowing}
@@ -867,6 +868,8 @@ const EditorShell: React.FC = () => {
         setScoreArrangerInput={modalState.setScoreArrangerInput}
         scoreTuningInput={modalState.scoreTuningInput}
         setScoreTuningInput={modalState.setScoreTuningInput}
+        scoreSignSetFolkInput={modalState.scoreSignSetFolkInput}
+        setScoreSignSetFolkInput={modalState.setScoreSignSetFolkInput}
         scoreBeamGroupingInput={modalState.scoreBeamGroupingInput}
         setScoreBeamGroupingInput={modalState.setScoreBeamGroupingInput}
         handleSaveScoreInfo={modalState.handleSaveScoreInfo}
