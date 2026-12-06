@@ -7,6 +7,7 @@ import type { Clef, GraceNote, MeasureDef, NoteEvent, Pitch, Score, ScoreEvent, 
 import { formatChordSymbol } from '../../core/chordSymbol';
 import { getPitchMidi } from '../../core/pitch';
 import { durationTicks, measureTicks } from '../../core/time';
+import { komaHeaderLines } from './komaData';
 
 const SHARPS = ['F', 'C', 'G', 'D', 'A', 'E', 'B'];
 const FLATS = ['B', 'E', 'A', 'D', 'G', 'C', 'F'];
@@ -268,6 +269,12 @@ export function exportAbc(score: Score): string {
     const short = s.shortName ? ` snm="${s.shortName.replace(/"/g, "'")}"` : '';
     lines.push(`V:${s.id} clef=${clefName(s.staff.clef)} name="${oneLine(s.name).replace(/"/g, "'")}"${short}`);
   }
+  lines.push(
+    ...komaHeaderLines(
+      score,
+      streams.map((s) => ({ events: score.measures.flatMap((m) => s.staff.measures[m.id]?.voices.find((v) => v.voiceIndex === s.voiceIndex)?.events ?? []) }))
+    )
+  );
   lines.push(`K:${KEY_NAMES[Math.max(-7, Math.min(7, first.keySig)) + 7]}`);
 
   // blocks of up to four measures; a change of metre or key starts a new block

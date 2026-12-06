@@ -395,6 +395,7 @@
   "import.issue.volta-number-unsupported": "Endings other than 1 and 2 were left out",
   "import.issue.wedge-unsupported": "A wedge type that is not supported was left out",
   "import.issue.zero-duration": "Notes without a duration were left out",
+  "import.issue.abc-koma-data-ignored": "The koma data of the file does not match its notes (edited by hand?) and was ignored; the notes are the nearest semitones",
   "import.issue.abc-directive": "Directives that start with %% (such as %%MIDI) were ignored",
   "import.issue.abc-decoration-unsupported": "Decorations MiLaSi does not have (segno, coda, roll, ...) were left out",
   "import.issue.abc-multiple-tunes": "The file holds more than one tune; only the first was imported",

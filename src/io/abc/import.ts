@@ -14,6 +14,7 @@ import { newId } from '../../core/factory';
 import { resolveShortName } from '../../core/instruments';
 import { decomposeTicksToRests, measureTicks } from '../../core/time';
 import { validateScore } from '../../core/validate';
+import { applyKomaData } from './komaData';
 import { type ImportResult, Reporter, restEvent, rhythmFor, type Tuplet } from '../musicxml/import';
 
 export class AbcImportError extends Error {
@@ -760,6 +761,7 @@ export function importAbc(input: string): ImportResult {
       continue;
     }
     started = true;
+    if (raw.startsWith('%%milasi:')) continue;
     if (raw.startsWith('%%')) {
       rep.add('abc-directive', where, raw.slice(2).trim().split(/\s+/)[0]);
       continue;
@@ -862,6 +864,7 @@ export function importAbc(input: string): ImportResult {
     meta: { title: title || 'Untitled Score', composer, ...(subtitle ? { subtitle } : {}) },
     parts, measures, groups: [], overrides: {},
   } as unknown as Score;
+  applyKomaData(lines, score, rep);
   for (const p of validateScore(score) as Array<{ severity?: string; code?: string }>) {
     if (p.severity === 'error') rep.add('invalid-result', undefined, p.code);
   }

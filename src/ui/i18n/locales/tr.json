@@ -395,6 +395,7 @@
   "import.issue.volta-number-unsupported": "1. ve 2. dışındaki köşeler alınmadı",
   "import.issue.wedge-unsupported": "Desteklenmeyen bir çatal türü alınmadı",
   "import.issue.zero-duration": "Süresi olmayan notalar alınmadı",
+  "import.issue.abc-koma-data-ignored": "Dosyadaki koma verisi notalarıyla uyuşmuyor (elle mi değiştirildi?) ve yok sayıldı; notalar en yakın yarım ses olarak kaldı",
   "import.issue.abc-directive": "%% ile başlayan yönergeler (ör. %%MIDI) yok sayıldı",
   "import.issue.abc-decoration-unsupported": "MiLaSi'de olmayan işaretler (segno, koda, roll, ...) alınmadı",
   "import.issue.abc-multiple-tunes": "Dosyada birden çok eser var; yalnız ilki alındı",

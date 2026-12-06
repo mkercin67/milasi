@@ -6358,5 +6358,61 @@
     "testFile": "tests/turkish/m15_folk_acceptance.test.ts",
     "testName": "HA4: the koma pitches are played: B is 2 komas below B (key 70, +56 cents) and the F sharp 3 komas up (key 77, +67 cents)",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B796",
+    "description": "M15-4 folk phrase through ABC",
+    "codeLocation": "src/io/abc/komaData.ts",
+    "testFile": "tests/io/m15_abc_koma.test.ts",
+    "testName": "AK1: the folk phrase comes back with the same pitches, key alters and sign set",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B797",
+    "description": "M15-4 Rast phrase through ABC",
+    "codeLocation": "src/io/abc/komaData.ts",
+    "testFile": "tests/io/m15_abc_koma.test.ts",
+    "testName": "AK2: the Rast phrase comes back with the same key alters",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B798",
+    "description": "M15-4 ABC notes plain and rounding noted",
+    "codeLocation": "src/io/abc/komaData.ts",
+    "testFile": "tests/io/m15_abc_koma.test.ts",
+    "testName": "AK3: the ABC notes themselves are plain, and the file says that komas were rounded",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B799",
+    "description": "M15-4 no koma lines without komas",
+    "codeLocation": "src/io/abc/komaData.ts",
+    "testFile": "tests/io/m15_abc_koma.test.ts",
+    "testName": "AK4: a score without komas gets no koma lines",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B800",
+    "description": "M15-4 edited file ignores koma data",
+    "codeLocation": "src/io/abc/komaData.ts",
+    "testFile": "tests/io/m15_abc_koma.test.ts",
+    "testName": "AK5: a file edited by hand (notes changed) ignores the koma data with one report line and does not crash",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B801",
+    "description": "M15-4 broken koma lines",
+    "codeLocation": "src/io/abc/komaData.ts",
+    "testFile": "tests/io/m15_abc_koma.test.ts",
+    "testName": "AK6: broken koma lines are ignored with a report and never throw",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B802",
+    "description": "M15-4 no generic directive report",
+    "codeLocation": "src/io/abc/komaData.ts",
+    "testFile": "tests/io/m15_abc_koma.test.ts",
+    "testName": "AK7: the koma lines do not add the generic directive-ignored report",
+    "status": "DONE"
   }
 ]
