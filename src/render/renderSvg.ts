@@ -361,6 +361,7 @@ function renderItemToSvgElement(
     const strokeWidth = (item.thickness ?? 0.13) * staffSpacePx;
     line.setAttribute('stroke-width', strokeWidth.toString());
     line.setAttribute('stroke-linecap', 'butt');
+    if (item.dash) line.setAttribute('stroke-dasharray', `${item.dash * staffSpacePx} ${item.dash * staffSpacePx}`);
     return line;
   }
 
@@ -541,7 +542,7 @@ export function renderSvgToString(
         const pxX2 = (item.x2 ?? item.x) * staffSpacePx;
         const pxY2 = (sys.y + (item.y2 ?? item.y)) * staffSpacePx;
         const strokeWidth = (item.thickness ?? 0.13) * staffSpacePx;
-        elementsXml += `    <line data-id="${esc(item.id)}"${eventAttr} x1="${pxX}" y1="${pxY}" x2="${pxX2}" y2="${pxY2}" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="butt" />\n`;
+        elementsXml += `    <line data-id="${esc(item.id)}"${eventAttr} x1="${pxX}" y1="${pxY}" x2="${pxX2}" y2="${pxY2}" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="butt"${item.dash ? ` stroke-dasharray="${item.dash * staffSpacePx} ${item.dash * staffSpacePx}"` : ''} />\n`;
       } else if (item.kind === 'glyph' && item.glyph) {
         if (useTextFallback) {
           const char = getGlyphChar(item.glyph);

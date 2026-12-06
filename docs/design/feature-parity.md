@@ -39,7 +39,7 @@ motivated the row, so priorities follow use, not feature lists.
 | Fermata, breath mark, caesura | DONE (M7c-2) | chorales, wind parts |
 | Ornaments: trill, mordent, inverted mordent, turn | DONE v1 (M7c-3): sign above the note, toolbar only; played since M11-2 | Barge BWV 1030 m. 10, BWV 772, K. 545 |
 | Trill extension line, arpeggio, glissando | PLANNED M22 | keyboard and string repertoire |
-| Ottava lines (8va, 8vb) | PLANNED M20 | flute, piano high register |
+| Ottava lines (8va, 8vb, 15ma, 15mb) | DONE (M20): toolbar buttons over a note range; the model keeps the sounding pitch, the drawing shows the written pitch with label, dashed line and hook; mouse entry converts. MusicXML `<octave-shift>` is not written or read (M20b) | flute, piano high register |
 | Fingering numbers | DONE (M12: 0-5 per tone, set by a dialog, shown above a note or beside each tone of a chord, below on bass-clef staves; MusicXML and ABC; ABC writes one finger per note, for a chord the top tone; playback ignores it; fingering of other kinds (substitution, text) is not supported) | students |
 | Sampled instrument sounds (SoundFont) | DONE (M13: MuseScore General as the standard sound, or the user's own .sf2/.sf3/.dls kept in the browser; built-in synth as fallback; sound shown in the toolbar "Ses" settings; known limits in KNOWN_ISSUES.md) | all |
 | Sound of each part (General MIDI program), automatic from the part name and changeable in the mixer; saved in the score and in MusicXML `<midi-program>` | DONE (M13-3b; ABC does not keep it) | ensembles, saz and wind parts |

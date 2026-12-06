@@ -4,6 +4,7 @@ import {
   ArticulationType,
   DynamicType,
   HairpinType,
+  OttavaType,
   Score,
   BowingType,
   OrnamentType,
@@ -28,6 +29,7 @@ import {
   toggleHairpin,
   toggleShowAccidental,
 } from '../../core/commands';
+import { toggleOttava } from '../../core/ottava';
 import { setPedalStyleInSelection, togglePedal } from '../../core/notationCommands';
 import type { PedalStyle } from '../../core/model';
 import { Selection, findEventContext } from '../../core/selection';
@@ -98,6 +100,22 @@ export function useEditorNotations({
       triggerRejectedError('Legato bağı için en az iki nota seçmelisiniz (S)');
     }
   }, [executeCommand, triggerRejectedError, selectionRef]);
+
+  const applyOttava = useCallback(
+    (type: OttavaType) => {
+      const curSel = selectionRef.current;
+      if (curSel.kind === 'range') {
+        try {
+          executeCommand(toggleOttava(curSel, type));
+        } catch {
+          triggerRejectedError('Oktav çizgisi eklenemedi');
+        }
+      } else {
+        triggerRejectedError('Oktav çizgisi için en az iki nota seçmelisiniz');
+      }
+    },
+    [executeCommand, triggerRejectedError, selectionRef]
+  );
 
   const applyHairpin = useCallback(
     (type: HairpinType) => {
@@ -285,6 +303,7 @@ export function useEditorNotations({
     applyArticulation,
     applySlur,
     applyHairpin,
+    applyOttava,
     applyCourtesyAccidental,
     applyFermata,
     applyPedal,

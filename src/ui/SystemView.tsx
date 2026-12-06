@@ -147,6 +147,7 @@ export const SystemView: React.FC<SystemViewProps> = React.memo(
             stroke="currentColor"
             strokeWidth={strokeWidth}
             strokeLinecap="butt"
+            strokeDasharray={item.dash ? `${item.dash * staffSpacePx} ${item.dash * staffSpacePx}` : undefined}
           />
         );
       }

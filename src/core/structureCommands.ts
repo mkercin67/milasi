@@ -522,6 +522,9 @@ export function deleteMeasure(index: number): Command {
               if (staff.hairpins) {
                 staff.hairpins = staff.hairpins.filter((h) => !gone.has(h.startEventId) && !gone.has(h.endEventId));
               }
+              if (staff.ottavas) {
+                staff.ottavas = staff.ottavas.filter((o) => !gone.has(o.startEventId) && !gone.has(o.endEventId));
+              }
               if (staff.pedals) {
                 staff.pedals = staff.pedals.filter((p) => !gone.has(p.startEventId) && !gone.has(p.endEventId));
               }

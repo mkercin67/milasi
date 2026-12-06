@@ -284,6 +284,7 @@ export function useEditor(initialScore?: Score) {
     applyPedal: notationsHook.applyPedal,
     applyPedalStyle: notationsHook.applyPedalStyle,
     applyHairpin: notationsHook.applyHairpin,
+    applyOttava: notationsHook.applyOttava,
     applyCourtesyAccidental: notationsHook.applyCourtesyAccidental,
     applyPhraseMark: notationsHook.applyPhraseMark,
     applyOrnament: notationsHook.applyOrnament,

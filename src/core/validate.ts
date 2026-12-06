@@ -21,6 +21,7 @@ import {
   MAX_TEXT_MARKS,
   MeasureDef,
   NoteEvent,
+  OTTAVA_TYPES,
   Pitch,
   Score,
 } from './model';
@@ -872,6 +873,29 @@ export function validateScore(score: Score): ValidationProblem[] {
                 }
               }
             }
+          }
+        }
+      }
+
+      // Octave line validation (M20): both ends exist and the start precedes the end
+      if (staff.ottavas && staff.ottavas.length > 0) {
+        const oOrder = new Map<Id, number>();
+        let on = 0;
+        for (const mDef of score.measures) {
+          const sm = staff.measures[mDef.id];
+          if (!sm) continue;
+          for (const v of sm.voices) for (const ev of v.events) oOrder.set(ev.id, on++);
+        }
+        for (const o of staff.ottavas) {
+          const a = oOrder.get(o.startEventId);
+          const b = oOrder.get(o.endEventId);
+          if (!(OTTAVA_TYPES as readonly string[]).includes(o.type)) {
+            problems.push({ code: 'invalid-ottava', message: `Octave line ${o.id} has unsupported type: ${String(o.type)}`, severity: 'error', staffId: staff.id });
+          }
+          if (a === undefined || b === undefined) {
+            problems.push({ code: 'ottava-missing-event', message: `Octave line ${o.id} references a missing start or end event`, severity: 'error', staffId: staff.id });
+          } else if (a >= b) {
+            problems.push({ code: 'ottava-invalid-order', message: `Octave line ${o.id} start event must precede its end event`, severity: 'error', staffId: staff.id });
           }
         }
       }

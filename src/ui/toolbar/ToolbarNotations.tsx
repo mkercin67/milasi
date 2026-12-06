@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import React from 'react';
-import { ArticulationType, BowingType, DynamicType, GraceKind, HairpinType, OrnamentType, PedalStyle, PhraseMark } from '../../core/model';
+import { ArticulationType, BowingType, DynamicType, GraceKind, HairpinType, OrnamentType, OttavaType, PedalStyle, PhraseMark } from '../../core/model';
 import type { KomaAction, SignSet } from '../../turkish/koma';
 import { useI18n } from '../i18n';
 import { ToolbarKoma } from './ToolbarKoma';
@@ -16,6 +16,7 @@ export interface ToolbarNotationsProps {
   onToggleSlur?: () => void;
   onCycleFermata?: () => void;
   onToggleHairpin?: (type: HairpinType) => void;
+  onToggleOttava?: (type: OttavaType) => void;
   onToggleCourtesyAccidental?: () => void;
   onApplyKoma?: KomaAction;
   komaSignSet?: SignSet;
@@ -106,6 +107,7 @@ export const ToolbarNotations: React.FC<ToolbarNotationsProps> = ({
   onToggleSlur,
   onCycleFermata,
   onToggleHairpin,
+  onToggleOttava,
   onToggleCourtesyAccidental,
   onApplyKoma,
   komaSignSet,
@@ -322,6 +324,22 @@ export const ToolbarNotations: React.FC<ToolbarNotationsProps> = ({
           </button>
         </>
       )}
+
+      {/* Octave lines 8va / 8vb / 15ma / 15mb (M20) */}
+      {onToggleOttava &&
+        (['8va', '8vb', '15ma', '15mb'] as const).map((type) => (
+          <button
+            key={type}
+            type="button"
+            data-testid={`btn-ottava-${type}`}
+            onClick={handleButtonClick(() => onToggleOttava(type))}
+            onMouseDown={(e) => e.preventDefault()}
+            title={t(`toolbar.ottava.${type}Title`)}
+            style={MARK_BUTTON_STYLE}
+          >
+            {type}
+          </button>
+        ))}
 
       {/* Fermata, breath mark and caesura (M7c-2) */}
       {onCycleFermata && (

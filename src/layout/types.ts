@@ -33,6 +33,8 @@ export interface LayoutItem {
   x2?: number;
   y2?: number;
   thickness?: number;
+  /** Dash length of a 'line' item in staff spaces (octave lines, M20); the gap is the same length. Solid when absent. */
+  dash?: number;
   width?: number;
   scale?: number;
   /** Size factor of a glyph as drawn by the renderers (1 = natural). Used by grace notes (M7c-3b). */

@@ -164,6 +164,7 @@ const EditorShell: React.FC = () => {
     applySlur,
     applyFermata,
     applyHairpin,
+    applyOttava,
     applyCourtesyAccidental,
     applyPhraseMark,
     applyOrnament,
@@ -582,6 +583,7 @@ const EditorShell: React.FC = () => {
         onToggleSlur={applySlur}
         onCycleFermata={applyFermata}
         onToggleHairpin={applyHairpin}
+        onToggleOttava={applyOttava}
         onToggleCourtesyAccidental={applyCourtesyAccidental}
         onApplyKoma={turkishTools ? applyKoma : undefined}
         komaSignSet={score.meta.signSet === 'folk' ? 'folk' : 'aeu'}

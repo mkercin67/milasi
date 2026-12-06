@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { useRef, useState } from 'react';
 import { BaseDurationType, Pitch, Score } from '../../core/model';
+import { ottavaOctavesAt, soundingPitch } from '../../core/ottava';
 import { LayoutResult } from '../../layout/types';
 import { ScoreCursor } from '../../core/input';
 import {
@@ -99,15 +100,18 @@ export function useGhostNote(
     const hoveredMeasureIdx = score.measures.findIndex((m) => m.id === targetCursor?.measureId);
     const hoveredMeasureNumber = hoveredMeasureIdx >= 0 ? hoveredMeasureIdx + 1 : 1;
 
+    // Under an octave line (M20) the pointer sits on the WRITTEN position; the status shows the sounding pitch.
+    const hoverOctaves = targetCursor && staffId ? ottavaOctavesAt(score, staffId, targetCursor.measureId, targetCursor.tick) : 0;
+    const hoveredSounding = soundingPitch(hoveredPitch, hoverOctaves);
     if (
       !lastHoverPitchRef.current ||
-      lastHoverPitchRef.current.step !== hoveredPitch.step ||
-      lastHoverPitchRef.current.octave !== hoveredPitch.octave ||
-      lastHoverPitchRef.current.alter !== hoveredPitch.alter
+      lastHoverPitchRef.current.step !== hoveredSounding.step ||
+      lastHoverPitchRef.current.octave !== hoveredSounding.octave ||
+      lastHoverPitchRef.current.alter !== hoveredSounding.alter
     ) {
-      lastHoverPitchRef.current = hoveredPitch;
-      onHoverPitch?.(hoveredPitch);
-      onHoverInfo?.({ pitch: hoveredPitch, measureNumber: hoveredMeasureNumber });
+      lastHoverPitchRef.current = hoveredSounding;
+      onHoverPitch?.(hoveredSounding);
+      onHoverInfo?.({ pitch: hoveredSounding, measureNumber: hoveredMeasureNumber });
     }
 
     const stepPos = pitchToStaffPosition(hoveredPitch, clef);
@@ -165,7 +169,11 @@ export function useGhostNote(
     const mDef = score.measures.find((m) => m.id === clickedCursor?.measureId) ?? score.measures[0];
     const keySig = staffKeySig(score, staffId, clickedCursor?.measureId);
     const clef = clefAtPosition(score, staffId, clickedCursor?.measureId ?? mDef?.id, clickedCursor?.tick ?? 0);
-    const clickedPitch = yToStaffPosition(clef, sysRelY, keySig, staffKeyAlters(score, staffId, clickedCursor?.measureId));
+    const writtenClicked = yToStaffPosition(clef, sysRelY, keySig, staffKeyAlters(score, staffId, clickedCursor?.measureId));
+    // Under an octave line (M20) the click is on the written position; the note is stored with its sounding pitch.
+    const clickedPitch = clickedCursor && staffId
+      ? soundingPitch(writtenClicked, ottavaOctavesAt(score, staffId, clickedCursor.measureId, clickedCursor.tick))
+      : writtenClicked;
 
     // The active voice (Tab / toolbar) receives the note; a missing voice is created by entry.
     if (clickedCursor) {

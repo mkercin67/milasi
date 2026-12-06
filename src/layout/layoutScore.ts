@@ -50,6 +50,7 @@ import { generateSingleSystemBeams, generateSystemBeams, SystemPlan } from './sy
 import { allStaves, firstStaff } from '../core/staffLookup';
 import { staffMeasureDef } from '../core/transposition';
 import { collapseMultiRests } from './multiRest';
+import { addOttavaItems, applyOttavaWritten } from './ottavaLayout';
 
 export * from './layoutPrimitives';
 export * from './headerLayout';
@@ -89,7 +90,7 @@ const MARK_STEP = MARK_STEP_SP; // every nesting level of braces/brackets moves 
 
 /** Lays the score out; with the multi-measure rest setting a run of empty measures is drawn as one (M19). */
 export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutResult {
-  return layoutScoreImpl(collapseMultiRests(score), options);
+  return layoutScoreImpl(applyOttavaWritten(collapseMultiRests(score)), options);
 }
 
 function layoutScoreImpl(score: Score, options: LayoutOptions): LayoutResult {
@@ -956,6 +957,8 @@ function layoutScoreImpl(score: Score, options: LayoutOptions): LayoutResult {
   addMarkItems(score, systems);
   // Figured bass and pedals sit under the staves, below the lyrics (M14-2).
   addBelowMarkItems(score, systems, belowMarks);
+  // Octave lines: label, dashed line and hook (M20).
+  addOttavaItems(score, systems);
   // A rehearsal box never sits on the notes, accidentals or marks below it: lift it when they reach up into it.
   liftRehearsalBoxes(systems);
 

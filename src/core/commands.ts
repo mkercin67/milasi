@@ -141,6 +141,11 @@ export function deleteEvent(eventId: Id): Command {
                       (h) => h.startEventId !== eventId && h.endEventId !== eventId
                     );
                   }
+                  if (staff.ottavas) {
+                    staff.ottavas = staff.ottavas.filter(
+                      (o) => o.startEventId !== eventId && o.endEventId !== eventId
+                    );
+                  }
                   if (staff.pedals) {
                     staff.pedals = staff.pedals.filter(
                       (p) => p.startEventId !== eventId && p.endEventId !== eventId
@@ -375,6 +380,11 @@ export function convertToRest(eventId: Id): Command {
                         (h) => h.startEventId !== eventId && h.endEventId !== eventId
                       );
                     }
+                    if (staff.ottavas) {
+                      staff.ottavas = staff.ottavas.filter(
+                        (o) => o.startEventId !== eventId && o.endEventId !== eventId
+                      );
+                    }
                     if (staff.pedals) {
                       staff.pedals = staff.pedals.filter(
                         (p) => p.startEventId !== eventId && p.endEventId !== eventId
@@ -489,6 +499,11 @@ export function deleteRange(range: RangeSelection): Command {
                 (h) => !targetIds.has(h.startEventId) && !targetIds.has(h.endEventId)
               );
             }
+            if (staff.ottavas) {
+              staff.ottavas = staff.ottavas.filter(
+                (o) => !targetIds.has(o.startEventId) && !targetIds.has(o.endEventId)
+              );
+            }
             if (staff.pedals) {
               staff.pedals = staff.pedals.filter(
                 (p) => !targetIds.has(p.startEventId) && !targetIds.has(p.endEventId)
@@ -557,6 +572,11 @@ export function transposeRange(range: RangeSelection, semitones: number): Comman
             if (staff.hairpins) {
               staff.hairpins = staff.hairpins.filter(
                 (h) => !targetIds.has(h.startEventId) && !targetIds.has(h.endEventId)
+              );
+            }
+            if (staff.ottavas) {
+              staff.ottavas = staff.ottavas.filter(
+                (o) => !targetIds.has(o.startEventId) && !targetIds.has(o.endEventId)
               );
             }
             if (staff.pedals) {

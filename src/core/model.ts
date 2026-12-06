@@ -179,6 +179,19 @@ export interface Hairpin {
   endEventId: Id;
 }
 
+/**
+ * An octave line over a range of events of one staff (M20): 8va / 15ma are written an octave (two) lower than they sound,
+ * 8vb / 15mb higher. The notes keep their sounding pitch; only the drawing is shifted (see `src/core/ottava.ts`).
+ */
+export type OttavaType = '8va' | '8vb' | '15ma' | '15mb';
+export const OTTAVA_TYPES: readonly OttavaType[] = ['8va', '8vb', '15ma', '15mb'];
+export interface Ottava {
+  id: Id;
+  type: OttavaType;
+  startEventId: Id;
+  endEventId: Id;
+}
+
 /** How a piano pedal is drawn (M14): "Ped." and the up sign, or a line with a hook. */
 export type PedalStyle = 'text' | 'line';
 export const PEDAL_STYLES: readonly PedalStyle[] = ['text', 'line'];
@@ -224,6 +237,8 @@ export interface Staff {
   measures: Record<Id, StaffMeasure>; // Keyed by MeasureDef.id
   slurs?: Slur[];
   hairpins?: Hairpin[];
+  /** Octave lines of this staff (M20). */
+  ottavas?: Ottava[];
   /** Piano pedals of this staff (M14), drawn under it. */
   pedals?: Pedal[];
 }

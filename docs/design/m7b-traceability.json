@@ -6598,5 +6598,69 @@
     "testFile": "tests/layout/m19_multi_measure_rests.test.ts",
     "testName": "MR6: the score is not changed by the layout, and the setting survives JSON and validates",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B826",
+    "description": "M20 octave lines: the command adds a line, changes its type on the same range and removes it again",
+    "codeLocation": "src/core/ottava.ts",
+    "testFile": "tests/layout/m20_ottava.test.ts",
+    "testName": "OT1: the command adds a line, changes its type on the same range and removes it again",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B827",
+    "description": "M20 octave lines: octaves in force follow the tick range of the line and its type",
+    "codeLocation": "src/core/ottava.ts",
+    "testFile": "tests/layout/m20_ottava.test.ts",
+    "testName": "OT2: octaves in force follow the tick range of the line and its type",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B828",
+    "description": "M20 octave lines: written and sounding pitch convert both ways",
+    "codeLocation": "src/core/ottava.ts",
+    "testFile": "tests/layout/m20_ottava.test.ts",
+    "testName": "OT3: written and sounding pitch convert both ways",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B829",
+    "description": "M20 octave lines: under 8va the notes are drawn an octave lower, the model keeps the sounding pitch",
+    "codeLocation": "src/core/ottava.ts",
+    "testFile": "tests/layout/m20_ottava.test.ts",
+    "testName": "OT4: under 8va the notes are drawn an octave lower, the model keeps the sounding pitch",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B830",
+    "description": "M20 octave lines: notes outside the line are drawn where they sound",
+    "codeLocation": "src/core/ottava.ts",
+    "testFile": "tests/layout/m20_ottava.test.ts",
+    "testName": "OT5: notes outside the line are drawn where they sound",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B831",
+    "description": "M20 octave lines: the label, the dashed line and the hook are drawn; 8va above the staff, 8vb below it",
+    "codeLocation": "src/core/ottava.ts",
+    "testFile": "tests/layout/m20_ottava.test.ts",
+    "testName": "OT6: the label, the dashed line and the hook are drawn; 8va above the staff, 8vb below it",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B832",
+    "description": "M20 octave lines: a score without octave lines draws none and the layout does not change the score",
+    "codeLocation": "src/core/ottava.ts",
+    "testFile": "tests/layout/m20_ottava.test.ts",
+    "testName": "OT7: a score without octave lines draws none and the layout does not change the score",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B833",
+    "description": "M20 octave lines: the line survives JSON and validates; a line with a missing end event is an error",
+    "codeLocation": "src/core/ottava.ts",
+    "testFile": "tests/layout/m20_ottava.test.ts",
+    "testName": "OT8: the line survives JSON and validates; a line with a missing end event is an error",
+    "status": "DONE"
   }
 ]
