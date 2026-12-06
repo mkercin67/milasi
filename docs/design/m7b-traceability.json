@@ -6326,5 +6326,37 @@
     "testFile": "tests/io/m15_folk_xml.test.ts",
     "testName": "FX6: a folk key signature (B flat with 2 komas) comes back with the sign set",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B792",
+    "description": "M15-7e the folk phrase is valid and has the folk key and sign set",
+    "codeLocation": "tests/fixtures/halkOrnekOriginal.ts",
+    "testFile": "tests/turkish/m15_folk_acceptance.test.ts",
+    "testName": "HA1: the phrase is valid, folk, has the folk key signature everywhere, and only one F carries a 3-koma sharp",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B793",
+    "description": "M15-7e the folk phrase is drawn with digits",
+    "codeLocation": "tests/fixtures/halkOrnekOriginal.ts",
+    "testFile": "tests/turkish/m15_folk_acceptance.test.ts",
+    "testName": "HA2: the layout draws the flat with a 2 in the key signature, one sharp with a 3 on the F, and no sign on any B",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B794",
+    "description": "M15-7e the folk phrase survives JSON and MusicXML",
+    "codeLocation": "tests/fixtures/halkOrnekOriginal.ts",
+    "testFile": "tests/turkish/m15_folk_acceptance.test.ts",
+    "testName": "HA3: the JSON file and MusicXML bring back the same pitches, the key signature and the sign set",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B795",
+    "description": "M15-7e the folk koma pitches are played",
+    "codeLocation": "tests/fixtures/halkOrnekOriginal.ts",
+    "testFile": "tests/turkish/m15_folk_acceptance.test.ts",
+    "testName": "HA4: the koma pitches are played: B is 2 komas below B (key 70, +56 cents) and the F sharp 3 komas up (key 77, +67 cents)",
+    "status": "DONE"
   }
 ]
