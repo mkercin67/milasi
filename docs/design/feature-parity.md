@@ -10,10 +10,10 @@ motivated the row, so priorities follow use, not feature lists.
 | Feature | Status | Needed by |
 |---|---|---|
 | Notes, rests, dots, ties, chords, beams, beam grouping | DONE | all |
-| Tuplets: triplet entry, number, beaming | DONE v1 (M7c-2b); bracket, other ratios and unequal groups are GAPs | Barge BWV 1030 m. 2 |
+| Tuplets: triplet entry, number, beaming | DONE v1 (M7c-2b); bracket, other ratios and unequal groups are PLANNED M21 | Barge BWV 1030 m. 2 |
 | Grace notes (appoggiatura, acciaccatura) | DONE v1 (M7c-3b): small notes with slash/beam/slur, entry through the main note, playback convention; single-voice measures only | Baroque flute and keyboard |
 | Pickup (anacrusis) measure | DONE | BWV 1030 |
-| Multi-measure rests | GAP | orchestral parts, flute parts |
+| Multi-measure rests | PLANNED M19 | orchestral parts, flute parts |
 | Cross-staff beams | NOT PLANNED | piano repertoire later |
 
 ## 2. Pitch, clef, key, meter
@@ -38,8 +38,8 @@ motivated the row, so priorities follow use, not feature lists.
 | Tempo text and BPM | DONE (basic); styled text M10 | BWV 1030 "Andante" |
 | Fermata, breath mark, caesura | DONE (M7c-2) | chorales, wind parts |
 | Ornaments: trill, mordent, inverted mordent, turn | DONE v1 (M7c-3): sign above the note, toolbar only; played since M11-2 | Barge BWV 1030 m. 10, BWV 772, K. 545 |
-| Trill extension line, arpeggio, glissando | GAP | keyboard and string repertoire |
-| Ottava lines (8va, 8vb) | GAP | flute, piano high register |
+| Trill extension line, arpeggio, glissando | PLANNED M22 | keyboard and string repertoire |
+| Ottava lines (8va, 8vb) | PLANNED M20 | flute, piano high register |
 | Fingering numbers | DONE (M12: 0-5 per tone, set by a dialog, shown above a note or beside each tone of a chord, below on bass-clef staves; MusicXML and ABC; ABC writes one finger per note, for a chord the top tone; playback ignores it; fingering of other kinds (substitution, text) is not supported) | students |
 | Sampled instrument sounds (SoundFont) | DONE (M13: MuseScore General as the standard sound, or the user's own .sf2/.sf3/.dls kept in the browser; built-in synth as fallback; sound shown in the toolbar "Ses" settings; known limits in KNOWN_ISSUES.md) | all |
 | Sound of each part (General MIDI program), automatic from the part name and changeable in the mixer; saved in the score and in MusicXML `<midi-program>` | DONE (M13-3b; ABC does not keep it) | ensembles, saz and wind parts |
@@ -54,10 +54,10 @@ motivated the row, so priorities follow use, not feature lists.
 | Barlines: single, double, final, repeat | DONE | all |
 | Volta endings (1st and 2nd time) | DONE (M6d model field `volta`) | all |
 | Rehearsal marks, measure numbers | DONE (M10: boxed rehearsal mark of free text up to 24 characters; measure numbers at system starts are drawn) | Barge BWV 1030 (rehearsal "A"), ensemble parts |
-| D.C., D.S., coda, segno | GAP | all |
+| D.C., D.S., coda, segno | PLANNED M23 | all |
 | Staves and parts: grand staff, voices 1 to 4 | DONE | piano, SATB on two staves |
 | Four-staff ensembles, groups, brackets, templates | DONE v1 (M7c-6); see KNOWN_ISSUES for bracket ends and part labels | string quartet, choir |
-| Part extraction from a score | GAP | ensembles |
+| Part extraction from a score | PLANNED M27 | ensembles |
 
 ## 5. Text and lyrics
 | Feature | Status | Needed by |
@@ -72,10 +72,10 @@ motivated the row, so priorities follow use, not feature lists.
 | Feature | Status | Needed by |
 |---|---|---|
 | Keyboard and mouse note input, selection, copy and paste | DONE | all |
-| MIDI keyboard input | GAP | students |
+| MIDI keyboard input | PLANNED M28 | students |
 | Undo and redo, autosave, save and open | DONE | all |
 | Transposition (semitone, octave) | DONE | all |
-| Transpose whole score by interval | GAP | students |
+| Transpose whole score by interval | PLANNED M18 | students |
 | Find and replace, select similar | NOT PLANNED | later |
 
 ## 7. Output and interoperability
@@ -90,7 +90,7 @@ motivated the row, so priorities follow use, not feature lists.
 | ABC export | DONE v1 (M9-8, "Dışa aktar" dialog); owner check done 30.11.2026 | folk tunes, every application |
 | MIDI export (.mid) | DONE v1 (M9-9, "Dışa aktar" dialog); owner check done 30.11.2026 | every application |
 | Audio export (WAV) | DONE v1 (M11-5, "Dışa aktar" dialog); owner check done 02.12.2026 | students |
-| Audio export (MP3) | GAP | students |
+| Audio export (MP3) | PLANNED M29 | students |
 | Playback: metrical, with dynamics | DONE | all |
 | Playback: repeats | DONE (M6d) | all |
 | Playback: fermata pause, hairpin ramp, ornaments (trill, mordent, turn), pizz. / arco | DONE v1 (M11-1..M11-3) | all |
@@ -102,9 +102,9 @@ motivated the row, so priorities follow use, not feature lists.
 |---|---|---|
 | Notehead, stem, beam, slur and tie shapes | DONE (Bravura glyphs) | all |
 | Skyline spacing between staves | DONE (M7b-4) | grand staff |
-| Collision avoidance among text, dynamics, hairpins | GAP | dense scores |
+| Collision avoidance among text, dynamics, hairpins | PLANNED M25 | dense scores |
 | Manual position overrides | DONE (position mode) | all |
-| Style settings (staff size, fonts, spacing) | GAP | printing |
+| Style settings (staff size, fonts, spacing) | PLANNED M26 | printing |
 
 ## 9. Deferred, Turkish repertoire (M15 and later)
 Koma accidentals, makam key signatures, Turkish note names for playback and microtonal playback.

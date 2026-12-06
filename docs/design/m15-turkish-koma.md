@@ -89,3 +89,7 @@ Evidence: the owner's test file "Ağlama değmez hayat" (Rast makam, usul Nim-So
 - **Open:** whether the plain F sharp of such a file should sound as the bakiye sharp (4 komas) needs the score-level "AEU tuning" flag of Decision 6; this step does not add it.
 
 **M15-7 (folk music sign set) CLOSED** (7a-7e, CI #233-#237). Details: `docs/design/m15-folk-signs.md`.
+
+**M15-4 (koma values in ABC) CLOSED** (CI #240 green; tests AK1-AK7). ABC 2.1 has no koma sign (checked in the standard, section 4.2); exact values travel in `%%milasi:koma` lines. Details: `docs/design/m15-abc-koma.md`.
+
+**M15 CLOSED 06.12.2026:** M15-1 to M15-9 are all built and CI-green (last: #240).
