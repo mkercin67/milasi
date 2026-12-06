@@ -4,6 +4,9 @@ import { Pitch, Score } from '../core/model';
 import { soundingOffsetSemitones, staffKeyAlters, staffKeySig } from '../core/transposition';
 import { timbreFamily } from './mixer';
 import { ornamentNotes } from './ornamentNotes';
+
+/** Delay between the notes of a rolled chord (M22), shortened for short chords. */
+const ARPEGGIO_STEP_SECONDS = 0.04;
 import { buildPedals, shiftPedals } from './pedal';
 import { pitchToMidi } from './pitch';
 import { expandRepeats } from './repeats';
@@ -506,14 +509,22 @@ export function buildSchedule(
                   }
                   const { midi: written, detuneCents } = keyOf(pitch);
                   const midi = written + soundingShift;
+                  // Arpeggio (M22): the chord is rolled, lowest first (roll, up) or highest first (down)
+                  let rollOffset = 0;
+                  if (ev.arpeggio && ev.pitches.length > 1) {
+                    const order = ev.pitches.map((p, i) => ({ i, m: keyOf(p).midi })).sort((a, b) => a.m - b.m);
+                    const rank = order.findIndex((o) => o.i === pIdx);
+                    const step = Math.min(ARPEGGIO_STEP_SECONDS, soundingDuration / (ev.pitches.length * 3));
+                    rollOffset = (ev.arpeggio === 'down' ? ev.pitches.length - 1 - rank : rank) * step;
+                  }
                   const scheduled: ScheduledNote = {
                     eventId: ev.tiedToNext ? [ev.id] : ev.id,
                     partId: part.id,
                     midi,
                     detuneCents,
-                    startSeconds: evStartSeconds + graceSeconds,
+                    startSeconds: evStartSeconds + graceSeconds + rollOffset,
                     durationSeconds:
-                      graceSeconds > 0 ? Math.max(0.02, soundingDuration - graceSeconds) : soundingDuration,
+                      graceSeconds > 0 ? Math.max(0.02, soundingDuration - graceSeconds - rollOffset) : rollOffset > 0 ? Math.max(0.02, soundingDuration - rollOffset) : soundingDuration,
                     velocity: noteVelocity,
                     midiChannel: partChannel,
                     ...styleField,

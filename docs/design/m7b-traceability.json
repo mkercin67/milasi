@@ -6766,5 +6766,61 @@
     "testFile": "tests/core/m21_unequal_tuplets.test.ts",
     "testName": "UG7: an unequal group draws one number and one bracket",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B847",
+    "description": "M22 line marks: the arpeggio command sets, replaces and removes the sign; single notes are skipped",
+    "codeLocation": "src/core/lineMarks.ts",
+    "testFile": "tests/layout/m22_line_marks.test.ts",
+    "testName": "AR1: the arpeggio command sets, replaces and removes the sign; single notes are skipped",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B848",
+    "description": "M22 line marks: an arpeggio is drawn left of the chord, with an arrow for up and down",
+    "codeLocation": "src/core/lineMarks.ts",
+    "testFile": "tests/layout/m22_line_marks.test.ts",
+    "testName": "AR2: an arpeggio is drawn left of the chord, with an arrow for up and down",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B849",
+    "description": "M22 line marks: playback rolls the chord from the bottom; down rolls from the top; no sign, no roll",
+    "codeLocation": "src/core/lineMarks.ts",
+    "testFile": "tests/layout/m22_line_marks.test.ts",
+    "testName": "AR3: playback rolls the chord from the bottom; down rolls from the top; no sign, no roll",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B850",
+    "description": "M22 line marks: a glissando runs to the next note; the last note of the voice draws none",
+    "codeLocation": "src/core/lineMarks.ts",
+    "testFile": "tests/layout/m22_line_marks.test.ts",
+    "testName": "GL1: a glissando runs to the next note; the last note of the voice draws none",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B851",
+    "description": "M22 line marks: a trill line puts the trill sign on the first note and draws a wave; pressing again removes the line only",
+    "codeLocation": "src/core/lineMarks.ts",
+    "testFile": "tests/layout/m22_line_marks.test.ts",
+    "testName": "TL1: a trill line puts the trill sign on the first note and draws a wave; pressing again removes the line only",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B852",
+    "description": "M22 line marks: deleting an end event of a trill line removes the line",
+    "codeLocation": "src/core/lineMarks.ts",
+    "testFile": "tests/layout/m22_line_marks.test.ts",
+    "testName": "TL2: deleting an end event of a trill line removes the line",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B853",
+    "description": "M22 line marks: the marks survive JSON; wrong values and broken trill lines are errors",
+    "codeLocation": "src/core/lineMarks.ts",
+    "testFile": "tests/layout/m22_line_marks.test.ts",
+    "testName": "VL1: the marks survive JSON; wrong values and broken trill lines are errors",
+    "status": "DONE"
   }
 ]

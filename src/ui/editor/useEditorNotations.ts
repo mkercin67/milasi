@@ -5,6 +5,8 @@ import {
   DynamicType,
   HairpinType,
   OttavaType,
+  ArpeggioType,
+  GlissandoType,
   Score,
   BowingType,
   OrnamentType,
@@ -30,6 +32,7 @@ import {
   toggleShowAccidental,
 } from '../../core/commands';
 import { toggleOttava } from '../../core/ottava';
+import { toggleArpeggio, toggleGlissando, toggleTrillLine } from '../../core/lineMarks';
 import { setPedalStyleInSelection, togglePedal } from '../../core/notationCommands';
 import type { PedalStyle } from '../../core/model';
 import { Selection, findEventContext } from '../../core/selection';
@@ -98,6 +101,35 @@ export function useEditorNotations({
       }
     } else {
       triggerRejectedError('Legato bağı için en az iki nota seçmelisiniz (S)');
+    }
+  }, [executeCommand, triggerRejectedError, selectionRef]);
+
+  const applyArpeggio = useCallback(
+    (type: ArpeggioType) => {
+      const target = targetSelection();
+      if (target) executeCommand(toggleArpeggio(target, type));
+    },
+    [executeCommand, targetSelection]
+  );
+
+  const applyGlissando = useCallback(
+    (type: GlissandoType) => {
+      const target = targetSelection();
+      if (target) executeCommand(toggleGlissando(target, type));
+    },
+    [executeCommand, targetSelection]
+  );
+
+  const applyTrillLine = useCallback(() => {
+    const curSel = selectionRef.current;
+    if (curSel.kind === 'range') {
+      try {
+        executeCommand(toggleTrillLine(curSel));
+      } catch {
+        triggerRejectedError('Tril çizgisi eklenemedi');
+      }
+    } else {
+      triggerRejectedError('Tril çizgisi için en az iki nota seçmelisiniz');
     }
   }, [executeCommand, triggerRejectedError, selectionRef]);
 
@@ -304,6 +336,9 @@ export function useEditorNotations({
     applySlur,
     applyHairpin,
     applyOttava,
+    applyArpeggio,
+    applyGlissando,
+    applyTrillLine,
     applyCourtesyAccidental,
     applyFermata,
     applyPedal,

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import React from 'react';
-import { ArticulationType, BowingType, DynamicType, GraceKind, HairpinType, OrnamentType, OttavaType, PedalStyle, PhraseMark } from '../../core/model';
+import { ArpeggioType, ArticulationType, BowingType, DynamicType, GlissandoType, GraceKind, HairpinType, OrnamentType, OttavaType, PedalStyle, PhraseMark } from '../../core/model';
 import type { KomaAction, SignSet } from '../../turkish/koma';
 import { useI18n } from '../i18n';
 import { ToolbarKoma } from './ToolbarKoma';
@@ -17,6 +17,9 @@ export interface ToolbarNotationsProps {
   onCycleFermata?: () => void;
   onToggleHairpin?: (type: HairpinType) => void;
   onToggleOttava?: (type: OttavaType) => void;
+  onToggleArpeggio?: (type: ArpeggioType) => void;
+  onToggleGlissando?: (type: GlissandoType) => void;
+  onToggleTrillLine?: () => void;
   onToggleCourtesyAccidental?: () => void;
   onApplyKoma?: KomaAction;
   komaSignSet?: SignSet;
@@ -108,6 +111,9 @@ export const ToolbarNotations: React.FC<ToolbarNotationsProps> = ({
   onCycleFermata,
   onToggleHairpin,
   onToggleOttava,
+  onToggleArpeggio,
+  onToggleGlissando,
+  onToggleTrillLine,
   onToggleCourtesyAccidental,
   onApplyKoma,
   komaSignSet,
@@ -340,6 +346,48 @@ export const ToolbarNotations: React.FC<ToolbarNotationsProps> = ({
             {type}
           </button>
         ))}
+
+      {/* Arpeggio, glissando and trill line (M22) */}
+      {onToggleArpeggio &&
+        (['roll', 'up', 'down'] as const).map((type) => (
+          <button
+            key={type}
+            type="button"
+            data-testid={`btn-arpeggio-${type}`}
+            onClick={handleButtonClick(() => onToggleArpeggio(type))}
+            onMouseDown={(e) => e.preventDefault()}
+            title={t(`toolbar.arpeggio.${type}Title`)}
+            style={MARK_BUTTON_STYLE}
+          >
+            {type === 'roll' ? '\u2307' : type === 'up' ? '\u2307\u2191' : '\u2307\u2193'}
+          </button>
+        ))}
+      {onToggleGlissando &&
+        (['straight', 'wavy'] as const).map((type) => (
+          <button
+            key={type}
+            type="button"
+            data-testid={`btn-glissando-${type}`}
+            onClick={handleButtonClick(() => onToggleGlissando(type))}
+            onMouseDown={(e) => e.preventDefault()}
+            title={t(`toolbar.glissando.${type}Title`)}
+            style={MARK_BUTTON_STYLE}
+          >
+            {type === 'straight' ? 'gliss.' : 'gliss.~'}
+          </button>
+        ))}
+      {onToggleTrillLine && (
+        <button
+          type="button"
+          data-testid="btn-trill-line"
+          onClick={handleButtonClick(onToggleTrillLine)}
+          onMouseDown={(e) => e.preventDefault()}
+          title={t('toolbar.trillLineTitle')}
+          style={MARK_BUTTON_STYLE}
+        >
+          tr~~~
+        </button>
+      )}
 
       {/* Fermata, breath mark and caesura (M7c-2) */}
       {onCycleFermata && (

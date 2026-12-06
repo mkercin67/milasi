@@ -13,6 +13,8 @@ import {
   GraceKind,
   HairpinType,
   OttavaType,
+  ArpeggioType,
+  GlissandoType,
   BowingType,
   OrnamentType,
   PedalStyle,
@@ -96,6 +98,9 @@ export interface ToolbarProps {
   onCycleFermata?: () => void;
   onToggleHairpin?: (type: HairpinType) => void;
   onToggleOttava?: (type: OttavaType) => void;
+  onToggleArpeggio?: (type: ArpeggioType) => void;
+  onToggleGlissando?: (type: GlissandoType) => void;
+  onToggleTrillLine?: () => void;
   onToggleCourtesyAccidental?: () => void;
   /** The Turkish koma signs (M15-2); absent while the Turkish music tools are off. */
   onApplyKoma?: KomaAction;
@@ -215,6 +220,9 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   onCycleFermata,
   onToggleHairpin,
   onToggleOttava,
+  onToggleArpeggio,
+  onToggleGlissando,
+  onToggleTrillLine,
   onToggleCourtesyAccidental,
   onApplyKoma,
   komaSignSet,
@@ -396,6 +404,9 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           onCycleFermata={onCycleFermata}
           onToggleHairpin={onToggleHairpin}
           onToggleOttava={onToggleOttava}
+          onToggleArpeggio={onToggleArpeggio}
+          onToggleGlissando={onToggleGlissando}
+          onToggleTrillLine={onToggleTrillLine}
           onToggleCourtesyAccidental={onToggleCourtesyAccidental}
           onApplyKoma={onApplyKoma}
           komaSignSet={komaSignSet}

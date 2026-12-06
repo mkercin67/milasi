@@ -167,6 +167,9 @@ const EditorShell: React.FC = () => {
     applyFermata,
     applyHairpin,
     applyOttava,
+    applyArpeggio,
+    applyGlissando,
+    applyTrillLine,
     applyCourtesyAccidental,
     applyPhraseMark,
     applyOrnament,
@@ -588,6 +591,9 @@ const EditorShell: React.FC = () => {
         onCycleFermata={applyFermata}
         onToggleHairpin={applyHairpin}
         onToggleOttava={applyOttava}
+        onToggleArpeggio={applyArpeggio}
+        onToggleGlissando={applyGlissando}
+        onToggleTrillLine={applyTrillLine}
         onToggleCourtesyAccidental={applyCourtesyAccidental}
         onApplyKoma={turkishTools ? applyKoma : undefined}
         komaSignSet={score.meta.signSet === 'folk' ? 'folk' : 'aeu'}

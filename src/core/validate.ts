@@ -13,6 +13,8 @@ import { isValidRehearsalText, textMarksAreValid } from './textMarks';
 import {
   ALLOWED_ARTICULATIONS,
   ALLOWED_DYNAMICS,
+  ARPEGGIO_TYPES,
+  GLISSANDO_TYPES,
   Id,
   isValidLyricVerse,
   MAX_GRACE_NOTES,
@@ -584,6 +586,16 @@ export function validateScore(score: Score): ValidationProblem[] {
               });
             }
 
+            // Arpeggio and glissando (M22): known values, notes only; an arpeggio needs a chord
+            const arp = (ev as { arpeggio?: unknown }).arpeggio;
+            if (arp !== undefined && (ev.kind !== 'note' || !(ARPEGGIO_TYPES as readonly unknown[]).includes(arp) || ev.pitches.length < 2)) {
+              problems.push({ code: 'invalid-arpeggio', message: `Event ${ev.id} has an unsupported arpeggio: ${String(arp)}`, severity: 'error', partId: part.id, staffId: staff.id, measureId, voiceId: voice.id, eventId: ev.id });
+            }
+            const gliss = (ev as { glissando?: unknown }).glissando;
+            if (gliss !== undefined && (ev.kind !== 'note' || !(GLISSANDO_TYPES as readonly unknown[]).includes(gliss))) {
+              problems.push({ code: 'invalid-glissando', message: `Event ${ev.id} has an unsupported glissando: ${String(gliss)}`, severity: 'error', partId: part.id, staffId: staff.id, measureId, voiceId: voice.id, eventId: ev.id });
+            }
+
             // Ornament (M7c-3): known values only, notes only
             const orn = (ev as { ornament?: unknown }).ornament;
             if (
@@ -880,6 +892,26 @@ export function validateScore(score: Score): ValidationProblem[] {
             problems.push({ code: 'ottava-missing-event', message: `Octave line ${o.id} references a missing start or end event`, severity: 'error', staffId: staff.id });
           } else if (a >= b) {
             problems.push({ code: 'ottava-invalid-order', message: `Octave line ${o.id} start event must precede its end event`, severity: 'error', staffId: staff.id });
+          }
+        }
+      }
+
+      // Trill line validation (M22): both ends exist and the start precedes the end
+      if (staff.trillLines && staff.trillLines.length > 0) {
+        const tOrder = new Map<Id, number>();
+        let tn = 0;
+        for (const mDef of score.measures) {
+          const sm = staff.measures[mDef.id];
+          if (!sm) continue;
+          for (const v of sm.voices) for (const ev of v.events) tOrder.set(ev.id, tn++);
+        }
+        for (const tl of staff.trillLines) {
+          const a = tOrder.get(tl.startEventId);
+          const b = tOrder.get(tl.endEventId);
+          if (a === undefined || b === undefined) {
+            problems.push({ code: 'trill-line-missing-event', message: `Trill line ${tl.id} references a missing start or end event`, severity: 'error', staffId: staff.id });
+          } else if (a >= b) {
+            problems.push({ code: 'trill-line-invalid-order', message: `Trill line ${tl.id} start event must precede its end event`, severity: 'error', staffId: staff.id });
           }
         }
       }

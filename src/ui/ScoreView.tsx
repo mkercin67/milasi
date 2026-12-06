@@ -26,6 +26,7 @@ import {
   layoutTuplets,
   layoutTupletBrackets,
 } from '../layout/notations';
+import { layoutLineMarks } from '../layout/lineMarkLayout';
 import { getGlyphPath, UNITS_PER_EM } from '../render/glyphPaths.generated';
 import { SystemView } from './SystemView';
 import { useI18n } from './i18n';
@@ -193,6 +194,7 @@ export const ScoreView: React.FC<ScoreViewProps> = ({
       ...layoutSlurs(score, layout, noteheadIndex, articulationItems),
       ...layoutHairpins(score, layout, noteheadIndex),
       ...layoutTupletBrackets(score, layout, noteheadIndex),
+      ...layoutLineMarks(score, layout),
       ...layoutGraceSlurs(score, layout, noteheadIndex),
     ];
   }, [score, layout, noteheadIndex, articulationItems]);

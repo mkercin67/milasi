@@ -142,6 +142,11 @@ export function deleteEvent(eventId: Id): Command {
                       (h) => h.startEventId !== eventId && h.endEventId !== eventId
                     );
                   }
+                  if (staff.trillLines) {
+                    staff.trillLines = staff.trillLines.filter(
+                      (tl) => tl.startEventId !== eventId && tl.endEventId !== eventId
+                    );
+                  }
                   if (staff.ottavas) {
                     staff.ottavas = staff.ottavas.filter(
                       (o) => o.startEventId !== eventId && o.endEventId !== eventId
@@ -382,6 +387,11 @@ export function convertToRest(eventId: Id): Command {
                         (h) => h.startEventId !== eventId && h.endEventId !== eventId
                       );
                     }
+                    if (staff.trillLines) {
+                      staff.trillLines = staff.trillLines.filter(
+                        (tl) => tl.startEventId !== eventId && tl.endEventId !== eventId
+                      );
+                    }
                     if (staff.ottavas) {
                       staff.ottavas = staff.ottavas.filter(
                         (o) => o.startEventId !== eventId && o.endEventId !== eventId
@@ -501,6 +511,11 @@ export function deleteRange(range: RangeSelection): Command {
                 (h) => !targetIds.has(h.startEventId) && !targetIds.has(h.endEventId)
               );
             }
+            if (staff.trillLines) {
+              staff.trillLines = staff.trillLines.filter(
+                (tl) => !targetIds.has(tl.startEventId) && !targetIds.has(tl.endEventId)
+              );
+            }
             if (staff.ottavas) {
               staff.ottavas = staff.ottavas.filter(
                 (o) => !targetIds.has(o.startEventId) && !targetIds.has(o.endEventId)
@@ -575,6 +590,11 @@ export function transposeRange(range: RangeSelection, semitones: number): Comman
             if (staff.hairpins) {
               staff.hairpins = staff.hairpins.filter(
                 (h) => !targetIds.has(h.startEventId) && !targetIds.has(h.endEventId)
+              );
+            }
+            if (staff.trillLines) {
+              staff.trillLines = staff.trillLines.filter(
+                (tl) => !targetIds.has(tl.startEventId) && !targetIds.has(tl.endEventId)
               );
             }
             if (staff.ottavas) {

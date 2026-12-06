@@ -239,6 +239,8 @@ export interface Staff {
   hairpins?: Hairpin[];
   /** Octave lines of this staff (M20). */
   ottavas?: Ottava[];
+  /** Trill extension lines of this staff (M22). */
+  trillLines?: TrillLine[];
   /** Piano pedals of this staff (M14), drawn under it. */
   pedals?: Pedal[];
 }
@@ -266,6 +268,19 @@ export type FermataPlacement = 'above' | 'below';
 
 /** Ornament signs (M7c-3): trill, mordent (lower), inverted mordent (upper, short trill), turn. Ignored by playback. */
 export type OrnamentType = 'trill' | 'mordent' | 'invertedMordent' | 'turn';
+
+/** Arpeggio sign left of a chord (M22): plain wavy line, or with an arrow up or down. Playback rolls the chord. */
+export type ArpeggioType = 'roll' | 'up' | 'down';
+export const ARPEGGIO_TYPES: readonly ArpeggioType[] = ['roll', 'up', 'down'];
+/** Glissando line from a note to the next note of its voice (M22): straight or wavy. Ignored by playback. */
+export type GlissandoType = 'straight' | 'wavy';
+export const GLISSANDO_TYPES: readonly GlissandoType[] = ['straight', 'wavy'];
+/** A wavy extension of a trill over a range of events of one staff (M22); the trill sign sits on its first event. */
+export interface TrillLine {
+  id: Id;
+  startEventId: Id;
+  endEventId: Id;
+}
 
 /** Kind of a grace note (M7c-3b): slashed acciaccatura or plain appoggiatura. */
 export type GraceKind = 'acciaccatura' | 'appoggiatura';
@@ -427,6 +442,10 @@ export interface NoteEvent extends BaseEvent {
   lyrics?: LyricSyllable[]; // Syllables by verse (Milestone 6d)
   /** Ornament sign drawn above this note (M7c-3); ignored by playback. */
   ornament?: OrnamentType;
+  /** Arpeggio sign left of this chord (M22); needs two or more pitches. */
+  arpeggio?: ArpeggioType;
+  /** Glissando line to the next note of the voice (M22). */
+  glissando?: GlissandoType;
   /** Down-bow or up-bow sign on this note (M10); ignored by playback. */
   bowing?: BowingType;
   /** Grace notes played before this note (M7c-3b), in written order; at most MAX_GRACE_NOTES. */

@@ -24,6 +24,7 @@ import {
   layoutTuplets,
   layoutTupletBrackets,
 } from '../layout/notations';
+import { layoutLineMarks } from '../layout/lineMarkLayout';
 import { layoutTies } from '../layout/ties';
 import { Score } from '../core/model';
 import { getGlyphChar } from './smufl';
@@ -233,7 +234,7 @@ export function renderSvg(
   const score = options.score ?? layout.score;
   const ties = score ? layoutTies(score, layout) : [];
   const slurs = score
-    ? [...layoutSlurs(score, layout), ...layoutHairpins(score, layout), ...layoutTupletBrackets(score, layout), ...layoutGraceSlurs(score, layout)]
+    ? [...layoutSlurs(score, layout), ...layoutHairpins(score, layout), ...layoutTupletBrackets(score, layout), ...layoutLineMarks(score, layout), ...layoutGraceSlurs(score, layout)]
     : [];
   const dynamics = score ? layoutDynamics(score, layout) : [];
   const articulations = score ? layoutMarkGlyphs(score, layout) : [];
@@ -577,7 +578,7 @@ export function renderSvgToString(
   const score = options.score ?? layout.score;
   const ties = score ? layoutTies(score, layout) : [];
   const slurs = score
-    ? [...layoutSlurs(score, layout), ...layoutHairpins(score, layout), ...layoutTupletBrackets(score, layout), ...layoutGraceSlurs(score, layout)]
+    ? [...layoutSlurs(score, layout), ...layoutHairpins(score, layout), ...layoutTupletBrackets(score, layout), ...layoutLineMarks(score, layout), ...layoutGraceSlurs(score, layout)]
     : [];
   const dynamics = score ? layoutDynamics(score, layout) : [];
   const articulations = score ? layoutMarkGlyphs(score, layout) : [];
