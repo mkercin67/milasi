@@ -542,5 +542,6 @@
   "dialog.keySig.folkKey": "Halk müziği donanımı",
   "makam.folk-b2": "Si♭ ve 2 koma (halk müziği donanımı)",
   "koma.folk.sharp": "{n} koma diyez (rakamlı)",
-  "koma.folk.flat": "{n} koma bemol (rakamlı)"
+  "koma.folk.flat": "{n} koma bemol (rakamlı)",
+  "import.issue.sign-set-detected": "Dosyada 2 ya da 3 komalık perdeler var; bunlar halk müziği işaretleriyle yazılır. Eserin işaret seti “Halk müziği (rakamlı)” yapıldı (Eser bilgileri’nden değiştirilebilir)."
 }

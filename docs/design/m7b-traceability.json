@@ -6278,5 +6278,53 @@
     "testFile": "tests/turkish/m15_folk_ui.test.tsx",
     "testName": "FU6: choosing the folk set keeps every pitch of the score and a score without the choice stays art music",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B786",
+    "description": "M15-7d the flag is written only for a folk score",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m15_folk_xml.test.ts",
+    "testName": "FX1: a folk score writes the flag, an art music score does not, and the flag sits beside the tuning",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B787",
+    "description": "M15-7d 1 to 7 komas round trip",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m15_folk_xml.test.ts",
+    "testName": "FX2: 1 to 7 komas of a folk score come back exactly, with the sign set and no report of rounding",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B788",
+    "description": "M15-7d detection of a folk file with no flag",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m15_folk_xml.test.ts",
+    "testName": "FX3: a file with no flag but a 3-koma value is taken as folk music and says so",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B789",
+    "description": "M15-7d quarter tones and AEU values are not folk",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m15_folk_xml.test.ts",
+    "testName": "FX4: quarter tones and a file with only the AEU values are not taken as folk music",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B790",
+    "description": "M15-7d 53-division 2 koma value",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m15_folk_xml.test.ts",
+    "testName": "FX5: the 53-division value of 2 komas (0.453) is read as 2 komas in a folk file, and moves to a semitone in an art music reading",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B791",
+    "description": "M15-7d folk key signature round trip",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m15_folk_xml.test.ts",
+    "testName": "FX6: a folk key signature (B flat with 2 komas) comes back with the sign set",
+    "status": "DONE"
   }
 ]

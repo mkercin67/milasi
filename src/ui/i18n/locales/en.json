@@ -542,5 +542,6 @@
   "dialog.keySig.folkKey": "Folk music key signature",
   "makam.folk-b2": "B flat with 2 komas (folk music key signature)",
   "koma.folk.sharp": "{n}-koma sharp (numbered)",
-  "koma.folk.flat": "{n}-koma flat (numbered)"
+  "koma.folk.flat": "{n}-koma flat (numbered)",
+  "import.issue.sign-set-detected": "The file has 2- or 3-koma pitches, which are written with the folk music signs. The sign set of the score was set to “Folk music (numbered)” (it can be changed in Score information)."
 }

@@ -50,7 +50,7 @@ import { pageSetupProblems } from '../../core/pageSetup';
 import { decomposeTicksToRests, durationTicks, measureTicks, PPQ } from '../../core/time';
 import { validateScore } from '../../core/validate';
 import { readZip, ZipError } from '../zip';
-import { readKeyAlters, readXmlAlter, type XmlAlter } from './keyAltersXml';
+import { isFolkOnlyAlter, readKeyAlters, readXmlAlter, type XmlAlter } from './keyAltersXml';
 import { alterToKoma } from '../../turkish/koma';
 import type { KeyAlters } from '../../core/pitch';
 import { findChild, findChildren, parseXml, textContent, XmlError, type XmlElement } from '../xml/xml';
@@ -424,7 +424,7 @@ function readDirection(child: XmlElement, rm: RawMeasure, cursor: number, wantIn
   }
 }
 
-function readPart(part: XmlElement, partNo: number, rep: Reporter, wantInfo: boolean): RawPart {
+function readPart(part: XmlElement, partNo: number, rep: Reporter, wantInfo: boolean, folk = false): RawPart {
   const raw: RawPart = { id: part.attrs.id ?? '', staffCount: 1, measures: [], unpitchedIds: new Set() };
   let divisions = 1;
   let transposeReported = false;
@@ -483,7 +483,7 @@ function readPart(part: XmlElement, partNo: number, rep: Reporter, wantInfo: boo
         const key = findChild(child, 'key');
         if (key) {
           const fifths = num(findChild(key, 'fifths'));
-          const custom = readKeyAlters(key);
+          const custom = readKeyAlters(key, folk);
           if (fifths !== undefined && Number.isInteger(fifths) && fifths >= -7 && fifths <= 7) {
             rm.keySig = fifths;
             curKeyAlters = undefined;
@@ -559,8 +559,8 @@ function readPart(part: XmlElement, partNo: number, rep: Reporter, wantInfo: boo
           const sign = str(findChild(child, 'accidental'));
           const memKey = `${step}${octave}`;
           let alterRead: XmlAlter;
-          if (alterEl) alterRead = readXmlAlter(num(alterEl) ?? 0, true);
-          else if (QUARTER_SIGN_ALTER[sign] !== undefined) alterRead = readXmlAlter(QUARTER_SIGN_ALTER[sign], true);
+          if (alterEl) alterRead = readXmlAlter(num(alterEl) ?? 0, true, folk);
+          else if (QUARTER_SIGN_ALTER[sign] !== undefined) alterRead = readXmlAlter(QUARTER_SIGN_ALTER[sign], true, folk);
           else if (sign === '' && curKeyAlters) {
             // a koma key signature (MuseScore): a note with no alter and no sign keeps what the bar or the key says
             alterRead = { alter: measureAlters.get(memKey) ?? curKeyAlters[step as PitchStep] ?? 0, interpreted: false };
@@ -873,6 +873,17 @@ function resolveSpans(rp: RawPart, staves: Staff[], measures: MeasureDef[], leng
 }
 
 /** Imports a MusicXML document (partwise) from its XML text. */
+/** True when any `<alter>` or `<key-alter>` anywhere in the document is a 2 or 3 koma value (see isFolkOnlyAlter). */
+function hasFolkOnlyAlter(root: XmlElement): boolean {
+  const stack: XmlElement[] = [root];
+  while (stack.length > 0) {
+    const e = stack.pop()!;
+    if ((e.name === 'alter' || e.name === 'key-alter') && isFolkOnlyAlter(Number(str(e)))) return true;
+    for (const c of e.children) if (typeof c !== 'string') stack.push(c);
+  }
+  return false;
+}
+
 export function importMusicXml(text: string): ImportResult {
   let root: XmlElement;
   try {
@@ -926,7 +937,12 @@ export function importMusicXml(text: string): ImportResult {
 
   const partEls = findChildren(root, 'part');
   if (partEls.length === 0) throw new MusicXmlImportError('The file has no parts');
-  const rawParts = partEls.map((p, i) => readPart(p, i + 1, rep, i === 0));
+  // The folk sign set (M15-7): MiLaSi writes a flag; a file from elsewhere with 2 or 3 koma values is taken as folk music.
+  const flagged = findChildren(findChild(findChild(root, 'identification') ?? EMPTY, 'miscellaneous') ?? EMPTY, 'miscellaneous-field').some((f) => f.attrs.name === 'milasi-sign-set' && str(f) === 'folk');
+  const detected = !flagged && hasFolkOnlyAlter(root);
+  const folk = flagged || detected;
+  if (detected) rep.add('sign-set-detected');
+  const rawParts = partEls.map((p, i) => readPart(p, i + 1, rep, i === 0, folk));
   const measureCount = Math.max(...rawParts.map((p) => p.measures.length));
   if (measureCount === 0) throw new MusicXmlImportError('The file has no measures');
   if (rawParts.some((p) => p.measures.length !== measureCount)) rep.add('measure-count-differs');
@@ -1100,7 +1116,7 @@ export function importMusicXml(text: string): ImportResult {
   const score = {
     schemaVersion: 7,
     id: newId(),
-    meta: { title, composer: creator('composer') || credit('composer'), ...(subtitle ? { subtitle } : {}), ...(arranger ? { arranger } : {}), ...(tuning ? { tuning } : {}) },
+    meta: { title, composer: creator('composer') || credit('composer'), ...(subtitle ? { subtitle } : {}), ...(arranger ? { arranger } : {}), ...(tuning ? { tuning } : {}), ...(folk ? { signSet: 'folk' as const } : {}) },
     parts,
     measures,
     groups,
