@@ -6142,5 +6142,45 @@
     "testFile": "tests/io/m15_percussion_import.test.ts",
     "testName": "PE2: a normal part is still written with pitches and has no percussion key",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B769",
+    "description": "M15-7a folk sign set has the digits 1 to 7 on both sides",
+    "codeLocation": "src/turkish/koma.ts",
+    "testFile": "tests/turkish/m15_folk_signs.test.ts",
+    "testName": "FS1: the folk set has the digits 1 to 7 on both sides and nothing else",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B770",
+    "description": "M15-7a a koma alteration is the ordinary sharp or flat with its digit",
+    "codeLocation": "src/turkish/koma.ts",
+    "testFile": "tests/turkish/m15_folk_signs.test.ts",
+    "testName": "FS2: a koma alteration is the ordinary sharp or flat with its digit",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B771",
+    "description": "M15-7a semitone, whole tone, 8 and 9 komas have no folk digit",
+    "codeLocation": "src/turkish/koma.ts",
+    "testFile": "tests/turkish/m15_folk_signs.test.ts",
+    "testName": "FS3: the semitone, the whole tone, 8 and 9 komas and quarter tones have no folk digit",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B772",
+    "description": "M15-7a stepping through the folk ladder",
+    "codeLocation": "src/turkish/koma.ts",
+    "testFile": "tests/turkish/m15_folk_signs.test.ts",
+    "testName": "FS4: stepping up in the folk set goes 1 to 7 komas with the semitone between 4 and 5, then the whole tone",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B773",
+    "description": "M15-7a the AEU ladder and its default step are unchanged",
+    "codeLocation": "src/turkish/koma.ts",
+    "testFile": "tests/turkish/m15_folk_signs.test.ts",
+    "testName": "FS5: the AEU ladder and its default step are unchanged",
+    "status": "DONE"
   }
 ]

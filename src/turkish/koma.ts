@@ -48,12 +48,51 @@ export function komaGlyphFor(alter: number): string | undefined {
   return KOMA_GLYPHS.find(([c]) => c === count)?.[1];
 }
 
-/** Every alteration that has a sign (the Western ones and the AEU ones), lowest first: the steps of the koma keys. */
-export const ALTER_LADDER: readonly number[] = [-2, -1, 0, 1, 2, ...KOMA_COUNTS.map(komaToAlter)].sort((a, b) => a - b);
+/** The two sign sets of a score (M15-7): the AEU glyphs of art music, or the digits over a sharp or flat of folk music. */
+export type SignSet = 'aeu' | 'folk';
+
+/**
+ * The largest number of komas that folk music writes with a digit. Source: Atalay, "Türk Müziğinde 'Komalı Ses' Var
+ * mıdır?", p. 39 (digits over the ordinary sign; 4 and 5 included, as İlerici does); the owner checked in real scores
+ * that 8 and 9 are not used (06.12.2026).
+ */
+export const FOLK_MAX_KOMAS = 7;
+
+/** The koma counts of the folk set, from the lowest to the highest (the digit is the absolute value). */
+export const FOLK_KOMA_COUNTS: readonly number[] = Array.from({ length: 2 * FOLK_MAX_KOMAS }, (_, i) => (i < FOLK_MAX_KOMAS ? i - FOLK_MAX_KOMAS : i - FOLK_MAX_KOMAS + 1));
+
+/** The koma counts that have a sign in a sign set, from the lowest to the highest. */
+export function komaCountsFor(set: SignSet): readonly number[] {
+  return set === 'folk' ? FOLK_KOMA_COUNTS : KOMA_COUNTS;
+}
+
+/** The folk sign of an alteration: the ordinary sharp or flat and the digit written above it. */
+export interface FolkSign {
+  glyph: 'accidentalSharp' | 'accidentalFlat';
+  digit: number;
+}
+
+/** The number of komas of an alteration when the folk set has a sign for it, else undefined (whole, semitone, other). */
+export function folkKomaFor(alter: number): number | undefined {
+  return FOLK_KOMA_COUNTS.find((count) => sameAlter(alter, komaToAlter(count)));
+}
+
+/** The folk sign (ordinary sharp or flat with a digit) of an alteration, or undefined when it has none. */
+export function folkSignFor(alter: number): FolkSign | undefined {
+  const count = folkKomaFor(alter);
+  if (count === undefined) return undefined;
+  return { glyph: count > 0 ? 'accidentalSharp' : 'accidentalFlat', digit: Math.abs(count) };
+}
+
+/** Every alteration that has a sign in a sign set (the Western ones and the koma ones), lowest first: the steps of the koma keys. */
+export function alterLadderFor(set: SignSet): readonly number[] {
+  return [-2, -1, 0, 1, 2, ...komaCountsFor(set).map(komaToAlter)].sort((a, b) => a - b);
+}
 
 /** The next sign above (direction 1) or below (direction -1) an alteration; at the end of the ladder it stays. */
-export function stepAlter(alter: number, direction: 1 | -1): number {
-  const candidates = direction > 0 ? ALTER_LADDER.filter((a) => a > alter && !sameAlter(a, alter)) : ALTER_LADDER.filter((a) => a < alter && !sameAlter(a, alter)).reverse();
+export function stepAlter(alter: number, direction: 1 | -1, set: SignSet = 'aeu'): number {
+  const ladder = alterLadderFor(set);
+  const candidates = direction > 0 ? ladder.filter((a) => a > alter && !sameAlter(a, alter)) : ladder.filter((a) => a < alter && !sameAlter(a, alter)).reverse();
   return candidates[0] ?? alter;
 }
 

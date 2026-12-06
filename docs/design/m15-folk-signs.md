@@ -31,17 +31,18 @@ AEU table already checked in M15-1.
    Chosen in the Score Information dialog next to the AEU tuning box, only when the Turkish tools are on.
    Labels: "Sanat müziği (AEU)" / "Halk müziği".
 3. **Drawing (folk set).** A note whose alter is a koma value is drawn as the ordinary sharp or flat glyph with a
-   small digit above it (digit = number of komas, 1–8). An alter of exactly ±1 or ±2 semitones stays the ordinary
+   small digit above it (digit = number of komas, 1–7). An alter of exactly ±1 or ±2 semitones stays the ordinary
    sign with no digit. The AEU glyphs (Bravura U+E440 family) are not used in a folk-set score. In an art-music
    score nothing changes.
-4. **Digits 1–8; 9 is not offered.** 9 komas is a whole tone = the double sharp/flat, which already exists.
+4. **Digits 1–7.** The owner checked real folk scores (06.12.2026): 8 and 9 are not used. 9 komas is a whole tone = the
+   double sharp/flat, which already exists. (The note first said 1–8.)
 5. **Plain sharp/flat stay as they are.** The existing "AEU tuning" setting decides how they sound (1 semitone, or
    4 / 5 komas). This note does not change it. The ±4 and ±5 koma values are drawn with a digit (the
    İlerici form), which is lossless; the plain-sign form of the source would be ambiguous in our model.
 6. **Key signature.** A key may hold numbered signs (the `B♭` with 2 in the TRT pages). `keyAlters` already stores
    any value; the key signature drawing and the key dialog get the folk digits. The makam key list (Rast, ...)
    is shown for the art-music set only.
-7. **Entry.** In a folk-set score the koma buttons of the toolbar show `♭1 ♭2 ♭3 ♯1 ♯2 ♯3 …` instead of the AEU
+7. **Entry.** In a folk-set score the koma buttons of the toolbar show `♭1 … ♭7 ♯1 … ♯7` instead of the AEU
    signs. The same operations (`set`, `step`) are used; only the table changes.
 8. **MusicXML.** Export is unchanged (`<alter>` decimal). The set is written as a `<miscellaneous-field
    name="milasi-sign-set">` like the tuning. On import the koma matching must also know 2, 3, 6 and 7 komas;
@@ -50,7 +51,7 @@ AEU table already checked in M15-1.
 
 ## Plan (small steps, each closed by the owner's CI + eye check)
 
-- **M15-7a** Koma table: add the folk table (counts 1–8 both ways); `komaCountFor(alter)`, `isFolkSignable`. Validation
+- **M15-7a** (built, tests FS1–FS5, B769–B773) Koma table: the folk table (counts 1–7 both ways); `komaCountFor(alter)`, `isFolkSignable`. Validation
   accepts them. Unit tests.
 - **M15-7b** Drawing: digit above the sharp/flat (note accidentals, grace notes, key signature). Layout tests.
 - **M15-7c** Setting `meta.signSet`, Score Information checkbox/choice, koma toolbar for the folk set, makam list
@@ -59,7 +60,13 @@ AEU table already checked in M15-1.
 - **M15-7e** Howto and KNOWN_ISSUES; original CC0 example (our own 4-bar tune with `F♯³` and key `B♭²`; no TRT score
   is used as a fixture).
 
-## Open points for the owner (do not block 7a)
+## Answers of the owner (06.12.2026)
+
+- 8 and 9 are not used in folk scores (no example found): digits are 1–7.
+- ±4 and ±5 komas are drawn with the digit always (proposal accepted).
+- Still open: is the sharp with a digit (`F♯³`) the standard form? The two TRT pages checked later (Uca Dağların Başında, Dost Dost Diye) show the key `B♭²` and plain sharps only.
+
+## Open points (original list)
 
 1. The sharp with a digit (`F♯³`) comes from the TRT pages, not from the Atalay text. Confirm it is the standard form.
 2. Is a digit-8 or digit-9 sign ever used in folk scores? (We offer 1–8 and use the double sign for 9.)
