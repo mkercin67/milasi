@@ -87,3 +87,5 @@ Evidence: the owner's test file "Ağlama değmez hayat" (Rast makam, usul Nim-So
 - **MusicXML:** a non-standard `<key>` (with `key-step`, `key-alter`) is read into `keyAlters` and written back; a `key-alter` of -0.5 or +0.5 (the quarter-tone signs of MuseScore) is read as -1 or +1 koma and the import report says so ("koma-yorumu"), because in Turkish files that is what the sign stands for; elsewhere in the file (notes, `<accidental>quarter-flat`) the same reading applies. The export writes 1 koma as -0.5 (so MuseScore reads it) for B-like single-koma signs and the exact fraction otherwise.
 - **Makam list:** in the key-signature dialog, starting with Rast (G: B koma flat, F bakiye sharp). Further makams only from a source named in the note and checked by the owner.
 - **Open:** whether the plain F sharp of such a file should sound as the bakiye sharp (4 komas) needs the score-level "AEU tuning" flag of Decision 6; this step does not add it.
+
+**M15-7 (folk music sign set) CLOSED** (7a-7e, CI #233-#237). Details: `docs/design/m15-folk-signs.md`.

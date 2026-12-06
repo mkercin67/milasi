@@ -71,3 +71,7 @@ AEU table already checked in M15-1.
 2. Is a digit-8 or digit-9 sign ever used in folk scores? (We offer 1–8 and use the double sign for 9.)
 3. Should the drawing of ±4 and ±5 be plain signs (as the Atalay text says) when the AEU tuning box is ticked?
    Proposed default: digit form always (lossless).
+
+## Closure
+
+M15-7 is CLOSED (7a-7e built, CI #233-#237 green). Owner decision: the sharp with a digit (F sharp 3) was seen in a real score; one sighting is enough to show that the form is in use, so the first open question is closed and needs no further evidence.
