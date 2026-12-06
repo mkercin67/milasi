@@ -142,6 +142,10 @@ export function planEnter(
   const dots = spec.dots ?? 0;
   const tuplet = spec.tuplet;
   const unitTicks = durationTicks(spec.baseType, dots, tuplet);
+  // A ratio whose slot does not fall on the tick grid (7:4, 9:8 ...) is refused: the bar would not add up (M21).
+  if (tuplet && (durationTicks(spec.baseType, dots) * tuplet.normal) % tuplet.actual !== 0) {
+    return { ok: false, reason: 'tuplet' };
+  }
 
   const part = score.parts.find((p) =>
     p.staves.some((s) => s.id === cursor.staffId)

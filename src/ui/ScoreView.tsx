@@ -24,6 +24,7 @@ import {
   layoutHairpins,
   layoutGraceSlurs,
   layoutTuplets,
+  layoutTupletBrackets,
 } from '../layout/notations';
 import { getGlyphPath, UNITS_PER_EM } from '../render/glyphPaths.generated';
 import { SystemView } from './SystemView';
@@ -191,6 +192,7 @@ export const ScoreView: React.FC<ScoreViewProps> = ({
     return [
       ...layoutSlurs(score, layout, noteheadIndex, articulationItems),
       ...layoutHairpins(score, layout, noteheadIndex),
+      ...layoutTupletBrackets(score, layout, noteheadIndex),
       ...layoutGraceSlurs(score, layout, noteheadIndex),
     ];
   }, [score, layout, noteheadIndex, articulationItems]);

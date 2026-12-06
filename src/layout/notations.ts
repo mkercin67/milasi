@@ -461,26 +461,34 @@ const TUPLET_NUMBER_WIDTH = 1.2;
 const TUPLET_NUMBER_HEIGHT = 1.5;
 const TUPLET_GAP = 0.6;
 
+/** Thickness and shape of a tuplet bracket (M21). */
+const TUPLET_BRACKET_THICKNESS = 0.12;
+const TUPLET_BRACKET_HOOK = 0.8;
+const TUPLET_BRACKET_GAP = 0.9;
+const TUPLET_NUMBER_PAD = 0.35;
+
+interface TupletGroup {
+  firstId: string;
+  actual: number;
+  infos: NoteheadInfo[];
+  above: boolean;
+  /** True when the group needs a bracket: it holds a rest or a note that carries no beam (quarter or longer). */
+  bracket: boolean;
+}
+
 /**
- * Computes the number of each tuplet group (M7c-2b): the "3" of a triplet, centred over the group on the
- * stem side (above stems that point up, below stems that point down). A group is `actual` consecutive events
- * with the same ratio and value; the groups are complete by construction (see `planEnter`).
- * v1 draws the number only; a bracket for unbeamed groups is a documented gap.
+ * Finds the tuplet groups of the score (M7c-2b, M21): `actual` consecutive events with the same ratio and value; the
+ * groups are complete by construction (see `planEnter`). A group that is not fully beamed gets a bracket (M21).
  */
-export function layoutTuplets(
-  score: Score,
-  layout: LayoutResult,
-  noteheadIndex?: Map<string, NoteheadInfo>
-): LayoutItem[] {
-  const items: LayoutItem[] = [];
-  const index = noteheadIndex ?? buildNoteheadIndex(layout);
+function collectTupletGroups(score: Score, index: Map<string, NoteheadInfo>): TupletGroup[] {
+  const groups: TupletGroup[] = [];
   for (const part of score.parts) {
     for (const staff of part.staves) {
       for (const mDef of score.measures) {
         const sm = staff.measures[mDef.id];
         if (!sm) continue;
         for (const v of sm.voices) {
-          let run: Array<{ id: string; kind: string }> = [];
+          let run: Array<{ id: string; kind: string; baseType: string }> = [];
           let runKey = '';
           let runActual = 0;
           const flush = () => {
@@ -490,26 +498,10 @@ export function layoutTuplets(
           const emit = () => {
             const infos = run.map((r) => index.get(r.id));
             if (infos.some((i) => !i)) return;
-            const first = infos[0]!;
-            const last = infos[infos.length - 1]!;
             const firstNote = run.findIndex((r) => r.kind === 'note');
             const dir = firstNote >= 0 ? infos[firstNote]!.stemDirection : 'up';
-            const above = dir === 'up';
-            const centre = (first.x + last.rightX) / 2;
-            const top = Math.min(...infos.map((i) => i!.topY));
-            const bottom = Math.max(...infos.map((i) => i!.bottomY));
-            const y = above ? top - TUPLET_GAP : bottom + TUPLET_GAP + TUPLET_NUMBER_HEIGHT;
-            const glyph = `tuplet${runActual}`;
-            items.push({
-              id: `${run[0].id}-tuplet`,
-              eventId: run[0].id,
-              systemIndex: first.systemIndex,
-              kind: 'glyph',
-              glyph,
-              type: 'tuplet',
-              x: Number((centre - TUPLET_NUMBER_WIDTH / 2).toFixed(2)),
-              y: Number(y.toFixed(2)),
-            });
+            const beamed = run.every((r) => r.kind === 'note' && (r.baseType === 'eighth' || r.baseType === '16th' || r.baseType === '32nd'));
+            groups.push({ firstId: run[0].id, actual: runActual, infos: infos as NoteheadInfo[], above: dir === 'up', bracket: !beamed });
           };
           for (const ev of v.events) {
             const tp = ev.tuplet;
@@ -523,7 +515,7 @@ export function layoutTuplets(
               runKey = key;
               runActual = tp.actual;
             }
-            run.push({ id: ev.id, kind: ev.kind });
+            run.push({ id: ev.id, kind: ev.kind, baseType: ev.baseType });
             if (run.length === runActual) {
               emit();
               flush();
@@ -533,7 +525,91 @@ export function layoutTuplets(
       }
     }
   }
-  return items;
+  return groups;
+}
+
+/** y of the bracket line of a group: above the highest or below the lowest part of the events. */
+function tupletBracketY(g: TupletGroup): number {
+  const top = Math.min(...g.infos.map((i) => i.topY));
+  const bottom = Math.max(...g.infos.map((i) => i.bottomY));
+  return g.above ? top - TUPLET_BRACKET_GAP : bottom + TUPLET_BRACKET_GAP;
+}
+
+/**
+ * Computes the number of each tuplet group (M7c-2b): the "3" of a triplet, centred over the group on the
+ * stem side (above stems that point up, below stems that point down). A beamed group has the number alone, a group
+ * with rests or unbeamed notes has the number in the gap of a bracket (M21, `layoutTupletBrackets`).
+ */
+export function layoutTuplets(
+  score: Score,
+  layout: LayoutResult,
+  noteheadIndex?: Map<string, NoteheadInfo>
+): LayoutItem[] {
+  const index = noteheadIndex ?? buildNoteheadIndex(layout);
+  return collectTupletGroups(score, index).map((g) => {
+    const first = g.infos[0];
+    const last = g.infos[g.infos.length - 1];
+    const centre = (first.x + last.rightX) / 2;
+    let y: number;
+    if (g.bracket) {
+      // the number sits in the middle of the bracket line
+      y = tupletBracketY(g) + TUPLET_NUMBER_HEIGHT / 2;
+    } else {
+      const top = Math.min(...g.infos.map((i) => i.topY));
+      const bottom = Math.max(...g.infos.map((i) => i.bottomY));
+      y = g.above ? top - TUPLET_GAP : bottom + TUPLET_GAP + TUPLET_NUMBER_HEIGHT;
+    }
+    return {
+      id: `${g.firstId}-tuplet`,
+      eventId: g.firstId,
+      systemIndex: first.systemIndex,
+      kind: 'glyph' as const,
+      glyph: `tuplet${g.actual}`,
+      type: 'tuplet',
+      x: Number((centre - TUPLET_NUMBER_WIDTH / 2).toFixed(2)),
+      y: Number(y.toFixed(2)),
+    };
+  });
+}
+
+/** A filled rectangle as a path piece (staff spaces). */
+const rectPath = (x1: number, y1: number, x2: number, y2: number): string =>
+  `M${x1.toFixed(2)} ${y1.toFixed(2)}H${x2.toFixed(2)}V${y2.toFixed(2)}H${x1.toFixed(2)}Z`;
+
+/**
+ * Brackets of the tuplet groups that are not fully beamed (M21): a line over (or under) the group with a hook at each
+ * end that points toward the notes and a gap in the middle for the number. Returned in the slur item shape so the
+ * overlay that draws slurs and hairpins draws them too.
+ */
+export function layoutTupletBrackets(
+  score: Score,
+  layout: LayoutResult,
+  noteheadIndex?: Map<string, NoteheadInfo>
+): SlurLayoutItem[] {
+  const index = noteheadIndex ?? buildNoteheadIndex(layout);
+  const out: SlurLayoutItem[] = [];
+  for (const g of collectTupletGroups(score, index)) {
+    if (!g.bracket) continue;
+    const first = g.infos[0];
+    const last = g.infos[g.infos.length - 1];
+    const x1 = first.x - 0.1;
+    const x2 = last.rightX + 0.1;
+    const centre = (first.x + last.rightX) / 2;
+    const half = TUPLET_NUMBER_WIDTH / 2 + TUPLET_NUMBER_PAD;
+    const y = tupletBracketY(g);
+    const t = TUPLET_BRACKET_THICKNESS;
+    const hookEnd = g.above ? y + TUPLET_BRACKET_HOOK : y - TUPLET_BRACKET_HOOK;
+    const lo = Math.min(y, hookEnd);
+    const hi = Math.max(y, hookEnd) + t;
+    const parts = [
+      rectPath(x1, y - t / 2, Math.max(x1 + t, centre - half), y + t / 2),
+      rectPath(Math.min(x2 - t, centre + half), y - t / 2, x2, y + t / 2),
+      rectPath(x1, lo - (g.above ? t / 2 : 0), x1 + t, hi - (g.above ? t / 2 : t)),
+      rectPath(x2 - t, lo - (g.above ? t / 2 : 0), x2, hi - (g.above ? t / 2 : t)),
+    ];
+    out.push({ id: `tuplet-bracket-${g.firstId}`, slurId: g.firstId, systemIndex: first.systemIndex, d: parts.join('') });
+  }
+  return out;
 }
 
 /**

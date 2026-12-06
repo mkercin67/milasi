@@ -130,6 +130,7 @@
   "palette.duration.whole": "Birlik (7)",
   "palette.dot": "Nokta (.)",
   "palette.triplet": "Üçlü: sonraki giriş iki notanın süresine üç nota yazar (Q)",
+  "palette.tupletRatio": "Üçlü oranı: kaç nota kaç notanın süresine yazılır (2:3 ikili, 3:2 üçlü, 4:3, 5:4, 6:4); 7 ve 9 tik ızgarasına tam bölünmediği için yoktur",
   "palette.rest": "Es (0)",
   "dialog.newScore.title": "Yeni Eser",
   "dialog.newScore.clef": "Anahtar",

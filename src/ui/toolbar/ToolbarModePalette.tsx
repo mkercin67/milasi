@@ -13,6 +13,8 @@ export interface ToolbarModePaletteProps {
   onToggleDot: () => void;
   activeTriplet?: boolean;
   onToggleTriplet?: () => void;
+  tupletRatio?: { actual: number; normal: number };
+  onChangeTupletRatio?: (ratio: { actual: number; normal: number }) => void;
   isRestSelected: boolean;
   onToggleRest: () => void;
   handleButtonClick: (cb: () => void) => (e: React.MouseEvent<HTMLButtonElement>) => void;
@@ -43,6 +45,8 @@ export const ToolbarModePalette: React.FC<ToolbarModePaletteProps> = ({
   onToggleDot,
   activeTriplet = false,
   onToggleTriplet,
+  tupletRatio,
+  onChangeTupletRatio,
   isRestSelected,
   onToggleRest,
   handleButtonClick,
@@ -191,8 +195,27 @@ export const ToolbarModePalette: React.FC<ToolbarModePaletteProps> = ({
               fontWeight: 700,
             }}
           >
-            3
+            {tupletRatio?.actual ?? 3}
           </button>
+        )}
+        {/* Tuplet ratio (M21): how many notes in the time of how many */}
+        {onToggleTriplet && onChangeTupletRatio && (
+          <select
+            data-testid="select-tuplet-ratio"
+            value={`${tupletRatio?.actual ?? 3}:${tupletRatio?.normal ?? 2}`}
+            onChange={(e) => {
+              const [actual, normal] = e.target.value.split(':').map(Number);
+              onChangeTupletRatio({ actual, normal });
+            }}
+            title={t('palette.tupletRatio')}
+            style={{ height: '30px', fontSize: '0.8rem' }}
+          >
+            {['2:3', '3:2', '4:3', '5:4', '6:4'].map((r) => (
+              <option key={r} value={r}>
+                {r}
+              </option>
+            ))}
+          </select>
         )}
 
         {/* Rest toggle button */}

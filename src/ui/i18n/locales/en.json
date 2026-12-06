@@ -130,6 +130,7 @@
   "palette.duration.whole": "Whole (7)",
   "palette.dot": "Augmentation dot (.)",
   "palette.triplet": "Triplet: the next entry makes three notes in the time of two (Q)",
+  "palette.tupletRatio": "Tuplet ratio: notes played in the time of how many (2:3 duplet, 3:2 triplet, 4:3, 5:4, 6:4); 7 and 9 are not available because they do not divide the tick grid",
   "palette.rest": "Rest (0)",
   "dialog.newScore.title": "New Score",
   "dialog.newScore.clef": "Clef",

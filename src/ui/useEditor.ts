@@ -226,6 +226,8 @@ export function useEditor(initialScore?: Score) {
     toggleDot: inputHook.toggleDot,
     activeTriplet: inputHook.activeTriplet,
     toggleTriplet: inputHook.toggleTriplet,
+    tupletRatio: inputHook.tupletRatio,
+    setTupletRatio: inputHook.setTupletRatio,
     isRestSelected: inputHook.isRestSelected,
     setIsRestSelected: inputHook.setIsRestSelected,
     toggleRestSelected: inputHook.toggleRestSelected,

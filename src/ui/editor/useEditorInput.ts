@@ -34,6 +34,7 @@ import { findStaff, firstStaff } from '../../core/staffLookup';
 
 /** Triplet entry: three notes in the time of two (M7c-2b). */
 const TRIPLET = { actual: 3, normal: 2 } as const;
+export type TupletRatio = { actual: number; normal: number };
 
 export interface UseEditorInputParams {
   score: Score;
@@ -57,7 +58,8 @@ export function useEditorInput({
   const [activeDots, setActiveDots] = useState<number>(0);
   const [isRestSelected, setIsRestSelected] = useState<boolean>(false);
   const [activeTriplet, setActiveTriplet] = useState<boolean>(false);
-  const activeTuplet = activeTriplet ? TRIPLET : undefined;
+  const [tupletRatio, setTupletRatio] = useState<TupletRatio>(TRIPLET);
+  const activeTuplet = activeTriplet ? tupletRatio : undefined;
 
   const [cursor, setCursor] = useState<ScoreCursor | null>(initialCursor);
   const cursorRef = useRef<ScoreCursor | null>(cursor);
@@ -478,6 +480,8 @@ export function useEditorInput({
     toggleDot,
     activeTriplet,
     toggleTriplet,
+    tupletRatio,
+    setTupletRatio,
     isRestSelected,
     setIsRestSelected,
     toggleRestSelected,

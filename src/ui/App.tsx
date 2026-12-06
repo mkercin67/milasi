@@ -106,6 +106,8 @@ const EditorShell: React.FC = () => {
     toggleDot,
     activeTriplet,
     toggleTriplet,
+    tupletRatio,
+    setTupletRatio,
     isRestSelected,
     setIsRestSelected,
     toggleRestSelected,
@@ -549,6 +551,8 @@ const EditorShell: React.FC = () => {
         onToggleDot={toggleDot}
         activeTriplet={activeTriplet}
         onToggleTriplet={toggleTriplet}
+        tupletRatio={tupletRatio}
+        onChangeTupletRatio={setTupletRatio}
         isRestSelected={isRestSelected}
         onToggleRest={toggleRestSelected}
         isPlaying={isPlaying}

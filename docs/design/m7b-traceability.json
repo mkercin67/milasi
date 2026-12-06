@@ -6662,5 +6662,53 @@
     "testFile": "tests/layout/m20_ottava.test.ts",
     "testName": "OT8: the line survives JSON and validates; a line with a missing end event is an error",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B834",
+    "description": "M21a tuplet bracket and ratios: a fully beamed group of notes has the number alone, no bracket",
+    "codeLocation": "src/layout/notations.ts",
+    "testFile": "tests/layout/m21_tuplet_bracket.test.ts",
+    "testName": "TB1: a fully beamed group of notes has the number alone, no bracket",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B835",
+    "description": "M21a tuplet bracket and ratios: a group with rests gets a bracket and the number moves into its gap",
+    "codeLocation": "src/layout/notations.ts",
+    "testFile": "tests/layout/m21_tuplet_bracket.test.ts",
+    "testName": "TB2: a group with rests gets a bracket and the number moves into its gap",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B836",
+    "description": "M21a tuplet bracket and ratios: a quarter-note triplet is bracketed, below the notes when the stems point down",
+    "codeLocation": "src/layout/notations.ts",
+    "testFile": "tests/layout/m21_tuplet_bracket.test.ts",
+    "testName": "TB3: a quarter-note triplet is bracketed, below the notes when the stems point down",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B837",
+    "description": "M21a tuplet bracket and ratios: a score with no tuplets draws no brackets",
+    "codeLocation": "src/layout/notations.ts",
+    "testFile": "tests/layout/m21_tuplet_bracket.test.ts",
+    "testName": "TB4: a score with no tuplets draws no brackets",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B838",
+    "description": "M21a tuplet bracket and ratios: 5:4, 6:4, 4:3 and 2:3 groups fill their time exactly and validate",
+    "codeLocation": "src/layout/notations.ts",
+    "testFile": "tests/layout/m21_tuplet_bracket.test.ts",
+    "testName": "TB5: 5:4, 6:4, 4:3 and 2:3 groups fill their time exactly and validate",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B839",
+    "description": "M21a tuplet bracket and ratios: a ratio that does not fall on the tick grid (7:4) is refused",
+    "codeLocation": "src/layout/notations.ts",
+    "testFile": "tests/layout/m21_tuplet_bracket.test.ts",
+    "testName": "TB6: a ratio that does not fall on the tick grid (7:4) is refused",
+    "status": "DONE"
   }
 ]

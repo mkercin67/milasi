@@ -55,6 +55,8 @@ export interface ToolbarProps {
   onToggleDot: () => void;
   activeTriplet?: boolean;
   onToggleTriplet?: () => void;
+  tupletRatio?: { actual: number; normal: number };
+  onChangeTupletRatio?: (ratio: { actual: number; normal: number }) => void;
   isRestSelected: boolean;
   onToggleRest: () => void;
   // Multi-voice selector (M7a-4)
@@ -176,6 +178,8 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   onToggleDot,
   activeTriplet = false,
   onToggleTriplet,
+  tupletRatio,
+  onChangeTupletRatio,
   isRestSelected,
   onToggleRest,
   activeVoiceIndex = 1,
@@ -365,6 +369,8 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           onToggleDot={onToggleDot}
           activeTriplet={activeTriplet}
           onToggleTriplet={onToggleTriplet}
+          tupletRatio={tupletRatio}
+          onChangeTupletRatio={onChangeTupletRatio}
           isRestSelected={isRestSelected}
           onToggleRest={onToggleRest}
           handleButtonClick={handleButtonClick}
