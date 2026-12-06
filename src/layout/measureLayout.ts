@@ -818,7 +818,7 @@ export function layoutSingleMeasure(
     ? `${prevMDef.keySig}${keyAltersKey(prevMDef)}_${prevMDef.timeSig.num}/${prevMDef.timeSig.den}${effectiveTimeSigDisplay(prevMDef)}`
     : 'none';
   const barlineType = mDef.endBarline ?? (isLastMeasure ? 'final' : 'single');
-  const cacheKey = `${mDef.id}_${mDef.keySig}${keyAltersKey(mDef)}_${mDef.timeSig.num}/${mDef.timeSig.den}${effectiveTimeSigDisplay(mDef)}_${clef.sign}${clef.line}${clef.octaveShift ?? ''}_${isFirstMeasure}_${isLastMeasure}_${prevKey}_${mDef.actualTicks ?? 'full'}_${barlineType}_${mDef.repeatStart ? 'rs' : ''}_${mDef.repeatEnd ? 're' : ''}_${mDef.volta?.number ?? 'none'}_${eventsHash}${alignment ? `_al${alignmentKey(alignment)}` : ''}${idScope ? `_sc${idScope}` : ''}${beamGrouping === 'beat' ? '' : `_bg${beamGrouping}`}${noteLabels ? `_nl${noteLabels}` : ''}${clefInfoKey(clefInfo)}${signSet === 'folk' ? '_ssfolk' : ''}${komaReminder ? '_kr' : ''}`;
+  const cacheKey = `${mDef.id}_${mDef.keySig}${keyAltersKey(mDef)}_${mDef.timeSig.num}/${mDef.timeSig.den}${effectiveTimeSigDisplay(mDef)}_${clef.sign}${clef.line}${clef.octaveShift ?? ''}_${isFirstMeasure}_${isLastMeasure}_${prevKey}_${mDef.actualTicks ?? 'full'}_${barlineType}_${mDef.repeatStart ? 'rs' : ''}_${mDef.repeatEnd ? 're' : ''}_${mDef.volta?.number ?? 'none'}_${eventsHash}${alignment ? `_al${alignmentKey(alignment)}` : ''}${idScope ? `_sc${idScope}` : ''}${beamGrouping === 'beat' ? '' : `_bg${beamGrouping}`}${noteLabels ? `_nl${noteLabels}` : ''}${clefInfoKey(clefInfo)}${signSet === 'folk' ? '_ssfolk' : ''}${komaReminder ? '_kr' : ''}${mDef.multiRestCount !== undefined ? `_mr${mDef.multiRestCount}` : ''}`;
 
   if (staffMeasure) {
     const existing = measureChunkCache.get(staffMeasure);
@@ -996,7 +996,9 @@ export function layoutSingleMeasure(
         : '';
     const estNameWidth = nameText ? labelWidth(nameText) : 0;
     const eventWidth = isWholeMeasureRest
-      ? 8.0
+      ? mDef.multiRestCount !== undefined
+        ? 14.0
+        : 8.0
       : Math.max(
           columnSpacing(durationFactor),
           estLyricWidth > 0 ? estLyricWidth + 1.8 : 0,
@@ -1066,16 +1068,39 @@ export function layoutSingleMeasure(
         }
       }
 
-      measureItems.push({
-        item: {
-          id: ev.id,
-          eventId: ev.id,
-          kind: 'glyph',
-          glyph: restGlyph,
-          x: eventCenterX,
-          y: restY,
-        },
-      });
+      if (isWholeMeasureRest && mDef.multiRestCount !== undefined) {
+        // Multi-measure rest (M19): a thick bar on the middle line with a serif at each end and the number above the staff.
+        const half = 5.0;
+        measureItems.push({ item: { id: ev.id, eventId: ev.id, kind: 'line', x: eventCenterX - half, y: 2, x2: eventCenterX + half, y2: 2, thickness: 0.5 } });
+        for (const [k, sx] of [['l', eventCenterX - half], ['r', eventCenterX + half]] as const) {
+          measureItems.push({ item: { id: `${ev.id}-mmr-${k}`, eventId: ev.id, kind: 'line', x: sx, y: 1, x2: sx, y2: 3, thickness: 0.16 } });
+        }
+        measureItems.push({
+          item: {
+            id: `${ev.id}-mmr-count`,
+            eventId: ev.id,
+            kind: 'text',
+            text: String(mDef.multiRestCount),
+            x: eventCenterX,
+            y: -0.7,
+            textAnchor: 'middle',
+            fontSize: 2.0,
+            fontWeight: 'bold',
+            fontFamily: '"Times New Roman", Times, "Liberation Serif", serif',
+          },
+        });
+      } else {
+        measureItems.push({
+          item: {
+            id: ev.id,
+            eventId: ev.id,
+            kind: 'glyph',
+            glyph: restGlyph,
+            x: eventCenterX,
+            y: restY,
+          },
+        });
+      }
 
       if (ev.dots > 0) {
         for (let d = 0; d < ev.dots; d++) {

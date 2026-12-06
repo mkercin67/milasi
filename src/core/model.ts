@@ -49,6 +49,8 @@ export interface Score {
     beamGrouping?: BeamGroupingMode;
     /** Show a derived note-name line (Do Re Mi or C D E) under each note. Absent = off. */
     showNoteNames?: boolean;
+    /** Draw a run of empty measures as one multi-measure rest (M19). Absent = off. Drawing only. */
+    multiMeasureRests?: true;
   };
 }
 
@@ -109,6 +111,8 @@ export interface MeasureDef {
   repeatStart?: boolean;
   repeatEnd?: boolean;
   volta?: VoltaDef;
+  /** Layout only, never saved: this measure stands for that many empty measures drawn as one multi-measure rest (M19). */
+  multiRestCount?: number;
   /** A new system must start with this measure (M7d). A break only ever shortens a system. */
   systemBreakBefore?: boolean;
   /** A new page must start with this measure (M7d). Only the paged view and print use it. */

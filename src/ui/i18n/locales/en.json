@@ -560,6 +560,8 @@
   "koma.sign.-8": "Büyük mücenneb flat (8 komas)",
   "dialog.scoreInfo.komaReminder": "Repeat the koma sign on later notes of the same pitch in a bar",
   "dialog.scoreInfo.komaReminderHint": "Off: the sign is drawn only on the first note, as in Western notation. On: every later note of that pitch in the bar gets the sign again (drawing only, sounds do not change).",
+  "dialog.scoreInfo.multiRests": "Combine runs of empty measures into one multi-measure rest",
+  "dialog.scoreInfo.multiRestsHint": "Off by default. On: two or more empty measures in a row (all staves empty, same time and key signature, no repeat, tempo or rehearsal mark) are drawn as one bar with the number of measures above. Drawing only: the measures are still there; turn it off to enter notes in them.",
   "dialog.scoreInfo.signSet": "Koma signs",
   "dialog.scoreInfo.signSet.aeu": "Art music (AEU signs)",
   "dialog.scoreInfo.signSet.folk": "Folk music (numbered signs)",

@@ -54,6 +54,22 @@ export function setScoreTuning(tuning: 'aeu' | undefined): Command {
   };
 }
 
+/** Turns the multi-measure rest view on or off (M19): runs of empty measures are drawn as one. Drawing only. */
+export function setMultiMeasureRests(on: boolean): Command {
+  return {
+    name: 'setMultiMeasureRests',
+    apply(score: Score): Score {
+      return produce(score, (draft) => {
+        if (on) draft.layoutSettings = { ...(draft.layoutSettings ?? {}), multiMeasureRests: true };
+        else if (draft.layoutSettings) {
+          delete draft.layoutSettings.multiMeasureRests;
+          if (Object.keys(draft.layoutSettings).length === 0) delete draft.layoutSettings;
+        }
+      });
+    },
+  };
+}
+
 /**
  * Turns the koma reminder on or off (M17): when on, a koma sign is drawn again on every later note of the same pitch in
  * a bar, not only on the first. Drawing only; sounds and file notes do not change.

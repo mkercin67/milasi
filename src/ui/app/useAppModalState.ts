@@ -14,6 +14,7 @@ import {
   setRepeatStart,
   setScoreMetadata,
   setKomaReminder,
+  setMultiMeasureRests,
   setScoreSignSet,
   setScoreTuning,
   setSystemBreak,
@@ -60,6 +61,8 @@ export function useAppModalState({
   const [scoreSignSetFolkInput, setScoreSignSetFolkInput] = useState<boolean>(score.meta.signSet === 'folk');
   /** The koma reminder choice of the score information dialog (M17). */
   const [scoreKomaReminderInput, setScoreKomaReminderInput] = useState<boolean>(score.meta.komaReminder === true);
+  /** The multi-measure rest choice of the score information dialog (M19). */
+  const [scoreMultiRestsInput, setScoreMultiRestsInput] = useState<boolean>(score.layoutSettings?.multiMeasureRests === true);
   const [scoreBeamGroupingInput, setScoreBeamGroupingInput] = useState<BeamGroupingMode>(
     score.layoutSettings?.beamGrouping ?? 'beat'
   );
@@ -132,6 +135,9 @@ export function useAppModalState({
     if (scoreKomaReminderInput !== (score.meta.komaReminder === true)) {
       executeCommand(setKomaReminder(scoreKomaReminderInput));
     }
+    if (scoreMultiRestsInput !== (score.layoutSettings?.multiMeasureRests === true)) {
+      executeCommand(setMultiMeasureRests(scoreMultiRestsInput));
+    }
     setIsScoreInfoOpen(false);
   }, [
     executeCommand,
@@ -141,6 +147,8 @@ export function useAppModalState({
     scoreSignSetFolkInput,
     scoreKomaReminderInput,
     score.meta.komaReminder,
+    scoreMultiRestsInput,
+    score.layoutSettings?.multiMeasureRests,
     score.layoutSettings?.beamGrouping,
     scoreTitleInput,
     scoreSubtitleInput,
@@ -158,8 +166,10 @@ export function useAppModalState({
     setScoreTuningInput(score.meta.tuning === 'aeu');
     setScoreSignSetFolkInput(score.meta.signSet === 'folk');
     setScoreKomaReminderInput(score.meta.komaReminder === true);
+    setScoreMultiRestsInput(score.layoutSettings?.multiMeasureRests === true);
     setIsScoreInfoOpen(true);
   }, [
+    score.layoutSettings?.multiMeasureRests,
     score.meta.komaReminder,
     score.meta.tuning,
     score.meta.signSet,
@@ -389,6 +399,8 @@ export function useAppModalState({
     setScoreSignSetFolkInput,
     scoreKomaReminderInput,
     setScoreKomaReminderInput,
+    scoreMultiRestsInput,
+    setScoreMultiRestsInput,
     isPartsModalOpen,
     setIsPartsModalOpen,
     isClefModalOpen,

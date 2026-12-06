@@ -158,6 +158,14 @@ export function validateScore(score: Score): ValidationProblem[] {
     }
   }
 
+  const multiRests = score.layoutSettings?.multiMeasureRests;
+  if (multiRests !== undefined && multiRests !== true) {
+    problems.push({
+      code: 'invalid-multi-measure-rests',
+      message: `Unsupported multiMeasureRests: ${String(multiRests)} (expected true or absent)`,
+      severity: 'error',
+    });
+  }
   const showNoteNames = score.layoutSettings?.showNoteNames;
   if (showNoteNames !== undefined && typeof showNoteNames !== 'boolean') {
     problems.push({

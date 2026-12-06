@@ -560,6 +560,8 @@
   "koma.sign.-8": "Büyük mücenneb bemol (8 koma)",
   "dialog.scoreInfo.komaReminder": "Koma işaretini aynı perdedeki sonraki notalarda da yaz",
   "dialog.scoreInfo.komaReminderHint": "Kapalı: işaret yalnızca ölçüdeki ilk notaya yazılır (Batı notasyonu gibi). Açık: ölçüde aynı perdedeki sonraki notalara da işaret yazılır (yalnızca çizim, ses değişmez).",
+  "dialog.scoreInfo.multiRests": "Boş ölçü dizilerini tek çok ölçülük susta birleştir",
+  "dialog.scoreInfo.multiRestsHint": "Varsayılan kapalı. Açık: art arda iki ya da daha fazla boş ölçü (bütün porteler boş, aynı ölçü ve donanım, tekrar, tempo ya da prova işareti yok) üstünde ölçü sayısı olan tek çubuk olarak çizilir. Yalnızca çizim: ölçüler yerinde durur; nota girmek için ayarı kapatın.",
   "dialog.scoreInfo.signSet": "Koma işaretleri",
   "dialog.scoreInfo.signSet.aeu": "Sanat müziği (AEU işaretleri)",
   "dialog.scoreInfo.signSet.folk": "Halk müziği (rakamlı işaretler)",

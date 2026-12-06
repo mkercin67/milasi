@@ -53,6 +53,8 @@ export interface AppModalsProps {
   setScoreSignSetFolkInput: (val: boolean) => void;
   scoreKomaReminderInput: boolean;
   setScoreKomaReminderInput: (val: boolean) => void;
+  scoreMultiRestsInput: boolean;
+  setScoreMultiRestsInput: (val: boolean) => void;
   scoreBeamGroupingInput: BeamGroupingMode;
   setScoreBeamGroupingInput: (val: BeamGroupingMode) => void;
   handleSaveScoreInfo: () => void;
@@ -172,6 +174,8 @@ export const AppModals: React.FC<AppModalsProps> = ({
   setScoreSignSetFolkInput,
   scoreKomaReminderInput,
   setScoreKomaReminderInput,
+  scoreMultiRestsInput,
+  setScoreMultiRestsInput,
   scoreBeamGroupingInput,
   setScoreBeamGroupingInput,
   handleSaveScoreInfo,
@@ -283,6 +287,8 @@ export const AppModals: React.FC<AppModalsProps> = ({
         setSignSetFolk={setScoreSignSetFolkInput}
         komaReminder={scoreKomaReminderInput}
         setKomaReminder={setScoreKomaReminderInput}
+        multiRests={scoreMultiRestsInput}
+        setMultiRests={setScoreMultiRestsInput}
         onSave={handleSaveScoreInfo}
       />
 

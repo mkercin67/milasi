@@ -886,6 +886,8 @@ const EditorShell: React.FC = () => {
         setScoreSignSetFolkInput={modalState.setScoreSignSetFolkInput}
         scoreKomaReminderInput={modalState.scoreKomaReminderInput}
         setScoreKomaReminderInput={modalState.setScoreKomaReminderInput}
+        scoreMultiRestsInput={modalState.scoreMultiRestsInput}
+        setScoreMultiRestsInput={modalState.setScoreMultiRestsInput}
         scoreBeamGroupingInput={modalState.scoreBeamGroupingInput}
         setScoreBeamGroupingInput={modalState.setScoreBeamGroupingInput}
         handleSaveScoreInfo={modalState.handleSaveScoreInfo}

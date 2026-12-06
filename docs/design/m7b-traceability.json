@@ -6550,5 +6550,53 @@
     "testFile": "tests/turkish/m18_transpose_ui.test.tsx",
     "testName": "TU3: notes that would leave the piano range show the problem",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B820",
+    "description": "M19 multi-measure rests: off (default), every empty measure is drawn and there is no count",
+    "codeLocation": "src/layout/multiRest.ts",
+    "testFile": "tests/layout/m19_multi_measure_rests.test.ts",
+    "testName": "MR1: off (default), every empty measure is drawn and there is no count",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B821",
+    "description": "M19 multi-measure rests: on, six empty measures become one bar with the number 6",
+    "codeLocation": "src/layout/multiRest.ts",
+    "testFile": "tests/layout/m19_multi_measure_rests.test.ts",
+    "testName": "MR2: on, six empty measures become one bar with the number 6",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B822",
+    "description": "M19 multi-measure rests: a measure with a note splits the run (2, the note, 3)",
+    "codeLocation": "src/layout/multiRest.ts",
+    "testFile": "tests/layout/m19_multi_measure_rests.test.ts",
+    "testName": "MR3: a measure with a note splits the run (2, the note, 3)",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B823",
+    "description": "M19 multi-measure rests: one empty measure between others is drawn as an ordinary rest",
+    "codeLocation": "src/layout/multiRest.ts",
+    "testFile": "tests/layout/m19_multi_measure_rests.test.ts",
+    "testName": "MR4: one empty measure between others is drawn as an ordinary rest",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B824",
+    "description": "M19 multi-measure rests: a repeat sign ends the run and tempo, rehearsal marks and key changes start a new one",
+    "codeLocation": "src/layout/multiRest.ts",
+    "testFile": "tests/layout/m19_multi_measure_rests.test.ts",
+    "testName": "MR5: a repeat sign ends the run and tempo, rehearsal marks and key changes start a new one",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B825",
+    "description": "M19 multi-measure rests: the score is not changed by the layout, and the setting survives JSON and validates",
+    "codeLocation": "src/layout/multiRest.ts",
+    "testFile": "tests/layout/m19_multi_measure_rests.test.ts",
+    "testName": "MR6: the score is not changed by the layout, and the setting survives JSON and validates",
+    "status": "DONE"
   }
 ]

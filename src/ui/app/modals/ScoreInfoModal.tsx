@@ -26,6 +26,9 @@ export interface ScoreInfoModalProps {
   /** Koma reminder (M17): draw a koma sign again on later notes of the same pitch in a bar. */
   komaReminder?: boolean;
   setKomaReminder?: (val: boolean) => void;
+  /** Multi-measure rests (M19): runs of empty measures are drawn as one. */
+  multiRests?: boolean;
+  setMultiRests?: (val: boolean) => void;
   onSave: () => void;
 }
 
@@ -49,6 +52,8 @@ export const ScoreInfoModal: React.FC<ScoreInfoModalProps> = ({
   setSignSetFolk,
   komaReminder = false,
   setKomaReminder,
+  multiRests = false,
+  setMultiRests,
   onSave,
 }) => {
   const { t } = useI18n();
@@ -199,6 +204,15 @@ export const ScoreInfoModal: React.FC<ScoreInfoModalProps> = ({
               <option value="folk">{t('dialog.scoreInfo.signSet.folk')}</option>
             </select>
             <span style={{ fontSize: '0.78rem', color: '#64748b' }}>{t('dialog.scoreInfo.signSetHint')}</span>
+          </div>
+        )}
+        {setMultiRests && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.9rem', color: '#334155' }}>
+              <input type="checkbox" data-testid="checkbox-multi-rests" checked={multiRests} onChange={(e) => setMultiRests(e.target.checked)} />
+              {t('dialog.scoreInfo.multiRests')}
+            </label>
+            <span style={{ fontSize: '0.78rem', color: '#64748b' }}>{t('dialog.scoreInfo.multiRestsHint')}</span>
           </div>
         )}
         {(showTuning || komaReminder) && setKomaReminder && (

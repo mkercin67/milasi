@@ -49,6 +49,7 @@ import { applyVisualOverrides } from './overrideLayout';
 import { generateSingleSystemBeams, generateSystemBeams, SystemPlan } from './systemBeams';
 import { allStaves, firstStaff } from '../core/staffLookup';
 import { staffMeasureDef } from '../core/transposition';
+import { collapseMultiRests } from './multiRest';
 
 export * from './layoutPrimitives';
 export * from './headerLayout';
@@ -86,7 +87,12 @@ const BRACE_X = -0.9;
 const BRACKET_X = -0.55; // centre of the bracket bar (M7c-6)
 const MARK_STEP = MARK_STEP_SP; // every nesting level of braces/brackets moves this far left
 
+/** Lays the score out; with the multi-measure rest setting a run of empty measures is drawn as one (M19). */
 export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutResult {
+  return layoutScoreImpl(collapseMultiRests(score), options);
+}
+
+function layoutScoreImpl(score: Score, options: LayoutOptions): LayoutResult {
   const targetWidth = options.width ?? options.contentWidth ?? 70;
   const systemSpacing = options.systemSpacing ?? 10;
   const maxPerSystem = options.maxMeasuresPerSystem !== undefined && options.maxMeasuresPerSystem >= 1 ? Math.floor(options.maxMeasuresPerSystem) : undefined;
