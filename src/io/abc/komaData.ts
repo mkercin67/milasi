@@ -9,6 +9,7 @@
  *   %%milasi:koma note 1 12.0 B4 -0.444444    stream 1 (1-based), note 12 (0-based, notes only), pitch 0, name, alter
  */
 import type { Score, ScoreEvent } from '../../core/model';
+import { findStaff } from '../../core/staffLookup';
 import type { Reporter } from '../musicxml/import';
 
 const PREFIX = '%%milasi:koma';
@@ -89,7 +90,7 @@ export function applyKomaData(lines: readonly string[], score: Score, rep: Repor
     } else return mismatch(rep);
   }
   // find every note first; apply only when all of them match
-  const events = score.parts.map((p) => score.measures.flatMap((m) => p.staves[0]?.measures[m.id]?.voices[0]?.events ?? []).filter((e) => e.kind === 'note'));
+  const events = score.parts.map((p) => score.measures.flatMap((m) => findStaff(score, p.staves.at(0)?.id)?.measures[m.id]?.voices[0]?.events ?? []).filter((e) => e.kind === 'note'));
   const targets = [];
   for (const n of notes) {
     const e = events[n.stream]?.[n.note];
