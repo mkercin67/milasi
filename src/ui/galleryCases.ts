@@ -29,6 +29,7 @@ import {
   setRehearsal,
 } from '../core/commands';
 import { addPedal, setChordSymbol, setFiguredBass, setFingering, setTextMarks, toggleBowing } from '../core/notationCommands';
+import { setKeyAlters, setScoreSignSet } from '../core/structureCommands';
 import { komaToAlter } from '../turkish/koma';
 import {
   setMeasureEventsViaCommands,
@@ -764,6 +765,26 @@ export function getGalleryCases(): GalleryCase[] {
           qNote('B', 4, komaToAlter(-1)),
           qNote('B', 4, 0),
           qNote('B', 4, komaToAlter(4)),
+        ]);
+        return score;
+      },
+    },
+    {
+      id: 'koma-folk-signs',
+      title: '42. Turkish Koma Signs (folk music)',
+      description: 'The folk set: an ordinary sharp or flat with the number of komas above it (1 to 7); the key signature has a flat with a 2 and the notes B then need no sign.',
+      build: () => {
+        let score = createEmptyScore({ title: 'Folk Koma Signs', measures: 4 });
+        score = setScoreSignSet('folk').apply(score);
+        score = setKeyAlters(score.measures[0].id, { B: komaToAlter(-2) }, 'score').apply(score);
+        score = setMeasureEventsViaCommands(score, 0, [1, 2, 3, 4].map((k) => qNote('E', 5, komaToAlter(k))));
+        score = setMeasureEventsViaCommands(score, 1, [5, 6, 7, -1].map((k) => qNote('E', 5, komaToAlter(k))));
+        score = setMeasureEventsViaCommands(score, 2, [-2, -3, -4, -5].map((k) => qNote('E', 5, komaToAlter(k))));
+        score = setMeasureEventsViaCommands(score, 3, [
+          qNote('B', 4, komaToAlter(-2)),
+          qNote('B', 4, komaToAlter(-2)),
+          qNote('B', 4, komaToAlter(-6)),
+          qNote('F', 5, komaToAlter(3)),
         ]);
         return score;
       },

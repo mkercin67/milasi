@@ -8,12 +8,14 @@
 import { clefBottomLineDiatonic } from '../core/clef';
 import { Clef, PitchStep } from '../core/model';
 import type { KeyAlters } from '../core/pitch';
-import { komaGlyphFor, sameAlter } from '../turkish/koma';
+import { folkSignFor, komaGlyphFor, sameAlter, type SignSet } from '../turkish/koma';
 
 export interface KeySigAccidental {
   glyph: string;
   y: number; // Y coordinate in staff spaces
   step: PitchStep;
+  /** Folk sign set (M15-7): the digit printed above the ordinary sharp or flat. */
+  digit?: number;
 }
 
 const SHARP_STEPS: PitchStep[] = ['F', 'C', 'G', 'D', 'A', 'E', 'B'];
@@ -124,13 +126,18 @@ function keySigGlyph(alter: number): string | undefined {
  * the order of the circle of fifths and at the height the standard signs of that letter have. A letter with a value that
  * has no sign (or none) is left out.
  */
-export function getCustomKeyAccidentals(keyAlters: KeyAlters, clef: Clef): KeySigAccidental[] {
+export function getCustomKeyAccidentals(keyAlters: KeyAlters, clef: Clef, signSet: SignSet = 'aeu'): KeySigAccidental[] {
   const { sharpYs, flatYs } = tablesFor(clef);
   const result: KeySigAccidental[] = [];
   const add = (steps: PitchStep[], ys: number[], wantLowered: boolean): void => {
     steps.forEach((step, i) => {
       const alter = keyAlters[step];
       if (alter === undefined || alter === 0 || alter < 0 !== wantLowered) return;
+      const folk = signSet === 'folk' ? folkSignFor(alter) : undefined;
+      if (folk) {
+        result.push({ glyph: folk.glyph, y: ys[i], step, digit: folk.digit });
+        return;
+      }
       const glyph = keySigGlyph(alter);
       if (glyph) result.push({ glyph, y: ys[i], step });
     });
@@ -152,9 +159,10 @@ export function keyAltersKey(m: { keyAlters?: KeyAlters }): string {
 export function getCustomKeyChangeAccidentals(
   prev: { keySig: number; keyAlters?: KeyAlters },
   next: { keySig: number; keyAlters?: KeyAlters },
-  clef: Clef
+  clef: Clef,
+  signSet: SignSet = 'aeu'
 ): KeySigAccidental[] {
-  if (next.keyAlters) return getCustomKeyAccidentals(next.keyAlters, clef);
+  if (next.keyAlters) return getCustomKeyAccidentals(next.keyAlters, clef, signSet);
   const standard = getKeySignatureAccidentals(next.keySig, clef);
   const kept = new Set(standard.map((a) => a.step));
   const naturals: KeySigAccidental[] = getCustomKeyAccidentals(prev.keyAlters ?? {}, clef)

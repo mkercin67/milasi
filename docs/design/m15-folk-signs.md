@@ -53,7 +53,7 @@ AEU table already checked in M15-1.
 
 - **M15-7a** (built, tests FS1–FS5, B769–B773) Koma table: the folk table (counts 1–7 both ways); `komaCountFor(alter)`, `isFolkSignable`. Validation
   accepts them. Unit tests.
-- **M15-7b** Drawing: digit above the sharp/flat (note accidentals, grace notes, key signature). Layout tests.
+- **M15-7b** (built, tests FD1–FD6, B774–B779, gallery case 42) Drawing: digit above the sharp/flat (note accidentals, grace notes, key signature, key change). `score.meta.signSet` (+ command `setScoreSignSet`, validator `invalid-sign-set`) is added here because the drawing needs it; the dialog is 7c. The digit is a time-signature digit glyph drawn at 0.42 size, centred above the sign; the position is checked by the owner's eye in the gallery.
 - **M15-7c** Setting `meta.signSet`, Score Information checkbox/choice, koma toolbar for the folk set, makam list
   hidden. UI tests.
 - **M15-7d** MusicXML import/export + report text. IO tests.

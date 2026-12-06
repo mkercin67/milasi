@@ -14,6 +14,8 @@ import { Clef, Score, Staff } from '../core/model';
 import { clefGlyphName, clefLineY, MeasureClefInfo } from './clefLayout';
 import type { KeyAlters } from '../core/pitch';
 import { getCustomKeyAccidentals, getKeySignatureAccidentals } from './keySignature';
+import { folkDigitItem } from './accidentals';
+import type { SignSet } from '../turkish/koma';
 import {
   LayoutItem,
   LayoutOptions,
@@ -93,6 +95,7 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
   const staffMarginBottom = 4.0;
 
   const beamGrouping = score.layoutSettings?.beamGrouping === 'half-bar' ? 'half-bar' : 'beat';
+  const signSet: SignSet = score.meta.signSet === 'folk' ? 'folk' : 'aeu';
   const noteLabels = score.layoutSettings?.showNoteNames
     ? (options.noteNameStyle ?? 'solfege')
     : undefined;
@@ -149,7 +152,7 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
   }
 
   function createKeySigItems(startX: number, keySig: number, clefToUse: Clef, keyAlters?: KeyAlters): { items: LayoutItem[]; width: number } {
-    const accidentals = keyAlters ? getCustomKeyAccidentals(keyAlters, clefToUse) : getKeySignatureAccidentals(keySig, clefToUse);
+    const accidentals = keyAlters ? getCustomKeyAccidentals(keyAlters, clefToUse, signSet) : getKeySignatureAccidentals(keySig, clefToUse);
     if (accidentals.length === 0) {
       return { items: [], width: 0 };
     }
@@ -164,6 +167,7 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
         x: curX,
         y: acc.y,
       });
+      if (acc.digit !== undefined) items.push(folkDigitItem(`keysig-${i}-d`, {}, acc.glyph, acc.digit, curX, acc.y));
       curX += 1.1;
     }
     return { items, width: curX - startX + 0.4 };
@@ -222,7 +226,8 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
         scopeOf(k),
         beamGrouping,
         noteLabels,
-        measureClefInfo(st, mDefIn.id)
+        measureClefInfo(st, mDefIn.id),
+        signSet
       )
     );
     const al = alignStaffColumns(
@@ -255,7 +260,8 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
         scopeOf(k),
         beamGrouping,
         noteLabels,
-        measureClefInfo(staves[k], mDefIn.id)
+        measureClefInfo(staves[k], mDefIn.id),
+        signSet
       );
     });
   }
@@ -284,7 +290,8 @@ export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutRe
         undefined,
         beamGrouping,
         noteLabels,
-        staff ? measureClefInfo(staff, mDef.id) : undefined
+        staff ? measureClefInfo(staff, mDef.id) : undefined,
+        signSet
       )
     );
   }

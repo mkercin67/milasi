@@ -33,6 +33,8 @@ export interface Score {
     arranger?: string;
     /** Sounding value of the plain sharp and flat (M15-8); absent = equal temperament. */
     tuning?: 'aeu';
+    /** Turkish folk music sign set (M15-7): koma values are drawn as an ordinary sharp or flat with a digit above. */
+    signSet?: 'folk';
   };
   parts: Part[];
   measures: MeasureDef[];

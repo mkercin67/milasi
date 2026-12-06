@@ -7,12 +7,44 @@
 
 import { Pitch } from '../core/model';
 import type { KeyAlters } from '../core/pitch';
-import { komaGlyphFor, sameAlter } from '../turkish/koma';
+import { folkKomaFor, folkSignFor, komaGlyphFor, sameAlter, type SignSet } from '../turkish/koma';
+import type { LayoutItem } from './types';
 import { getKeySignatureAlter } from './keySignature';
 
 /** True when an alteration has a sign to print: the Western signs (whole, -2..2) and the Turkish koma signs (M15-5). */
 export function hasAccidentalSign(alter: number): boolean {
-  return (Number.isInteger(alter) && alter >= -2 && alter <= 2) || komaGlyphFor(alter) !== undefined;
+  return (Number.isInteger(alter) && alter >= -2 && alter <= 2) || komaGlyphFor(alter) !== undefined || folkKomaFor(alter) !== undefined;
+}
+
+/** Size of the digit over a folk sign, as a share of a time-signature digit (which is two staff spaces tall). */
+const FOLK_DIGIT_SCALE = 0.42;
+
+/**
+ * The small digit written above an ordinary sharp or flat in the folk sign set (M15-7). `accX`/`accY` are the position of
+ * the accidental glyph (origin at its left edge and at the height of the note); `scale` shrinks it for grace notes.
+ * The digit uses the time-signature digits, which are centred on their origin.
+ */
+export function folkDigitItem(
+  id: string,
+  base: { eventId?: string; graceOf?: string; courtesy?: boolean },
+  glyph: string,
+  digit: number,
+  accX: number,
+  accY: number,
+  scale: number = 1
+): LayoutItem {
+  const flat = glyph === 'accidentalFlat';
+  return {
+    id,
+    ...(base.eventId !== undefined ? { eventId: base.eventId } : {}),
+    ...(base.graceOf !== undefined ? { graceOf: base.graceOf } : {}),
+    kind: 'glyph',
+    glyph: `timeSig${digit}`,
+    glyphScale: FOLK_DIGIT_SCALE * scale,
+    x: accX + (flat ? 0.14 : 0.2) * scale,
+    y: accY - (flat ? 2.15 : 2.0) * scale,
+    ...(base.courtesy ? { courtesy: true } : {}),
+  };
 }
 
 /**
@@ -24,10 +56,14 @@ export class MeasureAccidentalTracker {
   private currentAlter: Map<string, number> = new Map();
   /** True when the last processPitch call printed an accidental only because it was forced. */
   lastWasCourtesy = false;
+  /** The folk-set digit to print above the glyph the last processPitch call returned (M15-7), else undefined. */
+  lastFolkDigit: number | undefined;
+  private signSet: SignSet;
 
-  constructor(keySig: number = 0, keyAlters?: KeyAlters) {
+  constructor(keySig: number = 0, keyAlters?: KeyAlters, signSet: SignSet = 'aeu') {
     this.keySig = keySig;
     this.keyAlters = keyAlters;
+    this.signSet = signSet;
   }
 
   /**
@@ -39,6 +75,7 @@ export class MeasureAccidentalTracker {
    */
   processPitch(pitch: Pitch, force: boolean = false): string | null {
     this.lastWasCourtesy = false;
+    this.lastFolkDigit = undefined;
     const pitchKey = `${pitch.step}${pitch.octave}`;
     const activeAlter = this.currentAlter.has(pitchKey)
       ? this.currentAlter.get(pitchKey)!
@@ -46,6 +83,15 @@ export class MeasureAccidentalTracker {
 
     if (sameAlter(pitch.alter, activeAlter) && !force) {
       return null;
+    }
+
+    // The folk set (M15-7): the ordinary sharp or flat with a digit; it carries through the bar like any accidental.
+    const folk = this.signSet === 'folk' ? folkSignFor(pitch.alter) : undefined;
+    if (folk) {
+      this.lastWasCourtesy = force && sameAlter(pitch.alter, activeAlter);
+      this.lastFolkDigit = folk.digit;
+      this.currentAlter.set(pitchKey, pitch.alter);
+      return folk.glyph;
     }
 
     // The Turkish koma signs (M15-1); the sign carries through the bar like any other accidental.

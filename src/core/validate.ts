@@ -229,6 +229,14 @@ export function validateScore(score: Score): ValidationProblem[] {
     });
   }
 
+  if (score.meta.signSet !== undefined && score.meta.signSet !== 'folk') {
+    problems.push({
+      code: 'invalid-sign-set',
+      message: `Unsupported sign set: ${String(score.meta.signSet)}`,
+      severity: 'error',
+    });
+  }
+
   // Validate measure definitions
   for (const mDef of score.measures) {
     if (mDef.timeSig.num <= 0 || mDef.timeSig.den <= 0) {

@@ -12,7 +12,7 @@
 import { Clef, GraceNote, NoteEvent } from '../core/model';
 import type { KeyAlters } from '../core/pitch';
 import { sameAlter } from '../turkish/koma';
-import { hasAccidentalSign, MeasureAccidentalTracker } from './accidentals';
+import { folkDigitItem, hasAccidentalSign, MeasureAccidentalTracker } from './accidentals';
 import { getKeySignatureAlter } from './keySignature';
 import { LEDGER_THICKNESS, MeasureItemEntry, NOTEHEAD_WIDTH, STEM_THICKNESS } from './layoutPrimitives';
 import { getLedgerLineYs, pitchToStaffPosition, staffPositionToY } from './pitch';
@@ -73,9 +73,9 @@ export function planGraceGroup(
   const graces = ev.graces;
   if (!graces || graces.length === 0) return null;
 
-  const accGlyphs: Array<{ glyph: string; courtesy: boolean } | null> = graces.map((g) => {
+  const accGlyphs: Array<{ glyph: string; courtesy: boolean; digit?: number } | null> = graces.map((g) => {
     const glyph = tracker.processPitch(g.pitch, false);
-    return glyph ? { glyph, courtesy: tracker.lastWasCourtesy } : null;
+    return glyph ? { glyph, courtesy: tracker.lastWasCourtesy, ...(tracker.lastFolkDigit !== undefined ? { digit: tracker.lastFolkDigit } : {}) } : null;
   });
 
   let width = 0;
@@ -109,6 +109,9 @@ export function planGraceGroup(
           y: ys[i],
           ...(acc.courtesy ? { courtesy: true } : {}),
         });
+        if (acc.digit !== undefined) {
+          push(folkDigitItem(`${base}-accd`, { graceOf: ev.id, courtesy: acc.courtesy }, acc.glyph, acc.digit, xs[i] - GRACE_ACC_W + 0.1, ys[i], GRACE_SCALE));
+        }
       }
       push({
         id: `${base}-head`,

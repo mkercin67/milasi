@@ -55,6 +55,22 @@ export function setScoreTuning(tuning: 'aeu' | undefined): Command {
 }
 
 /**
+ * Sets the sign set of the score (M15-7): 'folk' draws koma alterations as the ordinary sharp or flat with a digit above
+ * it (Turkish folk music); undefined is the default, the AEU signs of art music. Sounds and file data do not change.
+ */
+export function setScoreSignSet(signSet: 'folk' | undefined): Command {
+  return {
+    name: 'setScoreSignSet',
+    apply(score: Score): Score {
+      return produce(score, (draft) => {
+        if (signSet === 'folk') draft.meta.signSet = 'folk';
+        else delete draft.meta.signSet;
+      });
+    },
+  };
+}
+
+/**
  * Sets how eighth-note runs are beamed for the whole score (M7b-7).
  * 'beat' is the default and is stored as an absent field so old files stay byte-identical.
  */

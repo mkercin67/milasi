@@ -14,7 +14,7 @@ import {
   StaffMeasure,
 } from '../core/model';
 import { PPQ } from '../core/time';
-import { hasAccidentalSign, MeasureAccidentalTracker } from './accidentals';
+import { folkDigitItem, hasAccidentalSign, MeasureAccidentalTracker } from './accidentals';
 import { getBeamGroupStemDirection } from './beamLayout';
 import { groupBeams } from './beams';
 import {
@@ -32,7 +32,7 @@ import {
   getKeySignatureChangeAccidentals,
   keyAltersKey,
 } from './keySignature';
-import { sameAlter } from '../turkish/koma';
+import { sameAlter, type SignSet } from '../turkish/koma';
 import {
   applyEventAnchors,
   BARLINE_THICKNESS,
@@ -576,6 +576,11 @@ function layoutPolyphonicEvents(
               ...(tracker.lastWasCourtesy ? { courtesy: true } : {}),
             },
           });
+          if (tracker.lastFolkDigit !== undefined) {
+            measureItems.push({
+              item: folkDigitItem(`${ev.id}-accd-${pIdx}`, { eventId: ev.id, courtesy: tracker.lastWasCourtesy }, accGlyph, tracker.lastFolkDigit, accX, accY),
+            });
+          }
         }
       }
 
@@ -747,7 +752,8 @@ export function layoutSingleMeasure(
   idScope?: string,
   beamGrouping: BeamGroupingMode = 'beat',
   noteLabels?: NoteLabelStyle,
-  clefInfo?: MeasureClefInfo
+  clefInfo?: MeasureClefInfo,
+  signSet: SignSet = 'aeu'
 ): MeasureLayoutChunk {
   measureLayoutCacheStats.calls++;
 
@@ -811,7 +817,7 @@ export function layoutSingleMeasure(
     ? `${prevMDef.keySig}${keyAltersKey(prevMDef)}_${prevMDef.timeSig.num}/${prevMDef.timeSig.den}${effectiveTimeSigDisplay(prevMDef)}`
     : 'none';
   const barlineType = mDef.endBarline ?? (isLastMeasure ? 'final' : 'single');
-  const cacheKey = `${mDef.id}_${mDef.keySig}${keyAltersKey(mDef)}_${mDef.timeSig.num}/${mDef.timeSig.den}${effectiveTimeSigDisplay(mDef)}_${clef.sign}${clef.line}${clef.octaveShift ?? ''}_${isFirstMeasure}_${isLastMeasure}_${prevKey}_${mDef.actualTicks ?? 'full'}_${barlineType}_${mDef.repeatStart ? 'rs' : ''}_${mDef.repeatEnd ? 're' : ''}_${mDef.volta?.number ?? 'none'}_${eventsHash}${alignment ? `_al${alignmentKey(alignment)}` : ''}${idScope ? `_sc${idScope}` : ''}${beamGrouping === 'beat' ? '' : `_bg${beamGrouping}`}${noteLabels ? `_nl${noteLabels}` : ''}${clefInfoKey(clefInfo)}`;
+  const cacheKey = `${mDef.id}_${mDef.keySig}${keyAltersKey(mDef)}_${mDef.timeSig.num}/${mDef.timeSig.den}${effectiveTimeSigDisplay(mDef)}_${clef.sign}${clef.line}${clef.octaveShift ?? ''}_${isFirstMeasure}_${isLastMeasure}_${prevKey}_${mDef.actualTicks ?? 'full'}_${barlineType}_${mDef.repeatStart ? 'rs' : ''}_${mDef.repeatEnd ? 're' : ''}_${mDef.volta?.number ?? 'none'}_${eventsHash}${alignment ? `_al${alignmentKey(alignment)}` : ''}${idScope ? `_sc${idScope}` : ''}${beamGrouping === 'beat' ? '' : `_bg${beamGrouping}`}${noteLabels ? `_nl${noteLabels}` : ''}${clefInfoKey(clefInfo)}${signSet === 'folk' ? '_ssfolk' : ''}`;
 
   if (staffMeasure) {
     const existing = measureChunkCache.get(staffMeasure);
@@ -827,7 +833,7 @@ export function layoutSingleMeasure(
   const columns = new Map<number, number>();
   let alignShift = 0;
   let tickAcc = 0;
-  const tracker = new MeasureAccidentalTracker(mDef.keySig, mDef.keyAlters);
+  const tracker = new MeasureAccidentalTracker(mDef.keySig, mDef.keyAlters, signSet);
   const measureItems: MeasureItemEntry[] = [];
   const eventAnchors = new Map<string, number>();
   let relX = 0;
@@ -886,7 +892,7 @@ export function layoutSingleMeasure(
   if (!isFirstMeasure && prevMDef && (prevMDef.keySig !== mDef.keySig || keyAltersKey(prevMDef) !== keyAltersKey(mDef))) {
     const keyChangeAccidentals =
       prevMDef.keyAlters || mDef.keyAlters
-        ? getCustomKeyChangeAccidentals(prevMDef, mDef, clef)
+        ? getCustomKeyChangeAccidentals(prevMDef, mDef, clef, signSet)
         : getKeySignatureChangeAccidentals(prevMDef.keySig, mDef.keySig, clef);
     let curKeyX = relX;
     for (let i = 0; i < keyChangeAccidentals.length; i++) {
@@ -900,6 +906,9 @@ export function layoutSingleMeasure(
           y: acc.y,
         },
       });
+      if (acc.digit !== undefined) {
+        measureItems.push({ item: folkDigitItem(`keychange-${mDef.id}-${i}-d`, {}, acc.glyph, acc.digit, curKeyX, acc.y) });
+      }
       curKeyX += 1.1;
     }
     if (keyChangeAccidentals.length > 0) {
@@ -1130,6 +1139,11 @@ export function layoutSingleMeasure(
               ...(tracker.lastWasCourtesy ? { courtesy: true } : {}),
             },
           });
+          if (tracker.lastFolkDigit !== undefined) {
+            measureItems.push({
+              item: folkDigitItem(`${ev.id}-accd-${pIdx}`, { eventId: ev.id, courtesy: tracker.lastWasCourtesy }, accGlyph, tracker.lastFolkDigit, eventCenterX - 1.2, accY),
+            });
+          }
         }
       }
 

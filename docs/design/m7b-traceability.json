@@ -6182,5 +6182,53 @@
     "testFile": "tests/turkish/m15_folk_signs.test.ts",
     "testName": "FS5: the AEU ladder and its default step are unchanged",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B774",
+    "description": "M15-7b the folk tracker gives the ordinary sign and the digit",
+    "codeLocation": "src/layout/accidentals.ts",
+    "testFile": "tests/turkish/m15_folk_draw.test.ts",
+    "testName": "FD1: in the folk set the tracker gives the ordinary sign and the digit, and the sign carries through the bar",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B775",
+    "description": "M15-7b a folk koma note has a sharp and a small digit above it",
+    "codeLocation": "src/layout/accidentals.ts",
+    "testFile": "tests/turkish/m15_folk_draw.test.ts",
+    "testName": "FD2: a koma note of a folk score has an ordinary sharp and a small digit above it",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B776",
+    "description": "M15-7b art music scores have no digit; 4 komas keep the AEU sign",
+    "codeLocation": "src/layout/accidentals.ts",
+    "testFile": "tests/turkish/m15_folk_draw.test.ts",
+    "testName": "FD3: the same note in an art-music score has no digit; 4 komas keep the AEU sign there and get a digit in the folk set",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B777",
+    "description": "M15-7b a folk key signature draws the flat with its digit",
+    "codeLocation": "src/layout/accidentals.ts",
+    "testFile": "tests/turkish/m15_folk_draw.test.ts",
+    "testName": "FD4: a folk key signature draws the flat with its digit, and the note B needs no sign of its own",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B778",
+    "description": "M15-7b the sign set command and its validation",
+    "codeLocation": "src/layout/accidentals.ts",
+    "testFile": "tests/turkish/m15_folk_draw.test.ts",
+    "testName": "FD5: the command sets and clears the sign set, and the validator refuses another value",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B779",
+    "description": "M15-7b the layout cache does not hide a sign set change",
+    "codeLocation": "src/layout/accidentals.ts",
+    "testFile": "tests/turkish/m15_folk_draw.test.ts",
+    "testName": "FD6: switching the sign set changes the drawing of the same measures (the layout cache does not hide it)",
+    "status": "DONE"
   }
 ]
