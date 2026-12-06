@@ -6462,5 +6462,93 @@
     "testFile": "tests/turkish/m17_koma_reminder.test.ts",
     "testName": "RM6: an invalid value is reported by the validator",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B809",
+    "description": "M18 transpose score: letters and alterations follow the interval, up and down",
+    "codeLocation": "src/core/transposeScore.ts",
+    "testFile": "tests/core/m18_transpose_score.test.ts",
+    "testName": "TS1: letters and alterations follow the interval, up and down",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B810",
+    "description": "M18 transpose score: key signatures move by the matching fifths and wrap beyond seven signs",
+    "codeLocation": "src/core/transposeScore.ts",
+    "testFile": "tests/core/m18_transpose_score.test.ts",
+    "testName": "TS2: key signatures move by the matching fifths and wrap beyond seven signs",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B811",
+    "description": "M18 transpose score: a koma value stays the same deviation (B bakiye flat up a fourth is E bakiye flat)",
+    "codeLocation": "src/core/transposeScore.ts",
+    "testFile": "tests/core/m18_transpose_score.test.ts",
+    "testName": "TS3: a koma value stays the same deviation (B bakiye flat up a fourth is E bakiye flat)",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B812",
+    "description": "M18 transpose score: a result with no sign is refused, with the count, and the score is not changed",
+    "codeLocation": "src/core/transposeScore.ts",
+    "testFile": "tests/core/m18_transpose_score.test.ts",
+    "testName": "TS4: a result with no sign is refused, with the count, and the score is not changed",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B813",
+    "description": "M18 transpose score: a custom key signature moves letter by letter, koma values stay, and refusal covers it too",
+    "codeLocation": "src/core/transposeScore.ts",
+    "testFile": "tests/core/m18_transpose_score.test.ts",
+    "testName": "TS5: a custom key signature moves letter by letter, koma values stay, and refusal covers it too",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B814",
+    "description": "M18 transpose score: notes that would leave the piano range are refused",
+    "codeLocation": "src/core/transposeScore.ts",
+    "testFile": "tests/core/m18_transpose_score.test.ts",
+    "testName": "TS6: notes that would leave the piano range are refused",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B815",
+    "description": "M18 transpose score: grace notes, chord symbols and ties move too; the result is a valid score",
+    "codeLocation": "src/core/transposeScore.ts",
+    "testFile": "tests/core/m18_transpose_score.test.ts",
+    "testName": "TS7: grace notes, chord symbols and ties move too; the result is a valid score",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B816",
+    "description": "M18 transpose score: a percussion part is not transposed",
+    "codeLocation": "src/core/transposeScore.ts",
+    "testFile": "tests/core/m18_transpose_score.test.ts",
+    "testName": "TS8: a percussion part is not transposed",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B817",
+    "description": "M18 transpose dialog: closed it draws nothing; open it lists every interval and the apply button works for a plain score",
+    "codeLocation": "src/ui/app/modals/TransposeModal.tsx",
+    "testFile": "tests/turkish/m18_transpose_ui.test.tsx",
+    "testName": "TU1: closed it draws nothing; open it lists every interval and the apply button works for a plain score",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B818",
+    "description": "M18 transpose dialog: a result with no sign shows the problem and disables the button (B with 4 komas flat up a major second)",
+    "codeLocation": "src/ui/app/modals/TransposeModal.tsx",
+    "testFile": "tests/turkish/m18_transpose_ui.test.tsx",
+    "testName": "TU2: a result with no sign shows the problem and disables the button (B with 4 komas flat up a major second)",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B819",
+    "description": "M18 transpose dialog: notes that would leave the piano range show the problem",
+    "codeLocation": "src/ui/app/modals/TransposeModal.tsx",
+    "testFile": "tests/turkish/m18_transpose_ui.test.tsx",
+    "testName": "TU3: notes that would leave the piano range show the problem",
+    "status": "DONE"
   }
 ]

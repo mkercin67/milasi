@@ -75,7 +75,7 @@ motivated the row, so priorities follow use, not feature lists.
 | MIDI keyboard input | PLANNED M28 | students |
 | Undo and redo, autosave, save and open | DONE | all |
 | Transposition (semitone, octave) | DONE | all |
-| Transpose whole score by interval | PLANNED M18 | students |
+| Transpose whole score by interval | DONE (M18): toolbar "Aktar", interval up or down (minor second to octave); notes, grace notes, key signatures (also custom) and chord symbols move; koma values keep their deviation; a result with no sign or outside the piano range is refused, never rounded. Not yet: koma-interval transposition, selection by interval | students |
 | Find and replace, select similar | NOT PLANNED | later |
 
 ## 7. Output and interoperability

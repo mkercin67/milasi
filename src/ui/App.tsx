@@ -21,6 +21,8 @@ import { StatusBar } from './StatusBar';
 import { Toolbar } from './Toolbar';
 import { useEditor } from './useEditor';
 import { AppModals } from './app/AppModals';
+import { TransposeModal } from './app/modals/TransposeModal';
+import { transposeScore } from '../core/transposeScore';
 import { LyricsEditorOverlay } from './app/LyricsEditorOverlay';
 import { useAppPlayback } from './app/useAppPlayback';
 import { useAppStorage } from './app/useAppStorage';
@@ -177,6 +179,7 @@ const EditorShell: React.FC = () => {
 
   const [isDiagnosticsOpen, setIsDiagnosticsOpen] = useState<boolean>(false);
   const [isAboutOpen, setIsAboutOpen] = useState<boolean>(false);
+  const [isTransposeOpen, setIsTransposeOpen] = useState<boolean>(false);
   const [isMixerOpen, setIsMixerOpen] = useState<boolean>(false);
   const perfSamplesRef = useRef<PerfSample[]>([]);
   const [perfSamples, setPerfSamples] = useState<PerfSample[]>([]);
@@ -611,6 +614,7 @@ const EditorShell: React.FC = () => {
         onOpenClef={modalState.handleOpenClefModal}
         onOpenParts={() => modalState.setIsPartsModalOpen(true)}
         onOpenKeySig={modalState.handleOpenKeySigModal}
+        onOpenTranspose={() => setIsTransposeOpen(true)}
         onOpenTimeSig={modalState.handleOpenTimeSigModal}
         onOpenTempo={modalState.handleOpenTempoModal}
         onOpenBarline={modalState.handleOpenBarlineModal}
@@ -843,6 +847,16 @@ const EditorShell: React.FC = () => {
         hasMark={Boolean(textMarkState.rehearsalMeasure?.rehearsal)}
         onApply={textMarkState.handleApplyRehearsal}
         onRemove={textMarkState.handleRemoveRehearsal}
+      />
+
+      <TransposeModal
+        isOpen={isTransposeOpen}
+        onClose={() => setIsTransposeOpen(false)}
+        score={score}
+        onApply={(interval) => {
+          executeCommand(transposeScore(interval));
+          setIsTransposeOpen(false);
+        }}
       />
 
       <AppModals

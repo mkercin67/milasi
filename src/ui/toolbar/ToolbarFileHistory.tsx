@@ -13,6 +13,7 @@ export interface ToolbarFileHistoryProps {
   onOpenClef?: () => void;
   onOpenParts?: () => void;
   onOpenKeySig?: () => void;
+  onOpenTranspose?: () => void;
   onOpenTimeSig?: () => void;
   onOpenTempo?: () => void;
   onOpenBarline?: () => void;
@@ -51,6 +52,7 @@ export const ToolbarFileHistory: React.FC<ToolbarFileHistoryProps> = ({
   onOpenClef,
   onOpenParts,
   onOpenKeySig,
+  onOpenTranspose,
   onOpenTimeSig,
   onOpenTempo,
   onOpenBarline,
@@ -285,6 +287,28 @@ export const ToolbarFileHistory: React.FC<ToolbarFileHistoryProps> = ({
             }}
           >
             ♯♭ {t('toolbar.keySig')}
+          </button>
+        )}
+
+        {onOpenTranspose && (
+          <button
+            type="button"
+            data-testid="btn-open-transpose"
+            onClick={handleButtonClick(onOpenTranspose)}
+            onMouseDown={(e) => e.preventDefault()}
+            title={t('toolbar.transpose')}
+            style={{
+              padding: '0.4rem 0.65rem',
+              fontSize: '0.85rem',
+              fontWeight: 500,
+              color: '#1e293b',
+              backgroundColor: '#f1f5f9',
+              border: '1px solid #cbd5e1',
+              borderRadius: '6px',
+              cursor: 'pointer',
+            }}
+          >
+            ⇅ {t('toolbar.transpose')}
           </button>
         )}
 

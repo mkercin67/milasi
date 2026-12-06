@@ -126,6 +126,7 @@ export interface ToolbarProps {
   onOpenClef?: () => void;
   onOpenParts?: () => void;
   onOpenKeySig?: () => void;
+  onOpenTranspose?: () => void;
   onOpenTimeSig?: () => void;
   onOpenTempo?: () => void;
   onOpenBarline?: () => void;
@@ -239,6 +240,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   onOpenClef,
   onOpenParts,
   onOpenKeySig,
+  onOpenTranspose,
   onOpenTimeSig,
   onOpenTempo,
   onOpenBarline,
@@ -295,6 +297,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         onOpenClef={onOpenClef}
         onOpenParts={onOpenParts}
         onOpenKeySig={onOpenKeySig}
+        onOpenTranspose={onOpenTranspose}
         onOpenTimeSig={onOpenTimeSig}
         onOpenTempo={onOpenTempo}
         onOpenBarline={onOpenBarline}
