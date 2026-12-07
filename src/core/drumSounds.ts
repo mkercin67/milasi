@@ -42,6 +42,11 @@ export const TURKISH_DRUM_SUGGESTIONS: ReadonlyArray<{ id: string; key: number }
   { id: 'kudum', key: 61 }, // Low Bongo: the small kettle drums
 ];
 
+/** The name of a General MIDI drum key ("Tambourine" for 54); other keys are named by their number. */
+export function drumKeyName(key: number): string {
+  return GM_DRUM_KEYS.find((k) => k.key === key)?.name ?? `Key ${key}`;
+}
+
 /** What the sound list of a part shows now: 'auto', a program 'p:N' or a drum key 'k:N'. */
 export function partSoundChoice(part: { drumKey?: number; sound?: number }): string {
   if (part.drumKey !== undefined) return `k:${part.drumKey}`;

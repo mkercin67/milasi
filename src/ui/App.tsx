@@ -10,6 +10,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { Pitch, Score } from '../core/model';
 import { ScoreCursor } from '../core/input';
 import { autoProgram } from '../core/partSound';
+import { isPercussionInstrument } from '../core/instruments';
 import { clearAutosave, loadAutosave } from '../io/storage';
 import { LayoutResult } from '../layout/types';
 import { PerfSample } from './Diagnostics';
@@ -245,6 +246,7 @@ const EditorShell: React.FC = () => {
     handleStop,
     handleChangeTempo,
     handleChangePartSound,
+    handleChangePartDrum,
     handleChangePartPan,
     getLevels,
     handleVolumeChange,
@@ -475,7 +477,15 @@ const EditorShell: React.FC = () => {
   }, [soundSettings, t]);
 
   const mixerParts = useMemo(
-    () => score.parts.map((p) => ({ id: p.id, name: p.name, sound: p.sound, pan: p.pan, autoSound: autoProgram(p) })),
+    () => score.parts.map((p) => ({
+        id: p.id,
+        name: p.name,
+        sound: p.sound,
+        pan: p.pan,
+        drumKey: p.drumKey,
+        percussion: p.drumKey !== undefined || isPercussionInstrument(p.instrument) || isPercussionInstrument(p.name),
+        autoSound: p.drumKey === undefined ? autoProgram(p) : undefined,
+      })),
     [score.parts]
   );
 
@@ -787,6 +797,7 @@ const EditorShell: React.FC = () => {
         mixer={mixer}
         onMixerChange={setMixer}
         onPartSoundChange={handleChangePartSound}
+        onPartDrumChange={handleChangePartDrum}
         onPartPanChange={handleChangePartPan}
         getLevels={getLevels}
         playing={isPlaying && !isPaused}

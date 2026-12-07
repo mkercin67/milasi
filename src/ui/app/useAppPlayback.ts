@@ -18,7 +18,7 @@ import {
 } from '../../playback';
 import { createSoundEngine } from './soundEngines';
 import { setTempo, Command } from '../../core/commands';
-import { setPartPan, setPartSound } from '../../core/ensembleCommands';
+import { setPartPan, setPartSound, setPartSoundChoice } from '../../core/ensembleCommands';
 import { eventsInRange, type Selection } from '../../core/selection';
 import { DEFAULT_PRACTICE, type PracticeSettings } from '../toolbar/PracticePanel';
 
@@ -275,7 +275,18 @@ export function useAppPlayback({
   const handleChangePartSound = useCallback(
     (partId: string, sound: number | undefined) => {
       if (player.state !== 'idle') player.stop();
-      executeCommand(setPartSound(partId, sound));
+      // A drum part (M24) goes back to a program sound through the one command that clears the drum key too.
+      const drum = score.parts.find((p) => p.id === partId)?.drumKey !== undefined;
+      executeCommand(drum ? setPartSoundChoice(partId, sound === undefined ? 'auto' : `p:${sound}`) : setPartSound(partId, sound));
+    },
+    [player, executeCommand, score]
+  );
+
+  /** Gives every note of a part one drum sound (M24); playback stops so the new sound is heard from the next start. */
+  const handleChangePartDrum = useCallback(
+    (partId: string, key: number) => {
+      if (player.state !== 'idle') player.stop();
+      executeCommand(setPartSoundChoice(partId, `k:${key}`));
     },
     [player, executeCommand]
   );
@@ -343,6 +354,7 @@ export function useAppPlayback({
     handleStop,
     handleChangeTempo,
     handleChangePartSound,
+    handleChangePartDrum,
     handleChangePartPan,
     getLevels,
     handleVolumeChange,

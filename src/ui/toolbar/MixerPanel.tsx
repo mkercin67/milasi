@@ -2,6 +2,7 @@
 import React from 'react';
 import { useI18n } from '../i18n';
 import { mapListNavigationKey } from '../keymap';
+import { GM_DRUM_KEYS, TURKISH_DRUM_SUGGESTIONS, drumKeyName } from '../../core/drumSounds';
 import { gmProgramName, searchSounds } from '../../playback/gmNames';
 import { MixerState, gainFor, isAudible, setMuted, setPartVolume, setSolo } from '../../playback/mixer';
 import { MeterLevels, NO_LEVELS } from '../../playback/meters';
@@ -12,8 +13,12 @@ export interface MixerPart {
   name: string;
   /** The sound the user chose for the part (General MIDI program), if any. */
   sound?: number;
-  /** The sound MiLaSi chooses by itself for the part; shown as "Automatic (name)". */
+  /** The sound MiLaSi chooses by itself for the part; shown as "Automatic (name)". Absent for a drum part. */
   autoSound?: number;
+  /** A drum part (M24): the General MIDI drum key every note plays. */
+  drumKey?: number;
+  /** A percussion part: its list also offers the Turkish rhythm instruments and the drum kit sounds. */
+  percussion?: boolean;
   /** Stereo position -1 (left) to 1 (right); absent: centre. */
   pan?: number;
 }
@@ -51,6 +56,8 @@ export interface MixerDockProps {
   onMixerChange: (next: MixerState) => void;
   /** Chooses the sound of a part; absent: the sound lists are not shown. */
   onPartSoundChange?: (partId: string, sound: number | undefined) => void;
+  /** Chooses one drum sound for every note of a part (M24). */
+  onPartDrumChange?: (partId: string, key: number) => void;
   /** Sets the pan of a part (-1..1, 0 is the centre); absent: the pan sliders are not shown. */
   onPartPanChange?: (partId: string, pan: number) => void;
   /** Level meters; absent or all zero: the meters stay empty. */
@@ -181,11 +188,33 @@ const PanSlider: React.FC<{ partId: string; pan: number; title: string; onCommit
  * The sound of a part: a button with the name of the sound; it opens a small window with a search box (English and
  * Turkish names) above a list; "Automatic" stays at the top. Arrow keys move, Enter chooses, Escape closes.
  */
-export const SoundPicker: React.FC<{ partId: string; sound?: number; autoSound?: number; onChange: (sound: number | undefined) => void; initialOpen?: boolean }> = ({
+interface SoundEntry {
+  id: string;
+  program?: number;
+  drumKey?: number;
+  text: string;
+}
+
+export const SoundPicker: React.FC<{
+  partId: string;
+  sound?: number;
+  autoSound?: number;
+  /** The drum key of a drum part (M24). */
+  drumKey?: number;
+  /** Offer the Turkish rhythm instruments and the drum kit sounds even without a search. */
+  percussion?: boolean;
+  onChange: (sound: number | undefined) => void;
+  /** Without it the list has program sounds only. */
+  onDrumChange?: (key: number) => void;
+  initialOpen?: boolean;
+}> = ({
   partId,
   sound,
   autoSound,
+  drumKey,
+  percussion = false,
   onChange,
+  onDrumChange,
   initialOpen = false,
 }) => {
   const { t } = useI18n();
@@ -196,13 +225,27 @@ export const SoundPicker: React.FC<{ partId: string; sound?: number; autoSound?:
   const button = React.useRef<HTMLButtonElement>(null);
   const popup = React.useRef<HTMLDivElement>(null);
 
-  const autoLabel = t('mixer.soundAuto', { name: autoSound === undefined ? '' : gmProgramName(autoSound) });
-  const label = sound === undefined ? autoLabel : gmProgramName(sound);
-  // The entries: "automatic" (value undefined) first, then the sounds that match the search.
-  const entries: Array<{ program: number | undefined; text: string }> = [
-    { program: undefined, text: autoLabel },
-    ...searchSounds(query).map((program) => ({ program, text: gmProgramName(program) })),
+  const autoLabel = autoSound === undefined ? t('mixer.soundAutoPlain') : t('mixer.soundAuto', { name: gmProgramName(autoSound) });
+  const drumLabel = (key: number): string => t('mixer.soundDrum', { name: drumKeyName(key) });
+  const label = drumKey !== undefined ? drumLabel(drumKey) : sound === undefined ? autoLabel : gmProgramName(sound);
+  // The entries: "automatic" first, then (for a percussion part, or when searching) the Turkish rhythm instruments and the
+  // drum kit sounds that match, then the General MIDI sounds that match the search.
+  const q = query.trim().toLowerCase();
+  const showDrums = onDrumChange !== undefined && (percussion || drumKey !== undefined || q !== '');
+  const turkish: SoundEntry[] = showDrums
+    ? TURKISH_DRUM_SUGGESTIONS.map((x) => ({ id: `k${x.key}-${x.id}`, drumKey: x.key, text: `${t(`dialog.parts.turkish.${x.id}`)} (${x.key})` })).filter((e) => e.text.toLowerCase().includes(q))
+    : [];
+  const kit: SoundEntry[] = showDrums
+    ? GM_DRUM_KEYS.map((k) => ({ id: `k${k.key}`, drumKey: k.key, text: drumLabel(k.key) })).filter((e) => e.text.toLowerCase().includes(q))
+    : [];
+  const entries: SoundEntry[] = [
+    { id: 'auto', text: autoLabel },
+    ...turkish,
+    ...searchSounds(query).map((program) => ({ id: String(program), program, text: gmProgramName(program) })),
+    ...kit,
   ];
+  const isSelected = (entry: SoundEntry): boolean =>
+    entry.drumKey !== undefined ? entry.drumKey === drumKey : drumKey === undefined && entry.program === sound;
 
   React.useEffect(() => {
     if (!open) return undefined;
@@ -215,6 +258,13 @@ export const SoundPicker: React.FC<{ partId: string; sound?: number; autoSound?:
     return () => document.removeEventListener('pointerdown', outside);
   }, [open]);
 
+  // The sound in use is scrolled into view when the list opens: it can be far down the list.
+  React.useEffect(() => {
+    if (!open) return;
+    const chosen = popup.current?.querySelector('[aria-selected="true"]') as { scrollIntoView?: (o: { block: string }) => void } | null;
+    chosen?.scrollIntoView?.({ block: 'center' });
+  }, [open]);
+
   const openPopup = (): void => {
     const rect = button.current?.getBoundingClientRect();
     if (rect) setAnchor({ left: Math.max(4, Math.min(rect.left, window.innerWidth - 258)), bottom: window.innerHeight - rect.top + 4, maxHeight: Math.max(180, rect.top - 12) });
@@ -223,9 +273,10 @@ export const SoundPicker: React.FC<{ partId: string; sound?: number; autoSound?:
     setOpen(true);
   };
 
-  const choose = (program: number | undefined): void => {
+  const choose = (entry: SoundEntry): void => {
     setOpen(false);
-    onChange(program);
+    if (entry.drumKey !== undefined) onDrumChange?.(entry.drumKey);
+    else onChange(entry.program);
     button.current?.blur();
   };
 
@@ -241,7 +292,7 @@ export const SoundPicker: React.FC<{ partId: string; sound?: number; autoSound?:
       e.preventDefault();
       // With a search the first sound found is highlighted; without one, "automatic" or the entry the arrows moved to.
       const entry = entries[Math.min(active, entries.length - 1)];
-      if (entry) choose(entry.program);
+      if (entry) choose(entry);
     } else if (action === 'close') {
       e.preventDefault();
       setOpen(false);
@@ -290,18 +341,18 @@ export const SoundPicker: React.FC<{ partId: string; sound?: number; autoSound?:
           />
           <div className="mx-pop-list" role="listbox" aria-label={t('mixer.sound')}>
             {entries.map((entry, index) => {
-              const selected = entry.program === sound;
-              const classes = ['mx-opt', index === active ? 'mx-active' : '', selected ? 'mx-selected' : '', entry.program === undefined ? 'mx-auto' : ''].filter(Boolean).join(' ');
+              const selected = isSelected(entry);
+              const classes = ['mx-opt', index === active ? 'mx-active' : '', selected ? 'mx-selected' : '', entry.id === 'auto' ? 'mx-auto' : ''].filter(Boolean).join(' ');
               return (
                 <button
-                  key={entry.program ?? 'auto'}
+                  key={entry.id}
                   type="button"
                   role="option"
                   aria-selected={selected}
                   className={classes}
-                  data-testid={`mixer-sound-option-${partId}-${entry.program ?? 'auto'}`}
+                  data-testid={`mixer-sound-option-${partId}-${entry.id}`}
                   onMouseEnter={() => setActive(index)}
-                  onClick={() => choose(entry.program)}
+                  onClick={() => choose(entry)}
                 >
                   {entry.text}
                 </button>
@@ -316,7 +367,7 @@ export const SoundPicker: React.FC<{ partId: string; sound?: number; autoSound?:
 };
 
 /** The mixer panel (M13-3c): one vertical strip per part, then the metronome and the master. Docked below the score. */
-export const MixerDock: React.FC<MixerDockProps> = ({ open, parts, mixer, onMixerChange, onPartSoundChange, onPartPanChange, levels = NO_LEVELS, metronome, master, onClose }) => {
+export const MixerDock: React.FC<MixerDockProps> = ({ open, parts, mixer, onMixerChange, onPartSoundChange, onPartDrumChange, onPartPanChange, levels = NO_LEVELS, metronome, master, onClose }) => {
   const { t } = useI18n();
   if (!open) return null;
 
@@ -330,7 +381,15 @@ export const MixerDock: React.FC<MixerDockProps> = ({ open, parts, mixer, onMixe
         return (
           <div key={p.id} data-testid={`mixer-row-${p.id}`} className={audible ? 'mx-strip' : 'mx-strip mx-silent'}>
             {onPartSoundChange ? (
-              <SoundPicker partId={p.id} sound={p.sound} autoSound={p.autoSound} onChange={(sound) => onPartSoundChange(p.id, sound)} />
+              <SoundPicker
+                partId={p.id}
+                sound={p.sound}
+                autoSound={p.autoSound}
+                drumKey={p.drumKey}
+                percussion={p.percussion}
+                onChange={(sound) => onPartSoundChange(p.id, sound)}
+                onDrumChange={onPartDrumChange ? (key) => onPartDrumChange(p.id, key) : undefined}
+              />
             ) : (
               <div className="mx-spacer" />
             )}

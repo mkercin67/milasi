@@ -7182,5 +7182,45 @@
     "testFile": "tests/core/m24_percussion.test.ts",
     "testName": "PC7: staff-lines 1 makes a one-line staff on import, and a one-line staff is exported with it",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B899",
+    "description": "M24 mixer drum sounds: a drum part names its drum sound on the button, in both languages",
+    "codeLocation": "src/ui/toolbar/MixerPanel.tsx",
+    "testFile": "tests/ui/m24_mixer_drums.test.tsx",
+    "testName": "MD1: a drum part names its drum sound on the button, in both languages",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B900",
+    "description": "M24 mixer drum sounds: a part without a known automatic sound says just \"Automatic\", not \"Automatic ()\"",
+    "codeLocation": "src/ui/toolbar/MixerPanel.tsx",
+    "testFile": "tests/ui/m24_mixer_drums.test.tsx",
+    "testName": "MD2: a part without a known automatic sound says just \"Automatic\", not \"Automatic ()\"",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B901",
+    "description": "M24 mixer drum sounds: the open list of a percussion part has the Turkish instruments, the drum kit and the 128 sounds, and marks the drum in use",
+    "codeLocation": "src/ui/toolbar/MixerPanel.tsx",
+    "testFile": "tests/ui/m24_mixer_drums.test.tsx",
+    "testName": "MD3: the open list of a percussion part has the Turkish instruments, the drum kit and the 128 sounds, and marks the drum in use",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B902",
+    "description": "M24 mixer drum sounds: a part that is not percussion keeps the plain list; without a drum handler there are no drum entries at all",
+    "codeLocation": "src/ui/toolbar/MixerPanel.tsx",
+    "testFile": "tests/ui/m24_mixer_drums.test.tsx",
+    "testName": "MD4: a part that is not percussion keeps the plain list; without a drum handler there are no drum entries at all",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B903",
+    "description": "M24 mixer drum sounds: a timpani part has \"Timpani\" as its automatic sound",
+    "codeLocation": "src/core/partSound.ts",
+    "testFile": "tests/ui/m24_mixer_drums.test.tsx",
+    "testName": "MD5: a timpani part has \"Timpani\" as its automatic sound",
+    "status": "DONE"
   }
 ]

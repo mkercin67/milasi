@@ -37,7 +37,7 @@ const PROGRAMS: Array<[string, number]> = [
   ['voice', 52], ['vokal', 52], ['ses', 52], ['koro', 52], ['trumpet', 56], ['trompet', 56], ['horn', 60], ['korno', 60], ['alto sax', 65], ['tenor sax', 66],
   ['oboe', 68], ['obua', 68], ['bassoon', 70], ['fagot', 70], ['clarinet', 71], ['klarnet', 71], ['piccolo', 72], ['pan flute', 75], ['recorder', 74],
   ['flute', 73], ['flut', 73], ['ney', 77], ['sitar', 104], ['baglama', 104], ['saz', 104], ['banjo', 105], ['shamisen', 106], ['koto', 107],
-  ['kanun', 107], ['ud', 24],
+  ['kanun', 107], ['ud', 24], ['timpani', 47], ['timpany', 47],
 ];
 const FAMILY_PROGRAM = { keyboard: 0, strings: 48, winds: 73, voice: 52, other: 0 } as const;
 
