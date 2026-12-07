@@ -57,7 +57,7 @@ motivated the row, so priorities follow use, not feature lists.
 | D.C., D.S., coda, segno, Fine, To Coda | DONE (M23): toolbar list on the selected measure, drawn, played with jumps; not in MusicXML/ABC | all |
 | Staves and parts: grand staff, voices 1 to 4 | DONE | piano, SATB on two staves |
 | Four-staff ensembles, groups, brackets, templates | DONE v1 (M7c-6); see KNOWN_ISSUES for bracket ends and part labels | string quartet, choir |
-| Part extraction from a score | PLANNED M27 | ensembles |
+| Part extraction from a score | DONE v1 (M27): the parts dialog has an "Extract" button per part; it downloads that part as a score of its own (`.sfscore`), which opens, prints and exports like any score. Not yet: a part keeps the page breaks of the full score (it is laid out again), no one-click PDF of all parts | ensembles |
 
 ## 5. Text and lyrics
 | Feature | Status | Needed by |

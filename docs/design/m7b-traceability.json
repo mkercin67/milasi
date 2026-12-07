@@ -7038,5 +7038,61 @@
     "testFile": "tests/layout/m26_style.test.ts",
     "testName": "ST6: bad values are errors and good values survive JSON",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B881",
+    "description": "M27 part extraction: the result holds only the chosen part, with its notes, and all measures and tempo",
+    "codeLocation": "src/core/partExtraction.ts",
+    "testFile": "tests/core/m27_part_extraction.test.ts",
+    "testName": "PE1: the result holds only the chosen part, with its notes, and all measures and tempo",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B882",
+    "description": "M27 part extraction: groups of the whole score are gone and the title names the part",
+    "codeLocation": "src/core/partExtraction.ts",
+    "testFile": "tests/core/m27_part_extraction.test.ts",
+    "testName": "PE2: groups of the whole score are gone and the title names the part",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B883",
+    "description": "M27 part extraction: only the manual layout overrides of the part stay",
+    "codeLocation": "src/core/partExtraction.ts",
+    "testFile": "tests/core/m27_part_extraction.test.ts",
+    "testName": "PE3: only the manual layout overrides of the part stay",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B884",
+    "description": "M27 part extraction: the source score is not changed",
+    "codeLocation": "src/core/partExtraction.ts",
+    "testFile": "tests/core/m27_part_extraction.test.ts",
+    "testName": "PE4: the source score is not changed",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B885",
+    "description": "M27 part extraction: an unknown part gives null",
+    "codeLocation": "src/core/partExtraction.ts",
+    "testFile": "tests/core/m27_part_extraction.test.ts",
+    "testName": "PE5: an unknown part gives null",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B886",
+    "description": "M27 part extraction: the extracted score is valid, survives JSON and can be laid out",
+    "codeLocation": "src/core/partExtraction.ts",
+    "testFile": "tests/core/m27_part_extraction.test.ts",
+    "testName": "PE6: the extracted score is valid, survives JSON and can be laid out",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B887",
+    "description": "M27 part extraction: the file name has the title and the part, without odd characters",
+    "codeLocation": "src/core/partExtraction.ts",
+    "testFile": "tests/core/m27_part_extraction.test.ts",
+    "testName": "PE7: the file name has the title and the part, without odd characters",
+    "status": "DONE"
   }
 ]

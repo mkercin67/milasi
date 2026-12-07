@@ -25,7 +25,7 @@ import { TransposeModal } from './app/modals/TransposeModal';
 import { transposeScore } from '../core/transposeScore';
 import { LyricsEditorOverlay } from './app/LyricsEditorOverlay';
 import { useAppPlayback } from './app/useAppPlayback';
-import { useAppStorage } from './app/useAppStorage';
+import { prepareScoreSave, useAppStorage } from './app/useAppStorage';
 import { useAppKeyboard } from './app/useAppKeyboard';
 import { useAppModalState } from './app/useAppModalState';
 import { useAppChords } from './app/useAppChords';
@@ -48,6 +48,7 @@ import { staffSoundingOffset } from '../core/transposition';
 import { defaultPageSetup } from '../core/pageSetup';
 import { PrintJob } from './PrintJob';
 import { downloadFile } from './app/downloadFile';
+import { extractPart, partFileName } from '../core/partExtraction';
 import { ABC_MIME, abcFileBytes, abcFileName } from '../io/abc/files';
 import { exportMidi } from '../playback/midiExport';
 import { MIDI_MIME, midiFileName } from '../playback/midiFiles';
@@ -473,6 +474,18 @@ const EditorShell: React.FC = () => {
   const mixerParts = useMemo(
     () => score.parts.map((p) => ({ id: p.id, name: p.name, sound: p.sound, pan: p.pan, autoSound: autoProgram(p) })),
     [score.parts]
+  );
+
+  /** Saves one part as a score of its own (M27): a download, the open score is not touched. */
+  const handleExtractPart = React.useCallback(
+    (partId: string) => {
+      const extracted = extractPart(score, partId);
+      const part = score.parts.find((x) => x.id === partId);
+      if (!extracted || !part) return;
+      downloadFile(new TextEncoder().encode(prepareScoreSave(extracted).envelopeJson), partFileName(score, part), 'application/json');
+      setStatusToast({ message: t('status.partExtracted', { name: part.name }), type: 'success' });
+    },
+    [score, setStatusToast, t]
   );
 
   return (
@@ -911,6 +924,7 @@ const EditorShell: React.FC = () => {
         isPartsModalOpen={modalState.isPartsModalOpen}
         setIsPartsModalOpen={modalState.setIsPartsModalOpen}
         onPartsCommand={executeCommand}
+        onExtractPart={handleExtractPart}
         isClefModalOpen={modalState.isClefModalOpen}
         setIsClefModalOpen={modalState.setIsClefModalOpen}
         clefInput={modalState.clefInput}

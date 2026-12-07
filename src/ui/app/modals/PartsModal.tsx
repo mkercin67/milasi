@@ -18,6 +18,8 @@ export interface PartsModalProps {
   onClose: () => void;
   score: Score;
   onCommand: (cmd: Command) => void;
+  /** Saves one part as a score of its own (M27). Absent: no button. */
+  onExtractPart?: (partId: string) => void;
 }
 
 const button: React.CSSProperties = {
@@ -42,9 +44,10 @@ interface PartRowProps {
   index: number;
   count: number;
   onCommand: (cmd: Command) => void;
+  onExtractPart?: (partId: string) => void;
 }
 
-const PartRow: React.FC<PartRowProps> = ({ part, index, count, onCommand }) => {
+const PartRow: React.FC<PartRowProps> = ({ part, index, count, onCommand, onExtractPart }) => {
   const { t } = useI18n();
   const [name, setName] = useState(part.name);
   const [shortName, setShortName] = useState(part.shortName);
@@ -91,6 +94,17 @@ const PartRow: React.FC<PartRowProps> = ({ part, index, count, onCommand }) => {
       >
         ↓
       </button>
+      {onExtractPart && count > 1 && (
+        <button
+          type="button"
+          data-testid={`part-extract-${index}`}
+          title={t('dialog.parts.extractTitle')}
+          onClick={() => onExtractPart(part.id)}
+          style={button}
+        >
+          {t('dialog.parts.extract')}
+        </button>
+      )}
       <button
         type="button"
         data-testid={`part-remove-${index}`}
@@ -148,7 +162,7 @@ const PartRow: React.FC<PartRowProps> = ({ part, index, count, onCommand }) => {
   );
 };
 
-export const PartsModal: React.FC<PartsModalProps> = ({ isOpen, onClose, score, onCommand }) => {
+export const PartsModal: React.FC<PartsModalProps> = ({ isOpen, onClose, score, onCommand, onExtractPart }) => {
   const { t } = useI18n();
   const [preset, setPreset] = useState('violin');
   const [bracket, setBracket] = useState<StaffGroup['bracket']>('bracket');
@@ -193,7 +207,7 @@ export const PartsModal: React.FC<PartsModalProps> = ({ isOpen, onClose, score, 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
           {score.parts.map((p, i) => (
             // The key includes the names so the row restarts after an undo changed them.
-            <PartRow key={`${p.id}|${p.name}|${p.shortName}`} part={p} index={i} count={score.parts.length} onCommand={onCommand} />
+            <PartRow key={`${p.id}|${p.name}|${p.shortName}`} part={p} index={i} count={score.parts.length} onCommand={onCommand} onExtractPart={onExtractPart} />
           ))}
         </div>
 

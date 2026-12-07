@@ -66,6 +66,7 @@ export interface AppModalsProps {
   isPartsModalOpen: boolean;
   setIsPartsModalOpen: (open: boolean) => void;
   onPartsCommand: (cmd: Command) => void;
+  onExtractPart: (partId: string) => void;
   // Clef (M7c-4)
   isClefModalOpen: boolean;
   setIsClefModalOpen: (open: boolean) => void;
@@ -190,6 +191,7 @@ export const AppModals: React.FC<AppModalsProps> = ({
   isPartsModalOpen,
   setIsPartsModalOpen,
   onPartsCommand,
+  onExtractPart,
   isClefModalOpen,
   setIsClefModalOpen,
   clefInput,
@@ -316,6 +318,7 @@ export const AppModals: React.FC<AppModalsProps> = ({
         onClose={() => setIsPartsModalOpen(false)}
         score={score}
         onCommand={onPartsCommand}
+        onExtractPart={onExtractPart}
       />
 
       <ClefModal
