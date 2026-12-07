@@ -9,6 +9,15 @@ M17-M29 all built and green (CI #241-#255, closed 07.12.2026). Still open for th
 keyboard (the owner has none yet); listen to the Tef/Bendir/Darbuka sound suggestions (M24) with the SoundFont (Tef 54 chosen 07.12.2026).
 The Turkish koma-interval transposition question is answered: built as M30 (`m30-koma-transpose.md`, 07.12.2026).
 
+## To look at later (owner's list, 08.12.2026)
+
+The owner plans to put MiLaSi on a server for a few people to try; their feedback is wanted. Until then, open points to check or ask:
+1. **Koma transposition in practice (M30):** ask a Turkish music teacher how a piece is written after a göçürme by a whole tone (for example Acemasiran moved from F to G: the leading tone E becomes F with 5 komas in our result, a teacher may write F sharp). If they write it differently, add a setting.
+2. **SymbTr key signatures:** SymbTr files write every accidental on every note, so after import the donanim is empty and each B flat shows its own flat. Option: build the donanim from the key and drop the redundant signs (risky, depends on the file's style); decide after the trial users' feedback.
+3. **MIDI keyboard (M28)** on a real keyboard; **drum keys** for Bendir, Darbuka, Def and Kudum (Tef 54 chosen).
+4. **Feedback from the trial users:** collect it in one place (a list in this folder or a form) and sort it into bugs, wishes and questions.
+
+
 ## Order and reasons
 
 | Milestone | Work | Why here |
