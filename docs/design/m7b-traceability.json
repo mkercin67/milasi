@@ -6942,5 +6942,53 @@
     "testFile": "tests/core/m24_percussion.test.ts",
     "testName": "PC6: the percussion clef survives a MusicXML round trip and is no longer reported as unsupported",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B869",
+    "description": "M25 collision avoidance: a hairpin between two dynamic signs starts after the first and ends before the second",
+    "codeLocation": "src/layout/notations.ts",
+    "testFile": "tests/layout/m25_collisions.test.ts",
+    "testName": "CA1: a hairpin between two dynamic signs starts after the first and ends before the second",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B870",
+    "description": "M25 collision avoidance: a hairpin without signs at its ends keeps its usual place and length",
+    "codeLocation": "src/layout/notations.ts",
+    "testFile": "tests/layout/m25_collisions.test.ts",
+    "testName": "CA2: a hairpin without signs at its ends keeps its usual place and length",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B871",
+    "description": "M25 collision avoidance: a hairpin that passes a dynamic sign runs below it",
+    "codeLocation": "src/layout/notations.ts",
+    "testFile": "tests/layout/m25_collisions.test.ts",
+    "testName": "CA3: a hairpin that passes a dynamic sign runs below it",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B872",
+    "description": "M25 collision avoidance: two wide signs on close notes do not overprint",
+    "codeLocation": "src/layout/notations.ts",
+    "testFile": "tests/layout/m25_collisions.test.ts",
+    "testName": "CA4: two wide signs on close notes do not overprint",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B873",
+    "description": "M25 collision avoidance: a sign the user moved by hand is not pushed",
+    "codeLocation": "src/layout/notations.ts",
+    "testFile": "tests/layout/m25_collisions.test.ts",
+    "testName": "CA5: a sign the user moved by hand is not pushed",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B874",
+    "description": "M25 collision avoidance: signs far apart keep their usual place (the pass changes nothing without a collision)",
+    "codeLocation": "src/layout/notations.ts",
+    "testFile": "tests/layout/m25_collisions.test.ts",
+    "testName": "CA6: signs far apart keep their usual place (the pass changes nothing without a collision)",
+    "status": "DONE"
   }
 ]

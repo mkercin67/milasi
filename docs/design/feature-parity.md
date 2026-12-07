@@ -102,7 +102,7 @@ motivated the row, so priorities follow use, not feature lists.
 |---|---|---|
 | Notehead, stem, beam, slur and tie shapes | DONE (Bravura glyphs) | all |
 | Skyline spacing between staves | DONE (M7b-4) | grand staff |
-| Collision avoidance among text, dynamics, hairpins | PLANNED M25 | dense scores |
+| Collision avoidance among text, dynamics, hairpins | DONE v1 (M25): a hairpin starts after the sign of its first note, ends before the sign of its last note and runs below a sign in between; wide signs on close notes are pushed apart; text marks and note names were already avoided. Not yet: collisions between dynamics and slurs/ottava lines | dense scores |
 | Manual position overrides | DONE (position mode) | all |
 | Style settings (staff size, fonts, spacing) | PLANNED M26 | printing |
 

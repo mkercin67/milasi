@@ -52,6 +52,17 @@ const REST_EXTENT: Record<string, { top: number; bottom: number; width: number }
   rest32nd: { top: -1.0, bottom: 3.0, width: 1.5 },
 };
 
+/** Advance width of each letter of a dynamic sign in staff spaces (measured from Bravura, rounded up). */
+const DYNAMIC_LETTER_WIDTH: Record<string, number> = { p: 1.35, f: 1.15, m: 1.95, s: 1.0, z: 1.0 };
+/** Width of a dynamic sign (`pp`, `mf`, `sfz` ...) in staff spaces. */
+function dynamicSignWidth(sign: string): number {
+  let w = 0;
+  for (const ch of sign) w += DYNAMIC_LETTER_WIDTH[ch] ?? 1.2;
+  return w;
+}
+
+/** Space kept between two dynamic signs of one staff (M25). */
+const DYNAMIC_SIGN_GAP = 0.3;
 /** Gap between the lowest notehead (or articulation) edge and the top of a dynamic below it (staff spaces). */
 const DYNAMIC_GAP = 0.5;
 /** The articulation glyphs below a note hang about 1.0 below their y (accent 0.98, marcato 1.02 in Bravura). */
@@ -263,6 +274,8 @@ export function layoutDynamics(
   noteheadIndex?: Map<string, NoteheadInfo>
 ): LayoutItem[] {
   const items: LayoutItem[] = [];
+  const rows = new Map<string, string>();
+  const moved = new Set<string>();
   const index = noteheadIndex ?? buildNoteheadIndex(layout);
   const hasOverrides = score.overrides && Object.keys(score.overrides).length > 0;
 
@@ -316,10 +329,30 @@ export function layoutDynamics(
                 x: Number(posX.toFixed(2)),
                 y: Number(posY.toFixed(2)),
               });
+              rows.set(`${ev.id}-dynamic`, `${nh.systemIndex}|${nh.staffTop}`);
+              if (dx !== 0) moved.add(`${ev.id}-dynamic`);
             }
           }
         }
       }
+    }
+  }
+
+  // Two signs of one staff that would overprint (a wide `mf` or `sfz` on quick notes) are pushed to the right (M25).
+  // A sign the user moved by hand stays where they put it.
+  const byRow = new Map<string, LayoutItem[]>();
+  for (const it of items) {
+    const key = rows.get(it.id) ?? '';
+    const list = byRow.get(key);
+    if (list) list.push(it);
+    else byRow.set(key, [it]);
+  }
+  for (const list of byRow.values()) {
+    list.sort((p, q) => p.x - q.x);
+    let right = -Infinity;
+    for (const it of list) {
+      if (!moved.has(it.id) && it.x < right + DYNAMIC_SIGN_GAP) it.x = Number((right + DYNAMIC_SIGN_GAP).toFixed(2));
+      right = Math.max(right, it.x + dynamicSignWidth(it.type ?? ''));
     }
   }
 
@@ -814,6 +847,10 @@ function lowestTextBelowStaff(
   return lowest;
 }
 
+/** Gap kept between a hairpin and a dynamic sign next to it (M25), in staff spaces. */
+const HAIRPIN_DYNAMIC_GAP = 0.4;
+/** Shortest a hairpin may become when a dynamic sign at one end takes room (M25). */
+const HAIRPIN_MIN_LENGTH = 1.5;
 /**
  * Computes crescendo / diminuendo hairpins (M7c-2c). They sit below the staff on the dynamics line
  * and are returned in the slur item shape so the existing overlay drawing handles them.
@@ -826,6 +863,21 @@ export function layoutHairpins(
 ): SlurLayoutItem[] {
   const result: SlurLayoutItem[] = [];
   const index = noteheadIndex ?? buildNoteheadIndex(layout);
+  // Dynamic signs share the line under the staff with the hairpins (M25): the hairpin starts after the sign of its first
+  // note, ends before the sign of its last note and goes below a sign in between.
+  const dynamics = score.parts.some((pt) => pt.staves.some((st) => (st.hairpins?.length ?? 0) > 0)) ? layoutDynamics(score, layout, index) : [];
+  const dynamicByEvent = new Map<string, LayoutItem>();
+  for (const d of dynamics) if (d.eventId) dynamicByEvent.set(d.eventId, d);
+  const dynamicsInSpan = (systemIndex: number, staffTop: number, x1: number, x2: number): number | null => {
+    let lowest: number | null = null;
+    for (const d of dynamics) {
+      if (d.systemIndex !== systemIndex || d.y < staffTop + 4.5 || d.y > staffTop + 14) continue;
+      const right = d.x + dynamicSignWidth(d.type ?? '');
+      if (right + HAIRPIN_DYNAMIC_GAP <= x1 || d.x - HAIRPIN_DYNAMIC_GAP >= x2) continue;
+      lowest = lowest === null ? d.y : Math.max(lowest, d.y);
+    }
+    return lowest;
+  };
 
   for (const part of score.parts) {
     for (const staff of part.staves) {
@@ -839,12 +891,25 @@ export function layoutHairpins(
         const cresc = h.type === 'crescendo';
         const meetsPrevious = h.startEventId !== h.endEventId && endsAt.has(h.startEventId);
         const meetsNext = h.startEventId !== h.endEventId && startsAt.has(h.endEventId);
-        const startX = meetsPrevious ? a.x + HAIRPIN_JOIN_GAP : a.x;
-        const endX = meetsNext ? b.x - HAIRPIN_JOIN_GAP : b.x + NOTEHEAD_WIDTH;
+        let startX = meetsPrevious ? a.x + HAIRPIN_JOIN_GAP : a.x;
+        let endX = meetsNext ? b.x - HAIRPIN_JOIN_GAP : b.x + NOTEHEAD_WIDTH;
+        const dynA = dynamicByEvent.get(h.startEventId);
+        if (dynA && dynA.systemIndex === a.systemIndex && h.startEventId !== h.endEventId) {
+          startX = Math.max(startX, dynA.x + dynamicSignWidth(dynA.type ?? '') + HAIRPIN_DYNAMIC_GAP);
+        }
+        const dynB = dynamicByEvent.get(h.endEventId);
+        if (dynB && dynB.systemIndex === b.systemIndex && h.startEventId !== h.endEventId) {
+          endX = Math.min(endX, dynB.x - HAIRPIN_DYNAMIC_GAP);
+        }
+        if (a.systemIndex === b.systemIndex && endX - startX < HAIRPIN_MIN_LENGTH) {
+          startX = Math.min(startX, endX - HAIRPIN_MIN_LENGTH);
+        }
 
         if (a.systemIndex === b.systemIndex) {
           const text = lowestTextBelowStaff(layout, a.systemIndex, a.staffTop, startX, endX);
+          const dyn = dynamicsInSpan(a.systemIndex, a.staffTop, startX, endX);
           const y = Math.max(
+            dyn === null ? 0 : dyn + 1.6,
             a.staffTop + 6.0,
             a.bottomY + 2.0,
             b.bottomY + 2.0,
