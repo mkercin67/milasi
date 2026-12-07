@@ -212,7 +212,11 @@ export function useEditorInput({
   );
 
   const enterPitchDirect = useCallback(
-    (pitch: Pitch, customCursor?: ScoreCursor, errorMsg = 'Nota ölçüye sığmıyor') => {
+    (pitchOrChord: Pitch | readonly Pitch[], customCursor?: ScoreCursor, errorMsg = 'Nota ölçüye sığmıyor') => {
+      // A MIDI keyboard chord (M28) is one note entry with several pitches, lowest first.
+      const chord: readonly Pitch[] = Array.isArray(pitchOrChord) ? (pitchOrChord as readonly Pitch[]) : [pitchOrChord as Pitch];
+      const pitch = chord[0];
+      if (!pitch) return;
       if (mode !== 'input') return;
       const targetC = customCursor ?? cursor;
       if (!targetC) {
@@ -260,8 +264,9 @@ export function useEditorInput({
         })
       );
 
+      if (chord.length > 1) executeCommand(changePitch(eventId, [...chord]));
       setSelectedEventId(eventId);
-      lastEnteredPitchRef.current = pitch;
+      lastEnteredPitchRef.current = chord[chord.length - 1];
 
       const nextCursor = advanceCursor(nextScore, activeCursor, duration);
       setCursor(nextCursor);

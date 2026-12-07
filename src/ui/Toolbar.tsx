@@ -30,7 +30,7 @@ import type { MixerState } from '../playback/mixer';
 import { ToolbarModePalette } from './toolbar/ToolbarModePalette';
 import { ToolbarVoiceSelector } from './toolbar/ToolbarVoiceSelector';
 import { ToolbarNotations } from './toolbar/ToolbarNotations';
-import { ToolbarSettings, type ViewMode } from './toolbar/ToolbarSettings';
+import { ToolbarSettings, type MidiToolbarProps, type ViewMode } from './toolbar/ToolbarSettings';
 import type { SoundSettingsProps } from './toolbar/SoundSettings';
 
 export interface ToolbarProps {
@@ -151,6 +151,7 @@ export interface ToolbarProps {
   viewMode?: ViewMode;
   onChangeViewMode?: (mode: ViewMode) => void;
   sound?: SoundSettingsProps;
+  midi?: MidiToolbarProps;
   isSystemBreak?: boolean;
   onToggleSystemBreak?: () => void;
   isPageBreak?: boolean;
@@ -272,6 +273,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   viewMode,
   onChangeViewMode,
   sound,
+  midi,
   isSystemBreak,
   onToggleSystemBreak,
   isPageBreak,
@@ -447,7 +449,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         />
       </div>
 
-      <ToolbarSettings viewMode={viewMode} onChangeViewMode={onChangeViewMode} sound={sound} />
+      <ToolbarSettings viewMode={viewMode} onChangeViewMode={onChangeViewMode} sound={sound} midi={midi} />
     </header>
   );
 };

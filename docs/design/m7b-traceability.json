@@ -7094,5 +7094,53 @@
     "testFile": "tests/core/m27_part_extraction.test.ts",
     "testName": "PE7: the file name has the title and the part, without odd characters",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B888",
+    "description": "M28 MIDI keyboard input: note on and note off are read; other messages and short ones are ignored",
+    "codeLocation": "src/io/midiInput.ts",
+    "testFile": "tests/io/m28_midi_input.test.ts",
+    "testName": "MI1: note on and note off are read; other messages and short ones are ignored",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B889",
+    "description": "M28 MIDI keyboard input: keys are spelled with sharps, or with flats in a flat key",
+    "codeLocation": "src/io/midiInput.ts",
+    "testFile": "tests/io/m28_midi_input.test.ts",
+    "testName": "MI2: keys are spelled with sharps, or with flats in a flat key",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B890",
+    "description": "M28 MIDI keyboard input: a transposing staff is written that far from the key pressed",
+    "codeLocation": "src/io/midiInput.ts",
+    "testFile": "tests/io/m28_midi_input.test.ts",
+    "testName": "MI3: a transposing staff is written that far from the key pressed",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B891",
+    "description": "M28 MIDI keyboard input: keys pressed together make one sorted group, later keys another",
+    "codeLocation": "src/io/midiInput.ts",
+    "testFile": "tests/io/m28_midi_input.test.ts",
+    "testName": "MI4: keys pressed together make one sorted group, later keys another",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B892",
+    "description": "M28 MIDI keyboard input: nothing is delivered before the window ends, and a disposed grouper delivers nothing",
+    "codeLocation": "src/io/midiInput.ts",
+    "testFile": "tests/io/m28_midi_input.test.ts",
+    "testName": "MI5: nothing is delivered before the window ends, and a disposed grouper delivers nothing",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B893",
+    "description": "M28 MIDI keyboard input: a chord from the keyboard is entered as one note with the three pitches",
+    "codeLocation": "src/ui/editor/useEditorInput.ts",
+    "testFile": "tests/io/m28_midi_input.test.ts",
+    "testName": "MI6: a chord from the keyboard is entered as one note with the three pitches",
+    "status": "DONE"
   }
 ]

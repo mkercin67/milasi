@@ -11,9 +11,18 @@ export interface ToolbarSettingsProps {
   onChangeViewMode?: (mode: ViewMode) => void;
   /** The sound choice (M13-3); absent when the app runs with a fake engine. */
   sound?: SoundSettingsProps;
+  /** MIDI keyboard input (M28); absent: no button. */
+  midi?: MidiToolbarProps;
 }
 
-export const ToolbarSettings: React.FC<ToolbarSettingsProps> = ({ viewMode = 'continuous', onChangeViewMode, sound }) => {
+export interface MidiToolbarProps {
+  enabled: boolean;
+  status: 'off' | 'unsupported' | 'denied' | 'on';
+  devices: string[];
+  onToggle: () => void;
+}
+
+export const ToolbarSettings: React.FC<ToolbarSettingsProps> = ({ viewMode = 'continuous', onChangeViewMode, sound, midi }) => {
   const { t, language, setLanguage, noteNameStyle, setNoteNameStyle, zoom, setZoom, measuresPerLine, setMeasuresPerLine, turkishTools, setTurkishTools } = useI18n();
 
   return (
@@ -49,6 +58,29 @@ export const ToolbarSettings: React.FC<ToolbarSettingsProps> = ({ viewMode = 'co
       )}
 
       {sound && <SoundSettings {...sound} />}
+
+      {midi && (
+        <button
+          type="button"
+          data-testid="btn-midi-input"
+          aria-pressed={midi.enabled}
+          title={t(`toolbar.midi.title.${midi.status}`)}
+          onClick={midi.onToggle}
+          style={{
+            padding: '0.35rem 0.6rem',
+            fontSize: '0.825rem',
+            borderRadius: '6px',
+            border: midi.enabled ? '1px solid #2563eb' : '1px solid #cbd5e1',
+            backgroundColor: midi.enabled ? '#dbeafe' : '#ffffff',
+            color: midi.status === 'unsupported' || midi.status === 'denied' ? '#b91c1c' : '#334155',
+            cursor: 'pointer',
+          }}
+        >
+          {midi.status === 'on' && midi.devices.length > 0
+            ? t('toolbar.midi.connected', { n: midi.devices.length })
+            : t('toolbar.midi')}
+        </button>
+      )}
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
         <label htmlFor="zoom-select" style={{ fontSize: '0.825rem', color: '#64748b' }}>

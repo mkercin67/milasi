@@ -44,7 +44,9 @@ import { useAppTestHooks } from './app/useAppTestHooks';
 import { TwoVoiceTipBanner } from './TwoVoiceTipBanner';
 import { findStaff, firstStaff, staffPosition } from '../core/staffLookup';
 import { eventsInRange, findEventContext } from '../core/selection';
-import { staffSoundingOffset } from '../core/transposition';
+import { staffKeySig, staffSoundingOffset } from '../core/transposition';
+import { pitchFromMidiKey } from '../io/midiInput';
+import { useMidiInput } from './app/useMidiInput';
 import { defaultPageSetup } from '../core/pageSetup';
 import { PrintJob } from './PrintJob';
 import { downloadFile } from './app/downloadFile';
@@ -476,6 +478,18 @@ const EditorShell: React.FC = () => {
     [score.parts]
   );
 
+  /** The keys of a MIDI keyboard (M28): sounded, and entered at the cursor as one note or chord in note entry mode. */
+  const handleMidiKeys = (keys: number[]): void => {
+    const staffId = cursor?.staffId;
+    const shift = staffSoundingOffset(score, staffId);
+    const keySig = cursor ? staffKeySig(score, cursor.staffId, cursor.measureId) : 0;
+    const pitches = keys.map((k) => pitchFromMidiKey(k, keySig, shift));
+    previewPlayer.previewPitches(pitches, shift);
+    enterPitchDirect(pitches);
+  };
+  const [midiEnabled, setMidiEnabled] = React.useState(false);
+  const midi = useMidiInput(midiEnabled, handleMidiKeys);
+
   /** Saves one part as a score of its own (M27): a download, the open score is not touched. */
   const handleExtractPart = React.useCallback(
     (partId: string) => {
@@ -584,6 +598,7 @@ const EditorShell: React.FC = () => {
         previewSound={previewSound}
         onTogglePreviewSound={handleTogglePreviewSound}
         sound={soundSettings}
+        midi={{ enabled: midiEnabled, status: midi.status, devices: midi.devices, onToggle: () => setMidiEnabled((v) => !v) }}
         mixerParts={mixerParts}
         mixerOpen={isMixerOpen}
         onToggleMixer={() => setIsMixerOpen((o) => !o)}
