@@ -14,6 +14,8 @@
 | `S` | `KeyS` | `Ctrl` | save-score |
 | `S` | `KeyS` | `Ctrl+Shift` | save-as-score |
 | `O` | `KeyO` | `Ctrl` | open-score |
+| `F` | `KeyF` | `Ctrl+Shift` | toggle-focus-mode |
+| `F1` | `F1` | - | open-shortcuts |
 | `Z` | `KeyZ` | `Ctrl` | undo |
 | `Z` | `KeyZ` | `Ctrl+Shift` | redo |
 | `Y` | `KeyY` | `Ctrl` | redo |

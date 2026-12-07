@@ -28,6 +28,8 @@ import { LyricsEditorOverlay } from './app/LyricsEditorOverlay';
 import { useAppPlayback } from './app/useAppPlayback';
 import { prepareScoreSave, useAppStorage } from './app/useAppStorage';
 import { useAppKeyboard } from './app/useAppKeyboard';
+import { useWorkspace, workWidthSpaces } from './app/useWorkspace';
+import { ShortcutsModal } from './app/modals/ShortcutsModal';
 import { useAppModalState } from './app/useAppModalState';
 import { useAppChords } from './app/useAppChords';
 import { useAppBelowMarks } from './app/useAppBelowMarks';
@@ -190,6 +192,8 @@ const EditorShell: React.FC = () => {
 
   const [isDiagnosticsOpen, setIsDiagnosticsOpen] = useState<boolean>(false);
   const [isAboutOpen, setIsAboutOpen] = useState<boolean>(false);
+  const [isShortcutsOpen, setIsShortcutsOpen] = useState<boolean>(false);
+  const workspace = useWorkspace();
   const [isTransposeOpen, setIsTransposeOpen] = useState<boolean>(false);
   const [isMixerOpen, setIsMixerOpen] = useState<boolean>(false);
   const perfSamplesRef = useRef<PerfSample[]>([]);
@@ -346,6 +350,8 @@ const EditorShell: React.FC = () => {
 
   // Keyboard integration
   useAppKeyboard({
+    toggleFocusMode: workspace.toggleFocusMode,
+    openShortcuts: () => setIsShortcutsOpen(true),
     mode,
     setMode,
     togglePositionMode,
@@ -556,7 +562,42 @@ const EditorShell: React.FC = () => {
         </div>
       )}
 
+      {workspace.focusMode && (
+        <button
+          type="button"
+          data-testid="btn-focus-exit"
+          title={t('workspace.focusExit')}
+          onClick={(e) => {
+            e.currentTarget.blur();
+            workspace.toggleFocusMode();
+          }}
+          style={{
+            position: 'fixed',
+            top: '6px',
+            right: '10px',
+            zIndex: 50,
+            padding: '0.2rem 0.6rem',
+            fontSize: '0.75rem',
+            borderRadius: '6px',
+            border: '1px solid #cbd5e1',
+            backgroundColor: 'rgba(255,255,255,0.9)',
+            color: '#475569',
+            cursor: 'pointer',
+          }}
+        >
+          {t('workspace.focusExit')}
+        </button>
+      )}
+      {!workspace.focusMode && (
       <Toolbar
+        workspace={{
+          layout: workspace.toolbarLayout,
+          onChangeLayout: workspace.setToolbarLayout,
+          workWidth: workspace.workWidth,
+          onChangeWorkWidth: workspace.setWorkWidth,
+          onToggleFocus: workspace.toggleFocusMode,
+          onOpenShortcuts: () => setIsShortcutsOpen(true),
+        }}
         canUndo={canUndo}
         canRedo={canRedo}
         onUndo={handleUndo}
@@ -695,6 +736,7 @@ const EditorShell: React.FC = () => {
         onToggleNoteNames={handleToggleNoteNames}
         onClearLyrics={handleClearLyrics}
       />
+      )}
 
       <TwoVoiceTipBanner mode={mode} />
 
@@ -762,6 +804,7 @@ const EditorShell: React.FC = () => {
           <PageView score={score} />
         ) : (
         <ScoreView
+          maxSpaces={workWidthSpaces(score, workspace.workWidth)}
           score={score}
           selectedEventId={selectedEventId}
           onSelectEvent={selectEvent}
@@ -898,6 +941,7 @@ const EditorShell: React.FC = () => {
       />
 
       <AboutModal isOpen={isAboutOpen} onClose={() => setIsAboutOpen(false)} />
+      <ShortcutsModal isOpen={isShortcutsOpen} onClose={() => setIsShortcutsOpen(false)} />
       <RehearsalModal
         isOpen={textMarkState.isRehearsalOpen}
         onClose={() => textMarkState.setIsRehearsalOpen(false)}

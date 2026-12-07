@@ -7334,5 +7334,61 @@
     "testFile": "tests/io/m30_symbtr_import.test.ts",
     "testName": "SY3: a file that is not from SymbTr keeps the old reading (slash-flat with no alter is one koma)",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B918",
+    "description": "M31 focus mode key and shortcut guide key",
+    "codeLocation": "src/ui/keymap.ts",
+    "testFile": "tests/ui/m31_workspace.test.tsx",
+    "testName": "WS1: Ctrl+Shift+F is the focus mode key and F1 opens the shortcut guide",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B919",
+    "description": "M31 remembered toolbar layout and work width",
+    "codeLocation": "src/ui/app/useWorkspace.ts",
+    "testFile": "tests/ui/m31_workspace.test.tsx",
+    "testName": "WS2: a stored toolbar layout or work width that is not known falls back to classic and wide",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B920",
+    "description": "M31 A4 work width",
+    "codeLocation": "src/ui/app/useWorkspace.ts",
+    "testFile": "tests/ui/m31_workspace.test.tsx",
+    "testName": "WS3: the A4 work width limits a line to the printable width of the page and the wide one does not",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B921",
+    "description": "M31 tabbed toolbar",
+    "codeLocation": "src/ui/Toolbar.tsx",
+    "testFile": "tests/ui/m31_workspace.test.tsx",
+    "testName": "WS4: the classic toolbar shows every group and the tabbed one shows a tab bar with one group at a time",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B922",
+    "description": "M31 every key table action is described",
+    "codeLocation": "src/ui/shortcutGuide.ts",
+    "testFile": "tests/ui/m31_workspace.test.tsx",
+    "testName": "WS5: every action of the key table has an English and a Turkish description for the shortcut guide",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B923",
+    "description": "M31 guide lookup by key, modifiers and mode",
+    "codeLocation": "src/ui/shortcutGuide.ts",
+    "testFile": "tests/ui/m31_workspace.test.tsx",
+    "testName": "WS6: the guide finds what a key does for the chosen modifiers and mode",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B924",
+    "description": "M31 shortcut guide window",
+    "codeLocation": "src/ui/app/modals/ShortcutsModal.tsx",
+    "testFile": "tests/ui/m31_workspace.test.tsx",
+    "testName": "WS7: the guide window draws the keyboard and the list, and draws nothing while closed",
+    "status": "DONE"
   }
 ]

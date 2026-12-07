@@ -13,6 +13,18 @@ export interface ToolbarSettingsProps {
   sound?: SoundSettingsProps;
   /** MIDI keyboard input (M28); absent: no button. */
   midi?: MidiToolbarProps;
+  /** Workspace choices (M31); absent: no controls. */
+  workspace?: WorkspaceToolbarProps;
+}
+
+/** The workspace choices (M31). */
+export interface WorkspaceToolbarProps {
+  layout: 'classic' | 'tabs';
+  onChangeLayout: (layout: 'classic' | 'tabs') => void;
+  workWidth: 'wide' | 'a4';
+  onChangeWorkWidth: (width: 'wide' | 'a4') => void;
+  onToggleFocus: () => void;
+  onOpenShortcuts: () => void;
 }
 
 export interface MidiToolbarProps {
@@ -22,7 +34,16 @@ export interface MidiToolbarProps {
   onToggle: () => void;
 }
 
-export const ToolbarSettings: React.FC<ToolbarSettingsProps> = ({ viewMode = 'continuous', onChangeViewMode, sound, midi }) => {
+const WS_SELECT: React.CSSProperties = {
+  padding: '0.35rem 0.6rem',
+  fontSize: '0.825rem',
+  borderRadius: '6px',
+  border: '1px solid #cbd5e1',
+  backgroundColor: '#ffffff',
+  color: '#334155',
+};
+
+export const ToolbarSettings: React.FC<ToolbarSettingsProps> = ({ viewMode = 'continuous', onChangeViewMode, sound, midi, workspace }) => {
   const { t, language, setLanguage, noteNameStyle, setNoteNameStyle, zoom, setZoom, measuresPerLine, setMeasuresPerLine, turkishTools, setTurkishTools } = useI18n();
 
   return (
@@ -54,6 +75,63 @@ export const ToolbarSettings: React.FC<ToolbarSettingsProps> = ({ viewMode = 'co
             <option value="continuous">{t('toolbar.viewContinuous')}</option>
             <option value="page">{t('toolbar.viewPage')}</option>
           </select>
+        </div>
+      )}
+
+      {workspace && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+          <select
+            data-testid="toolbar-layout-select"
+            aria-label={t('workspace.layout')}
+            title={t('workspace.layout')}
+            value={workspace.layout}
+            onChange={(e) => {
+              e.target.blur();
+              workspace.onChangeLayout(e.target.value === 'tabs' ? 'tabs' : 'classic');
+            }}
+            style={WS_SELECT}
+          >
+            <option value="classic">{t('workspace.layoutClassic')}</option>
+            <option value="tabs">{t('workspace.layoutTabs')}</option>
+          </select>
+          <select
+            data-testid="work-width-select"
+            aria-label={t('workspace.width')}
+            title={t('workspace.width')}
+            value={workspace.workWidth}
+            onChange={(e) => {
+              e.target.blur();
+              workspace.onChangeWorkWidth(e.target.value === 'a4' ? 'a4' : 'wide');
+            }}
+            style={WS_SELECT}
+          >
+            <option value="wide">{t('workspace.widthWide')}</option>
+            <option value="a4">{t('workspace.widthA4')}</option>
+          </select>
+          <button
+            type="button"
+            data-testid="btn-focus-mode"
+            title={t('workspace.focus')}
+            onClick={(e) => {
+              e.currentTarget.blur();
+              workspace.onToggleFocus();
+            }}
+            style={{ ...WS_SELECT, cursor: 'pointer' }}
+          >
+            {t('workspace.focusShort')}
+          </button>
+          <button
+            type="button"
+            data-testid="btn-shortcuts"
+            title={t('workspace.shortcuts')}
+            onClick={(e) => {
+              e.currentTarget.blur();
+              workspace.onOpenShortcuts();
+            }}
+            style={{ ...WS_SELECT, cursor: 'pointer' }}
+          >
+            {'⌨'}
+          </button>
         </div>
       )}
 

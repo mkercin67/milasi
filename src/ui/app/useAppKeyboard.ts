@@ -105,6 +105,10 @@ export interface UseAppKeyboardParams {
   player: Player;
   handleSave: (saveAs?: boolean) => void;
   handleOpenClick: () => void;
+  /** Hides or shows the toolbars (focus mode, M31). */
+  toggleFocusMode?: () => void;
+  /** Opens the keyboard shortcut guide (M31). */
+  openShortcuts?: () => void;
   lastEnteredPitchRef?: React.MutableRefObject<Pitch | null>;
   t: (key: string) => string;
 }
@@ -172,6 +176,8 @@ export function useAppKeyboard(params: UseAppKeyboardParams) {
     player,
     handleSave,
     handleOpenClick,
+    toggleFocusMode,
+    openShortcuts,
     lastEnteredPitchRef,
     t,
   } = params;
@@ -205,6 +211,16 @@ export function useAppKeyboard(params: UseAppKeyboardParams) {
           if (!prev) setPerfSamples([...perfSamplesRef.current]);
           return !prev;
         });
+        return;
+      }
+
+      if (action === 'toggle-focus-mode') {
+        toggleFocusMode?.();
+        return;
+      }
+
+      if (action === 'open-shortcuts') {
+        openShortcuts?.();
         return;
       }
 
@@ -664,6 +680,8 @@ export function useAppKeyboard(params: UseAppKeyboardParams) {
     player,
     handleSave,
     handleOpenClick,
+    toggleFocusMode,
+    openShortcuts,
     lastEnteredPitchRef,
     t,
   ]);

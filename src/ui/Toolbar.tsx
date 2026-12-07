@@ -4,7 +4,7 @@
  * duration palette, position reset actions, zoom selector, and localization controls.
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import type { KomaAction, SignSet } from '../turkish/koma';
 import {
   ArticulationType,
@@ -30,7 +30,8 @@ import type { MixerState } from '../playback/mixer';
 import { ToolbarModePalette } from './toolbar/ToolbarModePalette';
 import { ToolbarVoiceSelector } from './toolbar/ToolbarVoiceSelector';
 import { ToolbarNotations } from './toolbar/ToolbarNotations';
-import { ToolbarSettings, type MidiToolbarProps, type ViewMode } from './toolbar/ToolbarSettings';
+import { ToolbarSettings, type MidiToolbarProps, type ViewMode, type WorkspaceToolbarProps } from './toolbar/ToolbarSettings';
+import { useI18n } from './i18n';
 import type { SoundSettingsProps } from './toolbar/SoundSettings';
 
 export interface ToolbarProps {
@@ -159,7 +160,12 @@ export interface ToolbarProps {
   showNoteNames?: boolean;
   onToggleNoteNames?: () => void;
   onClearLyrics?: () => void;
+  /** The workspace choices (M31): toolbar layout, work width, focus mode, shortcut guide. */
+  workspace?: WorkspaceToolbarProps;
 }
+
+type ToolbarTab = 'file' | 'play' | 'enter' | 'notate';
+const TOOLBAR_TABS: ToolbarTab[] = ['file', 'play', 'enter', 'notate'];
 
 export const Toolbar: React.FC<ToolbarProps> = ({
   canUndo,
@@ -281,6 +287,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   showNoteNames,
   onToggleNoteNames,
   onClearLyrics,
+  workspace,
 }) => {
   if (typeof window !== 'undefined') {
     const w = window as unknown as { __componentRenders?: Record<string, number> };
@@ -292,22 +299,10 @@ export const Toolbar: React.FC<ToolbarProps> = ({
     cb();
   };
 
-  return (
-    <header
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: '0.6rem 1.25rem',
-        backgroundColor: '#ffffff',
-        borderBottom: '1px solid #e2e8f0',
-        boxShadow: '0 1px 2px rgba(0,0,0,0.05)',
-        fontFamily: 'system-ui, -apple-system, sans-serif',
-        flexWrap: 'wrap',
-        gap: '0.75rem',
-      }}
-    >
-      <ToolbarFileHistory
+  const { t } = useI18n();
+  const [tab, setTab] = useState<ToolbarTab>('file');
+  const fileEl = (
+    <ToolbarFileHistory
         onOpenNewScore={onOpenNewScore}
         onOpen={onOpen}
         onSave={onSave}
@@ -346,9 +341,9 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         onResetAllOverrides={onResetAllOverrides}
         handleButtonClick={handleButtonClick}
       />
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
-        <ToolbarPlayback
+  );
+  const playEl = (
+    <ToolbarPlayback
           isPlaying={isPlaying}
           isPaused={isPaused}
           onTogglePlay={onTogglePlay}
@@ -371,10 +366,10 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           onPracticeChange={onPracticeChange}
           handleButtonClick={handleButtonClick}
         />
-
-        <div style={{ width: '1px', height: '22px', backgroundColor: '#e2e8f0', margin: '0 0.2rem' }} />
-
-        <ToolbarModePalette
+  );
+  const enterEl = (
+    <>
+      <ToolbarModePalette
           mode={mode}
           onChangeMode={onChangeMode}
           activeDuration={activeDuration}
@@ -389,16 +384,17 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           onToggleRest={onToggleRest}
           handleButtonClick={handleButtonClick}
         />
-
-        <ToolbarVoiceSelector
+      <ToolbarVoiceSelector
           mode={mode}
           activeVoiceIndex={activeVoiceIndex}
           onSelectVoice={onSelectVoice ?? (() => {})}
           voicesWithContent={voicesWithContent}
           handleButtonClick={handleButtonClick}
         />
-
-        <ToolbarNotations
+    </>
+  );
+  const notateEl = (
+    <ToolbarNotations
           activeDynamic={activeDynamic}
           onSelectDynamic={onSelectDynamic}
           activeArticulations={activeArticulations}
@@ -447,9 +443,72 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           onClearLyrics={onClearLyrics}
           handleButtonClick={handleButtonClick}
         />
+  );
+  const settingsEl = <ToolbarSettings viewMode={viewMode} onChangeViewMode={onChangeViewMode} sound={sound} midi={midi} workspace={workspace} />;
+  const headerStyle: React.CSSProperties = {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: '0.6rem 1.25rem',
+    backgroundColor: '#ffffff',
+    borderBottom: '1px solid #e2e8f0',
+    boxShadow: '0 1px 2px rgba(0,0,0,0.05)',
+    fontFamily: 'system-ui, -apple-system, sans-serif',
+    flexWrap: 'wrap',
+    gap: '0.75rem',
+  };
+
+  if (workspace?.layout === 'tabs') {
+    const content = tab === 'file' ? fileEl : tab === 'play' ? playEl : tab === 'enter' ? enterEl : notateEl;
+    return (
+      <header data-testid="toolbar-tabs" style={{ ...headerStyle, flexDirection: 'column', alignItems: 'stretch' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <div role="tablist" style={{ display: 'flex', gap: '0.25rem' }}>
+            {TOOLBAR_TABS.map((id) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                data-testid={`toolbar-tab-${id}`}
+                aria-selected={tab === id}
+                onClick={handleButtonClick(() => setTab(id))}
+                style={{
+                  padding: '0.3rem 0.8rem',
+                  fontSize: '0.85rem',
+                  borderRadius: '6px 6px 0 0',
+                  border: '1px solid #cbd5e1',
+                  borderBottom: tab === id ? '2px solid #2563eb' : '1px solid #cbd5e1',
+                  backgroundColor: tab === id ? '#dbeafe' : '#ffffff',
+                  color: '#334155',
+                  cursor: 'pointer',
+                }}
+              >
+                {t(`toolbar.tab.${id}`)}
+              </button>
+            ))}
+          </div>
+          {settingsEl}
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>{content}</div>
+      </header>
+    );
+  }
+
+  return (
+    <header style={headerStyle}>
+      {fileEl}
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+        {playEl}
+
+        <div style={{ width: '1px', height: '22px', backgroundColor: '#e2e8f0', margin: '0 0.2rem' }} />
+
+        {enterEl}
+
+        {notateEl}
       </div>
 
-      <ToolbarSettings viewMode={viewMode} onChangeViewMode={onChangeViewMode} sound={sound} midi={midi} />
+      {settingsEl}
     </header>
   );
 };

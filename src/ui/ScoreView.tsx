@@ -60,6 +60,7 @@ export const ScoreView: React.FC<ScoreViewProps> = ({
   onHoverPitch,
   onHoverInfo,
   onDragStatus,
+  maxSpaces,
   onLayoutChange,
   isPlaying = false,
   isPaused = false,
@@ -172,9 +173,10 @@ export const ScoreView: React.FC<ScoreViewProps> = ({
   });
 
   useEffect(() => {
-    const spaces = Math.max(25, Math.floor(containerWidthPx / staffSpacePx));
+    const fit = Math.max(25, Math.floor(containerWidthPx / staffSpacePx));
+    const spaces = maxSpaces === undefined ? fit : Math.min(fit, maxSpaces);
     setAvailableSpaces((prev) => (prev === spaces ? prev : spaces));
-  }, [containerWidthPx, staffSpacePx]);
+  }, [containerWidthPx, staffSpacePx, maxSpaces]);
 
   const noteheadIndex = useMemo(() => {
     return buildNoteheadIndex(layout);

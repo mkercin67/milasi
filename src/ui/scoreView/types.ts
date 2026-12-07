@@ -31,6 +31,8 @@ export interface ScoreViewProps {
   playbackSeconds?: number;
   onPreviewPitches?: (pitches: Pitch[]) => void;
   onOpenScoreInfo?: () => void;
+  /** The most staff spaces a line may have (the A4 work area, M31); absent: the whole window width. */
+  maxSpaces?: number;
 }
 
 export interface GhostNoteData {

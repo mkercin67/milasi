@@ -61,6 +61,8 @@ export type UserAction =
   | 'save-as-score'
   | 'open-score'
   | 'toggle-diagnostics'
+  | 'toggle-focus-mode'
+  | 'open-shortcuts'
   | 'next-voice'
   | 'prev-voice'
   | 'cursor-measure-start'
@@ -256,6 +258,11 @@ export function mapKeyEvent(
     return null;
   }
 
+  // Shortcut guide (F1, M31)
+  if (e.code === 'F1' && !isCmdOrCtrl && !isShift) {
+    return 'open-shortcuts';
+  }
+
   // Ctrl / Cmd combinations across all modes
   if (isCmdOrCtrl) {
     if (e.code === 'KeyS') {
@@ -263,6 +270,10 @@ export function mapKeyEvent(
     }
     if (e.code === 'KeyO') {
       return 'open-score';
+    }
+    // Focus mode (M31): hide or show the toolbars
+    if (e.code === 'KeyF' && isShift) {
+      return 'toggle-focus-mode';
     }
     if (e.code === 'KeyZ') {
       return isShift ? 'redo' : 'undo';
@@ -572,6 +583,8 @@ export function getCompleteKeyTable(): KeyTableEntry[] {
     { key: 'S', code: 'KeyS', modifiers: 'Ctrl', mode: 'all', action: 'save-score' },
     { key: 'S', code: 'KeyS', modifiers: 'Ctrl+Shift', mode: 'all', action: 'save-as-score' },
     { key: 'O', code: 'KeyO', modifiers: 'Ctrl', mode: 'all', action: 'open-score' },
+    { key: 'F', code: 'KeyF', modifiers: 'Ctrl+Shift', mode: 'all', action: 'toggle-focus-mode' },
+    { key: 'F1', code: 'F1', modifiers: 'none', mode: 'all', action: 'open-shortcuts' },
     { key: 'Z', code: 'KeyZ', modifiers: 'Ctrl', mode: 'all', action: 'undo' },
     { key: 'Z', code: 'KeyZ', modifiers: 'Ctrl+Shift', mode: 'all', action: 'redo' },
     { key: 'Y', code: 'KeyY', modifiers: 'Ctrl', mode: 'all', action: 'redo' },
