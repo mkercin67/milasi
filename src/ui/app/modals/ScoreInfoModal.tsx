@@ -87,8 +87,10 @@ export const ScoreInfoModal: React.FC<ScoreInfoModalProps> = ({
           backgroundColor: '#ffffff',
           borderRadius: '8px',
           padding: '1.5rem',
-          width: '380px',
-          maxWidth: '90vw',
+          width: '780px',
+          maxWidth: '94vw',
+          maxHeight: '94vh',
+          boxSizing: 'border-box',
           boxShadow: '0 20px 25px -5px rgba(0,0,0,0.15)',
           display: 'flex',
           flexDirection: 'column',
@@ -96,6 +98,7 @@ export const ScoreInfoModal: React.FC<ScoreInfoModalProps> = ({
         }}
       >
         <h3 style={{ margin: 0, fontSize: '1.1rem', color: '#0f172a' }}>{t('dialog.scoreInfo.title')}</h3>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '1rem 1.5rem', alignItems: 'start', overflowY: 'auto', minHeight: 0 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
           <label style={{ fontSize: '0.85rem', color: '#475569', fontWeight: 500 }}>
             {t('dialog.scoreInfo.scoreTitle')}
@@ -264,6 +267,7 @@ export const ScoreInfoModal: React.FC<ScoreInfoModalProps> = ({
             <span style={{ fontSize: '0.78rem', color: '#64748b' }}>{t('dialog.scoreInfo.komaReminderHint')}</span>
           </div>
         )}
+        </div>
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem', marginTop: '0.5rem' }}>
           <button
             type="button"
