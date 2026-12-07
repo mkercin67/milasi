@@ -27,3 +27,5 @@ signs on top. Real Turkish transposition (aktarım) counts in komas (a perfect f
 semitone between E and F 4). Moving a Rast key signature by a fourth works with this rule; by a fifth, a koma value
 lands between two signs (0.5 koma) and is refused. If the owner wants real koma-interval transposition, it needs a
 table of intervals in komas from a named source, as a later step.
+
+**Answered 07.12.2026:** the owner asked for it; it is built as M30 (`m30-koma-transpose.md`), a koma mode next to this semitone mode.

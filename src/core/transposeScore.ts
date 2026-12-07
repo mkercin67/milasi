@@ -14,13 +14,44 @@ import type { Command } from './commandTypes';
 import type { ChordSymbol, MeasureDef, Pitch, PitchStep, Score } from './model';
 import { getPitchMidi, type KeyAlters } from './pitch';
 import { keyShiftFifths } from './transposition';
-import { folkSignFor, komaGlyphFor } from '../turkish/koma';
+import { folkSignFor, komaGlyphFor, KOMA_SEMITONES } from '../turkish/koma';
 
-/** An interval: letter steps and semitones, up positive and down negative (a major third up is 2 and 4). */
+/**
+ * An interval: letter steps and semitones, up positive and down negative (a major third up is 2 and 4). With `komas`
+ * set (M30) the interval is counted in AEU komas (a fifth is 31, a whole tone 9) and `chromatic` is only the nearest
+ * whole number of semitones, used for key signatures and chord symbols.
+ */
 export interface Interval {
   diatonic: number;
   chromatic: number;
+  komas?: number;
 }
+
+/** The AEU koma distance of each natural note from C: whole tones are 9 komas, E-F and B-C are 4, the octave is 53. */
+const AEU_NATURAL_KOMAS: Record<PitchStep, number> = { C: 0, D: 9, E: 18, F: 22, G: 31, A: 40, B: 49 };
+const AEU_OCTAVE_KOMAS = 53;
+
+/** The interval in whole semitones: the same interval for a semitone one, the nearest semitones for a koma one. */
+function western(iv: Interval): Interval {
+  return iv.komas === undefined ? iv : { diatonic: iv.diatonic, chromatic: Math.round(iv.komas * KOMA_SEMITONES) };
+}
+
+/** A koma interval from letter steps and komas (up positive, down negative). */
+export function komaInterval(diatonic: number, komas: number): Interval {
+  return { diatonic, komas, chromatic: Math.round(komas * KOMA_SEMITONES) };
+}
+
+/** The intervals of the koma dialog, upward: id `k<komas>`, the letter steps, the AEU koma count. */
+const KOMA_PRESET_TABLE: ReadonlyArray<readonly [number, number]> = [
+  [1, 4], [1, 5], [1, 8], [1, 9],
+  [2, 13], [2, 14], [2, 17], [2, 18],
+  [3, 22], [3, 26], [3, 27],
+  [4, 31],
+  [5, 35], [5, 36], [5, 39], [5, 40],
+  [6, 44], [6, 45], [6, 48], [6, 49],
+  [7, 53],
+];
+export const KOMA_INTERVAL_PRESETS: readonly IntervalPreset[] = KOMA_PRESET_TABLE.map(([diatonic, komas]) => ({ id: `k${komas}`, ...komaInterval(diatonic, komas) }));
 
 export interface IntervalPreset extends Interval {
   id: string;
@@ -62,6 +93,15 @@ function move(step: PitchStep, octave: number, alter: number, iv: Interval): Mov
   const index = STEPS.indexOf(step) + 7 * octave + iv.diatonic;
   const newStep = STEPS[((index % 7) + 7) % 7];
   const newOctave = Math.floor(index / 7);
+  if (iv.komas !== undefined) {
+    // AEU spelling (M30): count the komas between the natural notes, so a koma interval keeps its size exactly.
+    // A Western sign is 4.5 komas per semitone; a result that is neither a whole koma nor a Western sign has no sign.
+    const before = AEU_OCTAVE_KOMAS * octave + AEU_NATURAL_KOMAS[step];
+    const after = AEU_OCTAVE_KOMAS * newOctave + AEU_NATURAL_KOMAS[newStep];
+    const alterKomas = Math.round((alter / KOMA_SEMITONES) * 1e6) / 1e6;
+    const movedKomas = Math.round((alterKomas + iv.komas - (after - before)) * 1e6) / 1e6;
+    return { step: newStep, octave: newOctave, alter: snap((movedKomas * 2) / 9) };
+  }
   const naturalBefore = 12 * octave + STEP_SEMITONES[step];
   const naturalAfter = 12 * newOctave + STEP_SEMITONES[newStep];
   return { step: newStep, octave: newOctave, alter: snap(alter + iv.chromatic - (naturalAfter - naturalBefore)) };
@@ -75,7 +115,8 @@ export function transposePitchByInterval(p: Pitch, iv: Interval): Pitch {
 
 /** The key signature (fifths) after the interval; beyond seven signs it is written with the enharmonic key. */
 export function transposeFifthsByInterval(fifths: number, iv: Interval): number {
-  let f = fifths + keyShiftFifths({ diatonic: -iv.diatonic, chromatic: -iv.chromatic });
+  const w = western(iv);
+  let f = fifths + keyShiftFifths({ diatonic: -w.diatonic, chromatic: -w.chromatic });
   if (f > 7) f -= 12;
   else if (f < -7) f += 12;
   return f;
@@ -139,7 +180,7 @@ export function transposeScoreProblems(score: Score, iv: Interval): Array<{ code
 }
 
 function moveRoot(r: { step: PitchStep; alter: number }, iv: Interval): { step: PitchStep; alter: number } {
-  const m = move(r.step, 4, r.alter, iv);
+  const m = move(r.step, 4, r.alter, western(iv));
   return { step: m.step, alter: m.alter };
 }
 

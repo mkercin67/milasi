@@ -6,8 +6,8 @@ risks) because a design note is how the owner can check a behaviour; the owner's
 when the note contains a real choice (a file format, a sign, a sound); otherwise the project lead decides, says so in
 the note, and builds. Closed so far: M1-M16 (M15 Turkish koma closed 06.12.2026, CI #240).
 M17-M29 all built and green (CI #241-#255, closed 07.12.2026). Still open for the owner: try the MIDI keyboard (M28) on a real
-keyboard; listen to the Tef/Bendir/Darbuka sound suggestions (M24) with the SoundFont and pick the best keys; the Turkish koma-interval
-transposition question.
+keyboard (the owner has none yet); listen to the Tef/Bendir/Darbuka sound suggestions (M24) with the SoundFont (Tef 54 chosen 07.12.2026).
+The Turkish koma-interval transposition question is answered: built as M30 (`m30-koma-transpose.md`, 07.12.2026).
 
 ## Order and reasons
 

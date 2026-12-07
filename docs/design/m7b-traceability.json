@@ -7222,5 +7222,77 @@
     "testFile": "tests/ui/m24_mixer_drums.test.tsx",
     "testName": "MD5: a timpani part has \"Timpani\" as its automatic sound",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B904",
+    "description": "M30 koma transposition: a fifth of 31 komas turns B 4 komas flat into F 1 koma sharp",
+    "codeLocation": "src/core/transposeScore.ts",
+    "testFile": "tests/core/m30_koma_transpose.test.ts",
+    "testName": "KT1: a fifth of 31 komas turns B with 4 komas flat into F with 1 koma sharp (the case M18 refused)",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B905",
+    "description": "M30 koma transposition: Western signs count 4.5 komas per semitone",
+    "codeLocation": "src/core/transposeScore.ts",
+    "testFile": "tests/core/m30_koma_transpose.test.ts",
+    "testName": "KT2: Western signs count 4.5 komas per semitone: F sharp up 31 komas is C sharp",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B906",
+    "description": "M30 koma transposition: a result on half a koma is refused and nothing changes",
+    "codeLocation": "src/core/transposeScore.ts",
+    "testFile": "tests/core/m30_koma_transpose.test.ts",
+    "testName": "KT3: B flat up 31 komas lands on half a koma: refused with the count, nothing changes",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B907",
+    "description": "M30 koma transposition: every listed interval keeps its size in komas exactly, up and down",
+    "codeLocation": "src/core/transposeScore.ts",
+    "testFile": "tests/core/m30_koma_transpose.test.ts",
+    "testName": "KT4: every interval of the list keeps its size in komas exactly, up and down",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B908",
+    "description": "M30 koma transposition: a whole tone of 9 komas across E-F and B-C",
+    "codeLocation": "src/core/transposeScore.ts",
+    "testFile": "tests/core/m30_koma_transpose.test.ts",
+    "testName": "KT5: a whole tone of 9 komas: E to F with 5 komas (E-F is only 4 komas), B to C with 5 komas",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B909",
+    "description": "M30 koma transposition: up and down are inverse",
+    "codeLocation": "src/core/transposeScore.ts",
+    "testFile": "tests/core/m30_koma_transpose.test.ts",
+    "testName": "KT6: up and down are the inverse of each other for the same interval",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B910",
+    "description": "M30 koma transposition: key signature, notes and chord symbols",
+    "codeLocation": "src/core/transposeScore.ts",
+    "testFile": "tests/core/m30_koma_transpose.test.ts",
+    "testName": "KT7: a makam key signature moves with koma values exact, the fifths follow the nearest semitones, notes and chord symbols too",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B911",
+    "description": "M30 koma transposition: the semitone intervals of M18 are unchanged",
+    "codeLocation": "src/core/transposeScore.ts",
+    "testFile": "tests/core/m30_koma_transpose.test.ts",
+    "testName": "KT8: the semitone intervals of M18 are unchanged by the optional koma field",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B912",
+    "description": "M30 transpose dialog offers a koma mode next to the semitone mode",
+    "codeLocation": "src/ui/app/modals/TransposeModal.tsx",
+    "testFile": "tests/turkish/m30_koma_transpose_ui.test.tsx",
+    "testName": "KU1: both modes are offered, the semitone mode is the default and keeps its interval list",
+    "status": "DONE"
   }
 ]

@@ -75,7 +75,7 @@ motivated the row, so priorities follow use, not feature lists.
 | MIDI keyboard input | DONE v1 (M28): toolbar button "MIDI klavye" (Web MIDI: Chrome and Edge); keys are sounded and, in note entry mode, entered at the cursor with the chosen note value; keys pressed within 45 ms make a chord; black keys spelled with sharps (flats in a flat key); a transposing staff gets written pitches. Not yet: note length from how long the key is held, rests from the pedal, velocity to dynamics. Not tested with a real keyboard (owner to try) | students |
 | Undo and redo, autosave, save and open | DONE | all |
 | Transposition (semitone, octave) | DONE | all |
-| Transpose whole score by interval | DONE (M18): toolbar "Aktar", interval up or down (minor second to octave); notes, grace notes, key signatures (also custom) and chord symbols move; koma values keep their deviation; a result with no sign or outside the piano range is refused, never rounded. Not yet: koma-interval transposition, selection by interval | students |
+| Transpose whole score by interval | DONE (M18): toolbar "Aktar", interval up or down (minor second to octave); notes, grace notes, key signatures (also custom) and chord symbols move; koma values keep their deviation; a result with no sign or outside the piano range is refused, never rounded. Koma mode (M30): the interval is counted in AEU komas (fifth 31, fourth 22, whole tone 9, own interval), see `m30-koma-transpose.md`. Not yet: selection by interval | students |
 | Find and replace, select similar | NOT PLANNED | later |
 
 ## 7. Output and interoperability

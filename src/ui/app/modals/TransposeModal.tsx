@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import React, { useEffect, useMemo, useState } from 'react';
 import type { Score } from '../../../core/model';
-import { INTERVAL_PRESETS, type Interval, transposeScoreProblems } from '../../../core/transposeScore';
+import { INTERVAL_PRESETS, type Interval, KOMA_INTERVAL_PRESETS, komaInterval, transposeScoreProblems } from '../../../core/transposeScore';
 import { useI18n } from '../../i18n';
 
 export interface TransposeModalProps {
@@ -16,18 +16,33 @@ export interface TransposeModalProps {
 export const TransposeModal: React.FC<TransposeModalProps> = ({ isOpen, onClose, score, onApply }) => {
   const { t } = useI18n();
   const [direction, setDirection] = useState<'up' | 'down'>('up');
+  const [mode, setMode] = useState<'semitone' | 'koma'>('semitone');
   const [intervalId, setIntervalId] = useState<string>('M2');
+  const [customSteps, setCustomSteps] = useState(1);
+  const [customKomas, setCustomKomas] = useState(9);
   useEffect(() => {
     if (isOpen) {
       setDirection('up');
+      setMode('semitone');
       setIntervalId('M2');
+      setCustomSteps(1);
+      setCustomKomas(9);
     }
   }, [isOpen]);
   const interval = useMemo<Interval>(() => {
-    const p = INTERVAL_PRESETS.find((x) => x.id === intervalId) ?? INTERVAL_PRESETS[1];
     const sign = direction === 'up' ? 1 : -1;
+    if (mode === 'koma') {
+      const p = intervalId === 'custom' ? komaInterval(customSteps, customKomas) : (KOMA_INTERVAL_PRESETS.find((x) => x.id === intervalId) ?? KOMA_INTERVAL_PRESETS[3]);
+      return { diatonic: sign * p.diatonic, chromatic: sign * p.chromatic, komas: sign * (p.komas ?? 0) };
+    }
+    const p = INTERVAL_PRESETS.find((x) => x.id === intervalId) ?? INTERVAL_PRESETS[1];
     return { diatonic: sign * p.diatonic, chromatic: sign * p.chromatic };
-  }, [direction, intervalId]);
+  }, [direction, mode, intervalId, customSteps, customKomas]);
+  const chooseMode = (next: 'semitone' | 'koma'): void => {
+    setMode(next);
+    setIntervalId(next === 'koma' ? 'k9' : 'M2');
+  };
+  const intervalLabel = (id: string): string => (mode === 'koma' ? t('dialog.transpose.komaInterval', { komas: id.slice(1) }) : t(`dialog.transpose.interval.${id}`));
   const problems = useMemo(() => (isOpen ? transposeScoreProblems(score, interval) : []), [isOpen, score, interval]);
   if (!isOpen) return null;
   return (
@@ -49,6 +64,16 @@ export const TransposeModal: React.FC<TransposeModalProps> = ({ isOpen, onClose,
             {t('dialog.transpose.down')}
           </label>
         </div>
+        <div style={{ display: 'flex', gap: '1rem' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.9rem' }}>
+            <input type="radio" name="transpose-mode" data-testid="transpose-mode-semitone" checked={mode === 'semitone'} onChange={() => chooseMode('semitone')} />
+            {t('dialog.transpose.modeSemitone')}
+          </label>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.9rem' }}>
+            <input type="radio" name="transpose-mode" data-testid="transpose-mode-koma" checked={mode === 'koma'} onChange={() => chooseMode('koma')} />
+            {t('dialog.transpose.modeKoma')}
+          </label>
+        </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
           <label htmlFor="transpose-interval" style={{ fontSize: '0.85rem', color: '#475569', fontWeight: 500 }}>
             {t('dialog.transpose.interval')}
@@ -60,13 +85,26 @@ export const TransposeModal: React.FC<TransposeModalProps> = ({ isOpen, onClose,
             onChange={(e) => setIntervalId(e.target.value)}
             style={{ padding: '0.45rem 0.65rem', fontSize: '0.9rem', border: '1px solid #cbd5e1', borderRadius: '6px', backgroundColor: '#ffffff' }}
           >
-            {INTERVAL_PRESETS.map((p) => (
+            {(mode === 'koma' ? KOMA_INTERVAL_PRESETS : INTERVAL_PRESETS).map((p) => (
               <option key={p.id} value={p.id}>
-                {t(`dialog.transpose.interval.${p.id}`)}
+                {intervalLabel(p.id)}
               </option>
             ))}
+            {mode === 'koma' && <option value="custom">{t('dialog.transpose.komaCustom')}</option>}
           </select>
-          <span style={{ fontSize: '0.78rem', color: '#64748b' }}>{t('dialog.transpose.hint')}</span>
+          {mode === 'koma' && intervalId === 'custom' && (
+            <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', fontSize: '0.85rem', color: '#475569' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                {t('dialog.transpose.komaSteps')}
+                <input type="number" data-testid="transpose-custom-steps" min={0} max={7} value={customSteps} onChange={(e) => setCustomSteps(Math.max(0, Math.min(7, Math.round(Number(e.target.value) || 0))))} style={{ width: '4rem' }} />
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                {t('dialog.transpose.komaCount')}
+                <input type="number" data-testid="transpose-custom-komas" min={1} max={53} value={customKomas} onChange={(e) => setCustomKomas(Math.max(1, Math.min(53, Math.round(Number(e.target.value) || 1))))} style={{ width: '4rem' }} />
+              </label>
+            </div>
+          )}
+          <span style={{ fontSize: '0.78rem', color: '#64748b' }}>{t(mode === 'koma' ? 'dialog.transpose.komaHint' : 'dialog.transpose.hint')}</span>
         </div>
         {problems.map((p) => (
           <div key={p.code} role="alert" data-testid={`transpose-problem-${p.code}`} style={{ fontSize: '0.85rem', color: '#b91c1c' }}>
