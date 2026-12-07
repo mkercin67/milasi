@@ -9,6 +9,7 @@
 import { addMarkItems, liftRehearsalBoxes } from './markLayout';
 import { addBelowMarkItems, scanBelowMarks } from './belowMarks';
 import { applySkylineSpacing } from './skylineSpacing';
+import { applyTextFont } from './textFont';
 import { clefAt, clefAtMeasureStart, isOneLineStaff, sameClef } from '../core/clef';
 import { Clef, JumpType, Score, Staff } from '../core/model';
 import { clefGlyphName, clefLineY, MeasureClefInfo } from './clefLayout';
@@ -103,9 +104,13 @@ const BRACE_X = -0.9;
 const BRACKET_X = -0.55; // centre of the bracket bar (M7c-6)
 const MARK_STEP = MARK_STEP_SP; // every nesting level of braces/brackets moves this far left
 
+/** Factor on the room of the notes for each value of the note spacing setting (M26). */
+const NOTE_SPACING_FACTOR: Record<string, number> = { tight: 0.85, wide: 1.25 };
+
 /** Lays the score out; with the multi-measure rest setting a run of empty measures is drawn as one (M19). */
 export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutResult {
-  return layoutScoreImpl(applyOneLineStaves(applyOttavaWritten(collapseMultiRests(score))), options);
+  const result = layoutScoreImpl(applyOneLineStaves(applyOttavaWritten(collapseMultiRests(score))), options);
+  return score.layoutSettings?.textFont === 'sans' ? applyTextFont(result) : result;
 }
 
 function layoutScoreImpl(score: Score, options: LayoutOptions): LayoutResult {
@@ -119,6 +124,7 @@ function layoutScoreImpl(score: Score, options: LayoutOptions): LayoutResult {
   const beamGrouping = score.layoutSettings?.beamGrouping === 'half-bar' ? 'half-bar' : 'beat';
   const signSet: SignSet = score.meta.signSet === 'folk' ? 'folk' : 'aeu';
   const komaReminder = score.meta.komaReminder === true;
+  const noteSpacing = NOTE_SPACING_FACTOR[score.layoutSettings?.noteSpacing ?? ''] ?? 1;
   const noteLabels = score.layoutSettings?.showNoteNames
     ? (options.noteNameStyle ?? 'solfege')
     : undefined;
@@ -251,7 +257,8 @@ function layoutScoreImpl(score: Score, options: LayoutOptions): LayoutResult {
         noteLabels,
         measureClefInfo(st, mDefIn.id),
         signSet,
-        komaReminder
+        komaReminder,
+        noteSpacing
       )
     );
     const al = alignStaffColumns(
@@ -286,7 +293,8 @@ function layoutScoreImpl(score: Score, options: LayoutOptions): LayoutResult {
         noteLabels,
         measureClefInfo(staves[k], mDefIn.id),
         signSet,
-        komaReminder
+        komaReminder,
+        noteSpacing
       );
     });
   }
@@ -317,7 +325,8 @@ function layoutScoreImpl(score: Score, options: LayoutOptions): LayoutResult {
         noteLabels,
         staff ? measureClefInfo(staff, mDef.id) : undefined,
         signSet,
-        komaReminder
+        komaReminder,
+        noteSpacing
       )
     );
   }

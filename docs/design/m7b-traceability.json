@@ -6990,5 +6990,53 @@
     "testFile": "tests/layout/m25_collisions.test.ts",
     "testName": "CA6: signs far apart keep their usual place (the pass changes nothing without a collision)",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B875",
+    "description": "M26 style settings: the room factor makes a measure narrower or wider",
+    "codeLocation": "src/layout/measureLayout.ts",
+    "testFile": "tests/layout/m26_style.test.ts",
+    "testName": "ST1: the room factor makes a measure narrower or wider",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B876",
+    "description": "M26 style settings: the setting reaches the layout: wide notes need more systems than tight notes",
+    "codeLocation": "src/layout/layoutScore.ts",
+    "testFile": "tests/layout/m26_style.test.ts",
+    "testName": "ST2: the setting reaches the layout: wide notes need more systems than tight notes",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B877",
+    "description": "M26 style settings: the sans-serif setting changes every serif text and leaves the serif layout alone",
+    "codeLocation": "src/layout/textFont.ts",
+    "testFile": "tests/layout/m26_style.test.ts",
+    "testName": "ST3: the sans-serif setting changes every serif text and leaves the serif layout alone",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B878",
+    "description": "M26 style settings: the sans-serif result keeps the same items in the system and in its staff",
+    "codeLocation": "src/layout/textFont.ts",
+    "testFile": "tests/layout/m26_style.test.ts",
+    "testName": "ST4: the sans-serif result keeps the same items in the system and in its staff",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B879",
+    "description": "M26 style settings: the commands set, clear and leave an equal value alone",
+    "codeLocation": "src/core/structureCommands.ts",
+    "testFile": "tests/layout/m26_style.test.ts",
+    "testName": "ST5: the commands set, clear and leave an equal value alone",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B880",
+    "description": "M26 style settings: bad values are errors and good values survive JSON",
+    "codeLocation": "src/core/validate.ts",
+    "testFile": "tests/layout/m26_style.test.ts",
+    "testName": "ST6: bad values are errors and good values survive JSON",
+    "status": "DONE"
   }
 ]

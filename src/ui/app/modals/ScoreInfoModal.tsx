@@ -29,6 +29,11 @@ export interface ScoreInfoModalProps {
   /** Multi-measure rests (M19): runs of empty measures are drawn as one. */
   multiRests?: boolean;
   setMultiRests?: (val: boolean) => void;
+  /** Style (M26): room of the notes ('normal', 'tight', 'wide') and typeface of the texts ('serif', 'sans'). */
+  noteSpacing?: string;
+  setNoteSpacing?: (val: string) => void;
+  textFont?: string;
+  setTextFont?: (val: string) => void;
   onSave: () => void;
 }
 
@@ -54,6 +59,10 @@ export const ScoreInfoModal: React.FC<ScoreInfoModalProps> = ({
   setKomaReminder,
   multiRests = false,
   setMultiRests,
+  noteSpacing = 'normal',
+  setNoteSpacing,
+  textFont = 'serif',
+  setTextFont,
   onSave,
 }) => {
   const { t } = useI18n();
@@ -204,6 +213,37 @@ export const ScoreInfoModal: React.FC<ScoreInfoModalProps> = ({
               <option value="folk">{t('dialog.scoreInfo.signSet.folk')}</option>
             </select>
             <span style={{ fontSize: '0.78rem', color: '#64748b' }}>{t('dialog.scoreInfo.signSetHint')}</span>
+          </div>
+        )}
+        {setNoteSpacing && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+            <label htmlFor="select-note-spacing" style={{ fontSize: '0.9rem', color: '#334155' }}>{t('dialog.scoreInfo.noteSpacing')}</label>
+            <select
+              id="select-note-spacing"
+              data-testid="select-note-spacing"
+              value={noteSpacing}
+              onChange={(e) => setNoteSpacing(e.target.value)}
+              style={{ padding: '0.45rem 0.65rem', fontSize: '0.9rem', border: '1px solid #cbd5e1', borderRadius: '6px', backgroundColor: '#ffffff' }}
+            >
+              <option value="tight">{t('dialog.scoreInfo.noteSpacing.tight')}</option>
+              <option value="normal">{t('dialog.scoreInfo.noteSpacing.normal')}</option>
+              <option value="wide">{t('dialog.scoreInfo.noteSpacing.wide')}</option>
+            </select>
+          </div>
+        )}
+        {setTextFont && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+            <label htmlFor="select-text-font" style={{ fontSize: '0.9rem', color: '#334155' }}>{t('dialog.scoreInfo.textFont')}</label>
+            <select
+              id="select-text-font"
+              data-testid="select-text-font"
+              value={textFont}
+              onChange={(e) => setTextFont(e.target.value)}
+              style={{ padding: '0.45rem 0.65rem', fontSize: '0.9rem', border: '1px solid #cbd5e1', borderRadius: '6px', backgroundColor: '#ffffff' }}
+            >
+              <option value="serif">{t('dialog.scoreInfo.textFont.serif')}</option>
+              <option value="sans">{t('dialog.scoreInfo.textFont.sans')}</option>
+            </select>
           </div>
         )}
         {setMultiRests && (

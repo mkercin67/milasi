@@ -135,7 +135,8 @@ function layoutPolyphonicEvents(
   idScope?: string,
   beamGrouping: BeamGroupingMode = 'beat',
   noteLabels?: NoteLabelStyle,
-  clefInfo?: MeasureClefInfo
+  clefInfo?: MeasureClefInfo,
+  spacing: number = 1
 ): number {
   let relX = relXStart;
   let alignShift = 0;
@@ -260,7 +261,7 @@ function layoutPolyphonicEvents(
       }
     }
     const colWidth = Math.max(
-      columnSpacing(durationFactor),
+      columnSpacing(durationFactor) * spacing,
       widestLabel > 0 ? widestLabel + 1.2 : 0,
       widestLyric > 0 ? widestLyric + 1.8 : 0
     );
@@ -754,7 +755,8 @@ export function layoutSingleMeasure(
   noteLabels?: NoteLabelStyle,
   clefInfo?: MeasureClefInfo,
   signSet: SignSet = 'aeu',
-  komaReminder: boolean = false
+  komaReminder: boolean = false,
+  spacing: number = 1
 ): MeasureLayoutChunk {
   measureLayoutCacheStats.calls++;
 
@@ -819,7 +821,7 @@ export function layoutSingleMeasure(
     ? `${prevMDef.keySig}${keyAltersKey(prevMDef)}_${prevMDef.timeSig.num}/${prevMDef.timeSig.den}${effectiveTimeSigDisplay(prevMDef)}`
     : 'none';
   const barlineType = mDef.endBarline ?? (isLastMeasure ? 'final' : 'single');
-  const cacheKey = `${mDef.id}_${mDef.keySig}${keyAltersKey(mDef)}_${mDef.timeSig.num}/${mDef.timeSig.den}${effectiveTimeSigDisplay(mDef)}_${clef.sign}${clef.line}${clef.octaveShift ?? ''}_${isFirstMeasure}_${isLastMeasure}_${prevKey}_${mDef.actualTicks ?? 'full'}_${barlineType}_${mDef.repeatStart ? 'rs' : ''}_${mDef.repeatEnd ? 're' : ''}_${mDef.volta?.number ?? 'none'}_${eventsHash}${alignment ? `_al${alignmentKey(alignment)}` : ''}${idScope ? `_sc${idScope}` : ''}${beamGrouping === 'beat' ? '' : `_bg${beamGrouping}`}${noteLabels ? `_nl${noteLabels}` : ''}${clefInfoKey(clefInfo)}${signSet === 'folk' ? '_ssfolk' : ''}${komaReminder ? '_kr' : ''}${mDef.multiRestCount !== undefined ? `_mr${mDef.multiRestCount}` : ''}`;
+  const cacheKey = `${mDef.id}_${mDef.keySig}${keyAltersKey(mDef)}_${mDef.timeSig.num}/${mDef.timeSig.den}${effectiveTimeSigDisplay(mDef)}_${clef.sign}${clef.line}${clef.octaveShift ?? ''}_${isFirstMeasure}_${isLastMeasure}_${prevKey}_${mDef.actualTicks ?? 'full'}_${barlineType}_${mDef.repeatStart ? 'rs' : ''}_${mDef.repeatEnd ? 're' : ''}_${mDef.volta?.number ?? 'none'}_${eventsHash}${alignment ? `_al${alignmentKey(alignment)}` : ''}${idScope ? `_sc${idScope}` : ''}${beamGrouping === 'beat' ? '' : `_bg${beamGrouping}`}${noteLabels ? `_nl${noteLabels}` : ''}${clefInfoKey(clefInfo)}${signSet === 'folk' ? '_ssfolk' : ''}${komaReminder ? '_kr' : ''}${mDef.multiRestCount !== undefined ? `_mr${mDef.multiRestCount}` : ''}${spacing !== 1 ? `_sp${spacing}` : ''}`;
 
   if (staffMeasure) {
     const existing = measureChunkCache.get(staffMeasure);
@@ -966,7 +968,8 @@ export function layoutSingleMeasure(
       idScope,
       beamGrouping,
       noteLabels,
-      clefInfo
+      clefInfo,
+      spacing
     );
   } else {
     const lyricsToLayout: LyricLayoutEntry[] = [];
@@ -1001,7 +1004,7 @@ export function layoutSingleMeasure(
         ? 14.0
         : 8.0
       : Math.max(
-          columnSpacing(durationFactor),
+          columnSpacing(durationFactor) * spacing,
           estLyricWidth > 0 ? estLyricWidth + 1.8 : 0,
           estNameWidth > 0 ? estNameWidth + 1.2 : 0
         );

@@ -4,7 +4,7 @@
  */
 
 import { produce } from 'immer';
-import { BarlineType, BeamGroupingMode, Clef, ClefChange, Id, JumpType, MeasureDef, PageSetup, Score, Staff, TimeSigDisplay, VoltaDef } from './model';
+import { BarlineType, BeamGroupingMode, Clef, ClefChange, Id, JumpType, MeasureDef, NoteSpacing, PageSetup, Score, Staff, TextFont, TimeSigDisplay, VoltaDef } from './model';
 import { clefAt, isValidClef, sameClef } from './clef';
 import { Command } from './commandTypes';
 import type { KeyAlters } from './pitch';
@@ -68,6 +68,33 @@ export function setMultiMeasureRests(on: boolean): Command {
       });
     },
   };
+}
+
+/** Sets or clears one of the style settings of the score (M26). Drawing only. */
+function setStyleSetting<K extends 'noteSpacing' | 'textFont'>(key: K, value: NonNullable<Score['layoutSettings']>[K] | undefined, name: string): Command {
+  return {
+    name,
+    apply(score: Score): Score {
+      if (score.layoutSettings?.[key] === value) return score;
+      return produce(score, (draft) => {
+        if (value !== undefined) draft.layoutSettings = { ...(draft.layoutSettings ?? {}), [key]: value };
+        else if (draft.layoutSettings) {
+          delete draft.layoutSettings[key];
+          if (Object.keys(draft.layoutSettings).length === 0) delete draft.layoutSettings;
+        }
+      });
+    },
+  };
+}
+
+/** Sets the horizontal room of the notes (M26): 'tight', 'wide' or undefined for normal. */
+export function setNoteSpacing(value: NoteSpacing | undefined): Command {
+  return setStyleSetting('noteSpacing', value, 'setNoteSpacing');
+}
+
+/** Sets the typeface of the texts (M26): 'sans' or undefined for the serif face. */
+export function setTextFont(value: TextFont | undefined): Command {
+  return setStyleSetting('textFont', value, 'setTextFont');
 }
 
 /**

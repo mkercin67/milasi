@@ -24,7 +24,9 @@ import {
   MAX_TEXT_MARKS,
   MeasureDef,
   NoteEvent,
+  NOTE_SPACINGS,
   OTTAVA_TYPES,
+  TEXT_FONTS,
   Pitch,
   Score,
 } from './model';
@@ -174,6 +176,22 @@ export function validateScore(score: Score): ValidationProblem[] {
     problems.push({
       code: 'invalid-multi-measure-rests',
       message: `Unsupported multiMeasureRests: ${String(multiRests)} (expected true or absent)`,
+      severity: 'error',
+    });
+  }
+  const noteSpacing = score.layoutSettings?.noteSpacing;
+  if (noteSpacing !== undefined && !NOTE_SPACINGS.includes(noteSpacing)) {
+    problems.push({
+      code: 'invalid-note-spacing',
+      message: `Unsupported noteSpacing: ${String(noteSpacing)} (expected 'tight', 'wide' or absent)`,
+      severity: 'error',
+    });
+  }
+  const textFont = score.layoutSettings?.textFont;
+  if (textFont !== undefined && !TEXT_FONTS.includes(textFont)) {
+    problems.push({
+      code: 'invalid-text-font',
+      message: `Unsupported textFont: ${String(textFont)} (expected 'sans' or absent)`,
       severity: 'error',
     });
   }

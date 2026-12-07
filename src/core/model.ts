@@ -51,8 +51,19 @@ export interface Score {
     showNoteNames?: boolean;
     /** Draw a run of empty measures as one multi-measure rest (M19). Absent = off. Drawing only. */
     multiMeasureRests?: true;
+    /** Horizontal room of the notes (M26): 'tight' or 'wide'. Absent = normal. Drawing only. */
+    noteSpacing?: NoteSpacing;
+    /** Typeface of the texts in the score (M26): 'sans' for a sans-serif face. Absent = serif. Drawing only. */
+    textFont?: TextFont;
   };
 }
+
+/** Horizontal room of the notes (M26): 'tight' is 15 % less, 'wide' 25 % more than normal. */
+export type NoteSpacing = 'tight' | 'wide';
+export const NOTE_SPACINGS: readonly NoteSpacing[] = ['tight', 'wide'];
+/** Typeface of the texts (M26). */
+export type TextFont = 'sans';
+export const TEXT_FONTS: readonly TextFont[] = ['sans'];
 
 /** Paper sizes the page setup can name; 'custom' needs widthMm and heightMm (M7d). */
 export type PaperSize = 'A4' | 'A5' | 'Letter' | 'custom';

@@ -16,6 +16,8 @@ import {
   setScoreMetadata,
   setKomaReminder,
   setMultiMeasureRests,
+  setNoteSpacing,
+  setTextFont,
   setScoreSignSet,
   setScoreTuning,
   setSystemBreak,
@@ -64,6 +66,9 @@ export function useAppModalState({
   const [scoreKomaReminderInput, setScoreKomaReminderInput] = useState<boolean>(score.meta.komaReminder === true);
   /** The multi-measure rest choice of the score information dialog (M19). */
   const [scoreMultiRestsInput, setScoreMultiRestsInput] = useState<boolean>(score.layoutSettings?.multiMeasureRests === true);
+  /** The style choices of the score information dialog (M26). */
+  const [scoreNoteSpacingInput, setScoreNoteSpacingInput] = useState<string>(score.layoutSettings?.noteSpacing ?? 'normal');
+  const [scoreTextFontInput, setScoreTextFontInput] = useState<string>(score.layoutSettings?.textFont ?? 'serif');
   const [scoreBeamGroupingInput, setScoreBeamGroupingInput] = useState<BeamGroupingMode>(
     score.layoutSettings?.beamGrouping ?? 'beat'
   );
@@ -139,6 +144,12 @@ export function useAppModalState({
     if (scoreMultiRestsInput !== (score.layoutSettings?.multiMeasureRests === true)) {
       executeCommand(setMultiMeasureRests(scoreMultiRestsInput));
     }
+    if (scoreNoteSpacingInput !== (score.layoutSettings?.noteSpacing ?? 'normal')) {
+      executeCommand(setNoteSpacing(scoreNoteSpacingInput === 'tight' || scoreNoteSpacingInput === 'wide' ? scoreNoteSpacingInput : undefined));
+    }
+    if (scoreTextFontInput !== (score.layoutSettings?.textFont ?? 'serif')) {
+      executeCommand(setTextFont(scoreTextFontInput === 'sans' ? 'sans' : undefined));
+    }
     setIsScoreInfoOpen(false);
   }, [
     executeCommand,
@@ -149,6 +160,10 @@ export function useAppModalState({
     scoreKomaReminderInput,
     score.meta.komaReminder,
     scoreMultiRestsInput,
+    scoreNoteSpacingInput,
+    scoreTextFontInput,
+    score.layoutSettings?.noteSpacing,
+    score.layoutSettings?.textFont,
     score.layoutSettings?.multiMeasureRests,
     score.layoutSettings?.beamGrouping,
     scoreTitleInput,
@@ -168,8 +183,12 @@ export function useAppModalState({
     setScoreSignSetFolkInput(score.meta.signSet === 'folk');
     setScoreKomaReminderInput(score.meta.komaReminder === true);
     setScoreMultiRestsInput(score.layoutSettings?.multiMeasureRests === true);
+    setScoreNoteSpacingInput(score.layoutSettings?.noteSpacing ?? 'normal');
+    setScoreTextFontInput(score.layoutSettings?.textFont ?? 'serif');
     setIsScoreInfoOpen(true);
   }, [
+    score.layoutSettings?.noteSpacing,
+    score.layoutSettings?.textFont,
     score.layoutSettings?.multiMeasureRests,
     score.meta.komaReminder,
     score.meta.tuning,
@@ -410,6 +429,10 @@ export function useAppModalState({
     setScoreKomaReminderInput,
     scoreMultiRestsInput,
     setScoreMultiRestsInput,
+    scoreNoteSpacingInput,
+    setScoreNoteSpacingInput,
+    scoreTextFontInput,
+    setScoreTextFontInput,
     isPartsModalOpen,
     setIsPartsModalOpen,
     isClefModalOpen,

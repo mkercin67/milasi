@@ -104,7 +104,7 @@ motivated the row, so priorities follow use, not feature lists.
 | Skyline spacing between staves | DONE (M7b-4) | grand staff |
 | Collision avoidance among text, dynamics, hairpins | DONE v1 (M25): a hairpin starts after the sign of its first note, ends before the sign of its last note and runs below a sign in between; wide signs on close notes are pushed apart; text marks and note names were already avoided. Not yet: collisions between dynamics and slurs/ottava lines | dense scores |
 | Manual position overrides | DONE (position mode) | all |
-| Style settings (staff size, fonts, spacing) | PLANNED M26 | printing |
+| Style settings (staff size, fonts, spacing) | DONE v1 (M26): staff size was already in the page setup (M7d); the score information dialog now has the room of the notes (tight, normal, wide) and the typeface of the texts (serif, sans-serif). Not yet: a font choice per kind of text, own font files, line spacing of systems | printing |
 
 ## 9. Deferred, Turkish repertoire (M15 and later)
 Koma accidentals, makam key signatures, Turkish note names for playback and microtonal playback.
