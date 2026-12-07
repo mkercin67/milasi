@@ -17,6 +17,10 @@ export function wavFileName(score: Score): string {
   return `${exportBaseName(score)}.wav`;
 }
 
+export function mp3FileName(score: Score): string {
+  return `${exportBaseName(score)}.mp3`;
+}
+
 export interface AudioExportOptions {
   /** Mute, solo and volume of the mixer apply to the file as they do to playback. */
   mixer?: MixerState;

@@ -22,7 +22,7 @@ the note, and builds. Closed so far: M1-M16 (M15 Turkish koma closed 06.12.2026,
 | M26 | Style settings (staff size, fonts, spacing) | Printing; after the layout stops moving |
 | M27 | Part extraction (one part into its own score/PDF) | Ensembles; after style and rests |
 | M28 | MIDI keyboard input (Web MIDI) | Students; browser support differs, so it comes after the notation work |
-| M29 | MP3 export | Needs an encoder library: licence (GPL-3.0 compatible) and size must be checked first |
+| M29 | MP3 export - BUILT, see `m29-mp3.md` | Needs an encoder library: licence (GPL-3.0 compatible) and size must be checked first |
 
 ## Rules for every milestone
 

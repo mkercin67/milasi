@@ -90,7 +90,7 @@ motivated the row, so priorities follow use, not feature lists.
 | ABC export | DONE v1 (M9-8, "Dışa aktar" dialog); owner check done 30.11.2026 | folk tunes, every application |
 | MIDI export (.mid) | DONE v1 (M9-9, "Dışa aktar" dialog); owner check done 30.11.2026 | every application |
 | Audio export (WAV) | DONE v1 (M11-5, "Dışa aktar" dialog); owner check done 02.12.2026 | students |
-| Audio export (MP3) | PLANNED M29 | students |
+| Audio export (MP3) | DONE v1 (M29): "Ses (.mp3)" in the export dialog; the same render as the .wav, encoded with LAME (WebAssembly, loaded only when used) at 192 kbit/s constant. Not yet: choice of bit rate, tags (title, composer) in the file | students |
 | Playback: metrical, with dynamics | DONE | all |
 | Playback: repeats | DONE (M6d) | all |
 | Playback: fermata pause, hairpin ramp, ornaments (trill, mordent, turn), pizz. / arco | DONE v1 (M11-1..M11-3) | all |

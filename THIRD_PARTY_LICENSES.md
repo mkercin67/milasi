@@ -16,6 +16,9 @@ ScoreForge uses third-party open-source libraries and digital assets. This docum
 | **spessasynth_core** | 4.4.15 | Apache-2.0 | (c) spessasus | SoundFont synthesizer core (offline WAV rendering; also used by the library) |
 | **stb-vorbis** | 0.0.8 | Apache-2.0 | (c) spessasus (WebAssembly build of stb_vorbis by Sean Barrett, public domain or MIT) | Ogg Vorbis decoding of SoundFont 3 samples (transitive via spessasynth_core) |
 | **fflate** | 0.8.3 | MIT | (c) Arjun Barrett | Compression (transitive via spessasynth_core) |
+| **wasm-media-encoders** | 0.7.0 | MIT | (c) wasm-media-encoders contributors | MP3 export: loads the LAME encoder as WebAssembly (M29) |
+| **LAME (inside wasm-media-encoders)** | see package | LGPL-2.0-or-later | (c) The LAME Project | The MP3 encoder itself, compiled to WebAssembly; used unchanged, full source is public |
+| **@swc/helpers** | 0.5.24 | Apache-2.0 | (c) SWC contributors | Compiler runtime helpers (transitive via wasm-media-encoders) |
 | **MuseScore_General.sf3** (asset) | 0.2 | MIT | (c) Frank Wen 2000-02, Michael Cowgill 2014-17, S. Christian Collins 2018-20, Ethan Winer 2002, Michael Schorsch 2016 | Standard sound of playback; licence text in `public/soundfonts/MuseScore_General_License.md`; details in `docs/THIRD_PARTY.md` |
 | **tone** | 15.1.22 | MIT | (c) Yotam Mann | Web Audio playback, scheduling, and polyphonic synthesis |
 | **standardized-audio-context** | 25.3.77 | MIT | (c) Christoph Guttandin | Cross-browser Web Audio API normalization (transitive via tone) |

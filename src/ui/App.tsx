@@ -54,10 +54,11 @@ import { extractPart, partFileName } from '../core/partExtraction';
 import { ABC_MIME, abcFileBytes, abcFileName } from '../io/abc/files';
 import { exportMidi } from '../playback/midiExport';
 import { MIDI_MIME, midiFileName } from '../playback/midiFiles';
-import { audioTriggers, WAV_MIME, wavFileName } from '../playback/exportAudio';
+import { audioTriggers, WAV_MIME, wavFileName, mp3FileName } from '../playback/exportAudio';
 import { indexedDbSoundFontStore } from '../playback';
 import { renderExportAudio } from './app/soundEngines';
 import { encodeWav } from '../playback/wav';
+import { encodeMp3, MP3_MIME } from '../playback/mp3';
 import { ImportReportModal } from './app/modals/ImportReportModal';
 import { ExportModal, type ExportChoice } from './app/modals/ExportModal';
 import { MUSICXML_MIME, musicXmlFileBytes, musicXmlFileName } from '../io/musicxml/files';
@@ -709,7 +710,7 @@ const EditorShell: React.FC = () => {
               downloadFile(exportMidi(score), midiFileName(score), MIDI_MIME);
               return;
             }
-            if (choice === 'wav') {
+            if (choice === 'wav' || choice === 'mp3') {
               // A range selection exports just that range; the mixer (mute, solo, volume) applies (M11-5).
               const range = selection?.kind === 'range' ? eventsInRange(score, selection) : [];
               const { triggers, totalSeconds } = audioTriggers(score, {
@@ -720,12 +721,19 @@ const EditorShell: React.FC = () => {
               setStatusToast({ message: t('export.wavRendering'), type: 'success' });
               void renderExportAudio(triggers, totalSeconds, soundSettings?.source ?? { kind: 'builtin' }, indexedDbSoundFontStore)
                 .then(({ channels, sampleRate, fellBack }) => {
+                  if (choice === 'mp3') {
+                    return encodeMp3(channels, sampleRate).then((bytes) => {
+                      downloadFile(bytes, mp3FileName(score), MP3_MIME);
+                      if (fellBack) setStatusToast({ message: t('export.wavFallback'), type: 'error' });
+                    });
+                  }
                   downloadFile(encodeWav(channels, sampleRate), wavFileName(score), WAV_MIME);
                   if (fellBack) setStatusToast({ message: t('export.wavFallback'), type: 'error' });
+                  return undefined;
                 })
                 .catch((err: unknown) => {
                   console.error('Audio export failed:', err);
-                  setStatusToast({ message: t('export.wavFailed'), type: 'error' });
+                  setStatusToast({ message: t(choice === 'mp3' ? 'export.mp3Failed' : 'export.wavFailed'), type: 'error' });
                 });
               return;
             }

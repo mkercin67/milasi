@@ -7142,5 +7142,37 @@
     "testFile": "tests/io/m28_midi_input.test.ts",
     "testName": "MI6: a chord from the keyboard is entered as one note with the three pitches",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B894",
+    "description": "M29 MP3 export: stereo audio becomes an MP3 stream of about the chosen bit rate, far smaller than the WAV",
+    "codeLocation": "src/playback/mp3.ts",
+    "testFile": "tests/playback/m29_mp3.test.ts",
+    "testName": "MP1: stereo audio becomes an MP3 stream of about the chosen bit rate, far smaller than the WAV",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B895",
+    "description": "M29 MP3 export: mono audio works and a longer one than one block is encoded in full",
+    "codeLocation": "src/playback/mp3.ts",
+    "testFile": "tests/playback/m29_mp3.test.ts",
+    "testName": "MP2: mono audio works and a longer one than one block is encoded in full",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B896",
+    "description": "M29 MP3 export: no channel and channels of different length are refused",
+    "codeLocation": "src/playback/mp3.ts",
+    "testFile": "tests/playback/m29_mp3.test.ts",
+    "testName": "MP3: no channel and channels of different length are refused",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B897",
+    "description": "M29 MP3 export: the file name is the WAV name with .mp3",
+    "codeLocation": "src/playback/exportAudio.ts",
+    "testFile": "tests/playback/m29_mp3.test.ts",
+    "testName": "MP4: the file name is the WAV name with .mp3",
+    "status": "DONE"
   }
 ]

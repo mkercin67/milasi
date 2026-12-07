@@ -37,3 +37,19 @@ npm packages, all checked by `scripts/checkLicenses.mjs` (pinned by `package-loc
 | fflate | 0.8.3 | MIT |
 
 `spessasynth_core` is a direct dependency since M13-4 (the WAV render uses it in the main thread). All calls of the library are in `src/playback/spessaSynth.ts`. The audio worklet of the library (`spessasynth_processor.min.js`) is served as a build asset.
+
+## wasm-media-encoders and LAME (MP3 export, M29)
+
+| Package | Version | Licence |
+|---|---|---|
+| wasm-media-encoders | 0.7.0 | MIT |
+| LAME (compiled to WebAssembly inside it) | see package | LGPL-2.0-or-later |
+| @swc/helpers (transitive) | 0.5.24 | Apache-2.0 |
+
+The package is loaded with a dynamic `import()` in `src/playback/mp3.ts` only when the user exports an MP3, so it is a separate
+chunk of about 130 KB (66 KB compressed) and the first screen does not carry it. Its MIT licence is checked by
+`scripts/checkLicenses.mjs`; LAME's LGPL is recorded here and in `THIRD_PARTY_LICENSES.md` because the script reads only the
+wrapper's `package.json`. LGPL-2.0-or-later and GPL-3.0-or-later combine: MiLaSi is GPL-3.0-or-later with its full source public, and
+the encoder is used unchanged. The patents on the MP3 format expired in 2017.
+
+Considered and not chosen: `lamejs` (LGPL-3.0, pure JavaScript; last released 2021, known circular-import problems with bundlers).

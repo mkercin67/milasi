@@ -2,7 +2,7 @@
 import React from 'react';
 import { useI18n } from '../../i18n';
 
-export type ExportChoice = 'musicxml' | 'mxl' | 'abc' | 'midi' | 'wav';
+export type ExportChoice = 'musicxml' | 'mxl' | 'abc' | 'midi' | 'wav' | 'mp3';
 
 export interface ExportModalProps {
   isOpen: boolean;
@@ -10,7 +10,7 @@ export interface ExportModalProps {
   onChoose: (choice: ExportChoice) => void;
 }
 
-const CHOICES: ExportChoice[] = ['mxl', 'musicxml', 'abc', 'midi', 'wav'];
+const CHOICES: ExportChoice[] = ['mxl', 'musicxml', 'abc', 'midi', 'wav', 'mp3'];
 
 export const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, onChoose }) => {
   const { t } = useI18n();
