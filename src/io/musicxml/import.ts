@@ -508,8 +508,13 @@ function readPart(part: XmlElement, partNo: number, rep: Reporter, wantInfo: boo
             rm.time = { num: beats, den: beatType, display };
           } else rep.add('time-unsupported', where, beatsText);
         }
+        // `<staff-lines>1</staff-lines>` with the percussion clef is a one-line staff (M24)
+        const oneLine = (n: number): boolean =>
+          findChildren(child, 'staff-details').some((d) => (Number(d.attrs.number ?? 1) || 1) === n && num(findChild(d, 'staff-lines')) === 1);
         for (const c of findChildren(child, 'clef')) {
-          rm.clefs.push({ tick: cursor, staffNo: Number(c.attrs.number ?? 1) || 1, clef: readClef(c, rep, where) });
+          const staffNo = Number(c.attrs.number ?? 1) || 1;
+          const read = readClef(c, rep, where);
+          rm.clefs.push({ tick: cursor, staffNo, clef: read.sign === 'P' && oneLine(staffNo) ? { sign: 'P', line: 1 } : read });
         }
       } else if (child.name === 'print') {
         if (child.attrs['new-page'] === 'yes') rm.pageBreak = true;

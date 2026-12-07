@@ -7174,5 +7174,13 @@
     "testFile": "tests/playback/m29_mp3.test.ts",
     "testName": "MP4: the file name is the WAV name with .mp3",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B898",
+    "description": "M24 percussion: MusicXML staff-lines 1 gives a one-line staff on import and is written on export",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/core/m24_percussion.test.ts",
+    "testName": "PC7: staff-lines 1 makes a one-line staff on import, and a one-line staff is exported with it",
+    "status": "DONE"
   }
 ]

@@ -93,4 +93,14 @@ describe('M24: percussion', () => {
     expect(res.issues.map((i) => i.code)).not.toContain('clef-unsupported');
     expect(res.score.parts[0].staves[0].clef.sign).toBe('P');
   });
+
+  it('PC7: staff-lines 1 makes a one-line staff on import, and a one-line staff is exported with it', () => {
+    const xml = exportMusicXml(oneLineScore());
+    expect(xml).toContain('<staff-lines>1</staff-lines>');
+    expect(importMusicXml(xml).score.parts[0].staves[0].clef).toEqual({ sign: 'P', line: 1 });
+    const five = structuredClone(createEmptyScore({ measures: 1 }));
+    const fiveXml = exportMusicXml(setStaffClef(five.parts[0].staves[0].id, { sign: 'P', line: 2 }).apply(five));
+    expect(fiveXml).not.toContain('<staff-lines>');
+    expect(importMusicXml(fiveXml).score.parts[0].staves[0].clef).toEqual({ sign: 'P', line: 2 });
+  });
 });

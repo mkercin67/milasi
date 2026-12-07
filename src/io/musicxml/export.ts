@@ -11,6 +11,7 @@
 import type { ChordRoot, ChordSymbol, Clef, GraceNote, Hairpin, MeasureDef, NoteEvent, Part, Pedal, Pitch, RestEvent, Score, ScoreEvent, Slur, Staff, StaffGroup, TextMarkStyle, Transposition, Voice } from '../../core/model';
 import { MAX_LYRIC_VERSES } from '../../core/model';
 import { chordKindSuffix } from '../../core/chordSymbol';
+import { isOneLineStaff } from '../../core/clef';
 import { defaultPageSetup, paperSizeMm } from '../../core/pageSetup';
 import { measureTicks, PPQ } from '../../core/time';
 import { autoProgram } from '../../core/partSound';
@@ -479,6 +480,10 @@ function partElement(score: Score, part: Part, partIndex: number): XmlElement {
     if (mi === 0) {
       if (staffCount > 1) attrs.push(leaf('staves', staffCount));
       part.staves.forEach((st, si) => attrs.push(clefElement(st.clef, staffCount > 1 ? si + 1 : undefined)));
+      // a one-line percussion staff (M24) says so, so a reader draws one line
+      part.staves.forEach((st, si) => {
+        if (isOneLineStaff(st)) attrs.push(el('staff-details', { number: staffCount > 1 ? si + 1 : undefined }, leaf('staff-lines', 1)));
+      });
       if (isTransposing(part.transposition)) attrs.push(transposeElement(part.transposition));
     }
     const attributes = attrs.filter((a): a is XmlElement => a !== undefined);
