@@ -9,7 +9,7 @@
 import { addMarkItems, liftRehearsalBoxes } from './markLayout';
 import { addBelowMarkItems, scanBelowMarks } from './belowMarks';
 import { applySkylineSpacing } from './skylineSpacing';
-import { clefAt, clefAtMeasureStart, sameClef } from '../core/clef';
+import { clefAt, clefAtMeasureStart, isOneLineStaff, sameClef } from '../core/clef';
 import { Clef, JumpType, Score, Staff } from '../core/model';
 import { clefGlyphName, clefLineY, MeasureClefInfo } from './clefLayout';
 import type { KeyAlters } from '../core/pitch';
@@ -51,6 +51,7 @@ import { allStaves, firstStaff } from '../core/staffLookup';
 import { staffMeasureDef } from '../core/transposition';
 import { collapseMultiRests } from './multiRest';
 import { addOttavaItems, applyOttavaWritten } from './ottavaLayout';
+import { applyOneLineStaves } from './oneLineStaff';
 
 export * from './layoutPrimitives';
 export * from './headerLayout';
@@ -104,7 +105,7 @@ const MARK_STEP = MARK_STEP_SP; // every nesting level of braces/brackets moves 
 
 /** Lays the score out; with the multi-measure rest setting a run of empty measures is drawn as one (M19). */
 export function layoutScore(score: Score, options: LayoutOptions = {}): LayoutResult {
-  return layoutScoreImpl(applyOttavaWritten(collapseMultiRests(score)), options);
+  return layoutScoreImpl(applyOneLineStaves(applyOttavaWritten(collapseMultiRests(score))), options);
 }
 
 function layoutScoreImpl(score: Score, options: LayoutOptions): LayoutResult {
@@ -912,6 +913,7 @@ function layoutScoreImpl(score: Score, options: LayoutOptions): LayoutResult {
       }
 
       for (let line = 0; line <= 4; line++) {
+        if (isOneLineStaff(staves[0]) && line !== 2) continue; // one-line percussion staff (M24)
         systemItems.unshift({
           id: `sys-${sIdx}-staffline-${line}`,
           kind: 'line',
@@ -925,6 +927,7 @@ function layoutScoreImpl(score: Score, options: LayoutOptions): LayoutResult {
       }
       for (let k = 1; k < staffCount; k++) {
         for (let line = 0; line <= 4; line++) {
+          if (isOneLineStaff(staves[k]) && line !== 2) continue;
           systemItems.push({
             id: `sys-${sIdx}-s${k}-staffline-${line}`,
             kind: 'line',

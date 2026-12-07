@@ -61,8 +61,8 @@ function clefElement(clef: Clef, staffNumber: number | undefined): XmlElement {
   return el(
     'clef',
     { number: staffNumber },
-    leaf('sign', clef.sign),
-    leaf('line', clef.line),
+    leaf('sign', clef.sign === 'P' ? 'percussion' : clef.sign),
+    leaf('line', clef.sign === 'P' ? 2 : clef.line),
     clef.octaveShift ? leaf('clef-octave-change', clef.octaveShift) : undefined
   );
 }

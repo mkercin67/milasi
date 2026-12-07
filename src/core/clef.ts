@@ -14,6 +14,7 @@ const REFERENCE_DIATONIC: Record<ClefSign, number> = {
   G: 32, // G4
   F: 24, // F3
   C: 28, // C4
+  P: 32, // as the treble clef: the percussion clef writes unpitched notes at the display position of a G clef (M24)
 };
 
 /** Legal staff lines of each clef sign. */
@@ -21,6 +22,7 @@ const LEGAL_LINES: Record<ClefSign, readonly number[]> = {
   G: [1, 2],
   F: [3, 4, 5],
   C: [1, 2, 3, 4, 5],
+  P: [1, 2], // 2 = five-line staff, 1 = one-line staff
 };
 
 /** The clefs offered to the user (M7c-4). `id` is stable and also the i18n key suffix (dialog.clef.preset.<id>). */
@@ -38,6 +40,8 @@ export const CLEF_PRESETS: readonly { id: string; clef: Clef }[] = [
   { id: 'alto', clef: { sign: 'C', line: 3 } },
   { id: 'tenor', clef: { sign: 'C', line: 4 } },
   { id: 'baritoneC', clef: { sign: 'C', line: 5 } },
+  { id: 'percussion', clef: { sign: 'P', line: 2 } },
+  { id: 'percussion1', clef: { sign: 'P', line: 1 } },
 ];
 
 /** Preset id of a clef; falls back to 'treble' for a clef that is not in the list. */
@@ -57,7 +61,7 @@ export function isValidClef(clef: Clef): boolean {
   if (!lines || !Number.isInteger(clef.line) || !lines.includes(clef.line)) return false;
   const shift: number | undefined = clef.octaveShift;
   if (shift === undefined || shift === 0) return true;
-  return (shift === -1 || shift === 1) && clef.sign !== 'C';
+  return (shift === -1 || shift === 1) && clef.sign !== 'C' && clef.sign !== 'P';
 }
 
 /** True when both clefs are the same clef (sign, line and octave shift; an absent shift equals 0). */
@@ -112,7 +116,14 @@ export function clefAtMeasureStart(score: Score, staff: Staff, measureId: Id): C
  * the bottom line stands for a pitch seven steps lower; +1 ("8va") seven steps higher.
  */
 export function clefBottomLineDiatonic(clef: Clef): number {
-  return REFERENCE_DIATONIC[clef.sign] - 2 * (clef.line - 1) + 7 * (clef.octaveShift ?? 0);
+  // the percussion clef sits on the middle line whether the staff has five lines or one
+  const line = clef.sign === 'P' ? 2 : clef.line;
+  return REFERENCE_DIATONIC[clef.sign] - 2 * (line - 1) + 7 * (clef.octaveShift ?? 0);
+}
+
+/** A staff with the one-line percussion clef (M24): one line, every note on it. Decided by the opening clef of the staff. */
+export function isOneLineStaff(staff: Pick<Staff, 'clef'>): boolean {
+  return staff.clef.sign === 'P' && staff.clef.line === 1;
 }
 
 /** The pitch (natural) written on the middle line of the staff: where the first note of a staff is entered from. */

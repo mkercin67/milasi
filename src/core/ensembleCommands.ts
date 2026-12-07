@@ -87,6 +87,33 @@ export function renamePart(partId: Id, name: string, shortName: string): Command
   };
 }
 
+/**
+ * Chooses the sound of a part from the list of the parts dialog (M24): 'auto' (the sound follows the instrument), a pitched
+ * percussion program 'p:N' (0..127), or a General MIDI drum key 'k:N' (0..127; every note of the part then plays that key
+ * on the percussion channel). Unknown part or a bad value: no change.
+ */
+export function setPartSoundChoice(partId: Id, choice: string): Command {
+  return {
+    name: 'setPartSoundChoice',
+    apply(score: Score): Score {
+      const part = score.parts.find((p) => p.id === partId);
+      if (!part) return score;
+      const m = /^([pk]):(\d+)$/.exec(choice);
+      if (choice !== 'auto' && !(m && Number(m[2]) <= 127)) return score;
+      const drumKey = m && m[1] === 'k' ? Number(m[2]) : undefined;
+      const sound = m && m[1] === 'p' ? Number(m[2]) : undefined;
+      if (part.drumKey === drumKey && part.sound === sound) return score;
+      return produce(score, (draft) => {
+        const p = draft.parts.find((x) => x.id === partId)!;
+        if (drumKey === undefined) delete p.drumKey;
+        else p.drumKey = drumKey;
+        if (sound === undefined) delete p.sound;
+        else p.sound = sound;
+      });
+    },
+  };
+}
+
 /** Sets the General MIDI program a part sounds with (0..127); `undefined` goes back to the automatic choice. Unknown part or a bad value: no change. */
 export function setPartSound(partId: Id, sound: number | undefined): Command {
   return {

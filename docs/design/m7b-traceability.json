@@ -6894,5 +6894,53 @@
     "testFile": "tests/playback/m23_navigation.test.ts",
     "testName": "NV9: missing targets are warnings, a bad value is an error, and the marks survive JSON",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B863",
+    "description": "M24 percussion: percussion clefs are valid, middle line, no octave shift",
+    "codeLocation": "src/core/clef.ts",
+    "testFile": "tests/core/m24_percussion.test.ts",
+    "testName": "PC1: the percussion clefs are valid, sit on the middle line and refuse an octave shift",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B864",
+    "description": "M24 percussion: one-line staff drawn with notes on the line; score keeps pitches",
+    "codeLocation": "src/layout/oneLineStaff.ts",
+    "testFile": "tests/core/m24_percussion.test.ts",
+    "testName": "PC2: a one-line staff is drawn with every note on its line; the score keeps its pitches",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B865",
+    "description": "M24 percussion: score without one-line staves unchanged",
+    "codeLocation": "src/layout/oneLineStaff.ts",
+    "testFile": "tests/core/m24_percussion.test.ts",
+    "testName": "PC3: a score without one-line staves is returned unchanged",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B866",
+    "description": "M24 percussion: sound list command: drum key, program, automatic, bad values",
+    "codeLocation": "src/core/ensembleCommands.ts",
+    "testFile": "tests/core/m24_percussion.test.ts",
+    "testName": "PC4: the sound list sets a drum key, a program or back to automatic, and refuses bad values",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B867",
+    "description": "M24 percussion: suggestions name list keys; choice survives JSON and validation",
+    "codeLocation": "src/core/drumSounds.ts",
+    "testFile": "tests/core/m24_percussion.test.ts",
+    "testName": "PC5: every suggestion names a key of the list, and the choice survives JSON and validation",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B868",
+    "description": "M24 percussion: percussion clef MusicXML round trip",
+    "codeLocation": "src/io/musicxml/export.ts",
+    "testFile": "tests/core/m24_percussion.test.ts",
+    "testName": "PC6: the percussion clef survives a MusicXML round trip and is no longer reported as unsupported",
+    "status": "DONE"
   }
 ]

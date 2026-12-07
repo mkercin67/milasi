@@ -31,6 +31,7 @@ export interface MeasureClefInfo {
 /** SMuFL glyph of a clef, including the octave clefs. */
 export function clefGlyphName(clef: Clef): string {
   if (clef.sign === 'C') return 'cClef';
+  if (clef.sign === 'P') return 'unpitchedPercussionClef1';
   const base = clef.sign === 'F' ? 'fClef' : 'gClef';
   if (clef.octaveShift === -1) return `${base}8vb`;
   if (clef.octaveShift === 1) return `${base}8va`;
@@ -39,6 +40,7 @@ export function clefGlyphName(clef: Clef): string {
 
 /** Y of the clef sign: it sits on its own staff line (1 = bottom line). */
 export function clefLineY(clef: Clef): number {
+  if (clef.sign === 'P') return 2; // centred on the middle line
   return 4 - (clef.line - 1);
 }
 

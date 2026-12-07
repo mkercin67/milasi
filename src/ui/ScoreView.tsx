@@ -264,6 +264,7 @@ export const ScoreView: React.FC<ScoreViewProps> = ({
     set.add('caesura');
     // M7c-3 ornaments
     set.add('ornamentTrill');
+    set.add('unpitchedPercussionClef1');
     set.add('segno');
     set.add('coda');
     set.add('ornamentMordent');

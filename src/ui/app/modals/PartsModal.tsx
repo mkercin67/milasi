@@ -7,7 +7,8 @@ import React, { useState } from 'react';
 import type { Command } from '../../../core/commandTypes';
 import { PART_PRESETS } from '../../../core/ensemble';
 import { soundingOffsetSemitones } from '../../../core/transposition';
-import { addPart, movePart, removeGroup, removePart, renamePart, setGroup } from '../../../core/ensembleCommands';
+import { addPart, movePart, removeGroup, removePart, renamePart, setGroup, setPartSoundChoice } from '../../../core/ensembleCommands';
+import { GM_DRUM_KEYS, PITCHED_PERCUSSION_PROGRAMS, TURKISH_DRUM_SUGGESTIONS, partSoundChoice } from '../../../core/drumSounds';
 import type { Part, Score, StaffGroup } from '../../../core/model';
 import { useI18n } from '../../i18n';
 import { allPartsGroup } from '../partsDialog';
@@ -100,6 +101,43 @@ const PartRow: React.FC<PartRowProps> = ({ part, index, count, onCommand }) => {
       >
         ✕
       </button>
+    </div>
+    <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center', fontSize: '0.78rem', color: '#64748b' }}>
+      <label htmlFor={`part-sound-${index}`}>{t('dialog.parts.sound')}</label>
+      <select
+        id={`part-sound-${index}`}
+        data-testid={`part-sound-${index}`}
+        value={partSoundChoice(part)}
+        onChange={(e) => onCommand(setPartSoundChoice(part.id, e.target.value))}
+        title={t('dialog.parts.soundTitle')}
+        style={{ ...input, flex: 1 }}
+      >
+        <option value="auto">{t('dialog.parts.soundAuto')}</option>
+        {part.sound !== undefined && !PITCHED_PERCUSSION_PROGRAMS.some((x) => x.program === part.sound) && part.drumKey === undefined && (
+          <option value={`p:${part.sound}`}>{t('dialog.parts.soundProgram', { n: part.sound })}</option>
+        )}
+        <optgroup label={t('dialog.parts.soundTurkish')}>
+          {TURKISH_DRUM_SUGGESTIONS.map((x) => (
+            <option key={x.id} value={`k:${x.key}`}>
+              {t(`dialog.parts.turkish.${x.id}`)} ({x.key})
+            </option>
+          ))}
+        </optgroup>
+        <optgroup label={t('dialog.parts.soundPitched')}>
+          {PITCHED_PERCUSSION_PROGRAMS.map((x) => (
+            <option key={x.program} value={`p:${x.program}`}>
+              {x.name}
+            </option>
+          ))}
+        </optgroup>
+        <optgroup label={t('dialog.parts.soundDrums')}>
+          {GM_DRUM_KEYS.map((x) => (
+            <option key={x.key} value={`k:${x.key}`}>
+              {x.key} {x.name}
+            </option>
+          ))}
+        </optgroup>
+      </select>
     </div>
     {offset !== 0 && (
       <div data-testid={`part-transposition-${index}`} style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '-0.2rem' }}>

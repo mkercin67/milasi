@@ -38,7 +38,8 @@ describe('M15-9a percussion staves', () => {
     expect(ev.map((e) => [e.kind, e.baseType])).toEqual([['note', 'half'], ['note', 'quarter'], ['note', 'quarter']]);
     expect(ev.every((e) => e.kind === 'note' && e.pitches[0].step === 'E' && e.pitches[0].octave === 4)).toBe(true);
     expect(r.issues.map((i) => i.code)).not.toContain('unpitched-notes');
-    expect(r.issues.map((i) => i.code)).toContain('clef-unsupported');
+    // the percussion clef is supported since M24
+    expect(r.issues.map((i) => i.code)).not.toContain('clef-unsupported');
   });
 
   it('PI2: the pitched part next to it is untouched and has no drum key', () => {

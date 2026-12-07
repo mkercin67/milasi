@@ -311,6 +311,7 @@ function readClef(c: XmlElement, rep: Reporter, where: string): Clef {
   const sign = str(findChild(c, 'sign'));
   const line = num(findChild(c, 'line')) ?? (sign === 'F' ? 4 : sign === 'C' ? 3 : 2);
   const shift = num(findChild(c, 'clef-octave-change'));
+  if (sign === 'percussion') return { sign: 'P', line: 2 };
   if (sign !== 'G' && sign !== 'F' && sign !== 'C') rep.add('clef-unsupported', where, sign);
   const clef = { sign: sign === 'F' ? 'F' : sign === 'C' ? 'C' : 'G', line: Math.min(5, Math.max(1, Math.round(line))) } as Clef;
   if (shift === -1 || shift === 1) {

@@ -134,7 +134,8 @@ export interface Navigation {
 }
 
 /** Supported clef sign symbols. */
-export type ClefSign = 'G' | 'F' | 'C';
+/** G, F and C clefs; 'P' is the percussion clef (M24): line 2 a five-line staff, line 1 a one-line staff. Pitch maths as the treble clef. */
+export type ClefSign = 'G' | 'F' | 'C' | 'P';
 
 /** Clef specification. */
 export interface Clef {

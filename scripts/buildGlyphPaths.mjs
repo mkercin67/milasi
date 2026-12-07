@@ -51,6 +51,7 @@ const whitelist = new Set([
   'metNoteQuarterUp', 'metNote8thUp', 'metNoteHalfUp', 'metAugmentationDot',
   'repeatLeft', 'repeatRight', 'repeatRightLeft', 'repeatDots',
   'segno', 'coda',
+  'unpitchedPercussionClef1',
 ]);
 
 // Scan src directory for glyph mentions
