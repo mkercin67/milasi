@@ -8,7 +8,7 @@ import { KOMA_INTERVAL_PRESETS, komaInterval, transposePitchByInterval, transpos
 import { komaToAlter, sameAlter } from '../../src/turkish/koma';
 
 const NATURAL: Record<PitchStep, number> = { C: 0, D: 9, E: 18, F: 22, G: 31, A: 40, B: 49 };
-/** The AEU position of a pitch in komas (octave 53). */
+/** The AEU position of a pitch in komas (octave 53); the sources of KT4 carry koma signs only, so an alteration is 4.5 komas per semitone. */
 const position = (p: { step: PitchStep; octave: number; alter: number }): number => 53 * p.octave + NATURAL[p.step] + (p.alter * 9) / 2;
 
 function scoreOf(pitches: Array<[PitchStep, number, number]>): Score {
@@ -25,16 +25,29 @@ describe('M30: transpose by a koma interval', () => {
     expect(sameAlter(p.alter, komaToAlter(1))).toBe(true);
   });
 
-  it('KT2: Western signs count 4.5 komas per semitone: F sharp up 31 komas is C sharp', () => {
+  it('KT2: Western signs count as in the AEU (sharp 4 komas, flat 5): F sharp up 31 komas is C sharp', () => {
     const p = transposePitchByInterval(createPitch('F', 4, 1), komaInterval(4, 31));
     expect([p.step, p.octave, p.alter]).toEqual(['C', 5, 1]);
     expect(transposePitchByInterval(createPitch('C', 4, 0), komaInterval(4, 31))).toMatchObject({ step: 'G', octave: 4, alter: 0 });
   });
 
-  it('KT3: B flat up 31 komas lands on half a koma: refused with the count, nothing changes', () => {
-    const score = scoreOf([['B', 4, -1], ['C', 5, 0]]);
-    expect(transposeScoreProblems(score, komaInterval(4, 31))).toEqual([{ code: 'no-sign', count: 1 }]);
-    expect(() => transposeScore(komaInterval(4, 31)).apply(score)).toThrow(/no-sign/);
+  it('KT3: a result with no sign (2 komas below D) is refused with the count and nothing changes', () => {
+    const score = scoreOf([['C', 4, 0], ['C', 5, 0]]);
+    const iv = komaInterval(1, 7);
+    // 2 notes and the 7 letters of the plain key signature, which also move by 7 komas
+    expect(transposeScoreProblems(score, iv)).toEqual([{ code: 'no-sign', count: 9 }]);
+    expect(() => transposeScore(iv).apply(score)).toThrow(/no-sign/);
+  });
+
+  it('KT3b: Western flats and sharps of a makam score move by a whole tone (9 komas) and stay Western or become natural', () => {
+    const t = (s: PitchStep, a: number, iv = komaInterval(1, 9)) => {
+      const p = transposePitchByInterval(createPitch(s, 4, a), iv);
+      return `${p.step}${p.alter}`;
+    };
+    expect(t('B', -1)).toBe('C0');
+    expect(t('E', -1)).toBe('F0');
+    expect(t('F', 1)).toBe('G1');
+    expect(t('B', -1, komaInterval(4, 31))).toBe('F0');
   });
 
   it('KT4: every interval of the list keeps its size in komas exactly, up and down', () => {
@@ -49,7 +62,7 @@ describe('M30: transpose by a koma interval', () => {
           const moved = position(t) - position(p);
           // when the result has a sign the interval is exact; otherwise the half koma shows
           const komas = position(t) - 53 * t.octave - NATURAL[t.step];
-          if (Math.abs(komas - Math.round(komas)) < 1e-6 || Math.abs(t.alter) === 1) {
+          if (Math.abs(komas - Math.round(komas)) < 1e-6) {
             expect(moved).toBeCloseTo(iv.komas, 6);
             checked++;
           }
@@ -92,5 +105,18 @@ describe('M30: transpose by a koma interval', () => {
   it('KT8: the semitone intervals of M18 are unchanged by the optional koma field', () => {
     const p = transposePitchByInterval(createPitch('B', 4, komaToAlter(-4)), { diatonic: 4, chromatic: 7 });
     expect(sameAlter(p.alter, komaToAlter(0.5))).toBe(true);
+  });
+
+  it('KT10: a plain key moved by a whole tone gets a makam signature with koma signs (F and C with 5 komas), so the notes need no accidental for it', () => {
+    const score = scoreOf([['E', 5, 0], ['B', 4, 0]]);
+    const moved = transposeScore(komaInterval(1, 9)).apply(score);
+    const ka = moved.measures[0].keyAlters ?? {};
+    expect(Object.keys(ka).sort()).toEqual(['C', 'F']);
+    expect(sameAlter(ka.F ?? 9, komaToAlter(5))).toBe(true);
+    expect(sameAlter(ka.C ?? 9, komaToAlter(5))).toBe(true);
+    // the notes are F and C with 5 komas, which is the signature itself
+    expect(notesOf(moved).map((n) => `${n.pitches[0].step}${n.pitches[0].octave}`)).toEqual(['F5', 'C5']);
+    // a semitone transposition keeps the plain Western signature
+    expect(transposeScore({ diatonic: 1, chromatic: 2 }).apply(score).measures[0].keyAlters).toBeUndefined();
   });
 });

@@ -259,7 +259,7 @@
   "dialog.transpose.komaCustom": "Kendi aralığım…",
   "dialog.transpose.komaSteps": "Nota adı sayısı",
   "dialog.transpose.komaCount": "Koma",
-  "dialog.transpose.komaHint": "Aralık Arel-Ezgi-Uzdilek komasıyla sayılır (tam ses 9, dörtlü 22, beşli 31, oktav 53); nota adları aralığın nota adı sayısı kadar kayar, koma işaretleri aralığın koma değeri birebir korunacak şekilde yeniden yazılır. Sonuçta işareti olmayan bir değer çıkarsa (örneğin yarım koma) aktarım yapılmaz; Batı ♯/♭ işaretli eserler için yarım ses aktarımını kullanın.",
+  "dialog.transpose.komaHint": "Aralık Arel-Ezgi-Uzdilek komasıyla sayılır (tam ses 9, dörtlü 22, beşli 31, oktav 53); nota adları aralığın nota adı sayısı kadar kayar, koma işaretleri aralığın koma değeri birebir korunacak şekilde yeniden yazılır. Batı ♯ 4, ♭ 5 koma sayılır. Sonuçta işareti olmayan bir değer çıkarsa (örneğin 2 koma) aktarım yapılmaz.",
   "toolbar.keySig": "Donanım",
   "toolbar.timeSig": "Zaman",
   "toolbar.tempo": "Tempo",

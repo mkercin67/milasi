@@ -51,7 +51,7 @@ import { decomposeTicksToRests, durationTicks, measureTicks, PPQ } from '../../c
 import { validateScore } from '../../core/validate';
 import { readZip, ZipError } from '../zip';
 import { isFolkOnlyAlter, readKeyAlters, readXmlAlter, type XmlAlter } from './keyAltersXml';
-import { alterToKoma } from '../../turkish/koma';
+import { alterToKoma, komaToAlter } from '../../turkish/koma';
 import type { KeyAlters } from '../../core/pitch';
 import { findChild, findChildren, parseXml, textContent, XmlError, type XmlElement } from '../xml/xml';
 
@@ -218,6 +218,16 @@ const ORNAMENTS: Record<string, NoteEvent['ornament']> = { 'trill-mark': 'trill'
 const ARTICULATIONS: Record<string, string> = { accent: 'accent', 'strong-accent': 'marcato', staccato: 'staccato', tenuto: 'tenuto', staccatissimo: 'staccato' };
 /** `<accidental>` values that stand for a quarter-tone family sign; MiLaSi has no sign for them (Arabic quarter tones). */
 const QUARTER_TONE_ACCIDENTALS = new Set(['quarter-flat', 'quarter-sharp', 'three-quarters-flat', 'three-quarters-sharp', 'slash-flat', 'slash-quarter-sharp', 'slash-sharp', 'double-slash-flat', 'sori', 'koron']);
+
+/**
+ * The koma value of each `<accidental>` name in the SymbTr collection (M30; checked against the Koma53 column of the
+ * collection's own text files for every note with a sign): flat and sharp keep their alter (5 and 4 komas in the AEU
+ * tuning), the others are koma signs that carry no alter or a wrong one.
+ */
+const SYMBTR_SIGN_KOMAS: Record<string, number> = { 'quarter-flat': -1, 'slash-flat': -4, 'quarter-sharp': 1, 'slash-quarter-sharp': 5, 'slash-sharp': 8 };
+
+/** True for a file made by the SymbTr converter, which leaves a `symbtr_txt_note_index` comment in every note. */
+const isSymbTr = (text: string): boolean => text.includes('symbtr_txt_note_index');
 
 /** Quarter-tone signs written without an alter (MuseScore) and the half step they stand for; MiLaSi reads ±0.5 as one koma. */
 const QUARTER_SIGN_ALTER: Record<string, number> = { 'quarter-flat': -0.5, 'slash-flat': -0.5, koron: -0.5, 'quarter-sharp': 0.5, 'slash-quarter-sharp': 0.5, sori: 0.5 };
@@ -425,7 +435,7 @@ function readDirection(child: XmlElement, rm: RawMeasure, cursor: number, wantIn
   }
 }
 
-function readPart(part: XmlElement, partNo: number, rep: Reporter, wantInfo: boolean, folk = false): RawPart {
+function readPart(part: XmlElement, partNo: number, rep: Reporter, wantInfo: boolean, folk = false, symbtr = false): RawPart {
   const raw: RawPart = { id: part.attrs.id ?? '', staffCount: 1, measures: [], unpitchedIds: new Set() };
   let divisions = 1;
   let transposeReported = false;
@@ -565,7 +575,8 @@ function readPart(part: XmlElement, partNo: number, rep: Reporter, wantInfo: boo
           const sign = str(findChild(child, 'accidental'));
           const memKey = `${step}${octave}`;
           let alterRead: XmlAlter;
-          if (alterEl) alterRead = readXmlAlter(num(alterEl) ?? 0, true, folk);
+          if (symbtr && SYMBTR_SIGN_KOMAS[sign] !== undefined) alterRead = { alter: komaToAlter(SYMBTR_SIGN_KOMAS[sign]), interpreted: false };
+          else if (alterEl) alterRead = readXmlAlter(num(alterEl) ?? 0, true, folk);
           else if (QUARTER_SIGN_ALTER[sign] !== undefined) alterRead = readXmlAlter(QUARTER_SIGN_ALTER[sign], true, folk);
           else if (sign === '' && curKeyAlters) {
             // a koma key signature (MuseScore): a note with no alter and no sign keeps what the bar or the key says
@@ -949,7 +960,8 @@ export function importMusicXml(text: string): ImportResult {
   const folk = flagged || detected;
   const komaReminder = findChildren(findChild(findChild(root, 'identification') ?? EMPTY, 'miscellaneous') ?? EMPTY, 'miscellaneous-field').some((f) => f.attrs.name === 'milasi-koma-reminder' && str(f) === 'true');
   if (detected) rep.add('sign-set-detected');
-  const rawParts = partEls.map((p, i) => readPart(p, i + 1, rep, i === 0, folk));
+  const symbtr = isSymbTr(text);
+  const rawParts = partEls.map((p, i) => readPart(p, i + 1, rep, i === 0, folk, symbtr));
   const measureCount = Math.max(...rawParts.map((p) => p.measures.length));
   if (measureCount === 0) throw new MusicXmlImportError('The file has no measures');
   if (rawParts.some((p) => p.measures.length !== measureCount)) rep.add('measure-count-differs');

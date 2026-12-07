@@ -12,9 +12,9 @@
 import { produce } from 'immer';
 import type { Command } from './commandTypes';
 import type { ChordSymbol, MeasureDef, Pitch, PitchStep, Score } from './model';
-import { getPitchMidi, type KeyAlters } from './pitch';
+import { getKeySignatureAlter, getPitchMidi, type KeyAlters } from './pitch';
 import { keyShiftFifths } from './transposition';
-import { folkSignFor, komaGlyphFor, KOMA_SEMITONES } from '../turkish/koma';
+import { folkSignFor, komaGlyphFor, KOMA_SEMITONES, sameAlter } from '../turkish/koma';
 
 /**
  * An interval: letter steps and semitones, up positive and down negative (a major third up is 2 and 4). With `komas`
@@ -30,6 +30,19 @@ export interface Interval {
 /** The AEU koma distance of each natural note from C: whole tones are 9 komas, E-F and B-C are 4, the octave is 53. */
 const AEU_NATURAL_KOMAS: Record<PitchStep, number> = { C: 0, D: 9, E: 18, F: 22, G: 31, A: 40, B: 49 };
 const AEU_OCTAVE_KOMAS = 53;
+/** The komas of a Western sharp and flat in the AEU system (the same values as the AEU tuning setting, M15-8). */
+const WESTERN_SHARP_KOMAS = 4;
+const WESTERN_FLAT_KOMAS = 5 * -1;
+
+/** The Western alteration (-2 to 2) that a number of komas stands for (4 is a sharp, -5 a flat), else undefined. */
+function westernAlterOfKomas(komas: number): number | undefined {
+  if (komas === 0) return 0;
+  const sharps = komas / WESTERN_SHARP_KOMAS;
+  if (komas > 0 && Number.isInteger(sharps) && sharps <= 2) return sharps;
+  const flats = komas / WESTERN_FLAT_KOMAS;
+  if (komas < 0 && Number.isInteger(flats) && flats <= 2) return -flats;
+  return undefined;
+}
 
 /** The interval in whole semitones: the same interval for a semitone one, the nearest semitones for a koma one. */
 function western(iv: Interval): Interval {
@@ -95,12 +108,15 @@ function move(step: PitchStep, octave: number, alter: number, iv: Interval): Mov
   const newOctave = Math.floor(index / 7);
   if (iv.komas !== undefined) {
     // AEU spelling (M30): count the komas between the natural notes, so a koma interval keeps its size exactly.
-    // A Western sign is 4.5 komas per semitone; a result that is neither a whole koma nor a Western sign has no sign.
+    // A Western sign counts as the AEU does: a sharp 4 komas, a flat 5; a Western sign in gives a Western sign out
+    // when the result is one of them. Any other result must be a whole number of komas with a sign, else it is refused.
     const before = AEU_OCTAVE_KOMAS * octave + AEU_NATURAL_KOMAS[step];
     const after = AEU_OCTAVE_KOMAS * newOctave + AEU_NATURAL_KOMAS[newStep];
-    const alterKomas = Math.round((alter / KOMA_SEMITONES) * 1e6) / 1e6;
+    const western = Number.isInteger(alter) && alter !== 0;
+    const alterKomas = western ? (alter > 0 ? WESTERN_SHARP_KOMAS : WESTERN_FLAT_KOMAS) * Math.abs(alter) : Math.round((alter / KOMA_SEMITONES) * 1e6) / 1e6;
     const movedKomas = Math.round((alterKomas + iv.komas - (after - before)) * 1e6) / 1e6;
-    return { step: newStep, octave: newOctave, alter: snap((movedKomas * 2) / 9) };
+    const back = western ? westernAlterOfKomas(movedKomas) : undefined;
+    return { step: newStep, octave: newOctave, alter: back ?? snap((movedKomas * 2) / 9) };
   }
   const naturalBefore = 12 * octave + STEP_SEMITONES[step];
   const naturalAfter = 12 * newOctave + STEP_SEMITONES[newStep];
@@ -166,9 +182,9 @@ export function transposeScoreProblems(score: Score, iv: Interval): Array<{ code
   }
   // a custom key signature must stay writable too
   for (const m of score.measures) {
-    if (!m.keyAlters) continue;
+    if (!m.keyAlters && iv.komas === undefined) continue;
     for (const step of STEPS) {
-      const before = m.keyAlters[step] ?? 0;
+      const before = getKeySignatureAlter(step, m.keySig, m.keyAlters);
       const moved = move(step, 4, before, iv);
       if (hasSign(before, folk) && !hasSign(moved.alter, folk)) noSign++;
     }
@@ -189,10 +205,28 @@ function transposeChord(c: ChordSymbol, iv: Interval): ChordSymbol {
   return { ...c, root: moveRoot(c.root, iv), ...(c.bass ? { bass: moveRoot(c.bass, iv) } : {}) };
 }
 
-/** Moves the key signature of a measure. */
+/**
+ * Moves the key signature of a measure. In koma mode every letter of the signature moves with the koma rule, so a plain
+ * key can become a makam signature with koma signs (the notes then need no accidental for it); it is stored as a custom
+ * signature only when it differs from the standard one of the moved key.
+ */
 function transposeMeasureKey(m: MeasureDef, iv: Interval): void {
-  m.keySig = transposeFifthsByInterval(m.keySig, iv);
-  if (m.keyAlters) m.keyAlters = transposeKeyAlters(m.keyAlters, iv);
+  const fifths = transposeFifthsByInterval(m.keySig, iv);
+  if (iv.komas === undefined) {
+    m.keySig = fifths;
+    if (m.keyAlters) m.keyAlters = transposeKeyAlters(m.keyAlters, iv);
+    return;
+  }
+  const base: KeyAlters = {};
+  for (const step of STEPS) {
+    const a = getKeySignatureAlter(step, m.keySig, m.keyAlters);
+    if (a !== 0) base[step] = a;
+  }
+  const moved = transposeKeyAlters(base, iv);
+  m.keySig = fifths;
+  const standard = STEPS.every((step) => sameAlter(moved[step] ?? 0, getKeySignatureAlter(step, fifths)));
+  if (standard) delete m.keyAlters;
+  else m.keyAlters = moved;
 }
 
 /**

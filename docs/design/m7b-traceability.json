@@ -7233,18 +7233,18 @@
   },
   {
     "planItemId": "B905",
-    "description": "M30 koma transposition: Western signs count 4.5 komas per semitone",
+    "description": "M30 koma transposition: Western signs count as in the AEU (sharp 4 komas, flat 5)",
     "codeLocation": "src/core/transposeScore.ts",
     "testFile": "tests/core/m30_koma_transpose.test.ts",
-    "testName": "KT2: Western signs count 4.5 komas per semitone: F sharp up 31 komas is C sharp",
+    "testName": "KT2: Western signs count as in the AEU (sharp 4 komas, flat 5): F sharp up 31 komas is C sharp",
     "status": "DONE"
   },
   {
     "planItemId": "B906",
-    "description": "M30 koma transposition: a result on half a koma is refused and nothing changes",
+    "description": "M30 koma transposition: a result with no sign is refused and nothing changes",
     "codeLocation": "src/core/transposeScore.ts",
     "testFile": "tests/core/m30_koma_transpose.test.ts",
-    "testName": "KT3: B flat up 31 komas lands on half a koma: refused with the count, nothing changes",
+    "testName": "KT3: a result with no sign (2 komas below D) is refused with the count and nothing changes",
     "status": "DONE"
   },
   {
@@ -7293,6 +7293,46 @@
     "codeLocation": "src/ui/app/modals/TransposeModal.tsx",
     "testFile": "tests/turkish/m30_koma_transpose_ui.test.tsx",
     "testName": "KU1: both modes are offered, the semitone mode is the default and keeps its interval list",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B913",
+    "description": "M30 koma transposition: Western flats and sharps move by a whole tone and stay Western or become natural",
+    "codeLocation": "src/core/transposeScore.ts",
+    "testFile": "tests/core/m30_koma_transpose.test.ts",
+    "testName": "KT3b: Western flats and sharps of a makam score move by a whole tone (9 komas) and stay Western or become natural",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B914",
+    "description": "M30 koma transposition: a plain key becomes a makam signature with koma signs",
+    "codeLocation": "src/core/transposeScore.ts",
+    "testFile": "tests/core/m30_koma_transpose.test.ts",
+    "testName": "KT10: a plain key moved by a whole tone gets a makam signature with koma signs (F and C with 5 komas), so the notes need no accidental for it",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B915",
+    "description": "M30 SymbTr import: every SymbTr accidental name gives its koma value",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m30_symbtr_import.test.ts",
+    "testName": "SY1: every SymbTr accidental name gives its koma value (slash-flat 4 komas, not 1)",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B916",
+    "description": "M30 SymbTr import: flat and sharp keep their alter",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m30_symbtr_import.test.ts",
+    "testName": "SY2: flat and sharp keep their alter, so the AEU tuning setting decides their sound",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B917",
+    "description": "M30 SymbTr import: a file from elsewhere keeps the old reading",
+    "codeLocation": "src/io/musicxml/import.ts",
+    "testFile": "tests/io/m30_symbtr_import.test.ts",
+    "testName": "SY3: a file that is not from SymbTr keeps the old reading (slash-flat with no alter is one koma)",
     "status": "DONE"
   }
 ]
