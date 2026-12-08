@@ -34,6 +34,31 @@ export interface MidiToolbarProps {
   onToggle: () => void;
 }
 
+/** The MIDI keyboard button (M28); in the tabbed toolbar it sits in the note entry tab (M31). */
+export const MidiButton: React.FC<{ midi: MidiToolbarProps }> = ({ midi }) => {
+  const { t } = useI18n();
+  return (
+    <button
+      type="button"
+      data-testid="btn-midi-input"
+      aria-pressed={midi.enabled}
+      title={t(`toolbar.midi.title.${midi.status}`)}
+      onClick={midi.onToggle}
+      style={{
+        padding: '0.35rem 0.6rem',
+        fontSize: '0.825rem',
+        borderRadius: '6px',
+        border: midi.enabled ? '1px solid #2563eb' : '1px solid #cbd5e1',
+        backgroundColor: midi.enabled ? '#dbeafe' : '#ffffff',
+        color: midi.status === 'unsupported' || midi.status === 'denied' ? '#b91c1c' : '#334155',
+        cursor: 'pointer',
+      }}
+    >
+      {midi.status === 'on' && midi.devices.length > 0 ? t('toolbar.midi.connected', { n: midi.devices.length }) : t('toolbar.midi')}
+    </button>
+  );
+};
+
 const WS_SELECT: React.CSSProperties = {
   padding: '0.35rem 0.6rem',
   fontSize: '0.825rem',
@@ -137,28 +162,7 @@ export const ToolbarSettings: React.FC<ToolbarSettingsProps> = ({ viewMode = 'co
 
       {sound && <SoundSettings {...sound} />}
 
-      {midi && (
-        <button
-          type="button"
-          data-testid="btn-midi-input"
-          aria-pressed={midi.enabled}
-          title={t(`toolbar.midi.title.${midi.status}`)}
-          onClick={midi.onToggle}
-          style={{
-            padding: '0.35rem 0.6rem',
-            fontSize: '0.825rem',
-            borderRadius: '6px',
-            border: midi.enabled ? '1px solid #2563eb' : '1px solid #cbd5e1',
-            backgroundColor: midi.enabled ? '#dbeafe' : '#ffffff',
-            color: midi.status === 'unsupported' || midi.status === 'denied' ? '#b91c1c' : '#334155',
-            cursor: 'pointer',
-          }}
-        >
-          {midi.status === 'on' && midi.devices.length > 0
-            ? t('toolbar.midi.connected', { n: midi.devices.length })
-            : t('toolbar.midi')}
-        </button>
-      )}
+      {midi && <MidiButton midi={midi} />}
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
         <label htmlFor="zoom-select" style={{ fontSize: '0.825rem', color: '#64748b' }}>

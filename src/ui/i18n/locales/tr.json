@@ -639,7 +639,7 @@
   "koma.folk.sharp": "{n} koma diyez (rakamlı)",
   "koma.folk.flat": "{n} koma bemol (rakamlı)",
   "import.issue.sign-set-detected": "Dosyada 2 ya da 3 komalık perdeler var; bunlar halk müziği işaretleriyle yazılır. Eserin işaret seti “Halk müziği (rakamlı)” yapıldı (Eser bilgileri’nden değiştirilebilir).",
-  "toolbar.tab.file": "Dosya",
+  "toolbar.tab.file": "Düzen",
   "toolbar.tab.play": "Çalma",
   "toolbar.tab.enter": "Nota girişi",
   "toolbar.tab.notate": "Nota işaretleri",

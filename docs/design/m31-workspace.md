@@ -9,8 +9,8 @@ work, the toolbar is a tool.
 **What changes (every part can be switched off; the classic look stays the default):**
 1. **Focus mode** (`Ctrl+Shift+F` or the "Odak" button): hides the toolbars; the score and the status bar stay; a small button at the top
    right brings the toolbars back (same keys). Not remembered between visits (a new visit starts with the tools).
-2. **Tabbed toolbar** (setting "Araç çubuğu: klasik / sekmeli", remembered): a tab bar with four tabs, "Dosya" (file, structure, undo and
-   redo), "Çalma" (playback), "Nota girişi" (modes, note values, voices) and "Notasyon" (dynamics, articulations, koma signs, marks). Only the open
+2. **Tabbed toolbar** (setting "Araç çubuğu: klasik / sekmeli", remembered): the name and the file buttons (New, Open, Save, Save as, Print, Export, Score info, About, then Undo and Redo) stay above the tabs in every tab; a tab bar with four tabs, "Düzen" (structure, measures,
+   position resets), "Çalma" (playback and the sound choice), "Nota girişi" (modes, note values, voices, MIDI keyboard) and "Notasyon" (dynamics, articulations, koma signs, marks). Only the open
    tab is drawn; the settings (view, sound, workspace choices) stay next to the tab bar.
 3. **Work area width** (setting "Çalışma alanı: Geniş / A4", remembered): wide fills the window (as before); A4 limits the line to the printable
    width of the score's page setup (A4 with 15 mm margins gives about 103 staff spaces), so the screen shows how a line will print.

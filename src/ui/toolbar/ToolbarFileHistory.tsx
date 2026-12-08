@@ -42,6 +42,8 @@ export interface ToolbarFileHistoryProps {
   canResetAllOverrides?: boolean;
   onResetAllOverrides?: () => void;
   handleButtonClick: (cb: () => void) => (e: React.MouseEvent<HTMLButtonElement>) => void;
+  /** Which part to draw: the name and file buttons (start), the rest (structure, undo, resets) or everything (M31 tabs). */
+  part?: 'all' | 'start' | 'rest';
 }
 
 export const ToolbarFileHistory: React.FC<ToolbarFileHistoryProps> = ({
@@ -82,11 +84,14 @@ export const ToolbarFileHistory: React.FC<ToolbarFileHistoryProps> = ({
   canResetAllOverrides = false,
   onResetAllOverrides,
   handleButtonClick,
+  part = 'all',
 }) => {
   const { t } = useI18n();
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+      {part !== 'rest' && (
+        <>
       <h1
         style={{
           fontSize: '1.2rem',
@@ -183,6 +188,50 @@ export const ToolbarFileHistory: React.FC<ToolbarFileHistoryProps> = ({
         </button>
       )}
 
+      {onPrint && (
+        <button
+          type="button"
+          data-testid="btn-print"
+          onClick={handleButtonClick(onPrint)}
+          onMouseDown={(e) => e.preventDefault()}
+          title={t('toolbar.print')}
+          style={{
+            padding: '0.4rem 0.6rem',
+            fontSize: '0.85rem',
+            fontWeight: 600,
+            color: '#334155',
+            backgroundColor: '#f1f5f9',
+            border: '1px solid #cbd5e1',
+            borderRadius: '6px',
+            cursor: 'pointer',
+          }}
+        >
+          {t('toolbar.print')}
+        </button>
+      )}
+
+      {onOpenExport && (
+        <button
+          type="button"
+          data-testid="btn-export"
+          onClick={handleButtonClick(onOpenExport)}
+          onMouseDown={(e) => e.preventDefault()}
+          title={t('toolbar.export')}
+          style={{
+            padding: '0.4rem 0.6rem',
+            fontSize: '0.85rem',
+            fontWeight: 600,
+            color: '#334155',
+            backgroundColor: '#f1f5f9',
+            border: '1px solid #cbd5e1',
+            borderRadius: '6px',
+            cursor: 'pointer',
+          }}
+        >
+          {t('toolbar.export')}
+        </button>
+      )}
+
       {onOpenScoreInfo && (
         <button
           type="button"
@@ -227,6 +276,58 @@ export const ToolbarFileHistory: React.FC<ToolbarFileHistoryProps> = ({
         </button>
       )}
 
+
+      <div style={{ width: '1px', height: '22px', backgroundColor: '#e2e8f0', margin: '0 0.25rem' }} />
+
+      <button
+        type="button"
+        onClick={handleButtonClick(onUndo)}
+        onMouseDown={(e) => e.preventDefault()}
+        disabled={!canUndo}
+        title={`${t('toolbar.undo')} (Ctrl+Z)`}
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '0.25rem',
+          padding: '0.4rem 0.65rem',
+          fontSize: '0.85rem',
+          fontWeight: 500,
+          color: canUndo ? '#1e293b' : '#94a3b8',
+          backgroundColor: canUndo ? '#f1f5f9' : '#f8fafc',
+          border: '1px solid #cbd5e1',
+          borderRadius: '6px',
+          cursor: canUndo ? 'pointer' : 'not-allowed',
+        }}
+      >
+        ↶ {t('toolbar.undo')}
+      </button>
+      <button
+        type="button"
+        onClick={handleButtonClick(onRedo)}
+        onMouseDown={(e) => e.preventDefault()}
+        disabled={!canRedo}
+        title={`${t('toolbar.redo')} (Ctrl+Shift+Z)`}
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '0.25rem',
+          padding: '0.4rem 0.65rem',
+          fontSize: '0.85rem',
+          fontWeight: 500,
+          color: canRedo ? '#1e293b' : '#94a3b8',
+          backgroundColor: canRedo ? '#f1f5f9' : '#f8fafc',
+          border: '1px solid #cbd5e1',
+          borderRadius: '6px',
+          cursor: canRedo ? 'pointer' : 'not-allowed',
+        }}
+      >
+        ↷ {t('toolbar.redo')}
+      </button>
+        </>
+      )}
+
+      {part !== 'start' && (
+        <>
       {/* Structure Controls */}
       <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
         {onOpenParts && (
@@ -515,49 +616,6 @@ export const ToolbarFileHistory: React.FC<ToolbarFileHistoryProps> = ({
           </button>
         )}
 
-        {onPrint && (
-          <button
-            type="button"
-            data-testid="btn-print"
-            onClick={handleButtonClick(onPrint)}
-            onMouseDown={(e) => e.preventDefault()}
-            title={t('toolbar.print')}
-            style={{
-              padding: '0.4rem 0.6rem',
-              fontSize: '0.85rem',
-              fontWeight: 600,
-              color: '#334155',
-              backgroundColor: '#f1f5f9',
-              border: '1px solid #cbd5e1',
-              borderRadius: '6px',
-              cursor: 'pointer',
-            }}
-          >
-            {t('toolbar.print')}
-          </button>
-        )}
-
-        {onOpenExport && (
-          <button
-            type="button"
-            data-testid="btn-export"
-            onClick={handleButtonClick(onOpenExport)}
-            onMouseDown={(e) => e.preventDefault()}
-            title={t('toolbar.export')}
-            style={{
-              padding: '0.4rem 0.6rem',
-              fontSize: '0.85rem',
-              fontWeight: 600,
-              color: '#334155',
-              backgroundColor: '#f1f5f9',
-              border: '1px solid #cbd5e1',
-              borderRadius: '6px',
-              cursor: 'pointer',
-            }}
-          >
-            {t('toolbar.export')}
-          </button>
-        )}
       </div>
 
       {onInsertMeasure && (
@@ -603,53 +661,6 @@ export const ToolbarFileHistory: React.FC<ToolbarFileHistoryProps> = ({
           - {t('toolbar.deleteMeasure')}
         </button>
       )}
-
-      <div style={{ width: '1px', height: '22px', backgroundColor: '#e2e8f0', margin: '0 0.25rem' }} />
-
-      <button
-        type="button"
-        onClick={handleButtonClick(onUndo)}
-        onMouseDown={(e) => e.preventDefault()}
-        disabled={!canUndo}
-        title={`${t('toolbar.undo')} (Ctrl+Z)`}
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '0.25rem',
-          padding: '0.4rem 0.65rem',
-          fontSize: '0.85rem',
-          fontWeight: 500,
-          color: canUndo ? '#1e293b' : '#94a3b8',
-          backgroundColor: canUndo ? '#f1f5f9' : '#f8fafc',
-          border: '1px solid #cbd5e1',
-          borderRadius: '6px',
-          cursor: canUndo ? 'pointer' : 'not-allowed',
-        }}
-      >
-        ↶ {t('toolbar.undo')}
-      </button>
-      <button
-        type="button"
-        onClick={handleButtonClick(onRedo)}
-        onMouseDown={(e) => e.preventDefault()}
-        disabled={!canRedo}
-        title={`${t('toolbar.redo')} (Ctrl+Shift+Z)`}
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '0.25rem',
-          padding: '0.4rem 0.65rem',
-          fontSize: '0.85rem',
-          fontWeight: 500,
-          color: canRedo ? '#1e293b' : '#94a3b8',
-          backgroundColor: canRedo ? '#f1f5f9' : '#f8fafc',
-          border: '1px solid #cbd5e1',
-          borderRadius: '6px',
-          cursor: canRedo ? 'pointer' : 'not-allowed',
-        }}
-      >
-        ↷ {t('toolbar.redo')}
-      </button>
 
       {mode === 'position' && (
         <>
@@ -697,6 +708,8 @@ export const ToolbarFileHistory: React.FC<ToolbarFileHistoryProps> = ({
           >
             ⟲ {t('toolbar.resetAllPositions')}
           </button>
+        </>
+      )}
         </>
       )}
     </div>

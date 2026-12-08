@@ -30,7 +30,8 @@ import type { MixerState } from '../playback/mixer';
 import { ToolbarModePalette } from './toolbar/ToolbarModePalette';
 import { ToolbarVoiceSelector } from './toolbar/ToolbarVoiceSelector';
 import { ToolbarNotations } from './toolbar/ToolbarNotations';
-import { ToolbarSettings, type MidiToolbarProps, type ViewMode, type WorkspaceToolbarProps } from './toolbar/ToolbarSettings';
+import { SoundSettings } from './toolbar/SoundSettings';
+import { MidiButton, ToolbarSettings, type MidiToolbarProps, type ViewMode, type WorkspaceToolbarProps } from './toolbar/ToolbarSettings';
 import { useI18n } from './i18n';
 import type { SoundSettingsProps } from './toolbar/SoundSettings';
 
@@ -342,6 +343,90 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         handleButtonClick={handleButtonClick}
       />
   );
+  const fileRestEl = (
+    <ToolbarFileHistory
+      part="rest"
+        onOpenNewScore={onOpenNewScore}
+        onOpen={onOpen}
+        onSave={onSave}
+        onSaveAs={onSaveAs}
+        onOpenScoreInfo={onOpenScoreInfo}
+        onOpenAbout={onOpenAbout}
+        onOpenClef={onOpenClef}
+        onOpenParts={onOpenParts}
+        onOpenKeySig={onOpenKeySig}
+        onOpenTranspose={onOpenTranspose}
+        onOpenTimeSig={onOpenTimeSig}
+        onOpenTempo={onOpenTempo}
+        onOpenBarline={onOpenBarline}
+        isRepeatStart={isRepeatStart}
+        onToggleRepeatStart={onToggleRepeatStart}
+        onSetNavigation={onSetNavigation}
+        isRepeatEnd={isRepeatEnd}
+        onToggleRepeatEnd={onToggleRepeatEnd}
+        onOpenPageSetup={onOpenPageSetup}
+        onPrint={onPrint}
+        onOpenExport={onOpenExport}
+        isSystemBreak={isSystemBreak}
+        onToggleSystemBreak={onToggleSystemBreak}
+        isPageBreak={isPageBreak}
+        onTogglePageBreak={onTogglePageBreak}
+        onInsertMeasure={onInsertMeasure}
+        onDeleteMeasure={onDeleteMeasure}
+        canUndo={canUndo}
+        canRedo={canRedo}
+        onUndo={onUndo}
+        onRedo={onRedo}
+        mode={mode}
+        canResetOverride={canResetOverride}
+        onResetOverride={onResetOverride}
+        canResetAllOverrides={canResetAllOverrides}
+        onResetAllOverrides={onResetAllOverrides}
+        handleButtonClick={handleButtonClick}
+      />
+  );
+  const fileStartEl = (
+    <ToolbarFileHistory
+      part="start"
+        onOpenNewScore={onOpenNewScore}
+        onOpen={onOpen}
+        onSave={onSave}
+        onSaveAs={onSaveAs}
+        onOpenScoreInfo={onOpenScoreInfo}
+        onOpenAbout={onOpenAbout}
+        onOpenClef={onOpenClef}
+        onOpenParts={onOpenParts}
+        onOpenKeySig={onOpenKeySig}
+        onOpenTranspose={onOpenTranspose}
+        onOpenTimeSig={onOpenTimeSig}
+        onOpenTempo={onOpenTempo}
+        onOpenBarline={onOpenBarline}
+        isRepeatStart={isRepeatStart}
+        onToggleRepeatStart={onToggleRepeatStart}
+        onSetNavigation={onSetNavigation}
+        isRepeatEnd={isRepeatEnd}
+        onToggleRepeatEnd={onToggleRepeatEnd}
+        onOpenPageSetup={onOpenPageSetup}
+        onPrint={onPrint}
+        onOpenExport={onOpenExport}
+        isSystemBreak={isSystemBreak}
+        onToggleSystemBreak={onToggleSystemBreak}
+        isPageBreak={isPageBreak}
+        onTogglePageBreak={onTogglePageBreak}
+        onInsertMeasure={onInsertMeasure}
+        onDeleteMeasure={onDeleteMeasure}
+        canUndo={canUndo}
+        canRedo={canRedo}
+        onUndo={onUndo}
+        onRedo={onRedo}
+        mode={mode}
+        canResetOverride={canResetOverride}
+        onResetOverride={onResetOverride}
+        canResetAllOverrides={canResetAllOverrides}
+        onResetAllOverrides={onResetAllOverrides}
+        handleButtonClick={handleButtonClick}
+      />
+  );
   const playEl = (
     <ToolbarPlayback
           isPlaying={isPlaying}
@@ -445,6 +530,8 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         />
   );
   const settingsEl = <ToolbarSettings viewMode={viewMode} onChangeViewMode={onChangeViewMode} sound={sound} midi={midi} workspace={workspace} />;
+  // Tabbed layout: the sound choice belongs to playback and the MIDI keyboard to note entry
+  const tabSettingsEl = <ToolbarSettings viewMode={viewMode} onChangeViewMode={onChangeViewMode} workspace={workspace} />;
   const headerStyle: React.CSSProperties = {
     display: 'flex',
     alignItems: 'center',
@@ -459,9 +546,25 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   };
 
   if (workspace?.layout === 'tabs') {
-    const content = tab === 'file' ? fileEl : tab === 'play' ? playEl : tab === 'enter' ? enterEl : notateEl;
+    const content =
+      tab === 'file' ? (
+        fileRestEl
+      ) : tab === 'play' ? (
+        <>
+          {playEl}
+          {sound && <SoundSettings {...sound} />}
+        </>
+      ) : tab === 'enter' ? (
+        <>
+          {enterEl}
+          {midi && <MidiButton midi={midi} />}
+        </>
+      ) : (
+        notateEl
+      );
     return (
       <header data-testid="toolbar-tabs" style={{ ...headerStyle, flexDirection: 'column', alignItems: 'stretch' }}>
+        {fileStartEl}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
           <div role="tablist" style={{ display: 'flex', gap: '0.25rem' }}>
             {TOOLBAR_TABS.map((id) => (
@@ -487,7 +590,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
               </button>
             ))}
           </div>
-          {settingsEl}
+          {tabSettingsEl}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>{content}</div>
       </header>
