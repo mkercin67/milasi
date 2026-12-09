@@ -14,7 +14,7 @@ export type PanelSide = 'left' | 'right';
 
 export const PANEL_WIDTH_MIN = 220;
 export const PANEL_WIDTH_MAX = 560;
-export const PANEL_WIDTH_PRESETS = { narrow: 260, medium: 330, wide: 420 } as const;
+export const PANEL_WIDTH_PRESETS = { narrow: 300, medium: 370, wide: 460 } as const;
 
 const TOOLBAR_LAYOUT_KEY = 'milasi_toolbar_layout';
 const WORK_WIDTH_KEY = 'milasi_work_width';

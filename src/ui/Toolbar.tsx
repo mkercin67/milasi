@@ -168,6 +168,15 @@ export interface ToolbarProps {
   panelHost?: HTMLElement | null;
 }
 
+const PANEL_SECTION_LABEL: React.CSSProperties = {
+  fontSize: '0.7rem',
+  fontWeight: 700,
+  letterSpacing: '0.04em',
+  textTransform: 'uppercase',
+  color: '#64748b',
+  margin: '0 0 2px 2px',
+};
+
 const ROW_BUTTON: React.CSSProperties = {
   padding: '0.4rem 0.7rem',
   fontSize: '0.85rem',
@@ -469,9 +478,9 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           handleButtonClick={handleButtonClick}
         />
   );
-  const enterEl = (
-    <>
-      <ToolbarModePalette
+  const paletteFor = (part: 'all' | 'mode' | 'duration') => (
+    <ToolbarModePalette
+      part={part}
           mode={mode}
           onChangeMode={onChangeMode}
           activeDuration={activeDuration}
@@ -486,13 +495,20 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           onToggleRest={onToggleRest}
           handleButtonClick={handleButtonClick}
         />
-      <ToolbarVoiceSelector
+  );
+  const voiceEl = (
+    <ToolbarVoiceSelector
           mode={mode}
           activeVoiceIndex={activeVoiceIndex}
           onSelectVoice={onSelectVoice ?? (() => {})}
           voicesWithContent={voicesWithContent}
           handleButtonClick={handleButtonClick}
         />
+  );
+  const enterEl = (
+    <>
+      {paletteFor('all')}
+      {voiceEl}
     </>
   );
   const notateEl = (
@@ -623,9 +639,22 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         {panelHost
           ? createPortal(
               <>
-                <div data-testid="panel-entry" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap', marginBottom: '8px' }}>
-                  {enterEl}
-                  {midi && <MidiButton midi={midi} />}
+                <div data-testid="panel-entry" style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '8px' }}>
+                  <section data-panel-section="mode">
+                    <div style={PANEL_SECTION_LABEL}>{t('workspace.sectionMode')}</div>
+                    {paletteFor('mode')}
+                  </section>
+                  <section data-panel-section="duration">
+                    <div style={PANEL_SECTION_LABEL}>{t('workspace.sectionDuration')}</div>
+                    {paletteFor('duration')}
+                  </section>
+                  <section data-panel-section="voice">
+                    <div style={PANEL_SECTION_LABEL}>{t('workspace.sectionVoice')}</div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
+                      {voiceEl}
+                      {midi && <MidiButton midi={midi} />}
+                    </div>
+                  </section>
                 </div>
                 <div role="tablist" style={{ display: 'flex', gap: '0.25rem', marginBottom: '6px' }}>
                   {(['notate', 'structure'] as const).map((id) => (

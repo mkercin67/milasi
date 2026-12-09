@@ -15,8 +15,9 @@ work, the toolbar is a tool.
    **Side panel (third toolbar layout, "tabs + side panel"):** a panel on the left of the score. At the top, always visible, the note entry
    controls (modes, note values, voices, MIDI keyboard); below them two tabs: "Nota işaretleri" (dynamics, articulations, ties, ornaments, marks; the
    koma signs last) and "Düzen" (clef, key, time, tempo, barlines, repeats, page, measures). The top has no tab bar in this layout and is one row on a laptop screen: the file buttons, play and stop, and two buttons that open a row on demand
-   ("Çalma seçenekleri": tempo, volume, metronome, loop, mixer; "Ayarlar": view, toolbar layout, width, sound, zoom, language). Both rows are closed by default. The notation buttons come in titled groups that fold (dynamics, articulation, ties, koma signs, lines, ornaments, text/chords/pedal, grace
-   notes; the first three open by default; the open groups are remembered). The panel width (narrow 260, medium 330, wide 420, or any width
+   ("Çalma seçenekleri": tempo, volume, metronome, loop, mixer; "Ayarlar": view, toolbar layout, width, sound, zoom, language). Both rows are closed by default. The note entry part has three labelled sections with one common frame ("Kip" the modes, "Nota değeri" the note values and rests, "Ses" the voices and the
+   MIDI keyboard), the text is 13 px. The notation buttons come in titled groups that fold (dynamics, articulation, ties, koma signs, lines, ornaments, text/chords/pedal, grace
+   notes; the first three open by default; the open groups are remembered). The panel width (narrow 300, medium 370, wide 460, or any width
    dragged at its inner edge, 220-560; double click on the edge: medium) and its side (left or right) are settings, remembered. The panel
    can be folded to a thin
    strip (its state is not remembered), is hidden in focus mode and does not open or close with the editing mode (the marks are used in
@@ -33,5 +34,5 @@ work, the toolbar is a tool.
 
 **Not in M31:** a dark theme; a user-defined toolbar.
 
-**Tests:** WS1-WS10 in `tests/ui/m31_workspace.test.tsx` (keys, preferences, A4 width, tabs, descriptions, guide lookup, guide window). Rows B918-B927 in
+**Tests:** WS1-WS11 in `tests/ui/m31_workspace.test.tsx` (keys, preferences, A4 width, tabs, descriptions, guide lookup, guide window). Rows B918-B928 in
 `m7b-traceability.json`.

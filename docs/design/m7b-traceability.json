@@ -7414,5 +7414,13 @@
     "testFile": "tests/ui/m31_workspace.test.tsx",
     "testName": "WS10: the notation buttons come in titled folding groups in the side panel (the first ones open) and as one flat row otherwise",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B928",
+    "description": "M31 side panel sections: the mode palette draws the modes or the note values alone",
+    "codeLocation": "src/ui/toolbar/ToolbarModePalette.tsx",
+    "testFile": "tests/ui/m31_workspace.test.tsx",
+    "testName": "WS11: the mode palette can draw the modes or the note values alone (the side panel gives each its own section)",
+    "status": "DONE"
   }
 ]

@@ -762,5 +762,8 @@
   "workspace.panelSide": "Panel side",
   "workspace.panelLeft": "Panel: left",
   "workspace.panelRight": "Panel: right",
-  "workspace.panelResize": "Drag to change the panel width (double click: medium)"
+  "workspace.panelResize": "Drag to change the panel width (double click: medium)",
+  "workspace.sectionMode": "Mode",
+  "workspace.sectionDuration": "Note value",
+  "workspace.sectionVoice": "Voice"
 }

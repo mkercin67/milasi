@@ -18,6 +18,8 @@ export interface ToolbarModePaletteProps {
   isRestSelected: boolean;
   onToggleRest: () => void;
   handleButtonClick: (cb: () => void) => (e: React.MouseEvent<HTMLButtonElement>) => void;
+  /** Which part to draw: the modes, the note values (side panel, M31) or both. */
+  part?: 'all' | 'mode' | 'duration';
 }
 
 const MODES: { id: EditorMode; labelKey: string; shortcut: string }[] = [
@@ -50,11 +52,13 @@ export const ToolbarModePalette: React.FC<ToolbarModePaletteProps> = ({
   isRestSelected,
   onToggleRest,
   handleButtonClick,
+  part = 'all',
 }) => {
   const { t } = useI18n();
 
   return (
     <>
+      {part !== 'duration' && (
       <div
         role="group"
         aria-label="Mode"
@@ -99,8 +103,10 @@ export const ToolbarModePalette: React.FC<ToolbarModePaletteProps> = ({
           );
         })}
       </div>
+      )}
 
       {/* Palette buttons */}
+      {part !== 'mode' && (
       <div
         style={{
           display: 'flex',
@@ -243,6 +249,7 @@ export const ToolbarModePalette: React.FC<ToolbarModePaletteProps> = ({
           𝄽
         </button>
       </div>
+      )}
     </>
   );
 };

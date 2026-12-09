@@ -762,5 +762,8 @@
   "workspace.panelSide": "Panelin yeri",
   "workspace.panelLeft": "Panel: sol",
   "workspace.panelRight": "Panel: sağ",
-  "workspace.panelResize": "Panel genişliğini değiştirmek için sürükleyin (çift tık: orta)"
+  "workspace.panelResize": "Panel genişliğini değiştirmek için sürükleyin (çift tık: orta)",
+  "workspace.sectionMode": "Kip",
+  "workspace.sectionDuration": "Nota değeri",
+  "workspace.sectionVoice": "Ses"
 }

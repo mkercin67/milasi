@@ -6,6 +6,7 @@ import { createEmptyScore } from '../../src/core/factory';
 import { Toolbar } from '../../src/ui/Toolbar';
 import { ShortcutsModal } from '../../src/ui/app/modals/ShortcutsModal';
 import { parsePanelSide, parsePanelWidth, parseToolbarLayout, parseWorkWidth, workWidthSpaces } from '../../src/ui/app/useWorkspace';
+import { ToolbarModePalette } from '../../src/ui/toolbar/ToolbarModePalette';
 import { ToolbarNotations } from '../../src/ui/toolbar/ToolbarNotations';
 import { I18nProvider } from '../../src/ui/i18n';
 import enMessages from '../../src/ui/i18n/locales/en.json';
@@ -139,8 +140,8 @@ describe('M31: workspace', () => {
     expect(parsePanelWidth('330')).toBe(330);
     expect(parsePanelWidth(100)).toBe(220);
     expect(parsePanelWidth(9000)).toBe(560);
-    expect(parsePanelWidth('abc')).toBe(330);
-    expect(parsePanelWidth(null)).toBe(330);
+    expect(parsePanelWidth('abc')).toBe(370);
+    expect(parsePanelWidth(null)).toBe(370);
     expect(parsePanelSide('right')).toBe('right');
     expect(parsePanelSide('x')).toBe('left');
     expect(parsePanelSide(undefined)).toBe('left');
@@ -163,5 +164,35 @@ describe('M31: workspace', () => {
     expect(grouped).toContain('btn-dynamic-pp');
     expect(grouped).toMatch(/data-testid="notation-group-ornaments"[^>]*aria-expanded="false"|aria-expanded="false"[^>]*data-testid="notation-group-ornaments"/);
     expect(grouped).toMatch(/data-testid="notation-group-dynamics"[^>]*aria-expanded="true"|aria-expanded="true"[^>]*data-testid="notation-group-dynamics"/);
+  });
+
+  it('WS11: the mode palette can draw the modes or the note values alone (the side panel gives each its own section)', () => {
+    const draw = (part: 'all' | 'mode' | 'duration'): string =>
+      renderToStaticMarkup(
+        <I18nProvider initialLanguage="tr">
+          <ToolbarModePalette
+            part={part}
+            mode="select"
+            onChangeMode={noop}
+            activeDuration="quarter"
+            onChangeDuration={noop}
+            activeDots={0}
+            onToggleDot={noop}
+            onToggleTriplet={noop}
+            isRestSelected={false}
+            onToggleRest={noop}
+            handleButtonClick={() => noop}
+          />
+        </I18nProvider>
+      );
+    const modes = draw('mode');
+    expect(modes).toContain('data-mode-btn="select"');
+    expect(modes).not.toContain('btn-triplet');
+    const durations = draw('duration');
+    expect(durations).toContain('btn-triplet');
+    expect(durations).not.toContain('data-mode-btn');
+    const all = draw('all');
+    expect(all).toContain('data-mode-btn="select"');
+    expect(all).toContain('btn-triplet');
   });
 });

@@ -29,6 +29,7 @@ import { useAppPlayback } from './app/useAppPlayback';
 import { prepareScoreSave, useAppStorage } from './app/useAppStorage';
 import { useAppKeyboard } from './app/useAppKeyboard';
 import { PANEL_WIDTH_PRESETS, useWorkspace, workWidthSpaces } from './app/useWorkspace';
+import { NOTATION_PANEL_CSS } from './app/panelStyles';
 import { ShortcutsModal } from './app/modals/ShortcutsModal';
 import { useAppModalState } from './app/useAppModalState';
 import { useAppChords } from './app/useAppChords';
@@ -577,7 +578,7 @@ const EditorShell: React.FC = () => {
         >
           {isNotationPanelOpen ? `${workspace.panelSide === 'left' ? '‹' : '›'} ${t('workspace.panelTitle')}` : workspace.panelSide === 'left' ? '›' : '‹'}
         </button>
-        <style>{`[data-testid="notation-panel-host"] div { flex-wrap: wrap !important; max-width: 100%; min-width: 0; } [data-testid="notation-panel-host"] [data-testid="panel-notations"] { display: flex !important; } [data-testid="notation-panel-host"] [data-testid="koma-toolbar"] { display: flex !important; flex-wrap: wrap !important; max-width: 100%; } [data-testid="notation-panel-host"] [data-testid="koma-toolbar"] { order: 10; } [data-testid="notation-panel-host"] [data-notation-group="koma"] { order: 10; } [data-testid="notation-panel-host"] [data-notation-group] div[style*="width: 1px"] { display: none !important; } [data-testid="notation-panel-host"] [data-mode-btn] { padding: 0.3rem 0.35rem !important; font-size: 0.8rem !important; } [data-testid="notation-panel-host"] [data-voice-btn] { padding: 0.3rem 0.4rem !important; font-size: 0.75rem !important; } [data-testid="notation-panel-host"] [data-testid="panel-entry"] button:not([data-mode-btn]):not([data-voice-btn]) { padding-left: 0.3rem !important; padding-right: 0.3rem !important; min-width: 0 !important; } [data-testid="notation-panel-host"] [data-testid="btn-clear-notations"], [data-testid="notation-panel-host"] [data-testid="btn-clear-lyrics"], [data-testid="notation-panel-host"] [data-testid="btn-note-names"] { font-size: 0.7rem !important; padding: 0.15rem 0.3rem !important; white-space: nowrap; } [data-testid="notation-panel-host"] [data-testid="btn-clear-notations"] { order: -3; } [data-testid="notation-panel-host"] [data-testid="btn-clear-lyrics"] { order: -2; } [data-testid="notation-panel-host"] [data-testid="btn-note-names"] { order: -1; }`}</style>
+        <style>{NOTATION_PANEL_CSS}</style>
         <div
           ref={setNotationPanelHost}
           onScroll={keepScrolledLeft}
