@@ -8,6 +8,7 @@
 
 import React, { useState } from 'react';
 import { Clef } from '../core/model';
+import { BRAND } from './brand';
 import { useI18n } from './i18n';
 
 export type NewScoreTemplate = 'single' | 'piano' | 'satb' | 'stringQuartet' | 'voicePiano';
@@ -442,7 +443,7 @@ export const NewScoreModal: React.FC<NewScoreModalProps> = ({
               fontSize: '0.875rem',
               fontWeight: 600,
               color: '#ffffff',
-              backgroundColor: confirmDiscarding ? '#dc2626' : '#2563eb',
+              backgroundColor: confirmDiscarding ? '#dc2626' : BRAND,
               border: 'none',
               borderRadius: '6px',
               cursor: 'pointer',

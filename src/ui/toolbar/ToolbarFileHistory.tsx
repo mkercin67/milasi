@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { JumpType } from '../../core/model';
+import { BRAND, BRAND_SOFT } from '../brand';
 import { useI18n } from '../i18n';
 import { EditorMode } from '../keymap';
 
@@ -90,6 +91,27 @@ export const ToolbarFileHistory: React.FC<ToolbarFileHistoryProps> = ({
   grouped = false,
 }) => {
   const { t } = useI18n();
+  const [fileMenuOpen, setFileMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!fileMenuOpen) return undefined;
+    const close = (e: MouseEvent): void => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setFileMenuOpen(false);
+    };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, [fileMenuOpen]);
+  type MenuItem = { testId: string; label: string; hint?: string; run: () => void };
+  const menuItems: Array<MenuItem | 'divider'> = [];
+  menuItems.push({ testId: 'btn-new-score', label: t('dialog.newScore.title'), run: onOpenNewScore });
+  if (onOpen) menuItems.push({ testId: 'menu-open', label: t('toolbar.open'), hint: 'Ctrl+O', run: onOpen });
+  if (onSaveAs) menuItems.push({ testId: 'menu-save-as', label: t('toolbar.saveAs'), hint: 'Ctrl+Shift+S', run: onSaveAs });
+  if (onPrint || onOpenExport) menuItems.push('divider');
+  if (onPrint) menuItems.push({ testId: 'btn-print', label: t('toolbar.print'), run: onPrint });
+  if (onOpenExport) menuItems.push({ testId: 'btn-export', label: t('toolbar.export'), run: onOpenExport });
+  if (onOpenScoreInfo || onOpenAbout) menuItems.push('divider');
+  if (onOpenScoreInfo) menuItems.push({ testId: 'btn-score-info', label: t('toolbar.scoreInfo'), run: onOpenScoreInfo });
+  if (onOpenAbout) menuItems.push({ testId: 'btn-about', label: t('about.button'), run: onOpenAbout });
   const sectionLabel = (id: string): React.ReactNode =>
     grouped ? (
       <div data-panel-label={id} style={{ width: '100%', fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#64748b', margin: '6px 0 0 2px' }}>
@@ -106,7 +128,7 @@ export const ToolbarFileHistory: React.FC<ToolbarFileHistoryProps> = ({
           fontSize: '1.2rem',
           fontWeight: 700,
           margin: 0,
-          color: '#0f172a',
+          color: BRAND,
           letterSpacing: '-0.025em',
           marginRight: '0.25rem',
         }}
@@ -114,50 +136,73 @@ export const ToolbarFileHistory: React.FC<ToolbarFileHistoryProps> = ({
         MiLaSi
       </h1>
 
-      <button
-        type="button"
-        data-testid="btn-new-score"
-        onClick={handleButtonClick(onOpenNewScore)}
-        onMouseDown={(e) => e.preventDefault()}
-        title={t('dialog.newScore.title')}
-        style={{
-          padding: '0.4rem 0.75rem',
-          fontSize: '0.875rem',
-          fontWeight: 600,
-          color: '#ffffff',
-          backgroundColor: '#0284c7',
-          border: 'none',
-          borderRadius: '6px',
-          cursor: 'pointer',
-        }}
-      >
-        + {t('toolbar.new')}
-      </button>
-
-      {onOpen && (
+      <div ref={menuRef} style={{ position: 'relative', display: 'inline-block' }}>
         <button
           type="button"
-          onClick={handleButtonClick(onOpen)}
+          data-testid="btn-file-menu"
+          aria-haspopup="menu"
+          aria-expanded={fileMenuOpen}
+          onClick={() => setFileMenuOpen((v) => !v)}
           onMouseDown={(e) => e.preventDefault()}
-          title={`${t('toolbar.open')} (Ctrl+O)`}
           style={{
-            padding: '0.4rem 0.7rem',
-            fontSize: '0.85rem',
-            fontWeight: 500,
-            color: '#1e293b',
-            backgroundColor: '#f1f5f9',
-            border: '1px solid #cbd5e1',
+            padding: '0.4rem 0.75rem',
+            fontSize: '0.875rem',
+            fontWeight: 600,
+            color: BRAND,
+            backgroundColor: BRAND_SOFT,
+            border: `1px solid ${BRAND}`,
             borderRadius: '6px',
             cursor: 'pointer',
           }}
         >
-          {t('toolbar.open')}
+          {t('toolbar.fileMenu')} ▾
         </button>
-      )}
+        <div
+          role="menu"
+          data-testid="file-menu"
+          style={{
+            display: fileMenuOpen ? 'block' : 'none',
+            position: 'absolute',
+            top: 'calc(100% + 4px)',
+            left: 0,
+            minWidth: '220px',
+            padding: '4px',
+            backgroundColor: '#ffffff',
+            border: '1px solid #cbd5e1',
+            borderRadius: '8px',
+            boxShadow: '0 8px 24px rgba(15, 23, 42, 0.14)',
+            zIndex: 60,
+          }}
+        >
+          {menuItems.map((item, index) =>
+            item === 'divider' ? (
+              <div key={`d${index}`} role="separator" style={{ height: '1px', backgroundColor: '#e2e8f0', margin: '4px 0' }} />
+            ) : (
+              <button
+                key={item.testId}
+                type="button"
+                role="menuitem"
+                data-testid={item.testId}
+                title={item.hint ? `${item.label} (${item.hint})` : item.label}
+                onClick={handleButtonClick(() => {
+                  setFileMenuOpen(false);
+                  item.run();
+                })}
+                onMouseDown={(e) => e.preventDefault()}
+                style={{ display: 'flex', width: '100%', justifyContent: 'space-between', gap: '1.5rem', padding: '0.4rem 0.6rem', fontSize: '0.85rem', color: '#1e293b', backgroundColor: 'transparent', border: 'none', borderRadius: '5px', cursor: 'pointer', textAlign: 'left' }}
+              >
+                {item.label}
+                {item.hint && <span style={{ color: '#94a3b8', fontSize: '0.75rem' }}>{item.hint}</span>}
+              </button>
+            )
+          )}
+        </div>
+      </div>
 
       {onSave && (
         <button
           type="button"
+          data-testid="btn-save"
           onClick={handleButtonClick(onSave)}
           onMouseDown={(e) => e.preventDefault()}
           title={`${t('toolbar.save')} (Ctrl+S)`}
@@ -173,115 +218,6 @@ export const ToolbarFileHistory: React.FC<ToolbarFileHistoryProps> = ({
           }}
         >
           {t('toolbar.save')}
-        </button>
-      )}
-
-      {onSaveAs && (
-        <button
-          type="button"
-          onClick={handleButtonClick(onSaveAs)}
-          onMouseDown={(e) => e.preventDefault()}
-          title={`${t('toolbar.saveAs')} (Ctrl+Shift+S)`}
-          style={{
-            padding: '0.4rem 0.7rem',
-            fontSize: '0.85rem',
-            fontWeight: 500,
-            color: '#1e293b',
-            backgroundColor: '#f1f5f9',
-            border: '1px solid #cbd5e1',
-            borderRadius: '6px',
-            cursor: 'pointer',
-          }}
-        >
-          {t('toolbar.saveAs')}
-        </button>
-      )}
-
-      {onPrint && (
-        <button
-          type="button"
-          data-testid="btn-print"
-          onClick={handleButtonClick(onPrint)}
-          onMouseDown={(e) => e.preventDefault()}
-          title={t('toolbar.print')}
-          style={{
-            padding: '0.4rem 0.6rem',
-            fontSize: '0.85rem',
-            fontWeight: 600,
-            color: '#334155',
-            backgroundColor: '#f1f5f9',
-            border: '1px solid #cbd5e1',
-            borderRadius: '6px',
-            cursor: 'pointer',
-          }}
-        >
-          {t('toolbar.print')}
-        </button>
-      )}
-
-      {onOpenExport && (
-        <button
-          type="button"
-          data-testid="btn-export"
-          onClick={handleButtonClick(onOpenExport)}
-          onMouseDown={(e) => e.preventDefault()}
-          title={t('toolbar.export')}
-          style={{
-            padding: '0.4rem 0.6rem',
-            fontSize: '0.85rem',
-            fontWeight: 600,
-            color: '#334155',
-            backgroundColor: '#f1f5f9',
-            border: '1px solid #cbd5e1',
-            borderRadius: '6px',
-            cursor: 'pointer',
-          }}
-        >
-          {t('toolbar.export')}
-        </button>
-      )}
-
-      {onOpenScoreInfo && (
-        <button
-          type="button"
-          data-testid="btn-score-info"
-          onClick={handleButtonClick(onOpenScoreInfo)}
-          onMouseDown={(e) => e.preventDefault()}
-          title={t('toolbar.scoreInfo')}
-          style={{
-            padding: '0.4rem 0.7rem',
-            fontSize: '0.85rem',
-            fontWeight: 500,
-            color: '#1e293b',
-            backgroundColor: '#f1f5f9',
-            border: '1px solid #cbd5e1',
-            borderRadius: '6px',
-            cursor: 'pointer',
-          }}
-        >
-          ℹ {t('toolbar.scoreInfo')}
-        </button>
-      )}
-
-      {onOpenAbout && (
-        <button
-          type="button"
-          data-testid="btn-about"
-          onClick={handleButtonClick(onOpenAbout)}
-          onMouseDown={(e) => e.preventDefault()}
-          title={t('about.title')}
-          style={{
-            padding: '0.4rem 0.7rem',
-            fontSize: '0.85rem',
-            fontWeight: 500,
-            color: '#1e293b',
-            backgroundColor: '#f1f5f9',
-            border: '1px solid #cbd5e1',
-            borderRadius: '6px',
-            cursor: 'pointer',
-          }}
-        >
-          {t('about.button')}
         </button>
       )}
 

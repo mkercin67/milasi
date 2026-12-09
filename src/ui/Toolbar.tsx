@@ -33,6 +33,7 @@ import { ToolbarVoiceSelector } from './toolbar/ToolbarVoiceSelector';
 import { ToolbarNotations } from './toolbar/ToolbarNotations';
 import { SoundSettings } from './toolbar/SoundSettings';
 import { MidiButton, ToolbarSettings, type MidiToolbarProps, type ViewMode, type WorkspaceToolbarProps } from './toolbar/ToolbarSettings';
+import { BRAND } from './brand';
 import { useI18n } from './i18n';
 import type { SoundSettingsProps } from './toolbar/SoundSettings';
 
@@ -594,7 +595,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
               data-testid="btn-panel-play"
               title={`${isPlaying ? t('toolbar.pause') : t('toolbar.play')} (Space)`}
               onClick={handleButtonClick(() => onTogglePlay?.())}
-              style={ROW_BUTTON}
+              style={{ ...ROW_BUTTON, color: '#ffffff', backgroundColor: isPlaying ? '#16a34a' : BRAND, border: `1px solid ${isPlaying ? '#15803d' : BRAND}` }}
             >
               {isPlaying ? '⏸' : '▶'}
             </button>
@@ -671,7 +672,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
                         fontSize: '0.8rem',
                         borderRadius: '6px 6px 0 0',
                         border: '1px solid #cbd5e1',
-                        borderBottom: panelTab === id ? '2px solid #2563eb' : '1px solid #cbd5e1',
+                        borderBottom: panelTab === id ? `2px solid ${BRAND}` : '1px solid #cbd5e1',
                         backgroundColor: panelTab === id ? '#dbeafe' : '#ffffff',
                         color: '#334155',
                         cursor: 'pointer',
@@ -727,7 +728,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
                   fontSize: '0.85rem',
                   borderRadius: '6px 6px 0 0',
                   border: '1px solid #cbd5e1',
-                  borderBottom: shown === id ? '2px solid #2563eb' : '1px solid #cbd5e1',
+                  borderBottom: shown === id ? `2px solid ${BRAND}` : '1px solid #cbd5e1',
                   backgroundColor: shown === id ? '#dbeafe' : '#ffffff',
                   color: '#334155',
                   cursor: 'pointer',

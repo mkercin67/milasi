@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import React from 'react';
+import { BRAND } from '../brand';
 import { useI18n } from '../i18n';
 import { isInputCommitEvent } from '../keymap';
 import { MixerState } from '../../playback/mixer';
@@ -102,9 +103,9 @@ export const ToolbarPlayback: React.FC<ToolbarPlaybackProps> = ({
           padding: '0.35rem 0.65rem',
           fontSize: '0.85rem',
           fontWeight: 600,
-          color: isPlaying ? '#ffffff' : '#1e293b',
-          backgroundColor: isPlaying ? '#16a34a' : '#f1f5f9',
-          border: isPlaying ? '1px solid #15803d' : '1px solid #cbd5e1',
+          color: '#ffffff',
+          backgroundColor: isPlaying ? '#16a34a' : BRAND,
+          border: isPlaying ? '1px solid #15803d' : `1px solid ${BRAND}`,
           borderRadius: '5px',
           cursor: 'pointer',
           position: 'relative',

@@ -7438,5 +7438,13 @@
     "testFile": "tests/ui/m31_workspace.test.tsx",
     "testName": "WS13: the score information window is in titled sections, the Turkish music section only with the Turkish tools",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B931",
+    "description": "M32 look: File menu in the top bar, signature sea green for the name and the main actions",
+    "codeLocation": "src/ui/toolbar/ToolbarFileHistory.tsx",
+    "testFile": "tests/ui/m31_workspace.test.tsx",
+    "testName": "WS14: the file buttons are in a File menu (closed at first), with Save left on the bar",
+    "status": "DONE"
   }
 ]

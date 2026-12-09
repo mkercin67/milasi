@@ -34,7 +34,9 @@ work, the toolbar is a tool.
 
 **Score information window:** the fields are in titled sections (piece; layout; Turkish music, shown only with the Turkish tools), one label and control style; the new-score window and the other file windows are wide with columns, so they fit a laptop screen without a scroll bar.
 
+**Look (M32 start):** the New, Open, Save as, Print, Export, Score info and About buttons are in a "Dosya ▾" menu (drawn always, hidden while closed; closes on a pick or a click outside); Save stays on the bar. The signature colour is a deep sea green (`src/ui/brand.ts`, #0f766e) for the name, the menu button, the Play button, the tab underlines and the main button of the windows (Create, Save); selection stays blue.
+
 **Not in M31:** a dark theme; a user-defined toolbar.
 
-**Tests:** WS1-WS13 in `tests/ui/m31_workspace.test.tsx` (keys, preferences, A4 width, tabs, descriptions, guide lookup, guide window). Rows B918-B930 in
+**Tests:** WS1-WS14 in `tests/ui/m31_workspace.test.tsx` (keys, preferences, A4 width, tabs, descriptions, guide lookup, guide window). Rows B918-B931 in
 `m7b-traceability.json`.

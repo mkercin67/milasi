@@ -262,4 +262,36 @@ describe('M31: workspace', () => {
     expect(turkish).toContain('data-testid="scoreinfo-section-turkish"');
     expect(turkish).toContain('data-testid="checkbox-koma-reminder"');
   });
+
+  it('WS14: the file buttons are in a File menu (closed at first), with Save left on the bar', () => {
+    const html = renderToStaticMarkup(
+      <I18nProvider initialLanguage="tr">
+        <ToolbarFileHistory
+          part="start"
+          onOpenNewScore={noop}
+          onOpen={noop}
+          onSave={noop}
+          onSaveAs={noop}
+          onPrint={noop}
+          onOpenExport={noop}
+          onOpenScoreInfo={noop}
+          onOpenAbout={noop}
+          canUndo={false}
+          canRedo={false}
+          onUndo={noop}
+          onRedo={noop}
+          mode="select"
+          handleButtonClick={() => noop}
+        />
+      </I18nProvider>
+    );
+    expect(html).toContain('data-testid="btn-file-menu"');
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain('Dosya');
+    for (const id of ['btn-new-score', 'menu-open', 'menu-save-as', 'btn-print', 'btn-export', 'btn-score-info', 'btn-about']) {
+      expect(html).toContain(`data-testid="${id}"`);
+    }
+    expect(html).toContain('data-testid="btn-save"');
+    expect(html).toMatch(/data-testid="file-menu"[^>]*display:none/);
+  });
 });
