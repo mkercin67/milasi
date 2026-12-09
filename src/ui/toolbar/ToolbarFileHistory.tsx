@@ -44,6 +44,8 @@ export interface ToolbarFileHistoryProps {
   handleButtonClick: (cb: () => void) => (e: React.MouseEvent<HTMLButtonElement>) => void;
   /** Which part to draw: the name and file buttons (start), the rest (structure, undo, resets) or everything (M31 tabs). */
   part?: 'all' | 'start' | 'rest';
+  /** The side panel (M31): the structure buttons come under small headings. */
+  grouped?: boolean;
 }
 
 export const ToolbarFileHistory: React.FC<ToolbarFileHistoryProps> = ({
@@ -85,8 +87,15 @@ export const ToolbarFileHistory: React.FC<ToolbarFileHistoryProps> = ({
   onResetAllOverrides,
   handleButtonClick,
   part = 'all',
+  grouped = false,
 }) => {
   const { t } = useI18n();
+  const sectionLabel = (id: string): React.ReactNode =>
+    grouped ? (
+      <div data-panel-label={id} style={{ width: '100%', fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#64748b', margin: '6px 0 0 2px' }}>
+        {t(`panel.structure.${id}`)}
+      </div>
+    ) : null;
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
@@ -329,7 +338,8 @@ export const ToolbarFileHistory: React.FC<ToolbarFileHistoryProps> = ({
       {part !== 'start' && (
         <>
       {/* Structure Controls */}
-      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+      <div style={{ display: grouped ? 'flex' : 'inline-flex', flexWrap: grouped ? 'wrap' : undefined, width: grouped ? '100%' : undefined, alignItems: 'center', gap: '0.25rem' }}>
+        {sectionLabel('piece')}
         {onOpenParts && (
           <button
             type="button"
@@ -460,6 +470,7 @@ export const ToolbarFileHistory: React.FC<ToolbarFileHistoryProps> = ({
           </button>
         )}
 
+        {sectionLabel('barlines')}
         {onOpenBarline && (
           <button
             type="button"
@@ -548,6 +559,7 @@ export const ToolbarFileHistory: React.FC<ToolbarFileHistoryProps> = ({
           </button>
         )}
 
+        {sectionLabel('page')}
         {onToggleSystemBreak && (
           <button
             type="button"
@@ -618,6 +630,7 @@ export const ToolbarFileHistory: React.FC<ToolbarFileHistoryProps> = ({
 
       </div>
 
+      {sectionLabel('measures')}
       {onInsertMeasure && (
         <button
           type="button"

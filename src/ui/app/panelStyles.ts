@@ -22,6 +22,8 @@ export const NOTATION_PANEL_CSS = [
   // the notation buttons: one readable size, folding group titles a little smaller
   `${NOTATIONS} button { font-size: 0.8125rem !important; }`,
   `${NOTATIONS} button[data-testid^="notation-group-"] { font-size: 0.78rem !important; }`,
+  // the structure buttons: one weight and size
+  `${HOST} [data-testid="panel-structure"] button { font-weight: 500 !important; font-size: 0.8125rem !important; }`,
   // the clear and note name buttons come first, in one row
   `${NOTATIONS} button[data-testid="btn-clear-notations"], ${NOTATIONS} button[data-testid="btn-clear-lyrics"], ${NOTATIONS} button[data-testid="btn-note-names"] { font-size: 0.75rem !important; padding: 0.15rem 0.35rem !important; white-space: nowrap; }`,
   `${NOTATIONS} button[data-testid="btn-clear-notations"] { order: -3; }`,

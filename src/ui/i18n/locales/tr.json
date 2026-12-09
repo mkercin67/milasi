@@ -154,7 +154,7 @@
   "dialog.newScore.title": "Yeni Eser",
   "dialog.newScore.clef": "Anahtar",
   "dialog.newScore.keySignature": "Donanım (Armör)",
-  "dialog.newScore.timeSignature": "Ölçü Sayısı",
+  "dialog.newScore.timeSignature": "Ölçü türü",
   "dialog.newScore.measures": "Ölçü Sayısı",
   "dialog.newScore.create": "Oluştur",
   "dialog.newScore.confirmDiscard": "Mevcut eserde kaydedilmemiş değişiklikler var. Yeni eser oluşturmak istediğinizden emin misiniz?",
@@ -765,5 +765,12 @@
   "workspace.panelResize": "Panel genişliğini değiştirmek için sürükleyin (çift tık: orta)",
   "workspace.sectionMode": "Kip",
   "workspace.sectionDuration": "Nota değeri",
-  "workspace.sectionVoice": "Ses"
+  "workspace.sectionVoice": "Ses",
+  "panel.structure.piece": "Eser",
+  "panel.structure.barlines": "Çizgiler ve tekrarlar",
+  "panel.structure.page": "Sayfa",
+  "panel.structure.measures": "Ölçü",
+  "dialog.scoreInfo.section.piece": "Eser",
+  "dialog.scoreInfo.section.layout": "Dizgi",
+  "dialog.scoreInfo.section.turkish": "Türk müziği"
 }

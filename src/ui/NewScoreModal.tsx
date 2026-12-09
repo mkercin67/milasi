@@ -136,7 +136,9 @@ export const NewScoreModal: React.FC<NewScoreModalProps> = ({
           borderRadius: '12px',
           boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1)',
           width: '100%',
-          maxWidth: '440px',
+          maxWidth: '760px',
+          maxHeight: '92vh',
+          overflowY: 'auto',
           padding: '1.5rem',
           display: 'flex',
           flexDirection: 'column',
@@ -180,9 +182,9 @@ export const NewScoreModal: React.FC<NewScoreModalProps> = ({
           </div>
         )}
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '1rem 1.5rem' }}>
           {/* Template */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', gridColumn: '1 / -1' }}>
             <label style={{ fontSize: '0.875rem', fontWeight: 500, color: '#334155' }}>
               {t('dialog.newScore.template')}
             </label>
@@ -191,7 +193,7 @@ export const NewScoreModal: React.FC<NewScoreModalProps> = ({
                 <label
                   key={tpl}
                   style={{
-                    flex: '1 1 40%',
+                    flex: '1 1 30%',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '0.5rem',
@@ -371,7 +373,7 @@ export const NewScoreModal: React.FC<NewScoreModalProps> = ({
           </div>
 
           {/* Pickup measure (anacrusis) */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', paddingTop: '0.25rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', paddingTop: '0.25rem', gridColumn: '1 / -1' }}>
             <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', fontWeight: 500, color: '#334155', cursor: 'pointer' }}>
               <input
                 type="checkbox"
@@ -411,7 +413,7 @@ export const NewScoreModal: React.FC<NewScoreModalProps> = ({
         </div>
 
         {/* Buttons */}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '0.5rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', position: 'sticky', bottom: '-1.5rem', backgroundColor: '#ffffff', padding: '0.6rem 0 1.5rem', margin: '0 0 -1.5rem' }}>
           <button
             type="button"
             onClick={() => {

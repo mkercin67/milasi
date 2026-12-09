@@ -14,7 +14,7 @@ work, the toolbar is a tool.
    tab is drawn; the settings (view, sound, workspace choices) stay next to the tab bar.
    **Side panel (third toolbar layout, "tabs + side panel"):** a panel on the left of the score. At the top, always visible, the note entry
    controls (modes, note values, voices, MIDI keyboard); below them two tabs: "Nota işaretleri" (dynamics, articulations, ties, ornaments, marks; the
-   koma signs last) and "Düzen" (clef, key, time, tempo, barlines, repeats, page, measures). The top has no tab bar in this layout and is one row on a laptop screen: the file buttons, play and stop, and two buttons that open a row on demand
+   koma signs last) and "Düzen" (clef, key, time, tempo, barlines, repeats, page, measures; under the headings Eser, Çizgiler ve tekrarlar, Sayfa, Ölçü). The top has no tab bar in this layout and is one row on a laptop screen: the file buttons, play and stop, and two buttons that open a row on demand
    ("Çalma seçenekleri": tempo, volume, metronome, loop, mixer; "Ayarlar": view, toolbar layout, width, sound, zoom, language). Both rows are closed by default. The note entry part has three labelled sections with one common frame ("Kip" the modes, "Nota değeri" the note values and rests, "Ses" the voices and the
    MIDI keyboard), the text is 13 px. The notation buttons come in titled groups that fold (dynamics, articulation, ties, koma signs, lines, ornaments, text/chords/pedal, grace
    notes; the first three open by default; the open groups are remembered). The panel width (narrow 300, medium 370, wide 460, or any width
@@ -32,7 +32,9 @@ work, the toolbar is a tool.
 
 **Keys are physical** (as everywhere): the guide shows the keycap of the user's layout when the browser can tell (`getKeycapLabel`).
 
+**Score information window:** the fields are in titled sections (piece; layout; Turkish music, shown only with the Turkish tools), one label and control style; the new-score window and the other file windows are wide with columns, so they fit a laptop screen without a scroll bar.
+
 **Not in M31:** a dark theme; a user-defined toolbar.
 
-**Tests:** WS1-WS11 in `tests/ui/m31_workspace.test.tsx` (keys, preferences, A4 width, tabs, descriptions, guide lookup, guide window). Rows B918-B928 in
+**Tests:** WS1-WS13 in `tests/ui/m31_workspace.test.tsx` (keys, preferences, A4 width, tabs, descriptions, guide lookup, guide window). Rows B918-B930 in
 `m7b-traceability.json`.

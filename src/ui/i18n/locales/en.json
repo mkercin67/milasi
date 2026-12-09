@@ -765,5 +765,12 @@
   "workspace.panelResize": "Drag to change the panel width (double click: medium)",
   "workspace.sectionMode": "Mode",
   "workspace.sectionDuration": "Note value",
-  "workspace.sectionVoice": "Voice"
+  "workspace.sectionVoice": "Voice",
+  "panel.structure.piece": "Score",
+  "panel.structure.barlines": "Barlines and repeats",
+  "panel.structure.page": "Page",
+  "panel.structure.measures": "Measures",
+  "dialog.scoreInfo.section.piece": "Piece",
+  "dialog.scoreInfo.section.layout": "Layout",
+  "dialog.scoreInfo.section.turkish": "Turkish music"
 }

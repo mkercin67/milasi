@@ -44,7 +44,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => {
           backgroundColor: '#ffffff',
           borderRadius: '8px',
           padding: '1.5rem',
-          width: '480px',
+          width: '760px',
           maxWidth: '92vw',
           maxHeight: '88vh',
           overflowY: 'auto',
@@ -71,7 +71,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => {
           </a>
         </div>
         <h4 style={{ margin: '0.4rem 0 0', fontSize: '0.95rem', color: '#0f172a' }}>{t('about.thirdParty')}</h4>
-        <ul data-testid="about-third-party" style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.82rem', color: '#475569' }}>
+        <ul data-testid="about-third-party" style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.82rem', color: '#475569', columnCount: 3, columnGap: '1.5rem' }}>
           {THIRD_PARTY.map((p) => (
             <li key={p.name}>
               {p.name} <span style={{ color: '#94a3b8' }}>({p.license})</span>
@@ -79,7 +79,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => {
           ))}
         </ul>
         <div style={{ fontSize: '0.8rem', color: '#64748b' }}>{t('about.thirdPartyNote')}</div>
-        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', position: 'sticky', bottom: '-1.5rem', backgroundColor: '#ffffff', padding: '0.6rem 0 1.5rem', margin: '0 0 -1.5rem' }}>
           <button type="button" data-testid="btn-about-close" onClick={onClose} style={BUTTON}>
             {t('about.close')}
           </button>

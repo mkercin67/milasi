@@ -6,6 +6,8 @@ import { createEmptyScore } from '../../src/core/factory';
 import { Toolbar } from '../../src/ui/Toolbar';
 import { ShortcutsModal } from '../../src/ui/app/modals/ShortcutsModal';
 import { parsePanelSide, parsePanelWidth, parseToolbarLayout, parseWorkWidth, workWidthSpaces } from '../../src/ui/app/useWorkspace';
+import { ScoreInfoModal } from '../../src/ui/app/modals/ScoreInfoModal';
+import { ToolbarFileHistory } from '../../src/ui/toolbar/ToolbarFileHistory';
 import { ToolbarModePalette } from '../../src/ui/toolbar/ToolbarModePalette';
 import { ToolbarNotations } from '../../src/ui/toolbar/ToolbarNotations';
 import { I18nProvider } from '../../src/ui/i18n';
@@ -194,5 +196,70 @@ describe('M31: workspace', () => {
     const all = draw('all');
     expect(all).toContain('data-mode-btn="select"');
     expect(all).toContain('btn-triplet');
+  });
+
+  it('WS12: the structure buttons come under headings in the side panel and as before otherwise', () => {
+    const draw = (grouped: boolean): string =>
+      renderToStaticMarkup(
+        <I18nProvider initialLanguage="tr">
+          <ToolbarFileHistory
+            part="rest"
+            grouped={grouped}
+            onOpenNewScore={noop}
+            canUndo={false}
+            canRedo={false}
+            onUndo={noop}
+            onRedo={noop}
+            mode="select"
+            handleButtonClick={() => noop}
+            onOpenParts={noop}
+            onOpenBarline={noop}
+            onToggleSystemBreak={noop}
+            onInsertMeasure={noop}
+          />
+        </I18nProvider>
+      );
+    const flat = draw(false);
+    expect(flat).not.toContain('data-panel-label');
+    const grouped = draw(true);
+    for (const id of ['piece', 'barlines', 'page', 'measures']) expect(grouped).toContain(`data-panel-label="${id}"`);
+    expect(grouped).toContain('Çizgiler ve tekrarlar');
+  });
+
+  it('WS13: the score information window is in titled sections, the Turkish music section only with the Turkish tools', () => {
+    const draw = (showTuning: boolean): string =>
+      renderToStaticMarkup(
+        <I18nProvider initialLanguage="tr">
+          <ScoreInfoModal
+            isOpen
+            onClose={noop}
+            title="A"
+            setTitle={noop}
+            subtitle=""
+            setSubtitle={noop}
+            composer=""
+            setComposer={noop}
+            arranger=""
+            setArranger={noop}
+            beamGrouping="beat"
+            setBeamGrouping={noop}
+            showTuning={showTuning}
+            setTuningAeu={noop}
+            setSignSetFolk={noop}
+            setKomaReminder={noop}
+            setMultiRests={noop}
+            setNoteSpacing={noop}
+            setTextFont={noop}
+            onSave={noop}
+          />
+        </I18nProvider>
+      );
+    const plain = draw(false);
+    expect(plain).toContain('data-testid="scoreinfo-section-piece"');
+    expect(plain).toContain('data-testid="scoreinfo-section-layout"');
+    expect(plain).not.toContain('scoreinfo-section-turkish');
+    const turkish = draw(true);
+    expect(turkish).toContain('data-testid="scoreinfo-section-turkish"');
+    expect(turkish).toContain('data-testid="checkbox-koma-reminder"');
   });
 });

@@ -7422,5 +7422,21 @@
     "testFile": "tests/ui/m31_workspace.test.tsx",
     "testName": "WS11: the mode palette can draw the modes or the note values alone (the side panel gives each its own section)",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B929",
+    "description": "M31 side panel: the structure buttons under headings",
+    "codeLocation": "src/ui/toolbar/ToolbarFileHistory.tsx",
+    "testFile": "tests/ui/m31_workspace.test.tsx",
+    "testName": "WS12: the structure buttons come under headings in the side panel and as before otherwise",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B930",
+    "description": "M31 score information window: titled sections (piece, layout, Turkish music)",
+    "codeLocation": "src/ui/app/modals/ScoreInfoModal.tsx",
+    "testFile": "tests/ui/m31_workspace.test.tsx",
+    "testName": "WS13: the score information window is in titled sections, the Turkish music section only with the Turkish tools",
+    "status": "DONE"
   }
 ]

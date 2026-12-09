@@ -372,6 +372,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   const fileRestEl = (
     <ToolbarFileHistory
       part="rest"
+      grouped={workspace?.layout === 'panel'}
         onOpenNewScore={onOpenNewScore}
         onOpen={onOpen}
         onSave={onSave}
