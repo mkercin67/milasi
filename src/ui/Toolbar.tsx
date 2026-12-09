@@ -5,6 +5,7 @@
  */
 
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { KomaAction, SignSet } from '../turkish/koma';
 import {
   ArticulationType,
@@ -163,7 +164,20 @@ export interface ToolbarProps {
   onClearLyrics?: () => void;
   /** The workspace choices (M31): toolbar layout, work width, focus mode, shortcut guide. */
   workspace?: WorkspaceToolbarProps;
+  /** Where the notation buttons are drawn in the side panel layout (M31); the panel is an element of the page. */
+  panelHost?: HTMLElement | null;
 }
+
+const ROW_BUTTON: React.CSSProperties = {
+  padding: '0.4rem 0.7rem',
+  fontSize: '0.85rem',
+  fontWeight: 600,
+  color: '#334155',
+  backgroundColor: '#ffffff',
+  border: '1px solid #cbd5e1',
+  borderRadius: '6px',
+  cursor: 'pointer',
+};
 
 type ToolbarTab = 'file' | 'play' | 'enter' | 'notate';
 const TOOLBAR_TABS: ToolbarTab[] = ['file', 'play', 'enter', 'notate'];
@@ -289,6 +303,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   onToggleNoteNames,
   onClearLyrics,
   workspace,
+  panelHost,
 }) => {
   if (typeof window !== 'undefined') {
     const w = window as unknown as { __componentRenders?: Record<string, number> };
@@ -302,6 +317,8 @@ export const Toolbar: React.FC<ToolbarProps> = ({
 
   const { t } = useI18n();
   const [tab, setTab] = useState<ToolbarTab>('file');
+  const [panelTab, setPanelTab] = useState<'notate' | 'structure'>('notate');
+  const [panelRow, setPanelRow] = useState<'play' | 'settings' | null>(null);
   const fileEl = (
     <ToolbarFileHistory
         onOpenNewScore={onOpenNewScore}
@@ -527,6 +544,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           onToggleNoteNames={onToggleNoteNames}
           onClearLyrics={onClearLyrics}
           handleButtonClick={handleButtonClick}
+          grouped={workspace?.layout === 'panel'}
         />
   );
   const settingsEl = <ToolbarSettings viewMode={viewMode} onChangeViewMode={onChangeViewMode} sound={sound} midi={midi} workspace={workspace} />;
@@ -545,16 +563,115 @@ export const Toolbar: React.FC<ToolbarProps> = ({
     gap: '0.75rem',
   };
 
-  if (workspace?.layout === 'tabs') {
+  const layout = workspace?.layout;
+  if (layout === 'panel') {
+    // Side panel layout: the file buttons and the playback share the first row; the panel (drawn by the page) holds the rest
+    return (
+      <header data-testid="toolbar-panel" style={{ ...headerStyle, flexDirection: 'column', alignItems: 'stretch' }}>
+        <style>{`[data-testid="toolbar-panel"] button, [data-testid="toolbar-panel"] label { white-space: nowrap; }`}</style>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem 1rem', flexWrap: 'wrap' }}>
+          {fileStartEl}
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+            <button
+              type="button"
+              data-testid="btn-panel-play"
+              title={`${isPlaying ? t('toolbar.pause') : t('toolbar.play')} (Space)`}
+              onClick={handleButtonClick(() => onTogglePlay?.())}
+              style={ROW_BUTTON}
+            >
+              {isPlaying ? '⏸' : '▶'}
+            </button>
+            <button
+              type="button"
+              data-testid="btn-panel-stop"
+              title={`${t('toolbar.stop')} (Esc)`}
+              onClick={handleButtonClick(() => onStop?.())}
+              style={ROW_BUTTON}
+            >
+              ⏹
+            </button>
+            <button
+              type="button"
+              data-testid="btn-panel-row-play"
+              aria-pressed={panelRow === 'play'}
+              onClick={handleButtonClick(() => setPanelRow(panelRow === 'play' ? null : 'play'))}
+              style={{ ...ROW_BUTTON, backgroundColor: panelRow === 'play' ? '#dbeafe' : '#ffffff' }}
+            >
+              {t('workspace.playOptions')}
+            </button>
+            <button
+              type="button"
+              data-testid="btn-panel-row-settings"
+              aria-pressed={panelRow === 'settings'}
+              onClick={handleButtonClick(() => setPanelRow(panelRow === 'settings' ? null : 'settings'))}
+              style={{ ...ROW_BUTTON, backgroundColor: panelRow === 'settings' ? '#dbeafe' : '#ffffff' }}
+            >
+              {t('workspace.settings')}
+            </button>
+          </div>
+        </div>
+        {panelRow === 'play' && (
+          <div data-testid="panel-row-play" style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+            {playEl}
+          </div>
+        )}
+        {panelRow === 'settings' && (
+          <div data-testid="panel-row-settings" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <ToolbarSettings viewMode={viewMode} onChangeViewMode={onChangeViewMode} sound={sound} workspace={workspace} />
+          </div>
+        )}
+        {panelHost
+          ? createPortal(
+              <>
+                <div data-testid="panel-entry" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap', marginBottom: '8px' }}>
+                  {enterEl}
+                  {midi && <MidiButton midi={midi} />}
+                </div>
+                <div role="tablist" style={{ display: 'flex', gap: '0.25rem', marginBottom: '6px' }}>
+                  {(['notate', 'structure'] as const).map((id) => (
+                    <button
+                      key={id}
+                      type="button"
+                      role="tab"
+                      data-testid={`panel-tab-${id}`}
+                      aria-selected={panelTab === id}
+                      onClick={handleButtonClick(() => setPanelTab(id))}
+                      style={{
+                        padding: '0.25rem 0.7rem',
+                        fontSize: '0.8rem',
+                        borderRadius: '6px 6px 0 0',
+                        border: '1px solid #cbd5e1',
+                        borderBottom: panelTab === id ? '2px solid #2563eb' : '1px solid #cbd5e1',
+                        backgroundColor: panelTab === id ? '#dbeafe' : '#ffffff',
+                        color: '#334155',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {t(id === 'notate' ? 'toolbar.tab.notate' : 'toolbar.tab.file')}
+                    </button>
+                  ))}
+                </div>
+                {panelTab === 'notate' ? notateEl : <div data-testid="panel-structure">{fileRestEl}</div>}
+              </>,
+              panelHost
+            )
+          : null}
+      </header>
+    );
+  }
+
+  if (layout === 'tabs') {
+    const tabIds = TOOLBAR_TABS;
+    const shown: ToolbarTab = tab;
     const content =
-      tab === 'file' ? (
+      shown === 'file' ? (
         fileRestEl
-      ) : tab === 'play' ? (
+      ) : shown === 'play' ? (
         <>
           {playEl}
           {sound && <SoundSettings {...sound} />}
         </>
-      ) : tab === 'enter' ? (
+      ) : shown === 'enter' ? (
         <>
           {enterEl}
           {midi && <MidiButton midi={midi} />}
@@ -567,21 +684,21 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         {fileStartEl}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
           <div role="tablist" style={{ display: 'flex', gap: '0.25rem' }}>
-            {TOOLBAR_TABS.map((id) => (
+            {tabIds.map((id) => (
               <button
                 key={id}
                 type="button"
                 role="tab"
                 data-testid={`toolbar-tab-${id}`}
-                aria-selected={tab === id}
+                aria-selected={shown === id}
                 onClick={handleButtonClick(() => setTab(id))}
                 style={{
                   padding: '0.3rem 0.8rem',
                   fontSize: '0.85rem',
                   borderRadius: '6px 6px 0 0',
                   border: '1px solid #cbd5e1',
-                  borderBottom: tab === id ? '2px solid #2563eb' : '1px solid #cbd5e1',
-                  backgroundColor: tab === id ? '#dbeafe' : '#ffffff',
+                  borderBottom: shown === id ? '2px solid #2563eb' : '1px solid #cbd5e1',
+                  backgroundColor: shown === id ? '#dbeafe' : '#ffffff',
                   color: '#334155',
                   cursor: 'pointer',
                 }}
@@ -593,6 +710,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           {tabSettingsEl}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>{content}</div>
+
       </header>
     );
   }

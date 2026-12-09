@@ -7390,5 +7390,29 @@
     "testFile": "tests/ui/m31_workspace.test.tsx",
     "testName": "WS7: the guide window draws the keyboard and the list, and draws nothing while closed",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B925",
+    "description": "M31 side panel for the notations (toolbar layout tabs + side panel)",
+    "codeLocation": "src/ui/Toolbar.tsx",
+    "testFile": "tests/ui/m31_workspace.test.tsx",
+    "testName": "WS8: the side panel layout has no tab bar, keeps play and stop in the first row and opens playback options and settings on demand",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B926",
+    "description": "M31 side panel width and side (remembered, kept in range)",
+    "codeLocation": "src/ui/app/useWorkspace.ts",
+    "testFile": "tests/ui/m31_workspace.test.tsx",
+    "testName": "WS9: the side panel width is kept between 220 and 560 pixels and a stored side that is not known is the left one",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B927",
+    "description": "M31 side panel notation buttons in folding groups",
+    "codeLocation": "src/ui/toolbar/ToolbarNotations.tsx",
+    "testFile": "tests/ui/m31_workspace.test.tsx",
+    "testName": "WS10: the notation buttons come in titled folding groups in the side panel (the first ones open) and as one flat row otherwise",
+    "status": "DONE"
   }
 ]

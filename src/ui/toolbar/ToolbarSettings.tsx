@@ -3,6 +3,7 @@ import React from 'react';
 import { Language, NoteNameStyle, useI18n } from '../i18n';
 import { MEASURES_PER_LINE_CHOICES } from '../i18n/context';
 import { SoundSettings, type SoundSettingsProps } from './SoundSettings';
+import { PANEL_WIDTH_PRESETS, parsePanelSide, parseToolbarLayout, type PanelSide, type ToolbarLayout } from '../app/useWorkspace';
 
 export type ViewMode = 'continuous' | 'page';
 
@@ -19,12 +20,17 @@ export interface ToolbarSettingsProps {
 
 /** The workspace choices (M31). */
 export interface WorkspaceToolbarProps {
-  layout: 'classic' | 'tabs';
-  onChangeLayout: (layout: 'classic' | 'tabs') => void;
+  layout: ToolbarLayout;
+  onChangeLayout: (layout: ToolbarLayout) => void;
   workWidth: 'wide' | 'a4';
   onChangeWorkWidth: (width: 'wide' | 'a4') => void;
   onToggleFocus: () => void;
   onOpenShortcuts: () => void;
+  /** Side panel choices (shown only in the side panel layout). */
+  panelWidth: number;
+  onChangePanelWidth: (width: number) => void;
+  panelSide: PanelSide;
+  onChangePanelSide: (side: PanelSide) => void;
 }
 
 export interface MidiToolbarProps {
@@ -72,7 +78,7 @@ export const ToolbarSettings: React.FC<ToolbarSettingsProps> = ({ viewMode = 'co
   const { t, language, setLanguage, noteNameStyle, setNoteNameStyle, zoom, setZoom, measuresPerLine, setMeasuresPerLine, turkishTools, setTurkishTools } = useI18n();
 
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem 0.85rem', flexWrap: 'wrap' }}>
       {onChangeViewMode && (
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
           <label htmlFor="view-select" style={{ fontSize: '0.825rem', color: '#64748b' }}>
@@ -112,12 +118,13 @@ export const ToolbarSettings: React.FC<ToolbarSettingsProps> = ({ viewMode = 'co
             value={workspace.layout}
             onChange={(e) => {
               e.target.blur();
-              workspace.onChangeLayout(e.target.value === 'tabs' ? 'tabs' : 'classic');
+              workspace.onChangeLayout(parseToolbarLayout(e.target.value));
             }}
             style={WS_SELECT}
           >
             <option value="classic">{t('workspace.layoutClassic')}</option>
             <option value="tabs">{t('workspace.layoutTabs')}</option>
+            <option value="panel">{t('workspace.layoutPanel')}</option>
           </select>
           <select
             data-testid="work-width-select"
@@ -133,6 +140,40 @@ export const ToolbarSettings: React.FC<ToolbarSettingsProps> = ({ viewMode = 'co
             <option value="wide">{t('workspace.widthWide')}</option>
             <option value="a4">{t('workspace.widthA4')}</option>
           </select>
+          {workspace.layout === 'panel' && (
+            <>
+              <select
+                data-testid="panel-width-select"
+                aria-label={t('workspace.panelWidth')}
+                title={t('workspace.panelWidth')}
+                value={(Object.values(PANEL_WIDTH_PRESETS) as number[]).includes(workspace.panelWidth) ? String(workspace.panelWidth) : 'custom'}
+                onChange={(e) => {
+                  e.target.blur();
+                  if (e.target.value !== 'custom') workspace.onChangePanelWidth(Number.parseInt(e.target.value, 10));
+                }}
+                style={WS_SELECT}
+              >
+                <option value={String(PANEL_WIDTH_PRESETS.narrow)}>{t('workspace.panelNarrow')}</option>
+                <option value={String(PANEL_WIDTH_PRESETS.medium)}>{t('workspace.panelMedium')}</option>
+                <option value={String(PANEL_WIDTH_PRESETS.wide)}>{t('workspace.panelWide')}</option>
+                <option value="custom">{t('workspace.panelCustom', { n: workspace.panelWidth })}</option>
+              </select>
+              <select
+                data-testid="panel-side-select"
+                aria-label={t('workspace.panelSide')}
+                title={t('workspace.panelSide')}
+                value={workspace.panelSide}
+                onChange={(e) => {
+                  e.target.blur();
+                  workspace.onChangePanelSide(parsePanelSide(e.target.value));
+                }}
+                style={WS_SELECT}
+              >
+                <option value="left">{t('workspace.panelLeft')}</option>
+                <option value="right">{t('workspace.panelRight')}</option>
+              </select>
+            </>
+          )}
           <button
             type="button"
             data-testid="btn-focus-mode"

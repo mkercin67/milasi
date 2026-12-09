@@ -12,6 +12,16 @@ work, the toolbar is a tool.
 2. **Tabbed toolbar** (setting "Araç çubuğu: klasik / sekmeli", remembered): the name and the file buttons (New, Open, Save, Save as, Print, Export, Score info, About, then Undo and Redo) stay above the tabs in every tab; a tab bar with four tabs, "Düzen" (structure, measures,
    position resets), "Çalma" (playback and the sound choice), "Nota girişi" (modes, note values, voices, MIDI keyboard) and "Notasyon" (dynamics, articulations, koma signs, marks). Only the open
    tab is drawn; the settings (view, sound, workspace choices) stay next to the tab bar.
+   **Side panel (third toolbar layout, "tabs + side panel"):** a panel on the left of the score. At the top, always visible, the note entry
+   controls (modes, note values, voices, MIDI keyboard); below them two tabs: "Nota işaretleri" (dynamics, articulations, ties, ornaments, marks; the
+   koma signs last) and "Düzen" (clef, key, time, tempo, barlines, repeats, page, measures). The top has no tab bar in this layout and is one row on a laptop screen: the file buttons, play and stop, and two buttons that open a row on demand
+   ("Çalma seçenekleri": tempo, volume, metronome, loop, mixer; "Ayarlar": view, toolbar layout, width, sound, zoom, language). Both rows are closed by default. The notation buttons come in titled groups that fold (dynamics, articulation, ties, koma signs, lines, ornaments, text/chords/pedal, grace
+   notes; the first three open by default; the open groups are remembered). The panel width (narrow 260, medium 330, wide 420, or any width
+   dragged at its inner edge, 220-560; double click on the edge: medium) and its side (left or right) are settings, remembered. The panel
+   can be folded to a thin
+   strip (its state is not remembered), is hidden in focus mode and does not open or close with the editing mode (the marks are used in
+   selection mode too, and a panel that appears and disappears would make the score jump). The buttons are the same ones, drawn into the
+   panel element with a React portal from the toolbar, so no property list is repeated.
 3. **Work area width** (setting "Çalışma alanı: Geniş / A4", remembered): wide fills the window (as before); A4 limits the line to the printable
    width of the score's page setup (A4 with 15 mm margins gives about 103 staff spaces), so the screen shows how a line will print.
 4. **Keyboard shortcut guide** (`F1` or the keyboard button): a window with a drawn keyboard (the keys that do something with the chosen
@@ -21,7 +31,7 @@ work, the toolbar is a tool.
 
 **Keys are physical** (as everywhere): the guide shows the keycap of the user's layout when the browser can tell (`getKeycapLabel`).
 
-**Not in M31:** a side panel for the marks palette (the tabs give most of the room); a dark theme; a user-defined toolbar.
+**Not in M31:** a dark theme; a user-defined toolbar.
 
-**Tests:** WS1-WS7 in `tests/ui/m31_workspace.test.tsx` (keys, preferences, A4 width, tabs, descriptions, guide lookup, guide window). Rows B918-B924 in
+**Tests:** WS1-WS10 in `tests/ui/m31_workspace.test.tsx` (keys, preferences, A4 width, tabs, descriptions, guide lookup, guide window). Rows B918-B927 in
 `m7b-traceability.json`.

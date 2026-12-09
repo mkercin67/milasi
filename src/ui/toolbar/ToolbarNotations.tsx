@@ -1,9 +1,30 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import React from 'react';
+import React, { useState } from 'react';
 import { ArpeggioType, ArticulationType, BowingType, DynamicType, GlissandoType, GraceKind, HairpinType, OrnamentType, OttavaType, PedalStyle, PhraseMark } from '../../core/model';
 import type { KomaAction, SignSet } from '../../turkish/koma';
 import { useI18n } from '../i18n';
 import { ToolbarKoma } from './ToolbarKoma';
+
+const OPEN_GROUPS_KEY = 'milasi_notation_groups';
+const DEFAULT_OPEN_GROUPS = ['dynamics', 'artic', 'ties'];
+
+function readOpenGroups(): string[] {
+  try {
+    const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(OPEN_GROUPS_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+    return Array.isArray(parsed) ? parsed.filter((g): g is string => typeof g === 'string') : DEFAULT_OPEN_GROUPS;
+  } catch {
+    return DEFAULT_OPEN_GROUPS;
+  }
+}
+
+function writeOpenGroups(open: string[]): void {
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem(OPEN_GROUPS_KEY, JSON.stringify(open));
+  } catch {
+    // storage unavailable: the choice lasts until the page is closed
+  }
+}
 
 export interface ToolbarNotationsProps {
   activeDynamic?: string | null;
@@ -53,6 +74,8 @@ export interface ToolbarNotationsProps {
   onToggleNoteNames?: () => void;
   onClearLyrics?: () => void;
   handleButtonClick: (cb: () => void) => (e: React.MouseEvent<HTMLButtonElement>) => void;
+  /** The side panel (M31): the buttons come in titled groups that fold; otherwise one flat row as before. */
+  grouped?: boolean;
 }
 
 const DYNAMICS: { type: DynamicType; label: string; shortcut: string }[] = [
@@ -147,8 +170,48 @@ export const ToolbarNotations: React.FC<ToolbarNotationsProps> = ({
   onToggleNoteNames,
   onClearLyrics,
   handleButtonClick,
+  grouped = false,
 }) => {
   const { t } = useI18n();
+  const [openGroups, setOpenGroups] = useState<string[]>(readOpenGroups);
+  const toggleGroup = (id: string): void => {
+    setOpenGroups((open) => {
+      const next = open.includes(id) ? open.filter((g) => g !== id) : [...open, id];
+      writeOpenGroups(next);
+      return next;
+    });
+  };
+  /** A titled group that folds (side panel), or just the buttons (the flat toolbar). */
+  const grp = (id: string, children: React.ReactNode): React.ReactNode => {
+    if (!grouped) return children;
+    const isOpen = openGroups.includes(id);
+    return (
+      <div key={id} data-notation-group={id} style={{ width: '100%' }}>
+        <button
+          type="button"
+          data-testid={`notation-group-${id}`}
+          aria-expanded={isOpen}
+          onClick={handleButtonClick(() => toggleGroup(id))}
+          onMouseDown={(e) => e.preventDefault()}
+          style={{
+            width: '100%',
+            textAlign: 'left',
+            padding: '0.2rem 0.3rem',
+            fontSize: '0.75rem',
+            fontWeight: 700,
+            color: '#475569',
+            backgroundColor: '#f1f5f9',
+            border: 'none',
+            borderRadius: '4px',
+            cursor: 'pointer',
+          }}
+        >
+          {isOpen ? '▾' : '▸'} {t(`notation.group.${id}`)}
+        </button>
+        {isOpen && <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '3px', padding: '3px 0' }}>{children}</div>}
+      </div>
+    );
+  };
 
   return (
     <div
@@ -167,6 +230,8 @@ export const ToolbarNotations: React.FC<ToolbarNotationsProps> = ({
       }}
     >
       {/* Dynamics subsection */}
+      {grp('dynamics', (
+      <>
       <div style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
         {DYNAMICS.map((dyn) => {
           const isActive = activeDynamic === dyn.type;
@@ -202,7 +267,11 @@ export const ToolbarNotations: React.FC<ToolbarNotationsProps> = ({
 
       <div style={{ width: '1px', height: '20px', backgroundColor: '#e2e8f0', margin: '0 2px' }} />
 
+      </>
+      ))}
       {/* Articulations subsection */}
+      {grp('artic', (
+      <>
       <div style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
         {ARTICULATIONS.map((art) => {
           const isActive = Boolean(activeArticulations?.includes(art.type));
@@ -240,7 +309,11 @@ export const ToolbarNotations: React.FC<ToolbarNotationsProps> = ({
 
       <div style={{ width: '1px', height: '20px', backgroundColor: '#e2e8f0', margin: '0 2px' }} />
 
+      </>
+      ))}
       {/* Tie button */}
+      {grp('ties', (
+      <>
       <button
         type="button"
         data-testid="btn-tie"
@@ -302,10 +375,15 @@ export const ToolbarNotations: React.FC<ToolbarNotationsProps> = ({
         </button>
       )}
 
+      </>
+      ))}
       {/* The Turkish koma signs (M15-2); only while the Turkish music tools are on */}
-      {onApplyKoma && <ToolbarKoma onApplyKoma={onApplyKoma} signSet={komaSignSet} handleButtonClick={handleButtonClick} />}
+      {onApplyKoma &&
+        grp('koma', <ToolbarKoma onApplyKoma={onApplyKoma} signSet={komaSignSet} handleButtonClick={handleButtonClick} />)}
 
       {/* Crescendo / diminuendo hairpins (M7c-2c) */}
+      {grp('lines', (
+      <>
       {onToggleHairpin && (
         <>
           <button
@@ -389,7 +467,11 @@ export const ToolbarNotations: React.FC<ToolbarNotationsProps> = ({
         </button>
       )}
 
+      </>
+      ))}
       {/* Fermata, breath mark and caesura (M7c-2) */}
+      {grp('ornaments', (
+      <>
       {onCycleFermata && (
         <button
           type="button"
@@ -444,7 +526,11 @@ export const ToolbarNotations: React.FC<ToolbarNotationsProps> = ({
           </button>
         ))}
 
+      </>
+      ))}
       {/* Text marks, rehearsal mark and bowing (M10-3) */}
+      {grp('text', (
+      <>
       {onOpenTextMark && (
         <button
           type="button"
@@ -568,7 +654,11 @@ export const ToolbarNotations: React.FC<ToolbarNotationsProps> = ({
           </button>
         ))}
 
+      </>
+      ))}
       {/* Grace notes (M7c-3b): entry mode for the selected main note */}
+      {grp('grace', (
+      <>
       {onToggleGraceEntry &&
         (['acciaccatura', 'appoggiatura'] as const).map((kind) => (
           <button
@@ -602,6 +692,8 @@ export const ToolbarNotations: React.FC<ToolbarNotationsProps> = ({
         </button>
       )}
 
+      </>
+      ))}
       {/* Clear Notations button */}
       <button
         type="button"

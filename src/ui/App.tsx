@@ -28,7 +28,7 @@ import { LyricsEditorOverlay } from './app/LyricsEditorOverlay';
 import { useAppPlayback } from './app/useAppPlayback';
 import { prepareScoreSave, useAppStorage } from './app/useAppStorage';
 import { useAppKeyboard } from './app/useAppKeyboard';
-import { useWorkspace, workWidthSpaces } from './app/useWorkspace';
+import { PANEL_WIDTH_PRESETS, useWorkspace, workWidthSpaces } from './app/useWorkspace';
 import { ShortcutsModal } from './app/modals/ShortcutsModal';
 import { useAppModalState } from './app/useAppModalState';
 import { useAppChords } from './app/useAppChords';
@@ -194,6 +194,9 @@ const EditorShell: React.FC = () => {
   const [isAboutOpen, setIsAboutOpen] = useState<boolean>(false);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState<boolean>(false);
   const workspace = useWorkspace();
+  const [notationPanelHost, setNotationPanelHost] = useState<HTMLElement | null>(null);
+  const [isNotationPanelOpen, setIsNotationPanelOpen] = useState<boolean>(true);
+  const showNotationPanel = workspace.toolbarLayout === 'panel' && !workspace.focusMode;
   const [isTransposeOpen, setIsTransposeOpen] = useState<boolean>(false);
   const [isMixerOpen, setIsMixerOpen] = useState<boolean>(false);
   const perfSamplesRef = useRef<PerfSample[]>([]);
@@ -519,6 +522,88 @@ const EditorShell: React.FC = () => {
     [score, setStatusToast, t]
   );
 
+  const startPanelResize = (e: React.PointerEvent<HTMLDivElement>): void => {
+    e.preventDefault();
+    const startX = e.clientX;
+    const startWidth = workspace.panelWidth;
+    const direction = workspace.panelSide === 'left' ? 1 : -1;
+    const move = (ev: PointerEvent): void => workspace.setPanelWidth(startWidth + direction * (ev.clientX - startX));
+    const up = (): void => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
+  // The panel never scrolls sideways (the browser may do it when a button inside takes the focus)
+  const keepScrolledLeft = (e: React.UIEvent<HTMLElement>): void => {
+    if (e.currentTarget.scrollLeft !== 0) e.currentTarget.scrollLeft = 0;
+  };
+  const notationAside = showNotationPanel ? (
+      <aside
+        data-testid="notation-panel"
+        aria-label={t('workspace.panelTitle')}
+        onScroll={keepScrolledLeft}
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          flexShrink: 0,
+          width: isNotationPanelOpen ? `${workspace.panelWidth}px` : '30px',
+          position: 'relative',
+          backgroundColor: '#ffffff',
+          borderRight: workspace.panelSide === 'left' ? '1px solid #e2e8f0' : 'none',
+          borderLeft: workspace.panelSide === 'right' ? '1px solid #e2e8f0' : 'none',
+          overflow: 'hidden',
+        }}
+      >
+        <button
+          type="button"
+          data-testid="btn-notation-panel-toggle"
+          title={isNotationPanelOpen ? t('workspace.panelHide') : t('workspace.panelShow')}
+          onClick={(e) => {
+            e.currentTarget.blur();
+            setIsNotationPanelOpen((open) => !open);
+          }}
+          style={{
+            padding: '0.3rem 0.4rem',
+            fontSize: '0.8rem',
+            border: 'none',
+            borderBottom: '1px solid #e2e8f0',
+            backgroundColor: '#f8fafc',
+            color: '#475569',
+            cursor: 'pointer',
+            textAlign: isNotationPanelOpen ? 'left' : 'center',
+          }}
+        >
+          {isNotationPanelOpen ? `${workspace.panelSide === 'left' ? '‹' : '›'} ${t('workspace.panelTitle')}` : workspace.panelSide === 'left' ? '›' : '‹'}
+        </button>
+        <style>{`[data-testid="notation-panel-host"] div { flex-wrap: wrap !important; max-width: 100%; min-width: 0; } [data-testid="notation-panel-host"] [data-testid="panel-notations"] { display: flex !important; } [data-testid="notation-panel-host"] [data-testid="koma-toolbar"] { display: flex !important; flex-wrap: wrap !important; max-width: 100%; } [data-testid="notation-panel-host"] [data-testid="koma-toolbar"] { order: 10; } [data-testid="notation-panel-host"] [data-notation-group="koma"] { order: 10; } [data-testid="notation-panel-host"] [data-notation-group] div[style*="width: 1px"] { display: none !important; } [data-testid="notation-panel-host"] [data-mode-btn] { padding: 0.3rem 0.35rem !important; font-size: 0.8rem !important; } [data-testid="notation-panel-host"] [data-voice-btn] { padding: 0.3rem 0.4rem !important; font-size: 0.75rem !important; } [data-testid="notation-panel-host"] [data-testid="panel-entry"] button:not([data-mode-btn]):not([data-voice-btn]) { padding-left: 0.3rem !important; padding-right: 0.3rem !important; min-width: 0 !important; } [data-testid="notation-panel-host"] [data-testid="btn-clear-notations"], [data-testid="notation-panel-host"] [data-testid="btn-clear-lyrics"], [data-testid="notation-panel-host"] [data-testid="btn-note-names"] { font-size: 0.7rem !important; padding: 0.15rem 0.3rem !important; white-space: nowrap; } [data-testid="notation-panel-host"] [data-testid="btn-clear-notations"] { order: -3; } [data-testid="notation-panel-host"] [data-testid="btn-clear-lyrics"] { order: -2; } [data-testid="notation-panel-host"] [data-testid="btn-note-names"] { order: -1; }`}</style>
+        <div
+          ref={setNotationPanelHost}
+          onScroll={keepScrolledLeft}
+          data-testid="notation-panel-host"
+          style={{ display: isNotationPanelOpen ? 'block' : 'none', overflowY: 'auto', overflowX: 'hidden', padding: '6px', flex: 1, minHeight: 0 }}
+        />
+        {isNotationPanelOpen && (
+          <div
+            data-testid="notation-panel-resize"
+            title={t('workspace.panelResize')}
+            onPointerDown={startPanelResize}
+            onDoubleClick={() => workspace.setPanelWidth(PANEL_WIDTH_PRESETS.medium)}
+            style={{
+              position: 'absolute',
+              top: 0,
+              bottom: 0,
+              ...(workspace.panelSide === 'left' ? { right: 0 } : { left: 0 }),
+              width: '6px',
+              cursor: 'col-resize',
+              zIndex: 2,
+            }}
+          />
+        )}
+      </aside>
+  ) : null;
+
   return (
     <div
       className="notranslate"
@@ -590,6 +675,7 @@ const EditorShell: React.FC = () => {
       )}
       {!workspace.focusMode && (
       <Toolbar
+        panelHost={showNotationPanel ? notationPanelHost : null}
         workspace={{
           layout: workspace.toolbarLayout,
           onChangeLayout: workspace.setToolbarLayout,
@@ -597,6 +683,10 @@ const EditorShell: React.FC = () => {
           onChangeWorkWidth: workspace.setWorkWidth,
           onToggleFocus: workspace.toggleFocusMode,
           onOpenShortcuts: () => setIsShortcutsOpen(true),
+          panelWidth: workspace.panelWidth,
+          onChangePanelWidth: workspace.setPanelWidth,
+          panelSide: workspace.panelSide,
+          onChangePanelSide: workspace.setPanelSide,
         }}
         canUndo={canUndo}
         canRedo={canRedo}
@@ -800,6 +890,9 @@ const EditorShell: React.FC = () => {
               });
           }}
         />
+        <div style={{ display: 'flex', flex: 1, minHeight: 0, minWidth: 0 }}>
+        {workspace.panelSide === 'left' && notationAside}
+        <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
         {viewMode === 'page' ? (
           <PageView score={score} />
         ) : (
@@ -832,6 +925,9 @@ const EditorShell: React.FC = () => {
           onDragStatus={setDragStatus}
         />
         )}
+        </div>
+        {workspace.panelSide === 'right' && notationAside}
+        </div>
       </ErrorBoundary>
 
       <MixerDockLive

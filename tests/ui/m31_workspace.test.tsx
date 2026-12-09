@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { createEmptyScore } from '../../src/core/factory';
 import { Toolbar } from '../../src/ui/Toolbar';
 import { ShortcutsModal } from '../../src/ui/app/modals/ShortcutsModal';
-import { parseToolbarLayout, parseWorkWidth, workWidthSpaces } from '../../src/ui/app/useWorkspace';
+import { parsePanelSide, parsePanelWidth, parseToolbarLayout, parseWorkWidth, workWidthSpaces } from '../../src/ui/app/useWorkspace';
+import { ToolbarNotations } from '../../src/ui/toolbar/ToolbarNotations';
 import { I18nProvider } from '../../src/ui/i18n';
 import enMessages from '../../src/ui/i18n/locales/en.json';
 import trMessages from '../../src/ui/i18n/locales/tr.json';
@@ -13,15 +14,19 @@ import { mapKeyEvent } from '../../src/ui/keymap';
 import { actionLabelKey, allActionLabelKeys, chordText, entriesOfKey } from '../../src/ui/shortcutGuide';
 
 const noop = (): void => undefined;
-const workspace = (layout: 'classic' | 'tabs') => ({
+const workspace = (layout: 'classic' | 'tabs' | 'panel') => ({
   layout,
   onChangeLayout: noop,
   workWidth: 'wide' as const,
   onChangeWorkWidth: noop,
   onToggleFocus: noop,
   onOpenShortcuts: noop,
+  panelWidth: 330,
+  onChangePanelWidth: noop,
+  panelSide: 'left' as const,
+  onChangePanelSide: noop,
 });
-const renderToolbar = (layout: 'classic' | 'tabs'): string =>
+const renderToolbar = (layout: 'classic' | 'tabs' | 'panel'): string =>
   renderToStaticMarkup(
     <I18nProvider initialLanguage="tr">
       <Toolbar
@@ -51,6 +56,7 @@ describe('M31: workspace', () => {
 
   it('WS2: a stored toolbar layout or work width that is not known falls back to classic and wide', () => {
     expect(parseToolbarLayout('tabs')).toBe('tabs');
+    expect(parseToolbarLayout('panel')).toBe('panel');
     expect(parseToolbarLayout('nonsense')).toBe('classic');
     expect(parseToolbarLayout(null)).toBe('classic');
     expect(parseWorkWidth('a4')).toBe('a4');
@@ -112,5 +118,50 @@ describe('M31: workspace', () => {
       </I18nProvider>
     );
     expect(closed).toBe('');
+  });
+
+  it('WS8: the side panel layout has no tab bar, keeps play and stop in the first row and opens playback options and settings on demand', () => {
+    const panel = renderToolbar('panel');
+    expect(panel).toContain('data-testid="toolbar-panel"');
+    expect(panel).not.toContain('toolbar-tabs');
+    expect(panel).not.toContain('toolbar-tab-');
+    expect(panel).toContain('btn-new-score');
+    expect(panel).toContain('btn-panel-play');
+    expect(panel).toContain('btn-panel-row-settings');
+    expect(panel).not.toContain('data-testid="panel-row-settings"');
+    const tabs = renderToolbar('tabs');
+    expect(tabs).toContain('toolbar-tab-notate');
+    expect(tabs).toContain('toolbar-tab-enter');
+    expect(tabs).toContain('toolbar-tab-file');
+  });
+
+  it('WS9: the side panel width is kept between 220 and 560 pixels and a stored side that is not known is the left one', () => {
+    expect(parsePanelWidth('330')).toBe(330);
+    expect(parsePanelWidth(100)).toBe(220);
+    expect(parsePanelWidth(9000)).toBe(560);
+    expect(parsePanelWidth('abc')).toBe(330);
+    expect(parsePanelWidth(null)).toBe(330);
+    expect(parsePanelSide('right')).toBe('right');
+    expect(parsePanelSide('x')).toBe('left');
+    expect(parsePanelSide(undefined)).toBe('left');
+  });
+
+  it('WS10: the notation buttons come in titled folding groups in the side panel (the first ones open) and as one flat row otherwise', () => {
+    const draw = (grouped: boolean): string =>
+      renderToStaticMarkup(
+        <I18nProvider initialLanguage="tr">
+          <ToolbarNotations grouped={grouped} handleButtonClick={() => noop} onSelectDynamic={noop} onToggleTie={noop} onCycleFermata={noop} />
+        </I18nProvider>
+      );
+    const flat = draw(false);
+    expect(flat).not.toContain('notation-group-');
+    expect(flat).toContain('btn-dynamic-pp');
+    const grouped = draw(true);
+    expect(grouped).toContain('notation-group-dynamics');
+    expect(grouped).toContain('notation-group-ornaments');
+    expect(grouped).toContain('Dinamikler');
+    expect(grouped).toContain('btn-dynamic-pp');
+    expect(grouped).toMatch(/data-testid="notation-group-ornaments"[^>]*aria-expanded="false"|aria-expanded="false"[^>]*data-testid="notation-group-ornaments"/);
+    expect(grouped).toMatch(/data-testid="notation-group-dynamics"[^>]*aria-expanded="true"|aria-expanded="true"[^>]*data-testid="notation-group-dynamics"/);
   });
 });
