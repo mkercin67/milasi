@@ -222,6 +222,7 @@ export async function runVoiceEntryE2E(options = {}, serverUrlOverride) {
 
     // 1. Create a fresh 2-measure score with Key Sig Eb major (-3) and Time Sig 4/4
     console.log('Configuring fresh 2-measure score in Eb major (-3), 4/4...');
+    await (await page.waitForSelector('[data-testid="btn-file-menu"]', { timeout: 10000 })).click();
     const btnNewScore = await page.waitForSelector('[data-testid="btn-new-score"]', { timeout: 10000 });
     await btnNewScore.click();
     await sleep(300);

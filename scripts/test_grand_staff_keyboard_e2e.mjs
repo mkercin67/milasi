@@ -139,6 +139,7 @@ export async function runGrandStaffKeyboardE2E() {
     await sleep(200);
 
     // 1. New piano score, 2 measures
+    await (await page.waitForSelector('[data-testid="btn-file-menu"]', { timeout: 10000 })).click();
     await (await page.waitForSelector('[data-testid="btn-new-score"]', { timeout: 10000 })).click();
     await sleep(300);
     await page.click('[data-testid="template-piano"]');

@@ -149,6 +149,7 @@ export async function runTwoVoiceKeyboardE2E() {
     await sleep(200);
 
     // 1. Reset to clean 1-measure score via UI New Score modal
+    await (await page.waitForSelector('[data-testid="btn-file-menu"]', { timeout: 10000 })).click();
     const btnNewScore = await page.waitForSelector('[data-testid="btn-new-score"]', { timeout: 10000 });
     await btnNewScore.click();
     await sleep(300);

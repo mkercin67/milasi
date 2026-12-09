@@ -290,6 +290,13 @@ async function runI18nPlaywrightCheck() {
 
   for (const m of modalButtons) {
     try {
+      if (m.btn.includes('btn-new-score') || m.btn.includes('btn-score-info')) {
+        const fileMenu = await page.$('[data-testid="btn-file-menu"]');
+        if (fileMenu) {
+          await fileMenu.click();
+          await sleep(100);
+        }
+      }
       const btn = await page.$(m.btn);
       if (btn) {
         await btn.click();
@@ -365,6 +372,13 @@ async function runI18nPlaywrightCheck() {
 
   for (const m of modalButtonsEn) {
     try {
+      if (m.btn.includes('btn-new-score') || m.btn.includes('btn-score-info')) {
+        const fileMenu = await page.$('[data-testid="btn-file-menu"]');
+        if (fileMenu) {
+          await fileMenu.click();
+          await sleep(100);
+        }
+      }
       const btn = await page.$(m.btn);
       if (btn) {
         await btn.click();

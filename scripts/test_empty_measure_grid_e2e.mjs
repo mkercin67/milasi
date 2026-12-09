@@ -116,6 +116,7 @@ export async function runEmptyMeasureGridE2E() {
     await page.goto(serverUrl, { waitUntil: 'networkidle' });
     await sleep(500);
     await page.selectOption('#language-select', 'tr');
+    await (await page.waitForSelector('[data-testid="btn-file-menu"]', { timeout: 10000 })).click();
     await (await page.waitForSelector('[data-testid="btn-new-score"]', { timeout: 10000 })).click();
     await sleep(300);
     await page.click('[data-testid="template-piano"]');
