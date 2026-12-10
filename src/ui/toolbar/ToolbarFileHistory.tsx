@@ -131,8 +131,17 @@ export const ToolbarFileHistory: React.FC<ToolbarFileHistoryProps> = ({
           color: BRAND,
           letterSpacing: '-0.025em',
           marginRight: '0.25rem',
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '0.4rem',
         }}
       >
+        <svg data-testid="app-logo" width="24" height="24" viewBox="0 0 34 34" aria-hidden="true">
+          <rect width="34" height="34" rx="8" fill={BRAND} />
+          <ellipse cx="13" cy="24" rx="5.5" ry="4" fill="#ffffff" transform="rotate(-20 13 24)" />
+          <rect x="17.5" y="7" width="2" height="17" fill="#ffffff" />
+          <path d="M19.5 7 q7 2 5 9" stroke="#ffffff" strokeWidth="2" fill="none" />
+        </svg>
         MiLaSi
       </h1>
 
