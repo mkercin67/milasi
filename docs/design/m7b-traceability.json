@@ -7446,5 +7446,13 @@
     "testFile": "tests/ui/m31_workspace.test.tsx",
     "testName": "WS14: the file buttons are in a File menu (closed at first), with Save left on the bar",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B932",
+    "description": "M32 printable keyboard map and how-to guide (button in the shortcut window); File menu closes with Escape",
+    "codeLocation": "src/ui/keyboardSheet.ts",
+    "testFile": "tests/ui/m31_workspace.test.tsx",
+    "testName": "WS15: the printable keyboard sheet has both keyboards, the Ctrl list and all guide sections, in both languages",
+    "status": "DONE"
   }
 ]

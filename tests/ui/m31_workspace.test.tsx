@@ -6,6 +6,7 @@ import { createEmptyScore } from '../../src/core/factory';
 import { Toolbar } from '../../src/ui/Toolbar';
 import { ShortcutsModal } from '../../src/ui/app/modals/ShortcutsModal';
 import { parsePanelSide, parsePanelWidth, parseToolbarLayout, parseWorkWidth, workWidthSpaces } from '../../src/ui/app/useWorkspace';
+import { buildKeyboardSheetHtml } from '../../src/ui/keyboardSheet';
 import { ScoreInfoModal } from '../../src/ui/app/modals/ScoreInfoModal';
 import { ToolbarFileHistory } from '../../src/ui/toolbar/ToolbarFileHistory';
 import { ToolbarModePalette } from '../../src/ui/toolbar/ToolbarModePalette';
@@ -293,5 +294,23 @@ describe('M31: workspace', () => {
     }
     expect(html).toContain('data-testid="btn-save"');
     expect(html).toMatch(/data-testid="file-menu"[^>]*display:none/);
+  });
+
+  it('WS15: the printable keyboard sheet has both keyboards, the Ctrl list and all guide sections, in both languages', () => {
+    for (const [lang, messages] of [['tr', trMessages], ['en', enMessages]] as const) {
+      const translate = (key: string, params?: Record<string, string | number>): string => {
+        let text = (messages as Record<string, string>)[key] ?? key;
+        for (const [name, value] of Object.entries(params ?? {})) text = text.replace(`{${name}}`, String(value));
+        return text;
+      };
+      const html = buildKeyboardSheetHtml(translate, lang);
+      expect(html).toContain((messages as Record<string, string>)['sheet.title']);
+      expect(html).toContain((messages as Record<string, string>)['mode.input']);
+      expect(html).toContain((messages as Record<string, string>)['mode.select']);
+      expect(html).toContain((messages as Record<string, string>)['sheet.ctrlTitle']);
+      expect((html.match(/class="sec"/g) ?? []).length).toBe(8);
+      expect(html).not.toMatch(/guide\.s\d|shortcut\.act\./);
+      expect(html).toContain('class="key on"');
+    }
   });
 });

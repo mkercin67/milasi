@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import React, { useEffect, useState } from 'react';
 import { useI18n } from '../../i18n';
+import { printKeyboardSheet } from '../../keyboardSheet';
 import { isEscapeEvent, type EditorMode } from '../../keymap';
 import {
   actionLabelKey,
@@ -34,7 +35,7 @@ const BUTTON: React.CSSProperties = {
  * the full list of shortcuts for that mode. Built from the key table, so it is always the real set.
  */
 export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ isOpen, onClose }) => {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [modifiers, setModifiers] = useState<GuideModifiers>('none');
   const [mode, setMode] = useState<EditorMode>('input');
   const [picked, setPicked] = useState<string | null>(null);
@@ -167,7 +168,10 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ isOpen, onClose 
           ))}
         </ul>
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
+          <button type="button" data-testid="shortcuts-print" title={t('shortcut.printHint')} onClick={() => printKeyboardSheet(t, language)} style={{ ...BUTTON, color: '#0f766e', borderColor: '#0f766e' }}>
+            {t('shortcut.print')}
+          </button>
           <button type="button" data-testid="shortcuts-close" onClick={onClose} style={BUTTON}>
             {t('shortcut.close')}
           </button>

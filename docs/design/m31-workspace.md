@@ -36,7 +36,9 @@ work, the toolbar is a tool.
 
 **Look (M32 start):** the New, Open, Save as, Print, Export, Score info and About buttons are in a "Dosya ▾" menu (drawn always, hidden while closed; closes on a pick or a click outside); Save stays on the bar. The signature colour is a deep sea green (`src/ui/brand.ts`, #0f766e) for the name, the menu button, the Play button, the tab underlines and the main button of the windows (Create, Save); selection stays blue.
 
+**Printable keyboard sheet (M32):** the shortcut window has a "Yazdır" button. It prints an A4 sheet through a hidden frame (the print dialog also saves a PDF): page 1 draws the keyboard twice (note entry, selection; every key shows its action plain and with Shift) and lists the Ctrl shortcuts, page 2 is a how-to guide of eight short sections (`guide.s1..s8` in the locale files, Turkish and English). The sheet is built from the key table (`src/ui/keyboardSheet.ts`), so it cannot drift from the real shortcuts. The File menu also closes with Escape.
+
 **Not in M31:** a dark theme; a user-defined toolbar.
 
-**Tests:** WS1-WS14 in `tests/ui/m31_workspace.test.tsx` (keys, preferences, A4 width, tabs, descriptions, guide lookup, guide window). Rows B918-B931 in
+**Tests:** WS1-WS15 in `tests/ui/m31_workspace.test.tsx` (keys, preferences, A4 width, tabs, descriptions, guide lookup, guide window). Rows B918-B932 in
 `m7b-traceability.json`.

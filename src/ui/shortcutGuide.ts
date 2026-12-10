@@ -63,8 +63,16 @@ export function keycapText(code: string): string {
       return '↓';
     case 'Space':
       return 'Space';
-    default:
-      return getKeycapLabel(code);
+    default: {
+      const label = getKeycapLabel(code);
+      // When the browser cannot tell the keycap of the user's layout, the label is the code: show the US-style glyph
+      if (label !== code) return label;
+      if (code === 'BracketLeft') return '[';
+      if (code === 'BracketRight') return ']';
+      if (code === 'Period') return '.';
+      if (code === 'Delete') return 'Del';
+      return label;
+    }
   }
 }
 

@@ -9,7 +9,7 @@ M17-M29 all built and green (CI #241-#255, closed 07.12.2026). Still open for th
 keyboard (the owner has none yet); listen to the Tef/Bendir/Darbuka sound suggestions (M24) with the SoundFont (Tef 54 chosen 07.12.2026).
 The Turkish koma-interval transposition question is answered: built as M30 (`m30-koma-transpose.md`, 07.12.2026).
 M31 (workspace: focus mode, tabbed toolbar, A4 width, shortcut guide, side panel) is built and green; see `m31-workspace.md`.
-M32 (look, started 10.12.2026, CI #272 green): "Dosya ▾" menu, sea-green signature colour (`src/ui/brand.ts`), quiet Play options / Settings buttons, logo (note mark, also the tab icon), wide windows with columns and sectioned score info. Still open in M32: closing the File menu with Escape (key rules live in `keymap.ts`), a second look at the dialogs that were not measured (page setup, text mark, chord, fingering, rehearsal).
+M32 (look, started 10.12.2026, CI #272 green): "Dosya ▾" menu, sea-green signature colour (`src/ui/brand.ts`), quiet Play options / Settings buttons, logo (note mark, also the tab icon), wide windows with columns and sectioned score info. Printable keyboard map and how-to guide (10.12.2026) and Escape in the File menu are built. Still open in M32: a second look at the dialogs that were not measured (page setup, text mark, chord, fingering, rehearsal).
 
 ## To look at later (owner's list, 08.12.2026)
 

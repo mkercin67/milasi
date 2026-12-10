@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { JumpType } from '../../core/model';
 import { BRAND, BRAND_SOFT } from '../brand';
 import { useI18n } from '../i18n';
-import { EditorMode } from '../keymap';
+import { EditorMode, isEscapeEvent } from '../keymap';
 
 export interface ToolbarFileHistoryProps {
   onOpenNewScore: () => void;
@@ -98,8 +98,15 @@ export const ToolbarFileHistory: React.FC<ToolbarFileHistoryProps> = ({
     const close = (e: MouseEvent): void => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) setFileMenuOpen(false);
     };
+    const onKey = (e: KeyboardEvent): void => {
+      if (isEscapeEvent(e)) setFileMenuOpen(false);
+    };
     document.addEventListener('mousedown', close);
-    return () => document.removeEventListener('mousedown', close);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('keydown', onKey);
+    };
   }, [fileMenuOpen]);
   type MenuItem = { testId: string; label: string; hint?: string; run: () => void };
   const menuItems: Array<MenuItem | 'divider'> = [];
