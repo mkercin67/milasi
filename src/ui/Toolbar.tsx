@@ -33,7 +33,7 @@ import { ToolbarVoiceSelector } from './toolbar/ToolbarVoiceSelector';
 import { ToolbarNotations } from './toolbar/ToolbarNotations';
 import { SoundSettings } from './toolbar/SoundSettings';
 import { MidiButton, ToolbarSettings, type MidiToolbarProps, type ViewMode, type WorkspaceToolbarProps } from './toolbar/ToolbarSettings';
-import { BRAND } from './brand';
+import { BRAND, BRAND_SOFT } from './brand';
 import { useI18n } from './i18n';
 import type { SoundSettingsProps } from './toolbar/SoundSettings';
 
@@ -187,6 +187,15 @@ const ROW_BUTTON: React.CSSProperties = {
   border: '1px solid #cbd5e1',
   borderRadius: '6px',
   cursor: 'pointer',
+};
+
+/** A quiet button of the top bar (M32): no frame until the pointer is on it; the open one gets the soft signature tint. */
+const QUIET_BUTTON: React.CSSProperties = {
+  ...ROW_BUTTON,
+  fontWeight: 500,
+  color: '#475569',
+  backgroundColor: 'transparent',
+  border: '1px solid transparent',
 };
 
 type ToolbarTab = 'file' | 'play' | 'enter' | 'notate';
@@ -613,7 +622,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
               data-testid="btn-panel-row-play"
               aria-pressed={panelRow === 'play'}
               onClick={handleButtonClick(() => setPanelRow(panelRow === 'play' ? null : 'play'))}
-              style={{ ...ROW_BUTTON, backgroundColor: panelRow === 'play' ? '#dbeafe' : '#ffffff' }}
+              style={panelRow === 'play' ? { ...QUIET_BUTTON, color: BRAND, backgroundColor: BRAND_SOFT, borderColor: BRAND } : QUIET_BUTTON}
             >
               {t('workspace.playOptions')}
             </button>
@@ -622,7 +631,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
               data-testid="btn-panel-row-settings"
               aria-pressed={panelRow === 'settings'}
               onClick={handleButtonClick(() => setPanelRow(panelRow === 'settings' ? null : 'settings'))}
-              style={{ ...ROW_BUTTON, backgroundColor: panelRow === 'settings' ? '#dbeafe' : '#ffffff' }}
+              style={panelRow === 'settings' ? { ...QUIET_BUTTON, color: BRAND, backgroundColor: BRAND_SOFT, borderColor: BRAND } : QUIET_BUTTON}
             >
               {t('workspace.settings')}
             </button>
