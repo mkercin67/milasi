@@ -798,5 +798,7 @@
   "guide.s7.title": "Türk müziği (koma)",
   "guide.s7.steps": "Ayarlar ▾ içinden Türk müziği araçları'nı açın.\nSeçili notanın komasını Ctrl+Shift+↑ / ↓ ile değiştirin.\nEser bilgileri'nde işaret kümesini (sanat ya da halk müziği) seçin.",
   "guide.s8.title": "Çalışma alanı",
-  "guide.s8.steps": "Sol panelde Nota işaretleri ve Düzen sekmeleri vardır; panelin yeri ve genişliği Ayarlar ▾ içindedir.\nCtrl+Shift+F araç çubuklarını gizler, tekrar basınca getirir.\nF1 ekranda tıklanabilir klavye haritasını açar."
+  "guide.s8.steps": "Sol panelde Nota işaretleri ve Düzen sekmeleri vardır; panelin yeri ve genişliği Ayarlar ▾ içindedir.\nCtrl+Shift+F araç çubuklarını gizler, tekrar basınca getirir.\nF1 ekranda tıklanabilir klavye haritasını açar.",
+  "shortcut.viewKeys": "Klavye",
+  "shortcut.viewGuide": "Nasıl yapılır"
 }

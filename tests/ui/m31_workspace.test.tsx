@@ -116,6 +116,7 @@ describe('M31: workspace', () => {
     expect(html).toContain('keycap-KeyF');
     expect(html).toContain('Klavye kısayolları');
     expect(html).toContain('Ctrl+Shift+');
+    expect(html).toContain('shortcut-view-guide');
     const closed = renderToStaticMarkup(
       <I18nProvider initialLanguage="tr">
         <ShortcutsModal isOpen={false} onClose={noop} />

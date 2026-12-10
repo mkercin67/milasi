@@ -798,5 +798,7 @@
   "guide.s7.title": "Turkish music (koma)",
   "guide.s7.steps": "Turn on Turkish music tools in Settings ▾.\nChange the koma of the selected note with Ctrl+Shift+↑ / ↓.\nChoose the sign set (art or folk music) in Score info.",
   "guide.s8.title": "Workspace",
-  "guide.s8.steps": "The left panel has the Notation marks and Edit tabs; its place and width are in Settings ▾.\nCtrl+Shift+F hides the toolbars, press again to bring them back.\nF1 opens the clickable keyboard map on screen."
+  "guide.s8.steps": "The left panel has the Notation marks and Edit tabs; its place and width are in Settings ▾.\nCtrl+Shift+F hides the toolbars, press again to bring them back.\nF1 opens the clickable keyboard map on screen.",
+  "shortcut.viewKeys": "Keyboard",
+  "shortcut.viewGuide": "How to"
 }

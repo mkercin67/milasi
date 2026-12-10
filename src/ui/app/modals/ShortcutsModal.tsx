@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import React, { useEffect, useState } from 'react';
 import { useI18n } from '../../i18n';
-import { printKeyboardSheet } from '../../keyboardSheet';
+import { GUIDE_SECTIONS, printKeyboardSheet } from '../../keyboardSheet';
 import { isEscapeEvent, type EditorMode } from '../../keymap';
 import {
   actionLabelKey,
@@ -39,6 +39,7 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ isOpen, onClose 
   const [modifiers, setModifiers] = useState<GuideModifiers>('none');
   const [mode, setMode] = useState<EditorMode>('input');
   const [picked, setPicked] = useState<string | null>(null);
+  const [view, setView] = useState<'keys' | 'guide'>('keys');
   useEffect(() => {
     if (!isOpen) return undefined;
     const onKey = (e: KeyboardEvent): void => {
@@ -76,6 +77,38 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ isOpen, onClose 
         }}
       >
         <h3 style={{ margin: 0, fontSize: '1.2rem', color: '#0f172a' }}>{t('shortcut.title')}</h3>
+        <div style={{ display: 'flex', gap: '0.3rem' }}>
+          {(['keys', 'guide'] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              data-testid={`shortcut-view-${v}`}
+              aria-pressed={view === v}
+              onClick={() => setView(v)}
+              style={{ ...BUTTON, fontWeight: 600, color: view === v ? '#0f766e' : '#334155', borderColor: view === v ? '#0f766e' : '#cbd5e1', backgroundColor: view === v ? '#f0fdfa' : '#ffffff' }}
+            >
+              {t(v === 'keys' ? 'shortcut.viewKeys' : 'shortcut.viewGuide')}
+            </button>
+          ))}
+        </div>
+        {view === 'guide' ? (
+          <div data-testid="shortcut-guide" style={{ columns: 2, columnGap: '1.5rem' }}>
+            <p style={{ margin: '0 0 0.6rem', color: '#64748b' }}>{t('guide.intro')}</p>
+            {Array.from({ length: GUIDE_SECTIONS }, (_, n) => n + 1).map((n) => (
+              <div key={n} style={{ breakInside: 'avoid', marginBottom: '0.8rem' }}>
+                <h4 style={{ margin: '0 0 0.25rem', color: '#0f766e' }}>{t(`guide.s${n}.title`)}</h4>
+                <ol style={{ margin: 0, paddingLeft: '1.2rem', lineHeight: 1.45 }}>
+                  {t(`guide.s${n}.steps`)
+                    .split('\n')
+                    .map((line, k) => (
+                      <li key={k}>{line}</li>
+                    ))}
+                </ol>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <>
         <p style={{ margin: 0, color: '#64748b' }}>{t('shortcut.intro')}</p>
 
         <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -167,6 +200,9 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ isOpen, onClose 
             </li>
           ))}
         </ul>
+
+          </>
+        )}
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
           <button type="button" data-testid="shortcuts-print" title={t('shortcut.printHint')} onClick={() => printKeyboardSheet(t, language)} style={{ ...BUTTON, color: '#0f766e', borderColor: '#0f766e' }}>
