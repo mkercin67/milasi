@@ -1,6 +1,6 @@
 # M31: workspace (more room for the score, keyboard help)
 
-Status: BUILT 08.12.2026 (check and CI pending) (design agreed with the owner in chat the same night; the owner's school asks students to enter notes with the
+Status: BUILT 08.12.2026, extended 09-10.12.2026 (side panel, sectioned windows, File menu, signature colour; CI #272 green) (design agreed with the owner in chat the same night; the owner's school asks students to enter notes with the
 keyboard, laptop screens are small, and a few people will try MiLaSi on a server).
 
 **Problem:** the toolbars take about 230 px of the window, so a laptop screen shows only two systems of the score. The score is the
