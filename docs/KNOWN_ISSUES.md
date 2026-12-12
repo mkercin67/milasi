@@ -59,6 +59,7 @@ This document lists known constraints and architectural trade-offs in the curren
 - At most 8 verses; the verse is chosen with the selector in lyrics mode (no shortcut).
 - In polyphonic measures lyric lines are stacked per measure; alignment across voices is approximate.
 - **Bulk paste staff scope and count check (M32-5):** pasting a whole line of lyrics only fills the single staff that holds the starting note; it never spills into another staff or part once that staff runs out of notes. If the pasted syllable count does not match the note count, a small dismissable banner names the leftover syllables or notes so a mismatch is caught right away instead of silently losing text or leaving notes unset.
+- **Plain-text lyrics view (M32-6):** Score information's "Sözler" section is read-only (proofreading/sharing, not a second way to edit) and is drawn only when the score has lyrics. A new line starts at each measure with a manual system break; a score with none comes back as one line per verse. Lyrics on more than one staff for the same verse (unusual) are read in staff order and shown interleaved, not kept apart.
 
 ## Playback of the score marks (M11, v1)
 - **Fermata:** the held note lasts twice its written length and every part waits for it (one score-wide pause); a fermata on a rest holds the rest. No separate time for a fermata on a barline or a caesura.

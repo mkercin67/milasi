@@ -65,6 +65,7 @@ motivated the row, so priorities follow use, not feature lists.
 | Title, composer, subtitle | DONE | all |
 | Lyrics verse 1, hyphens, melismas, polyphonic measures | DONE | vocal |
 | Multi-verse lyrics | DONE v1 (M7c-7): up to 8 verses, stacked; no verse-number labels | hymns, songs |
+| Plain-text lyrics view (proofreading) | DONE (M32-6): a "Sözler" section in Score Information, one copyable block per verse, lines split at manual system breaks | checking an import, sharing the words |
 | Note-name layer (solfege and letter) | DONE | students |
 | Chord symbols (guitar style) | DONE (M12: letter names with 15 chord kinds and a bass note, other text kept as typed; MusicXML harmony and ABC quoted chords; no chord diagrams, no Roman numerals, no transposition of the symbol, playback ignores it) | lead sheets |
 

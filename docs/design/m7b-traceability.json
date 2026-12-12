@@ -7470,5 +7470,21 @@
     "testFile": "tests/ui/lyric_verse_ui.test.tsx",
     "testName": "LU6: paste-warning banner names the leftover syllables or notes, with a dismiss button (M32-5)",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B935",
+    "description": "M32-6 plain-text lyrics reconstruction from the score, lines split at manual system breaks (src/core/lyricsText.ts)",
+    "codeLocation": "src/core/lyricsText.ts",
+    "testFile": "tests/core/lyricsText.test.ts",
+    "testName": "starts a new line at each measure with a manual system break (M32-6)",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B936",
+    "description": "M32-6 read-only Lyrics section in the score information window, one copyable block per verse",
+    "codeLocation": "src/ui/app/modals/ScoreInfoModal.tsx",
+    "testFile": "tests/ui/lyrics_section_ui.test.tsx",
+    "testName": "shows each verse as its own block with the right text and a copy button",
+    "status": "DONE"
   }
 ]

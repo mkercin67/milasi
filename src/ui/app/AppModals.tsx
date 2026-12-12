@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import React from 'react';
+import React, { useMemo } from 'react';
 import { BarlineType, BeamGroupingMode, PageSetup, Score } from '../../core/model';
 import { NewScoreConfig, NewScoreModal } from '../NewScoreModal';
 import { Diagnostics, PerfSample } from '../Diagnostics';
@@ -23,6 +23,7 @@ import { AutosaveRecord } from '../../io/storage';
 import { SelectedEventInfo } from './types';
 import { useI18n } from '../i18n';
 import { isTransposing } from '../../core/transposition';
+import { extractLyricsText } from '../../core/lyricsText';
 
 export interface AppModalsProps {
   score: Score;
@@ -267,6 +268,7 @@ export const AppModals: React.FC<AppModalsProps> = ({
   perfSamples,
 }) => {
   const { t, turkishTools } = useI18n();
+  const lyricsText = useMemo(() => extractLyricsText(score), [score]);
 
   return (
     <>
@@ -303,6 +305,7 @@ export const AppModals: React.FC<AppModalsProps> = ({
         setNoteSpacing={setScoreNoteSpacingInput}
         textFont={scoreTextFontInput}
         setTextFont={setScoreTextFontInput}
+        lyricsText={lyricsText}
         onSave={handleSaveScoreInfo}
       />
 
