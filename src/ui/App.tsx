@@ -313,6 +313,8 @@ const EditorShell: React.FC = () => {
     setLyricsVerse,
     handleNewVerse,
     canAddLyricsVerse,
+    lyricsPasteWarning,
+    handleDismissPasteWarning,
   } = useAppLyrics({
     score,
     selectedEventId,
@@ -963,6 +965,8 @@ const EditorShell: React.FC = () => {
           onVerseChange={setLyricsVerse}
           onNewVerse={handleNewVerse}
           canAddVerse={canAddLyricsVerse}
+          pasteWarning={lyricsPasteWarning}
+          onDismissPasteWarning={handleDismissPasteWarning}
         />
       )}
 

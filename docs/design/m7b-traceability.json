@@ -7454,5 +7454,21 @@
     "testFile": "tests/ui/m31_workspace.test.tsx",
     "testName": "WS15: the printable keyboard sheet has both keyboards, the Ctrl list and all guide sections, in both languages",
     "status": "DONE"
+  },
+  {
+    "planItemId": "B933",
+    "description": "M32-5 bulk lyrics paste stays within the staff of the starting note (src/core/lyricsEligibility.ts)",
+    "codeLocation": "src/core/notationCommands.ts",
+    "testFile": "tests/ui/m6d_lyrics_mode.test.ts",
+    "testName": "lyric key behaviour: paste never spills past the staff that holds the start note (M32-5)",
+    "status": "DONE"
+  },
+  {
+    "planItemId": "B934",
+    "description": "M32-5 lyrics paste shows a dismissable banner when the syllable count does not match the note count",
+    "codeLocation": "src/ui/app/LyricsEditorOverlay.tsx",
+    "testFile": "tests/ui/lyric_verse_ui.test.tsx",
+    "testName": "LU6: paste-warning banner names the leftover syllables or notes, with a dismiss button (M32-5)",
+    "status": "DONE"
   }
 ]

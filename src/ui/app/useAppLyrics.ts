@@ -4,8 +4,15 @@ import { Score } from '../../core/model';
 import type { Selection } from '../../core/selection';
 import { clearLyrics, pasteLyrics, setLyrics, setShowNoteNames, Command } from '../../core/commands';
 import { isValidLyricVerse } from '../../core/model';
+import { collectLyricsPasteTargets } from '../../core/lyricsEligibility';
 import { EditorMode, mapKeyEvent } from '../keymap';
 import { canAddVerse, nextNewVerse } from './lyricVerses';
+
+/** Count mismatch reported after a bulk lyrics paste (M32-5); null when counts matched. */
+export interface LyricsPasteWarning {
+  syllables: number;
+  notes: number;
+}
 
 export interface UseAppLyricsParams {
   score: Score;
@@ -50,6 +57,12 @@ export function useAppLyrics({
   const [lyricsInputValue, setLyricsInputValue] = useState('');
   // Verse the entry box shows and writes (M7c-7)
   const [lyricsVerse, setLyricsVerseState] = useState(1);
+  // Syllable/note count mismatch from the last bulk paste (M32-5); cleared on leaving lyrics mode.
+  const [lyricsPasteWarning, setLyricsPasteWarning] = useState<LyricsPasteWarning | null>(null);
+
+  useEffect(() => {
+    if (mode !== 'lyrics') setLyricsPasteWarning(null);
+  }, [mode]);
 
   useEffect(() => {
     if (mode !== 'lyrics') return;
@@ -154,13 +167,19 @@ export function useAppLyrics({
     const pastedText = e.clipboardData.getData('text');
     if (/\s+/.test(pastedText.trim()) && selectedNote) {
       e.preventDefault();
-      executeCommand(pasteLyrics(selectedNote.id, pastedText, score, lyricsVerse));
       const syllables = pastedText.trim().split(/\s+/).filter(Boolean);
+      const targetNotes = collectLyricsPasteTargets(score, selectedNote.id);
+      setLyricsPasteWarning(
+        syllables.length !== targetNotes.length ? { syllables: syllables.length, notes: targetNotes.length } : null
+      );
+      executeCommand(pasteLyrics(selectedNote.id, pastedText, score, lyricsVerse));
       if (syllables.length > 0) {
         setLyricsInputValue(syllables[0]);
       }
     }
   };
+
+  const handleDismissPasteWarning = useCallback(() => setLyricsPasteWarning(null), []);
 
   const setLyricsVerse = useCallback((verse: number) => {
     if (isValidLyricVerse(verse)) setLyricsVerseState(verse);
@@ -191,5 +210,7 @@ export function useAppLyrics({
     handleLyricsPaste,
     handleToggleNoteNames,
     handleClearLyrics,
+    lyricsPasteWarning,
+    handleDismissPasteWarning,
   };
 }

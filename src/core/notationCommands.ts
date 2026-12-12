@@ -31,6 +31,7 @@ import { parseFiguredBass } from './figuredBass';
 import { normalizeTextMarks } from './textMarks';
 import { writtenKeySig } from './transposition';
 import { eventsInRange, findEventContext, Selection, timedStaffEvents } from './selection';
+import { collectLyricsPasteTargets } from './lyricsEligibility';
 
 export function toggleTie(eventId: string, pitchIndex: number = 0): Command {
   return {
@@ -742,37 +743,9 @@ export function pasteLyrics(startEventId: Id, text: string, _score?: Score, vers
       return produce(currentScore, (draft) => {
         if (syllables.length === 0) return;
 
-        // Collect all eligible notes in sequential order
-        const eligibleNotes: NoteEvent[] = [];
-        let startCollecting = false;
-
-        for (const part of draft.parts) {
-          for (const staff of part.staves) {
-            let prevTied = false;
-            for (const mDef of draft.measures) {
-              const sm = staff.measures[mDef.id];
-              if (!sm) continue;
-              for (const v of sm.voices) {
-                for (const ev of v.events) {
-                  const isSecondTied = prevTied;
-                  if (ev.kind === 'note') {
-                    prevTied = Boolean(ev.tiedToNext || ev.pitches.some((p) => p.tiedToNext));
-                    if (!startCollecting) {
-                      if (ev.id === startEventId) {
-                        startCollecting = true;
-                      }
-                    }
-                    if (startCollecting && !isSecondTied) {
-                      eligibleNotes.push(ev);
-                    }
-                  } else {
-                    prevTied = false;
-                  }
-                }
-              }
-            }
-          }
-        }
+        // Collect eligible notes in sequential order, within the one staff that holds
+        // startEventId only (M32-5): a bulk paste never spills into another part or staff.
+        const eligibleNotes: NoteEvent[] = collectLyricsPasteTargets(draft, startEventId);
 
         for (let i = 0; i < syllables.length && i < eligibleNotes.length; i++) {
           const note = eligibleNotes[i];

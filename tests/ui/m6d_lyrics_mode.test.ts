@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { describe, expect, it } from 'vitest';
 import { mapKeyEvent } from '../../src/ui/keymap';
-import { createEmptyScore, createNote, createPitch, createRest } from '../../src/core/factory';
+import { createEmptyScore, createGrandStaffScore, createNote, createPitch, createRest } from '../../src/core/factory';
 import { pasteLyrics, setLyrics } from '../../src/core/commands';
+import { collectLyricsPasteTargets } from '../../src/core/lyricsEligibility';
 
 describe('Milestone 6d: Lyrics Mode & Input Keymap (src/ui/keymap.ts)', () => {
   it('maps KeyU to toggle-lyrics-mode across modes', () => {
@@ -144,6 +145,29 @@ describe('Milestone 6d: Lyrics Mode & Input Keymap (src/ui/keymap.ts)', () => {
     expect(evsM0[1].kind === 'note' ? evsM0[1].lyrics : undefined).toEqual([{ verse: 1, text: 'iç-' }]);
     expect(evsM1[0].kind === 'note' ? evsM1[0].lyrics : undefined).toEqual([{ verse: 1, text: 'tim' }]);
     expect(evsM1[1].kind === 'note' ? evsM1[1].lyrics : undefined).toEqual([{ verse: 1, text: 'di-' }]);
+  });
+
+  it('lyric key behaviour: paste never spills past the staff that holds the start note (M32-5)', () => {
+    const score = createGrandStaffScore({ numMeasures: 1, timeSig: { num: 2, den: 4 } });
+    const m0Id = score.measures[0].id;
+    const trebleN1 = createNote({ pitches: [createPitch('C', 5)], baseType: 'quarter' });
+    const trebleN2 = createNote({ pitches: [createPitch('D', 5)], baseType: 'quarter' });
+    const bassN1 = createNote({ pitches: [createPitch('C', 3)], baseType: 'quarter' });
+    const bassN2 = createNote({ pitches: [createPitch('D', 3)], baseType: 'quarter' });
+    score.parts[0].staves[0].measures[m0Id].voices[0].events = [trebleN1, trebleN2];
+    score.parts[0].staves[1].measures[m0Id].voices[0].events = [bassN1, bassN2];
+
+    // Only two notes on the treble staff, but four syllables pasted: the bass staff must stay untouched.
+    const targets = collectLyricsPasteTargets(score, trebleN1.id);
+    expect(targets.map((n) => n.id)).toEqual([trebleN1.id, trebleN2.id]);
+
+    const pasted = pasteLyrics(trebleN1.id, 'bir iki üç dört', score).apply(score);
+    const treble = pasted.parts[0].staves[0].measures[m0Id].voices[0].events;
+    const bass = pasted.parts[0].staves[1].measures[m0Id].voices[0].events;
+    expect(treble[0].kind === 'note' ? treble[0].lyrics : undefined).toEqual([{ verse: 1, text: 'bir' }]);
+    expect(treble[1].kind === 'note' ? treble[1].lyrics : undefined).toEqual([{ verse: 1, text: 'iki' }]);
+    expect(bass[0].kind === 'note' ? bass[0].lyrics : undefined).toBeUndefined();
+    expect(bass[1].kind === 'note' ? bass[1].lyrics : undefined).toBeUndefined();
   });
 
   it('lyric key behaviour: supports full Turkish characters without encoding artifacts', () => {
